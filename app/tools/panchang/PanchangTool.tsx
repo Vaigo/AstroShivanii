@@ -18,6 +18,24 @@ import type { PanchangFullResult, RahuKaalResult, MuhurtaSlot, FestivalItem, Mas
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
 import { PLANET_HI, weekdayHi, yogaNameHi, karanaNameHi, moonPhaseHi, pickMessageLang } from "@/lib/hindi-labels";
+import { fmtHiShort } from "@/lib/hi-date";
+
+const MONTHS_EN_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** English tithi name. The API's `name` keeps the combined "Purnima/Amavasya" for the 15th (older clients
+ *  read it); the paksha says which one it is. */
+function tithiNameEn(t: { name: string; paksha: string; paksha_num: number }): string {
+  if (t.paksha_num !== 15) return t.name;
+  return t.paksha === "Shukla" ? "Purnima" : "Amavasya";
+}
+
+/** "8 नवंबर, 11:28" / "8 Nov, 11:28": a tithi does not follow the calendar date, it usually starts on one
+ *  date and ends on the next, so both ends are shown with their date (owner, 2026-11-29). */
+function tithiMoment(date: string | undefined, time: string, isHi: boolean): string {
+  if (!date) return time;
+  const [, m, d] = date.split("-").map(Number);
+  return `${isHi ? fmtHiShort(date) : `${d} ${MONTHS_EN_SHORT[m - 1]}`}, ${time}`;
+}
 
 /** Today's date AS OBSERVED in `tzName` — never `toISOString()`'s UTC date,
  *  which silently returns YESTERDAY for any IST-side viewer for the ~5.5
@@ -461,11 +479,20 @@ export default function PanchangTool() {
   const items = panchang
     ? [
         { label: isHi ? "तिथि" : "Tithi", value: !isHi
-            ? (panchang.tithi.paksha_num === 15 ? panchang.tithi.name : `${panchang.tithi.paksha} ${panchang.tithi.name}`)
+            ? (panchang.tithi.paksha_num === 15 ? tithiNameEn(panchang.tithi) : `${panchang.tithi.paksha} ${panchang.tithi.name}`)
             : panchang.tithi.name_hi
             ? (panchang.tithi.paksha_num === 15 ? panchang.tithi.name_hi : `${panchang.tithi.paksha === "Shukla" ? "शुक्ल" : "कृष्ण"} ${panchang.tithi.name_hi}`)
             : `${panchang.tithi.paksha === "Shukla" ? "शुक्ल" : "कृष्ण"} ${panchang.tithi.name}`,
-          sub: isHi
+          // one line each: when the tithi began, when it ends (date and time), how much has passed
+          sub: panchang.tithi.start_time
+            ? (isHi
+              ? `आरंभ: ${tithiMoment(panchang.tithi.start_date, panchang.tithi.start_time, true)}\n`
+                + `समाप्ति: ${tithiMoment(panchang.tithi.end_date, panchang.tithi.end_time, true)}\n`
+                + `${Math.round(panchang.tithi.completion * 100)}% बीती`
+              : `Began: ${tithiMoment(panchang.tithi.start_date, panchang.tithi.start_time, false)}\n`
+                + `Ends: ${tithiMoment(panchang.tithi.end_date, panchang.tithi.end_time, false)}\n`
+                + `${Math.round(panchang.tithi.completion * 100)}% elapsed`)
+            : isHi
             ? `${Math.round(panchang.tithi.completion * 100)}% बीती · समाप्ति ${panchang.tithi.end_time}`
             : `${Math.round(panchang.tithi.completion * 100)}% elapsed · ends ${panchang.tithi.end_time}`,
           meaning: isHi
@@ -591,7 +618,7 @@ export default function PanchangTool() {
             <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "#8a5a17", fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.2rem" }}>
               {isHi
                 ? `${panchang.masa.name_hi} मास${panchang.tithi.name_hi ? ` · ${panchang.tithi.paksha === "Shukla" ? "शुक्ल पक्ष" : "कृष्ण पक्ष"} ${panchang.tithi.name_hi}` : ""}`
-                : `${panchang.masa.name} month · ${panchang.tithi.paksha} paksha ${panchang.tithi.name}`}
+                : `${panchang.masa.name} month · ${panchang.tithi.paksha} paksha ${tithiNameEn(panchang.tithi)}`}
             </p>
           )}
           <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.85rem", marginBottom: "0.75rem" }}>
@@ -603,7 +630,7 @@ export default function PanchangTool() {
             <HeavenlyPulse
               sunrise={panchang.sun_rise}
               sunset={panchang.sun_set}
-              tithi={isHi ? (panchang.tithi.name_hi ?? panchang.tithi.name) : panchang.tithi.name}
+              tithi={isHi ? (panchang.tithi.name_hi ?? panchang.tithi.name) : tithiNameEn(panchang.tithi)}
               nakshatra={isHi ? panchang.nakshatra.name_hi : panchang.nakshatra.name}
               rahuKaal={kaal ? `${kaal.rahu_kaal.start}–${kaal.rahu_kaal.end}` : "—"}
               isHi={isHi}
@@ -657,7 +684,7 @@ export default function PanchangTool() {
               <div key={it.label} className="result-box" style={{ margin: 0 }}>
                 <div className="result-label">{it.label}</div>
                 <div className="result-value" style={{ fontSize: "1.02rem" }}>{it.value}</div>
-                {it.sub && <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.2rem" }}>{it.sub}</div>}
+                {it.sub && <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.2rem", whiteSpace: "pre-line" }}>{it.sub}</div>}
                 {it.meaning && <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.72rem", color: "var(--ink-light)", marginTop: "0.3rem", fontStyle: "italic" }}>{it.meaning}</div>}
               </div>
             ))}

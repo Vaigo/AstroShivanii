@@ -257,7 +257,12 @@ export interface TarotResult {
 
 export interface PanchangFullResult {
   date: string;
-  tithi: { number: number; paksha: string; name: string; name_hi?: string; paksha_num: number; completion: number; end_time: string };
+  tithi: {
+    number: number; paksha: string; name: string; name_hi?: string; paksha_num: number; completion: number; end_time: string;
+    /** When the tithi began and the dates of both ends (local time, YYYY-MM-DD): a tithi lasts about 19 to 26
+     *  hours, so it usually starts on one date and ends on the next. */
+    start_time?: string; start_date?: string; end_date?: string;
+  };
   nakshatra: { index: number; name: string; name_hi: string; lord: string; pada: number; progress: number; end_time: string };
   yoga: { index: number; name: string; progress: number; end_time: string };
   karana: { number: number; name: string; completion: number; end_time: string };

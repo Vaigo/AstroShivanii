@@ -36,6 +36,16 @@ const FAQS: FaqItem[] = [
   },
   {
     q: {
+      hi: "आज की तिथि कब शुरू हुई और कब ख़त्म होगी?",
+      en: "When did today's tithi begin, and when does it end?",
+    },
+    a: {
+      hi: "ऊपर तारीख़ और शहर चुनें: तिथि वाले खाने में उसका आरंभ और समाप्ति, तारीख़ और समय के साथ, दिखते हैं। एक तिथि लगभग 19 से 26 घंटे की होती है, इसलिए वह अक्सर एक तारीख़ को शुरू होकर अगली तारीख़ को ख़त्म होती है। दिन की तिथि वह मानी जाती है जो सूर्योदय के समय चल रही हो। तिथि बदलने का क्षण पूरी दुनिया में एक ही होता है; घड़ी का समय आपके शहर के समय-क्षेत्र के हिसाब से दिखता है।",
+      en: "Pick a date and city above: the tithi box shows when it began and when it ends, with date and time. A tithi lasts about 19 to 26 hours, so it usually starts on one date and ends on the next. The tithi running at sunrise is the one that names the day. The moment a tithi changes is the same everywhere; the clock time is shown in your city's time zone.",
+    },
+  },
+  {
+    q: {
       hi: "राहु काल में क्या नहीं करना चाहिए?",
       en: "What should be avoided in Rahu Kaal?",
     },
