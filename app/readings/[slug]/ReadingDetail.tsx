@@ -125,8 +125,8 @@ export default function ReadingDetail({ reading }: Props) {
 
           <p style={{ textAlign: "center", fontSize: "0.8rem", color: "var(--muted)", marginTop: "1rem" }}>
             {isHi
-              ? "Razorpay से सुरक्षित भुगतान।"
-              : "Secure payment via Razorpay."}
+              ? "सुरक्षित ऑनलाइन भुगतान।"
+              : "Secure online payment."}
           </p>
         </PatrikaFrame>
 

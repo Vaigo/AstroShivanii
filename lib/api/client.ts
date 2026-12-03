@@ -1,3 +1,5 @@
+import { withCalcSettings } from "./calc-settings";
+
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 // Production builds set NEXT_PUBLIC_API_KEY to the site's internal GrahaAPI key
 // (enterprise-plan, label "AstroShivanii website"). Dev falls back to a test key.
@@ -62,7 +64,7 @@ async function request<T>(
 export function post<T>(path: string, body: unknown, headers?: Record<string, string>): Promise<T> {
   return request<T>(path, {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify(withCalcSettings(path, body)), // the true node, as Shivanii ji reads charts
     headers,
   });
 }

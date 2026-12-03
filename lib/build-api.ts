@@ -16,6 +16,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { istIsoNow } from "@/lib/hi-date";
+import { withCalcSettings } from "@/lib/api/calc-settings";
 
 /** India's date for this build. next.config.ts pins it once, so every build worker agrees even if the build
  *  runs across midnight; without it (tools, tests) it is read from the clock. */
@@ -85,7 +86,7 @@ export async function buildPost<T>(path: string, body: unknown): Promise<T> {
             // so an answer baked into a page is always fetched now, never replayed from an earlier build.
             "X-Request-Id": randomUUID(),
           },
-          body: JSON.stringify(body),
+          body: JSON.stringify(withCalcSettings(path, body)), // the true node, as the browser tools send
           signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
         });
       } finally {

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Astrologer Shivanii handles your data: birth details used only for your reading, never sold or shared. Payments secured by Razorpay.",
+    "How Astrologer Shivanii handles your data: birth details used only for your reading, never sold or shared. Payments go through a secure payment gateway.",
 };
 
 export default function PrivacyPage() {
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Payments</h2>
           <p style={{ marginBottom: "1rem" }}>
-            Payments are processed securely by Razorpay. We do not store any card or payment information.
+            Payments are processed securely by a payment gateway. We do not store any card or payment information.
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>

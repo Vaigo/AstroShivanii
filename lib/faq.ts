@@ -73,7 +73,7 @@ export const FAQS: FaqItem[] = [
       hi: "क्या मूल्य वास्तव में निश्चित है? कोई छिपा शुल्क नहीं?",
     },
     a: {
-      en: "Yes — every reading has one flat price shown upfront (₹499–₹3,999). No per-minute meters, no upsells mid-conversation, no 'special puja' pressure at the end. Payment is secure via Razorpay.",
+      en: "Yes — every reading has one flat price shown upfront (₹499–₹3,999). No per-minute meters, no upsells mid-conversation, no 'special puja' pressure at the end. Payment is secure, through an online payment gateway.",
       hi: "हाँ — हर पाठन का एक निश्चित मूल्य पहले से दिखाया जाता है (₹499–₹3,999)। कोई प्रति मिनट मीटर नहीं, कोई छिपा शुल्क नहीं, अंत में किसी 'विशेष पूजा' का दबाव नहीं।",
     },
   },
@@ -103,8 +103,8 @@ export const FAQS: FaqItem[] = [
       hi: "मेरी जन्म जानकारी का क्या होता है? क्या वह निजी रहती है?",
     },
     a: {
-      en: "Your birth details are used only to prepare your reading. They are never sold, shared, or used for marketing. Card payments are handled entirely by Razorpay — we never see or store card numbers.",
-      hi: "आपकी जन्म जानकारी केवल आपका पाठन तैयार करने के लिए उपयोग होती है। इसे कभी बेचा या साझा नहीं किया जाता। कार्ड भुगतान पूरी तरह Razorpay संभालता है।",
+      en: "Your birth details are used only to prepare your reading. They are never sold, shared, or used for marketing. Card payments are handled entirely by a secure payment gateway — we never see or store card numbers.",
+      hi: "आपकी जन्म जानकारी केवल आपका पाठन तैयार करने के लिए उपयोग होती है। इसे कभी बेचा या साझा नहीं किया जाता। कार्ड भुगतान पूरी तरह एक सुरक्षित payment gateway संभालता है।",
     },
   },
   {

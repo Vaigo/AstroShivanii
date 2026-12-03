@@ -54,8 +54,8 @@ const FAQS: FaqItem[] = [
       en: "How do I pay and when do I get the answer?",
     },
     a: {
-      hi: "भुगतान UPI, कार्ड या नेटबैंकिंग से सुरक्षित Razorpay के माध्यम से होता है। भुगतान सत्यापित होते ही पूर्ण उत्तर उसी पेज पर कुछ ही क्षणों में खुल जाता है और आपके ब्राउज़र में सुरक्षित रहता है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो अपने Ref कोड के साथ WhatsApp पर संदेश करें, हम उत्तर पूरा करवाएंगे। कृपया ध्यान दें — भुगतान रिफंड नहीं होता।",
-      en: "Payment is by UPI, card or netbanking through secure Razorpay. As soon as the payment is verified, the full answer opens on the same page within moments and stays saved in your browser — even if you refresh the page. If anything goes wrong, message us on WhatsApp with your Ref code and we'll complete your answer. Please note — payments are non-refundable.",
+      hi: "भुगतान UPI, कार्ड या नेटबैंकिंग से एक सुरक्षित payment gateway के माध्यम से होता है। भुगतान सत्यापित होते ही पूर्ण उत्तर उसी पेज पर कुछ ही क्षणों में खुल जाता है और आपके ब्राउज़र में सुरक्षित रहता है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो अपने Ref कोड के साथ WhatsApp पर संदेश करें, हम उत्तर पूरा करवाएंगे। कृपया ध्यान दें — भुगतान रिफंड नहीं होता।",
+      en: "Payment is by UPI, card or netbanking through a secure payment gateway. As soon as the payment is verified, the full answer opens on the same page within moments and stays saved in your browser — even if you refresh the page. If anything goes wrong, message us on WhatsApp with your Ref code and we'll complete your answer. Please note — payments are non-refundable.",
     },
   },
   {
