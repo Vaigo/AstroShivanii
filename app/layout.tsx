@@ -8,6 +8,7 @@ import CosmicBackground from "@/components/CosmicBackground";
 import StructuredData from "@/components/StructuredData";
 import BackToTop from "@/components/BackToTop";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import PageViews from "@/components/PageViews";
 
 // Fonts. Every weight/style declared here is used somewhere (audited across
 // pages, both languages, phone + desktop, tool results included); Fraunces 500
@@ -141,6 +142,7 @@ export default function RootLayout({
           </div>
           <FloatingWhatsApp />
           <BackToTop />
+          <PageViews />
         </I18nProvider>
       </body>
     </html>

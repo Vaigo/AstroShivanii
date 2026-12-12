@@ -69,7 +69,7 @@ function inputSummary(req: unknown, query: string): string {
   return parts.join(" · ");
 }
 
-function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
+export function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div style={{ background: "var(--panel)", border: "1.5px solid rgba(201,154,58,0.45)", borderRadius: 3, padding: "0.9rem 1.1rem", flex: 1, minWidth: 140 }}>
       <div style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--gold-deep)" }}>{label}</div>

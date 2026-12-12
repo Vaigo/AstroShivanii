@@ -472,6 +472,17 @@ export function adminToolLogs(key: string, opts: { days: number; path?: string; 
 export const adminToolLog = (key: string, id: number) =>
   siteFetch<ToolLogEntry>(`/v1/site/admin/tool-logs/${id}`, { headers: adminHeaders(key) });
 
+/* ── page views (GrahaAPI backend/app/site_pageviews.py) ── */
+export interface PageViewSummary {
+  enabled: boolean; keep_days: number; days: number; first_day: string | null;
+  totals: { views: number; visitor_days: number };
+  by_day: { day: string; views: number; visitors: number }[];
+  top_pages: { path: string; views: number }[];
+  referrers: { host: string; views: number }[];
+}
+export const adminPageViews = (key: string, days: number) =>
+  siteFetch<PageViewSummary>(`/v1/site/admin/pageviews?days=${days}`, { headers: adminHeaders(key) });
+
 /* ── kundli deluxe PDF reports ── */
 export interface ReportJob {
   id: number; booking_id: number; status: string; error: string | null;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import PasswordInput from "@/components/PasswordInput";
 import ToolLogTab from "./ToolLogTab";
+import VisitorsTab from "./VisitorsTab";
 import {
   adminOverview, adminUsers, adminOrders, adminBookings,
   adminReports, adminReportApprove, adminReportReject, adminPreviewReportUrl, ADMIN_LIST_CAP,
@@ -126,7 +127,7 @@ function Bars({ rows, labelKey, max }: { rows: Array<Record<string, unknown>>; l
   );
 }
 
-type Tab = "overview" | "users" | "orders" | "bookings" | "reports" | "tools";
+type Tab = "overview" | "users" | "orders" | "bookings" | "reports" | "tools" | "visitors";
 
 export default function AdminPage() {
   const [key, setKey] = useState("");
@@ -278,7 +279,7 @@ export default function AdminPage() {
         </div>
 
         <div style={{ display: "flex", gap: "0.5rem", margin: "1rem 0 1.5rem", flexWrap: "wrap" }}>
-          {(["overview", "users", "orders", "bookings", "reports", "tools"] as const).map((tb) => (
+          {(["overview", "users", "orders", "bookings", "reports", "tools", "visitors"] as const).map((tb) => (
             <button key={tb} className={`btn btn-sm ${tab === tb ? "btn-secondary" : "btn-ghost"}`} onClick={() => setTab(tb)}>
               {tb === "tools" ? "Tool log" : tb[0].toUpperCase() + tb.slice(1)}
               {tb === "users" && ` (${rangeActive ? `${fUsers.length} of ${users.length}` : users.length})`}
@@ -292,7 +293,7 @@ export default function AdminPage() {
           <button className="btn btn-ghost btn-sm" onClick={() => loadAll(key)} disabled={loading}>⟳ Refresh</button>
         </div>
 
-        {tab !== "overview" && tab !== "tools" && (
+        {tab !== "overview" && tab !== "tools" && tab !== "visitors" && (
           <DateFilterBar from={from} to={to} summary={filterSummary} note={capNote}
             onChange={(f, t) => { setFrom(f); setTo(t); }} />
         )}
@@ -314,6 +315,7 @@ export default function AdminPage() {
         )}
 
         {tab === "tools" && <ToolLogTab adminKey={key} />}
+        {tab === "visitors" && <VisitorsTab adminKey={key} />}
 
         {tab === "overview" && ov && (
           <>

@@ -3,15 +3,19 @@
 # Required repo configuration (Settings → ...):
 #   Pages → Source: "GitHub Actions"
 #   Secrets → Actions:
-#     NEXT_PUBLIC_API_KEY          — the site's internal GrahaAPI key
-#                                    (sk-prod-…, label "AstroShivanii website";
-#                                    see .env.production.example for creation)
+#     GRAHAAPI_BUILD_KEY           — the build's secret GrahaAPI key (an operator
+#                                    key: no quota). Used only at build time; never
+#                                    NEXT_PUBLIC_, so it never reaches the browser
+#     NEXT_PUBLIC_API_KEY          — the site's BROWSER key (sk-prod-…): public in
+#                                    the JS bundle, so the API accepts it only from
+#                                    astroshivanii.com pages, on the free tools'
+#                                    modules, a few calls per visitor
 #     NEXT_PUBLIC_RAZORPAY_KEY_ID  — rzp_live_… public key id (optional until
 #                                    payments launch; booking falls back to
 #                                    WhatsApp without it)
 #
 # NOTE: NEXT_PUBLIC_* values are baked into the public JS bundle by design —
-# the API key is site-scoped, monitored, and rotatable (never reused elsewhere).
+# which is why the browser key is a restricted one (GrahaAPI backend/app/browser_keys.py).
 name: Deploy to GitHub Pages
 
 on:
@@ -67,16 +71,16 @@ jobs:
       # cross-platform here. Versions are still pinned by the lock.
       - run: npm install --no-audit --no-fund
 
-      # The build makes ~500 GrahaAPI calls a night with the site's key. That is only safe because the
+      # The build makes ~500 GrahaAPI calls a night with its own key (GRAHAAPI_BUILD_KEY). That is only safe because the
       # API lists the key as an operator key (no monthly quota, no per-minute limit). If that listing is
       # ever lost, the free plan's limits (1,000 calls a month, 30 a minute) would 429 the whole site, as
       # on 2026-08-26. A key that is NOT exempt gets X-Plan / X-Quota-* headers back; an exempt one does not.
       - name: Check the site key is exempt from quota
         env:
-          SITE_KEY: ${{ secrets.NEXT_PUBLIC_API_KEY }}
+          SITE_KEY: ${{ secrets.GRAHAAPI_BUILD_KEY }}
           STRICT: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.strict)) && '1' || '' }}
         run: |
-          if [ -z "$SITE_KEY" ]; then echo "::warning::NEXT_PUBLIC_API_KEY is not set: the daily pages cannot be baked"; exit 0; fi
+          if [ -z "$SITE_KEY" ]; then echo "::warning::GRAHAAPI_BUILD_KEY is not set: the daily pages cannot be baked"; exit 0; fi
           if ! headers=$(curl -sS --max-time 30 -D - -o /dev/null -X POST https://api.grahaapi.com/v1/panchang/rahu-kaal \
             -H "Authorization: Bearer $SITE_KEY" -H "Content-Type: application/json" \
             -d '{"dob":"2026-01-01","tob":"12:00","lat":28.6139,"lon":77.209,"tz":5.5}'); then
@@ -87,7 +91,7 @@ jobs:
             [ "$STRICT" = "1" ] && exit 1
             exit 0
           fi
-          echo "the site key is exempt from quota"
+          echo "the build key is exempt from quota"
 
       # /festivals-2026 fetches the live GrahaAPI at build time — the API must
       # be reachable from CI. Without the key secret the build still succeeds
@@ -102,6 +106,7 @@ jobs:
       - name: Build static export
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.grahaapi.com
+          GRAHAAPI_BUILD_KEY: ${{ secrets.GRAHAAPI_BUILD_KEY }}
           NEXT_PUBLIC_API_KEY: ${{ secrets.NEXT_PUBLIC_API_KEY }}
           NEXT_PUBLIC_RAZORPAY_KEY_ID: ${{ secrets.NEXT_PUBLIC_RAZORPAY_KEY_ID }}
           NEXT_PUBLIC_SITE_URL: https://astroshivanii.com

@@ -1,11 +1,12 @@
 import { withCalcSettings } from "./calc-settings";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
-// Production builds set NEXT_PUBLIC_API_KEY to the site's internal GrahaAPI key
-// (enterprise-plan, label "AstroShivanii website"). Dev falls back to a test key.
-// NOTE: this is a static-export site — any key here ships in the public JS bundle.
-// The internal key is therefore treated as rotatable and monitored server-side;
-// never reuse it for anything else.
+// Production builds set NEXT_PUBLIC_API_KEY to the site's BROWSER key. This is a
+// static-export site, so the key ships in the public JS bundle; the API therefore
+// accepts it only from astroshivanii.com pages (Origin), only on the modules the
+// free tools use, and a few calls per visitor (GrahaAPI backend/app/browser_keys.py).
+// The nightly build uses a separate secret key (GRAHAAPI_BUILD_KEY, lib/build-api.ts).
+// Dev falls back to a test key.
 // `??` only falls through on null/undefined, not on "" — an unset GitHub
 // Actions secret bakes in as an empty string, which `??` alone would ship
 // as a broken `Bearer ` token instead of falling back. Filter empties first.

@@ -24,8 +24,13 @@ export const BAKE_DATE = process.env.BAKE_DATE_IST || istIsoNow();
 export const STRICT = process.env.BAKE_STRICT === "1";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+// The build has its own secret key (GRAHAAPI_BUILD_KEY, an operator key: no quota, any endpoint). It is not
+// NEXT_PUBLIC_, so Next never puts it in the browser bundle. NEXT_PUBLIC_API_KEY is the browser key, which the
+// API accepts only from the site's own pages (an Origin header the build does not send): it stays here only as
+// the fallback for local builds against a local backend.
 // `find`, not `??`: an unset GitHub secret is baked in as "" and `??` would keep it
-const KEY = [process.env.NEXT_PUBLIC_API_KEY, process.env.NEXT_PUBLIC_API_TEST_KEY].find((k) => !!k);
+const KEY = [process.env.GRAHAAPI_BUILD_KEY, process.env.NEXT_PUBLIC_API_KEY, process.env.NEXT_PUBLIC_API_TEST_KEY]
+  .find((k) => !!k);
 
 // ── bounded concurrency ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -66,7 +71,7 @@ function breakerOpen(): boolean {
 
 /** POST `body` to the GrahaAPI and return its `data`. Throws when it cannot get a real answer. */
 export async function buildPost<T>(path: string, body: unknown): Promise<T> {
-  if (!KEY) throw new Permanent("no API key configured (NEXT_PUBLIC_API_KEY)");
+  if (!KEY) throw new Permanent("no API key configured (GRAHAAPI_BUILD_KEY)");
   let last: unknown;
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
     if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1]);
