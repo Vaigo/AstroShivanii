@@ -2838,3 +2838,21 @@ a:hover { color: var(--saffron); }
 /* ─── Muhurta pages: separators between the VISIBLE upcoming dates / month links (see MuhurtaPastHider) ── */
 .mu-up:not([hidden]) ~ .mu-up:not([hidden])::before,
 .mu-mo:not([hidden]) ~ .mu-mo:not([hidden])::before { content: " · "; white-space: pre; }
+
+/* Muhurta pages: the next shubh days as cards, and the personal-date box (2026-12-12) */
+.mu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+.mu-card {
+  background: rgba(255, 250, 240, 0.85); border: 1.5px solid rgba(201, 154, 58, 0.55); border-radius: 4px;
+  padding: 0.7rem 0.8rem; text-align: center;
+}
+.mu-card-date { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--maroon-deep); }
+.mu-card-day { font-size: 0.85rem; color: var(--ink-light); margin-bottom: 0.35rem; }
+.mu-card-time { font-size: 0.82rem; line-height: 1.5; color: var(--ink-light); }
+.mu-personal {
+  border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(201, 154, 58, 0.14), rgba(201, 154, 58, 0.05));
+  border-radius: 4px; padding: 1.1rem 1.2rem; margin: 0 0 2rem; text-align: center;
+}
+@media (max-width: 480px) {
+  .mu-cards { grid-template-columns: 1fr 1fr; }
+  .mu-card-date { font-size: 1.05rem; }
+}

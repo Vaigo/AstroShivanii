@@ -10,9 +10,12 @@ import {
   muhurtaTitle,
   muhurtaDescription,
   SEASONAL_CAUTION,
+  PURPOSE_COPY,
   fetchMuhurtaDates,
   type FinderDate,
 } from "@/lib/muhurta-pages";
+import { BAKE_DATE } from "@/lib/build-api";
+import { KHARMAS_SPANS, choghadiyaHi, nakshatraHi, timeRangeHi, tithiHi } from "@/lib/panchang-words";
 
 export function generateStaticParams() {
   return MUHURTA_PAGES.map((p) => ({ slug: p.slug }));
@@ -42,9 +45,28 @@ function monthKey(date: string): string {
   return `${MONTHS_HI[m - 1]} ${y}`;
 }
 
-function fmtDay(date: string): string {
-  const [, m, d] = date.split("-").map(Number);
-  return `${d} ${MONTHS_HI[m - 1]}`;
+function fmtDay(date: string, withYear = false): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${d} ${MONTHS_HI[m - 1]}${withYear ? ` ${y}` : ""}`;
+}
+
+/** Purposes whose generic list skips kharmas, holashtak and adhik maas (backend _KHARMAS_PURPOSES). */
+const KHARMAS_PURPOSES = new Set(["vehicle_purchase", "property_purchase", "business", "education"]);
+/** What the purpose is, in a few everyday words, for the "why some days are missing" note. */
+const WORK_HI: Record<string, string> = {
+  vehicle_purchase: "गाड़ी-बाइक लेने", property_purchase: "ज़मीन-मकान लेने", business: "नया काम शुरू करने",
+  education: "पढ़ाई शुरू करने",
+};
+
+/** "16 दिसंबर 2026 से 14 जनवरी 2027" */
+function spanHi(from: string, to: string): string {
+  return `${fmtDay(from, true)} से ${fmtDay(to, true)}`;
+}
+
+/** The best time of a day, in plain words: the first good window ("सुबह 7:05 से 8:23"). */
+function bestTime(d: FinderDate): string {
+  const s = d.auspicious_slots[0];
+  return s ? timeRangeHi(s.start, s.end) : "—";
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -73,7 +95,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   // When the list was computed (printed as "last computed", never as "today"), and the first few dates in it
   const computedOn = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
   const computedLabel = `${computedOn.getDate()} ${MONTHS_HI[computedOn.getMonth()]} ${computedOn.getFullYear()}`;
-  const upcoming = dates.slice(0, 8);
+  // The "next shubh days" block runs on into next year (late in the year a 2026 page may have one date left);
+  // the month tables below stay on this page's own year.
+  const nextYearPage = MUHURTA_PAGES.find((p) => p.purpose === def.purpose && p.year === def.year + 1);
+  const nextYearDates = nextYearPage ? await fetchMuhurtaDates(def.purpose, def.year + 1) : [];
+  const upcoming = [...dates, ...nextYearDates].slice(0, 10);
+  const today = BAKE_DATE;
+  const kharmas = KHARMAS_PURPOSES.has(def.purpose)
+    ? KHARMAS_SPANS.filter((k) => k.to >= today && k.from.slice(0, 4) <= String(def.year + 1)).slice(0, 2)
+    : [];
+  const copy = PURPOSE_COPY[def.purpose];
 
   return (
     <section className="section">
@@ -86,48 +117,76 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
         {/* Wedding and housewarming lists still include Chaturmas/Kharmas dates (see SEASONAL_CAUTION): no
             "upcoming shubh days" highlight on those two page types until the finder screens them. */}
-        {dates.length > 0 && !SEASONAL_CAUTION.has(def.purpose) && (
-          <div className="devanagari" style={{ textAlign: "center", margin: "0 0 1.5rem", lineHeight: 1.9 }}>
-            {/* 8 are rendered; the page hider keeps the first 5 that are not in the past (data-mu-keep) */}
-            <p data-mu-group data-mu-keep="5" style={{ margin: 0 }}>
-              <strong>आने वाले शुभ दिन:</strong>{" "}
+        {upcoming.length > 0 && !SEASONAL_CAUTION.has(def.purpose) && (
+          <div className="devanagari" style={{ margin: "0 0 1.5rem" }}>
+            <h2 className="guide-h2" style={{ textAlign: "center", marginBottom: "0.75rem" }}>अगली शुभ तारीखें</h2>
+            {/* 10 are rendered; the page hider keeps the first 6 that are not in the past (data-mu-keep) */}
+            <div data-mu-group data-mu-keep="6" className="mu-cards">
               {upcoming.map((d) => (
-                <span key={d.date} className="mu-up" data-mu-date={d.date} style={{ whiteSpace: "nowrap" }}>
-                  {fmtDay(d.date)} ({WEEKDAY_HI[d.weekday] ?? d.weekday})
-                </span>
+                <div key={d.date} data-mu-date={d.date} className="mu-card">
+                  <div className="mu-card-date">
+                    {fmtDay(d.date, d.date.slice(0, 4) !== String(def.year))}
+                    {d.quality === "Excellent" && <span title="उत्तम" style={{ color: "var(--gold-bright)" }}> ★</span>}
+                  </div>
+                  <div className="mu-card-day">{WEEKDAY_HI[d.weekday] ?? d.weekday}</div>
+                  <div className="mu-card-time">सबसे अच्छा समय: <strong>{bestTime(d)}</strong></div>
+                </div>
               ))}
-            </p>
-            <p style={{ margin: "0.4rem 0 0", fontSize: "0.9rem" }}>
+            </div>
+            <p style={{ margin: "0.6rem 0 0", fontSize: "0.9rem", textAlign: "center" }}>
+              पूरी सूची:{" "}
               {[...byMonth.entries()].map(([month, rows]) => (
                 <span key={month} className="mu-mo" data-mu-month={`m-${rows[0].date.slice(0, 7)}`}>
                   <a href={`#m-${rows[0].date.slice(0, 7)}`} style={{ display: "inline-block", padding: "0.3rem 0.2rem" }}>{month}</a>
                 </span>
               ))}
+              {nextYearPage && (
+                <>
+                  {" · "}
+                  <Link href={`/muhurta/${nextYearPage.slug}/`}>{nextYearPage.year} की पूरी सूची</Link>
+                </>
+              )}
             </p>
-            <p style={{ margin: "0.3rem 0 0", fontSize: "0.75rem", color: "var(--muted)" }}>
-              सूची की अंतिम गणना: {computedLabel}।
+            <p style={{ margin: "0.3rem 0 0", fontSize: "0.75rem", color: "var(--muted)", textAlign: "center" }}>
+              ★ = उत्तम दिन (उस दिन शुभ समय ज़्यादा हैं)। समय दिल्ली के हिसाब से हैं, आपके शहर में 5–20 मिनट का फ़र्क हो सकता है। सूची हर रात नए सिरे से बनती है
+              (पिछली बार: {computedLabel})।
             </p>
           </div>
         )}
 
-        <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          <p>
-            Every date below is computed astronomically (Lahiri ayanamsa): the nakshatra and tithi are screened by
-            the classical rules for this purpose, and each date carries that day&apos;s auspicious choghadiya hours.
+        <div className="mu-personal devanagari">
+          <h2 style={{ fontSize: "1.15rem", margin: "0 0 0.4rem" }}>आपके लिए कौन-सी तारीख सबसे शुभ है?</h2>
+          <p style={{ margin: "0 0 0.8rem", lineHeight: 1.7 }}>
+            ऊपर की तारीखें सबके लिए एक जैसी हैं। पर हर व्यक्ति का जन्म-नक्षत्र अलग होता है, इसलिए जो दिन एक के लिए
+            शुभ है, वही दूसरे के लिए नहीं भी हो सकता। अपनी जन्म-तिथि डालें: <strong>आपकी सबसे शुभ तारीख मुफ़्त</strong>{" "}
+            दिखेगी। अगले 3 महीने की पूरी सूची, हर दिन का सही समय और कुंडली की जांच ₹51 में।
           </p>
-          <p className="devanagari" style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-            समय दिल्ली के सूर्योदय से हैं — आपके शहर में कुछ मिनट का अंतर संभव है। सूची हर रात ताज़ा की जाती है।
-          </p>
+          <Link href={`/tools/shubh-muhurta/?for=${def.purpose}`} className="btn btn-primary" style={{ display: "inline-block" }}>
+            मेरी शुभ तारीख देखें — मुफ़्त →
+          </Link>
         </div>
 
-        <div
-          className="result-box devanagari"
-          style={{ border: "1.5px solid var(--gold)", background: "rgba(201,154,58,0.07)", padding: "0.9rem 1.1rem", marginBottom: "2rem", textAlign: "center" }}
-        >
-          ये सामान्य पंचांग-आधारित तारीखें हैं — सबके लिए एक जैसी। <strong>आपकी अपनी कुंडली</strong> से ताराबल,
-          चंद्राष्टम व दशा जांचकर व्यक्तिगत शुभ तारीखें:{" "}
-          <Link href="/tools/shubh-muhurta/" style={{ fontWeight: 700 }}>शुभ मुहूर्त टूल →</Link>
-        </div>
+        {dates.length > 0 && !SEASONAL_CAUTION.has(def.purpose) && (
+          <div className="tool-explainer devanagari" style={{ marginBottom: "1.5rem" }}>
+            <h2 className="guide-h2" style={{ fontSize: "1.05rem" }}>ये तारीखें कैसे चुनी गईं, और कुछ दिन क्यों नहीं हैं</h2>
+            <p>
+              हर दिन का नक्षत्र (चंद्रमा किस तारे के पास है) और तिथि देखकर, इस काम के लिए पुरानी परम्परा में बताए नियमों
+              से ये दिन चुने गए हैं। हर दिन का &quot;सबसे अच्छा समय&quot; उस दिन का अमृत, शुभ, लाभ या चर चौघड़िया है।
+            </p>
+            {kharmas.length > 0 && (
+              <p>
+                <strong>खरमास</strong> ({kharmas.map((k) => spanHi(k.from, k.to)).join(", और ")}) में {WORK_HI[def.purpose] ?? "नया काम शुरू करने"} जैसे
+                नए काम शुरू नहीं किए जाते, इसलिए इन दिनों की कोई तारीख सूची में नहीं है। होलाष्टक और अधिक मास भी इसी कारण
+                छोड़े गए हैं। कुछ कैलेंडर खरमास के दिन भी शुभ बताते हैं; अगर आपका परिवार खरमास नहीं मानता, तो अपने पंडित जी से
+                पूछ लें।
+              </p>
+            )}
+            <p>
+              चतुर्थी, नवमी और चतुर्दशी (रिक्ता तिथियां), अष्टमी और अमावस्या भी हम छोड़ देते हैं। इसीलिए हमारी सूची कुछ
+              दूसरी सूचियों से छोटी दिख सकती है।
+            </p>
+          </div>
+        )}
 
         {dates.length === 0 ? (
           <p className="guide-p devanagari" style={{ textAlign: "center" }}>
@@ -137,30 +196,35 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         ) : (
           [...byMonth.entries()].map(([month, rows]) => (
             <div key={month} id={`m-${rows[0].date.slice(0, 7)}`} data-mu-group style={{ marginBottom: "1.8rem", scrollMarginTop: "1rem" }}>
-              <h2 className="guide-h2 devanagari">{month} के शुभ दिन</h2>
+              <h2 className="guide-h2 devanagari">{month} में {copy ? copy.hi : def.hiTitle.replace(/\s*\d{4}$/, "")}</h2>
               <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem" }}>
+                <table className="devanagari" style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
                   <thead>
                     <tr style={{ borderBottom: "2px solid var(--gold)" }}>
-                      <th className="devanagari" style={{ textAlign: "left", padding: "0.45rem" }}>तारीख</th>
-                      <th className="devanagari" style={{ textAlign: "left", padding: "0.45rem" }}>वार</th>
-                      <th className="devanagari" style={{ textAlign: "left", padding: "0.45rem" }}>नक्षत्र</th>
-                      <th className="devanagari" style={{ textAlign: "left", padding: "0.45rem" }}>तिथि</th>
-                      <th className="devanagari" style={{ textAlign: "left", padding: "0.45rem" }}>शुभ समय (चौघड़िया)</th>
+                      <th style={{ textAlign: "left", padding: "0.45rem" }}>तारीख</th>
+                      <th style={{ textAlign: "left", padding: "0.45rem" }}>सबसे अच्छा समय</th>
+                      <th style={{ textAlign: "left", padding: "0.45rem" }}>नक्षत्र · तिथि</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((d) => (
-                      <tr key={d.date} data-mu-date={d.date} style={{ borderBottom: "1px solid rgba(201,154,58,0.25)" }}>
-                        <td className="devanagari" style={{ padding: "0.45rem", fontWeight: 600, whiteSpace: "nowrap" }}>
-                          {fmtDay(d.date)}
-                          {d.quality === "Excellent" && <span title="Excellent" style={{ color: "var(--gold-bright)" }}> ★</span>}
-                        </td>
-                        <td className="devanagari" style={{ padding: "0.45rem" }}>{WEEKDAY_HI[d.weekday] ?? d.weekday}</td>
-                        <td style={{ padding: "0.45rem" }}>{d.nakshatra}</td>
-                        <td style={{ padding: "0.45rem", whiteSpace: "nowrap" }}>{d.tithi} ({d.paksha})</td>
+                      <tr key={d.date} data-mu-date={d.date} style={{ borderBottom: "1px solid rgba(201,154,58,0.25)", verticalAlign: "top" }}>
                         <td style={{ padding: "0.45rem", whiteSpace: "nowrap" }}>
-                          {d.auspicious_slots.map((s) => `${s.choghadiya} ${s.start}–${s.end}`).join(" · ") || "—"}
+                          <strong>{fmtDay(d.date)}</strong>
+                          {d.quality === "Excellent" && <span title="उत्तम" style={{ color: "var(--gold-bright)" }}> ★</span>}
+                          <br />
+                          <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{WEEKDAY_HI[d.weekday] ?? d.weekday}</span>
+                        </td>
+                        <td style={{ padding: "0.45rem" }}>
+                          {d.auspicious_slots.length === 0 ? "—" : d.auspicious_slots.map((sl) => (
+                            <div key={sl.start} style={{ whiteSpace: "nowrap" }}>
+                              {timeRangeHi(sl.start, sl.end)}{" "}
+                              <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>({choghadiyaHi(sl.choghadiya)})</span>
+                            </div>
+                          ))}
+                        </td>
+                        <td style={{ padding: "0.45rem", fontSize: "0.85rem" }}>
+                          {nakshatraHi(d.nakshatra)} · {tithiHi(d.tithi, d.paksha)}
                         </td>
                       </tr>
                     ))}

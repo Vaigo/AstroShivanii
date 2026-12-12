@@ -15,6 +15,7 @@ import {
 } from "@/lib/api/site";
 import type { BirthRequest } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
+import { nakshatraHi, tithiHi } from "@/lib/panchang-words";
 
 declare global {
   interface Window {
@@ -40,6 +41,15 @@ const PURPOSES: Array<{ key: MuhurtaPurpose; hi: string; en: string; emoji: stri
 const TARA_HI: Record<string, string> = {
   Janma: "जन्म", Sampat: "सम्पत्", Vipat: "विपत्", Kshema: "क्षेम", Pratyak: "प्रत्यरि",
   Sadhaka: "साधक", Vadha: "वध", Mitra: "मित्र", "Parama Mitra": "परम मित्र",
+};
+/** What each favourable tara means for the day, in everyday words. */
+const TARA_MEANING: Record<string, { hi: string; en: string }> = {
+  Janma: { hi: "आपके जन्म-नक्षत्र का अपना दिन", en: "your own birth-star day" },
+  Sampat: { hi: "धन और लाभ देने वाला दिन", en: "a day that brings gain" },
+  Kshema: { hi: "कुशल-मंगल रखने वाला दिन", en: "a day that keeps things safe and well" },
+  Sadhaka: { hi: "काम सफल करने वाला दिन", en: "a day that helps work succeed" },
+  Mitra: { hi: "मित्र की तरह साथ देने वाला दिन", en: "a friendly, supportive day" },
+  "Parama Mitra": { hi: "आपके लिए सबसे अनुकूल दिन", en: "the most supportive kind of day for you" },
 };
 const WEEKDAY_HI: Record<string, string> = {
   Sunday: "रविवार", Monday: "सोमवार", Tuesday: "मंगलवार", Wednesday: "बुधवार",
@@ -109,6 +119,10 @@ export default function ShubhMuhurtaTool() {
         }
       }
     } catch { /* corrupted state — start fresh */ }
+    // a muhurat page links here with ?for=<purpose>: start with that purpose picked
+    const wanted = new URLSearchParams(window.location.search).get("for");
+    const pick = PURPOSES.find((p) => p.key === wanted);
+    if (pick && !window.sessionStorage.getItem("muhurta-state")) setPurpose(pick.key);
   }, []);
 
   // Persist the flow so refresh/tab-restore continues where the user left off.
@@ -467,8 +481,8 @@ export default function ShubhMuhurtaTool() {
                   hint-ending forms (it overlapped the button). */}
               <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.9rem" }}>
                 {isHi
-                  ? "तारीखें आपकी कुंडली से जांची जाती हैं — ताराबल आपके जन्म-नक्षत्र से, चंद्राष्टम आपकी राशि से। इसीलिए एक ही तारीख किसी के लिए शुभ और किसी के लिए नहीं होती।"
-                  : "Dates are checked against YOUR chart — tarabala from your birth star, chandrashtama from your Moon sign. That's why the same date can be right for one person and wrong for another."}
+                  ? "हर व्यक्ति का जन्म-नक्षत्र अलग होता है, इसलिए एक ही दिन किसी के लिए शुभ और किसी के लिए नहीं होता। आपकी जन्म-तिथि से हम यही जांचते हैं। आपकी सबसे शुभ तारीख मुफ़्त दिखेगी।"
+                  : "Everyone's birth star is different, so the same day can be right for one person and wrong for another. We check that from your birth date. Your best date is shown free."}
               </p>
               {error && <p className="form-error" style={{ marginTop: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
             </PatrikaFrame>
@@ -487,9 +501,9 @@ export default function ShubhMuhurtaTool() {
                 </p>
               </div>
 
-              {/* Counts-only teaser (2026-08-24): nothing computed is shown
-                  free — no dates, no chart profile, no cautions/windows.
-                  All of it unlocks together behind the ₹51. */}
+              {/* Free teaser (owner 2026-12-12, replacing counts-only of 2026-08-24): the counts and the single best
+                  date with why it suits the chart. That day's hours, the other dates, the chart profile, cautions
+                  and windows unlock together behind the ₹51. */}
               {preview.total_found === 0 ? (
                 <div className="result-box">
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.87rem", color: "var(--ink-light)", lineHeight: 1.7 }}>
@@ -520,12 +534,32 @@ export default function ShubhMuhurtaTool() {
                     )}
                   </div>
 
+                  {preview.best_date && (() => {
+                    const b = preview.best_date;
+                    const meaning = TARA_MEANING[b.tara];
+                    return (
+                      <div className={`result-box${isHi ? " devanagari" : ""}`} style={{ marginTop: "1rem", textAlign: "center", border: "2px solid var(--gold)", background: "#fffaf0" }}>
+                        <p style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--gold-deep)", margin: 0 }}>
+                          {isHi ? "आपकी सबसे शुभ तारीख · मुफ़्त" : "Your best date · free"}
+                        </p>
+                        <p style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.5rem", color: "var(--maroon-deep)", margin: "0.3rem 0" }}>
+                          {fmtDate(b.date, isHi)}, {isHi ? WEEKDAY_HI[b.weekday] ?? b.weekday : b.weekday}
+                        </p>
+                        <p style={{ fontSize: "0.9rem", lineHeight: 1.7, color: "var(--ink-light)", margin: 0, textAlign: "left" }}>
+                          {isHi
+                            ? <>इस दिन चंद्रमा <strong>{nakshatraHi(b.nakshatra)}</strong> नक्षत्र में है{meaning ? <>, जो आपके जन्म-नक्षत्र के हिसाब से <strong>{meaning.hi}</strong> है</> : null}।{b.chandrabala_good ? " चंद्रमा आपकी राशि से भी अच्छी जगह पर है।" : ""} तिथि: {tithiHi(b.tithi, b.paksha)}।</>
+                            : <>The Moon is in <strong>{b.nakshatra}</strong> that day{meaning ? <>, which from your birth star makes it <strong>{meaning.en}</strong></> : null}.{b.chandrabala_good ? " The Moon is also well placed from your Moon sign." : ""} Tithi: {b.paksha} {b.tithi}.</>}
+                        </p>
+                      </div>
+                    );
+                  })()}
+
                   <div className="tu-paywall" style={{ marginTop: "1.25rem" }}>
                     <div className="tu-paywall-price">₹{PRICE}</div>
                     <div className={`tu-paywall-sub${isHi ? " devanagari" : ""}`}>
                       {isHi
-                        ? "पूरी तारीख-सूची, हर तारीख के शुभ समय के साथ + आपकी कुंडली की पूरी जांच-रिपोर्ट — कारक ग्रह की स्थिति, सावधानी-संकेत और कौन-सी अवधियां क्यों हटाई गईं"
-                        : "The full date list with each day's good hours + your complete chart screening report — karaka condition, caution signals, and which periods were excluded and why"}
+                        ? `₹${PRICE} में: इस दिन का सबसे अच्छा समय${preview.total_found > 1 ? `, बाकी ${preview.total_found - 1} शुभ ${preview.total_found - 1 === 1 ? "तारीख" : "तारीखें"} (हर एक के समय के साथ)` : ""}, और आपकी कुंडली की जांच: किस बात का ध्यान रखें और कौन-से दिन क्यों छोड़े गए।`
+                        : `For ₹${PRICE}: the best time on this day${preview.total_found > 1 ? `, the other ${preview.total_found - 1} good ${preview.total_found - 1 === 1 ? "date" : "dates"} (each with its times)` : ""}, and your chart check: what to watch out for and which days were left out, and why.`}
                     </div>
                     <PayPhoneField isHi={isHi} value={payPhone} onChange={setPayPhone} />
                     <button

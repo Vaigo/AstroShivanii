@@ -282,8 +282,8 @@ export default function TarotTool() {
             <Divider />
             <ResultCTA
               hook={{
-                en: "Cards show the moment's energy. Your birth chart shows the decade's direction — and Prashna gives one precise answer to one question.",
-                hi: "कार्ड क्षण की ऊर्जा दिखाते हैं। जन्म कुंडली दशक की दिशा — और प्रश्न ज्योतिष एक सवाल का सटीक उत्तर देता है।",
+                en: "The cards show how things feel right now. If one question is on your mind (job, marriage, money), your birth chart gives a clearer answer to it.",
+                hi: "कार्ड बताते हैं कि अभी हालात कैसे हैं। अगर मन में कोई एक सवाल है (नौकरी, शादी, पैसा), तो उसका साफ़ जवाब आपकी कुंडली से मिलता है।",
               }}
               waText={`Namaste Shivanii ji! I drew a tarot spread on your website${result.question ? ` about: "${pickField(result, "question", false)}"` : ""}. I would like a proper Prashna reading for my question.`}
               reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}

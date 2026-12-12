@@ -8,9 +8,12 @@ import ToolFaq from "@/components/ToolFaq";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
 export const metadata: Metadata = {
-  title: "मुफ्त टैरो कार्ड रीडिंग — Free 3-Card Tarot",
+  // English first (owner, 2026-12-12): Search Console showed the English searches ("free instant tarot reading",
+  // "online tarot deck shuffle", "free daily tarot") at position 7-9 with no clicks under the Hindi-first title.
+  // Only this page; the page itself stays Hindi-first.
+  title: "Free Tarot Card Reading Online — Instant 3 Cards | मुफ्त टैरो",
   description:
-    "मुफ्त 3-कार्ड टैरो रीडिंग — अतीत, वर्तमान, भविष्य — क्लासिक राइडर-वेट-स्मिथ डेक से, बिना साइन-अप। Free 3-card tarot reading.",
+    "Free instant tarot reading online: shuffle the deck and draw 3 cards (past, present, future), with meanings in English and Hindi. No sign-up. मुफ्त टैरो कार्ड रीडिंग, हिंदी में।",
   alternates: { canonical: "/tools/tarot/" },
 };
 

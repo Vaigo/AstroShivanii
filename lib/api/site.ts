@@ -263,10 +263,14 @@ export interface MuhurtaDate {
   combined_score?: number;
 }
 export interface MuhurtaPreviewResult {
-  // Counts-only teaser (2026-08-24): NOTHING computed is free — no dates, no
-  // natal profile, no cautions/windows. tob_given is an input-quality flag.
+  // Free teaser (owner 2026-12-12): the counts, the input-quality flag and the single best date with why it
+  // suits the chart. Still paid: that day's hours, every other date, the profile, cautions and windows.
   purpose: MuhurtaPurpose; from_date: string; to_date: string;
   total_found: number; excellent_count: number; tob_given: boolean;
+  best_date?: {
+    date: string; weekday: string; nakshatra: string; tithi: string; paksha: string; quality: string;
+    tara: string; tara_quality: string; chandrabala_good: boolean;
+  } | null;
 }
 export interface MuhurtaFullResult {
   purpose: MuhurtaPurpose; from_date: string; to_date: string;
@@ -287,8 +291,8 @@ interface MuhurtaBirthBody {
   birth2?: MuhurtaBirth;
 }
 
-/** Free teaser: counts only — how many dates cleared the screening. Every
- *  computed detail (dates, profile, cautions, windows) is behind the ₹51. */
+/** Free teaser: how many dates cleared the screening, plus the single best date and why (owner 2026-12-12).
+ *  That day's hours, the other dates, profile, cautions and windows are behind the ₹51. */
 export function fetchMuhurtaPreview(body: MuhurtaBirthBody): Promise<MuhurtaPreviewResult> {
   return siteFetch<MuhurtaPreviewResult>("/v1/site/muhurta-personal/preview", { body });
 }
