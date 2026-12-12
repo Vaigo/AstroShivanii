@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Astrologer Shivanii handles your data: birth details used only for your reading, never sold or shared. Payments go through a secure payment gateway.",
+    "How Astrologer Shivanii handles your data: birth details used for your reading and, for the free tools, kept 90 days to improve them; never sold or shared. Payments go through a secure payment gateway.",
 };
 
 export default function PrivacyPage() {
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <h1 style={{ marginBottom: "2rem" }}>Privacy Policy</h1>
         <div style={{ color: "var(--ink-light)", lineHeight: 1.8, fontSize: "0.95rem" }}>
           <p style={{ marginBottom: "1rem" }}>
-            <strong>Last updated:</strong> June 2025
+            <strong>Last updated:</strong> December 2026
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Data we collect</h2>
           <p style={{ marginBottom: "1rem" }}>
@@ -23,12 +23,37 @@ export default function PrivacyPage() {
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>How we use your data</h2>
           <p style={{ marginBottom: "1rem" }}>
-            Your birth data is used only to calculate and prepare your personal reading. We do not sell,
-            share, or use your data for advertising or any other purpose.
+            Your birth data is used to calculate and prepare your reading, and for the free tools as described
+            below. We do not sell or share your data, and we do not use it for advertising.
+          </p>
+          <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Free tools</h2>
+          <p style={{ marginBottom: "1rem" }}>
+            When you use a free tool on this site, such as kundli, matching, panchang, tarot or numerology, we save
+            what you entered (for example your date, time and place of birth, or a name) together with the result we
+            showed you. We use these records only to see which tools people use and to find and fix mistakes in our
+            calculations. Only our team can see them. We do not sell or share them, and we do not use them for
+            advertising.
+          </p>
+          <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>How long we keep it</h2>
+          <p style={{ marginBottom: "1rem" }}>
+            Free tool records are deleted automatically after 90 days. We do not save your IP address. We keep only a
+            scrambled code made from it, so we can count visitors without knowing who you are.
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Payments</h2>
           <p style={{ marginBottom: "1rem" }}>
             Payments are processed securely by a payment gateway. We do not store any card or payment information.
+          </p>
+          <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>निःशुल्क टूल्स (हिंदी में)</h2>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            जब आप इस साइट का कोई निःशुल्क टूल इस्तेमाल करते हैं, जैसे कुंडली, मिलान, पंचांग, टैरो या अंक ज्योतिष, तो आपने जो
+            भरा (जैसे जन्म तिथि, समय और स्थान, या कोई नाम) और आपको जो परिणाम दिखाया गया, हम उसे सहेजते हैं। इनका उपयोग केवल
+            यह समझने के लिए होता है कि लोग कौन-से टूल इस्तेमाल करते हैं, और हमारी गणना में कोई गलती हो तो उसे पकड़कर ठीक करने
+            के लिए। इन्हें केवल हमारी टीम देख सकती है। हम इन्हें न बेचते हैं, न किसी को देते हैं, और न ही विज्ञापन के लिए
+            इस्तेमाल करते हैं।
+          </p>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            निःशुल्क टूल्स के रिकॉर्ड 90 दिन बाद अपने-आप मिट जाते हैं। हम आपका IP address नहीं सहेजते। उससे बना केवल एक बदला
+            हुआ कोड रखते हैं, ताकि बिना आपको पहचाने यह गिन सकें कि कितने लोग आए।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>

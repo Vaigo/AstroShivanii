@@ -445,6 +445,33 @@ export const adminUsers = (key: string) => siteFetch<{ users: AdminUserRow[] }>(
 export const adminOrders = (key: string) => siteFetch<{ orders: TuOrder[] }>(`/v1/site/admin/orders?limit=${ADMIN_LIST_CAP.orders}`, { headers: adminHeaders(key) });
 export const adminBookings = (key: string) => siteFetch<{ bookings: SiteBooking[] }>(`/v1/site/admin/bookings?limit=${ADMIN_LIST_CAP.bookings}`, { headers: adminHeaders(key) });
 
+/* ── free-tool log: what visitors entered in the free tools and what the API answered ──
+ * Saved by GrahaAPI (app/site_tool_log.py) for 90 days, only while its SITE_TOOL_LOG switch is on.
+ * `visitor` is a scrambled code, never an IP address. */
+export interface ToolLogSummary {
+  enabled: boolean; keep_days: number; days: number; first_at: number | null;
+  totals: { calls: number; errors: number; visitors: number };
+  by_day: Array<{ day: string; calls: number; visitors: number }>;
+  by_tool: Array<{ path: string; calls: number; errors: number; visitors: number; avg_ms: number }>;
+}
+export interface ToolLogRow {
+  id: number; at: number; path: string; method: string; query: string;
+  request: unknown; status: number; duration_ms: number; visitor: string; response_bytes: number;
+}
+export interface ToolLogEntry extends ToolLogRow { day: string; response: unknown; response_kept: boolean }
+
+export const adminToolLogSummary = (key: string, days: number) =>
+  siteFetch<ToolLogSummary>(`/v1/site/admin/tool-logs/summary?days=${days}`, { headers: adminHeaders(key) });
+export function adminToolLogs(key: string, opts: { days: number; path?: string; failed?: boolean; beforeId?: number }) {
+  const q = new URLSearchParams({ days: String(opts.days), limit: "100" });
+  if (opts.path) q.set("path", opts.path);
+  if (opts.failed) q.set("failed", "true");
+  if (opts.beforeId) q.set("before_id", String(opts.beforeId));
+  return siteFetch<{ rows: ToolLogRow[] }>(`/v1/site/admin/tool-logs?${q}`, { headers: adminHeaders(key) });
+}
+export const adminToolLog = (key: string, id: number) =>
+  siteFetch<ToolLogEntry>(`/v1/site/admin/tool-logs/${id}`, { headers: adminHeaders(key) });
+
 /* ── kundli deluxe PDF reports ── */
 export interface ReportJob {
   id: number; booking_id: number; status: string; error: string | null;

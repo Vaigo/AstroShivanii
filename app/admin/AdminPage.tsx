@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import PasswordInput from "@/components/PasswordInput";
+import ToolLogTab from "./ToolLogTab";
 import {
   adminOverview, adminUsers, adminOrders, adminBookings,
   adminReports, adminReportApprove, adminReportReject, adminPreviewReportUrl, ADMIN_LIST_CAP,
@@ -125,7 +126,7 @@ function Bars({ rows, labelKey, max }: { rows: Array<Record<string, unknown>>; l
   );
 }
 
-type Tab = "overview" | "users" | "orders" | "bookings" | "reports";
+type Tab = "overview" | "users" | "orders" | "bookings" | "reports" | "tools";
 
 export default function AdminPage() {
   const [key, setKey] = useState("");
@@ -277,9 +278,9 @@ export default function AdminPage() {
         </div>
 
         <div style={{ display: "flex", gap: "0.5rem", margin: "1rem 0 1.5rem", flexWrap: "wrap" }}>
-          {(["overview", "users", "orders", "bookings", "reports"] as const).map((tb) => (
+          {(["overview", "users", "orders", "bookings", "reports", "tools"] as const).map((tb) => (
             <button key={tb} className={`btn btn-sm ${tab === tb ? "btn-secondary" : "btn-ghost"}`} onClick={() => setTab(tb)}>
-              {tb[0].toUpperCase() + tb.slice(1)}
+              {tb === "tools" ? "Tool log" : tb[0].toUpperCase() + tb.slice(1)}
               {tb === "users" && ` (${rangeActive ? `${fUsers.length} of ${users.length}` : users.length})`}
               {tb === "orders" && ` (${rangeActive ? `${fOrders.length} of ${orders.length}` : orders.length})`}
               {tb === "bookings" && ` (${rangeActive ? `${fBookings.length} of ${bookings.length}` : bookings.length})`}
@@ -291,7 +292,7 @@ export default function AdminPage() {
           <button className="btn btn-ghost btn-sm" onClick={() => loadAll(key)} disabled={loading}>⟳ Refresh</button>
         </div>
 
-        {tab !== "overview" && (
+        {tab !== "overview" && tab !== "tools" && (
           <DateFilterBar from={from} to={to} summary={filterSummary} note={capNote}
             onChange={(f, t) => { setFrom(f); setTo(t); }} />
         )}
@@ -311,6 +312,8 @@ export default function AdminPage() {
             {ordersByDay.length > 62 && <span style={{ fontSize: "0.76rem", color: "var(--muted)", alignSelf: "center" }}>+{ordersByDay.length - 62} earlier days</span>}
           </div>
         )}
+
+        {tab === "tools" && <ToolLogTab adminKey={key} />}
 
         {tab === "overview" && ov && (
           <>
