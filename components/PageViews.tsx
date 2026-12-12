@@ -21,6 +21,7 @@ export default function PageViews() {
 
   useEffect(() => {
     if (!pathname || !/(^|\.)astroshivanii\.com$/.test(window.location.hostname) || optedOut()) return;
+    if (pathname.startsWith("/admin")) return; // the owner's own panel is not a visit
     // the first page's referrer is the site the visitor came from; later in-app navigations have none
     const first = !sessionRef.used;
     const ref = first ? document.referrer : "";
