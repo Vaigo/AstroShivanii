@@ -1,4 +1,5 @@
 import { READINGS, readingName } from "@/lib/readings";
+import { CONTACT_EMAIL, PHONE_NUMBER } from "@/lib/config";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
@@ -59,6 +60,10 @@ export default function StructuredData() {
     priceRange: "₹499–₹3,999",
     areaServed: "IN",
     availableLanguage: ["Hindi", "English"],
+    // the same contact details as the Contact page and the WhatsApp button, so search engines can tie the
+    // business to one phone and email (and to a Google Business Profile once there is one)
+    telephone: PHONE_NUMBER,
+    email: CONTACT_EMAIL,
     founder: { "@id": `${SITE_URL}/#shivanii` },
     makesOffer: READINGS.map((r) => ({
       "@type": "Offer",

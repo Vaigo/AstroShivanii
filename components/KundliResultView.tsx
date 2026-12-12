@@ -10,6 +10,7 @@ import ResultCTA from "@/components/ResultCTA";
 import { nakshatraSlugFromName } from "@/lib/nakshatras";
 import { PLANET_HI, PLANET_GLYPH, dignityHi, strengthHi, LAGNA_HI } from "@/lib/hindi-labels";
 import { avakahada } from "@/lib/avakahada";
+import { RASHIS } from "@/lib/rashis";
 import type { BirthRequest, KundliFullResult, MahadashaListResult } from "@/lib/api/types";
 import type { LifeStage } from "@/lib/childAge";
 
@@ -131,6 +132,14 @@ interface KundliResultViewProps {
  *  child-appropriate ResultCTA copy (passed in via `cta`/`childInfo`, never
  *  decided in here). KundliTool.tsx itself calls this with no `childInfo` —
  *  that path must stay pixel-for-pixel identical to before this extraction. */
+/** "2028-06-29…" -> "29 जून 2028" / "29 June 2028": dates people read, not ISO. */
+function humanDate(iso: string | undefined, isHi: boolean): string {
+  if (!iso) return "—";
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return d.toLocaleDateString(isHi ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
+}
+
 export default function KundliResultView({
   result, mahaList, lastBirth, chartMode, onChartModeChange, cta, childInfo,
 }: KundliResultViewProps) {
@@ -156,6 +165,39 @@ export default function KundliResultView({
           {isHi ? "✓ विश्वसनीय गणना" : "✓ Reliable"}
         </span>
       </div>
+
+      {/* "At a glance" — the four things a visitor looks for first, in plain words (owner 2026-12-12: results
+          must read human-friendly). Not on Baal Kundli, which has its own headline card. */}
+      {!childInfo && result.planets.Moon && (() => {
+        const moon = result.planets.Moon;
+        const rashi = RASHIS[moon.sign_index];
+        const md = result.current_dasha?.mahadasha, ad = result.current_dasha?.antardasha;
+        const pl = (n?: string) => (n ? (isHi ? PLANET_HI[n] ?? n : n) : "—");
+        const row = (label: string, body: React.ReactNode) => (
+          <div style={{ padding: "0.5rem 0", borderBottom: "1px dashed rgba(201,154,58,0.35)" }}>
+            <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--gold-deep)" }}>{label}</div>
+            <div>{body}</div>
+          </div>
+        );
+        return (
+          <div className={`result-box${isHi ? " devanagari" : ""}`} style={{ marginTop: 0, border: "2px solid var(--gold)", background: "#fffaf0", fontSize: "0.92rem", lineHeight: 1.6 }}>
+            <div className="result-label" style={{ marginBottom: "0.3rem" }}>{isHi ? "आपकी कुंडली एक नज़र में" : "Your chart at a glance"}</div>
+            {row(isHi ? "आपकी राशि" : "Your rashi", isHi
+              ? <><strong>{moon.sign_hi}</strong> — जन्म के समय चंद्रमा इसी राशि में था। रोज़ का राशिफल इसी का पढ़ें{rashi ? <>: <Link href={`/rashifal/${rashi.slug}/`}>{moon.sign_hi} राशिफल →</Link></> : "।"}</>
+              : <><strong>{moon.sign}</strong> — the sign the Moon was in at birth; it is the one to read in daily horoscopes{rashi ? <>: <Link href={`/rashifal/${rashi.slug}/`}>{moon.sign} horoscope →</Link></> : "."}</>)}
+            {row(isHi ? "आपका लग्न" : "Your lagna", isHi
+              ? <><strong>{result.ascendant.sign_hi}</strong> — जन्म के समय पूर्व में उदय होती राशि; यह आपका स्वभाव और शरीर दिखाता है।</>
+              : <><strong>{result.ascendant.sign}</strong> — the sign rising in the east at birth; it shows your nature and body.</>)}
+            {row(isHi ? "जन्म नक्षत्र" : "Birth star", <>
+              <strong>{isHi ? result.moon_nakshatra?.name_hi : result.moon_nakshatra?.name}</strong>
+              {av ? (isHi ? <> — नाम का शुभ पहला अक्षर: <strong>&ldquo;{av.nameSyllable}&rdquo;</strong></> : <> — lucky first syllable for a name: <strong>&ldquo;{av.nameSyllable}&rdquo;</strong></>) : null}
+            </>)}
+            {md && row(isHi ? "अभी का समय" : "Right now", isHi
+              ? <><strong>{pl(md.lord)}</strong> का बड़ा दौर (महादशा) चल रहा है, <strong>{humanDate(md.end, true)}</strong> तक।{ad ? <> इसके अंदर अभी <strong>{pl(ad.lord)}</strong> का छोटा दौर (अंतर्दशा) है{ad.end?.slice(0, 10) === md.end?.slice(0, 10) ? "।" : <>, {humanDate(ad.end, true)} तक।</>}</> : null}</>
+              : <>You are in the big period (mahadasha) of <strong>{md.lord}</strong>, until <strong>{humanDate(md.end, false)}</strong>.{ad ? <> Inside it, the smaller period (antardasha) of <strong>{ad.lord}</strong> is running{ad.end?.slice(0, 10) === md.end?.slice(0, 10) ? "." : <>, until {humanDate(ad.end, false)}.</>}</> : null}</>)}
+          </div>
+        );
+      })()}
 
       {/* नामाक्षर headline — Baal Kundli only. Uses the SAME avakahada() call
           as the table further down; not a second computation. */}
@@ -311,14 +353,14 @@ export default function KundliResultView({
         {result.current_dasha?.antardasha && (
           <div style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
             {isHi
-              ? `${PLANET_HI[result.current_dasha.antardasha.lord] ?? result.current_dasha.antardasha.lord} अंतर्दशा · ${result.current_dasha.antardasha.end?.slice(0, 10)} तक`
-              : `${result.current_dasha.antardasha.lord} Antardasha · until ${result.current_dasha.antardasha.end?.slice(0, 10)}`}
+              ? `${PLANET_HI[result.current_dasha.antardasha.lord] ?? result.current_dasha.antardasha.lord} अंतर्दशा · ${humanDate(result.current_dasha.antardasha.end, true)} तक`
+              : `${result.current_dasha.antardasha.lord} Antardasha · until ${humanDate(result.current_dasha.antardasha.end, false)}`}
           </div>
         )}
         <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.25rem" }}>
           {isHi
-            ? `महादशा ${result.current_dasha?.mahadasha?.end?.slice(0, 10)} तक`
-            : `Mahadasha until ${result.current_dasha?.mahadasha?.end?.slice(0, 10)}`}
+            ? `महादशा ${humanDate(result.current_dasha?.mahadasha?.end, true)} तक`
+            : `Mahadasha until ${humanDate(result.current_dasha?.mahadasha?.end, false)}`}
         </div>
         <p className={`result-explain${isHi ? " devanagari" : ""}`}>
           {isHi ? (

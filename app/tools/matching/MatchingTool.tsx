@@ -67,9 +67,9 @@ function kootaDetail(key: string, r: AshtakootResult, isHi: boolean): KootaDetai
         tone: full ? "good" : "mid",
         verdict: full
           ? L("Varna order is favorable — temperament-level respect comes naturally.",
-              "वर्ण-क्रम अनुकूल है — स्वभाव के स्तर पर परस्पर आदर सहज रहेगा।")
+              "एक-दूसरे के लिए आदर अपने-आप रहेगा।")
           : L(`The girl's varna (${v(k.girl_varna)}) ranks above the boy's (${v(k.boy_varna)}) — tradition reads this as possible ego/values friction, needing conscious mutual respect.`,
-              `वधू का वर्ण (${v(k.girl_varna)}) वर के वर्ण (${v(k.boy_varna)}) से ऊँचा है — परंपरा में यह अहं/मूल्यों के टकराव का संकेत माना जाता है; परस्पर सम्मान सचेत रूप से बनाना होगा।`),
+              `वधू का वर्ण (${v(k.girl_varna)}) वर के वर्ण (${v(k.boy_varna)}) से ऊपर है। परंपरा में इसे सोच और अहं के टकराव का संकेत माना जाता है, इसलिए एक-दूसरे का आदर सोच-समझकर बनाना होगा।`),
       };
     }
     case "vashya": {
@@ -80,9 +80,9 @@ function kootaDetail(key: string, r: AshtakootResult, isHi: boolean): KootaDetai
         tone: full ? "good" : k.score > 0 ? "mid" : "bad",
         verdict: full
           ? L("Natural mutual affection and influence — neither dominates.",
-              "स्वाभाविक परस्पर स्नेह-वश्यता — कोई किसी पर हावी नहीं।")
+              "एक-दूसरे के लिए सहज खिंचाव है, कोई किसी पर हावी नहीं होगा।")
           : L(`Different vashya groups (${v(k.boy_group)} vs ${v(k.girl_group)}) — influence flows unevenly; winning each other over will take patience.`,
-              `वश्य-वर्ग भिन्न हैं (${v(k.boy_group)} बनाम ${v(k.girl_group)}) — प्रभाव एकतरफ़ा रह सकता है; एक-दूसरे को समझाने-मनाने में धैर्य लगेगा।`),
+              `आप दोनों अलग किस्म के हैं, इसलिए एक-दूसरे की बात मानने और मनाने में थोड़ा समय और धैर्य लगेगा।`),
       };
     }
     case "tara": {
@@ -93,46 +93,46 @@ function kootaDetail(key: string, r: AshtakootResult, isHi: boolean): KootaDetai
       const boyBad = tg !== undefined && BAD_TARA.has(tg);
       const pair = `${L("Girl's tara", "वधू की तारा")}: ${tn(tb)}${girlBad ? L(" (inauspicious)", " (अशुभ)") : ""} · ${L("Boy's tara", "वर की तारा")}: ${tn(tg)}${boyBad ? L(" (inauspicious)", " (अशुभ)") : ""}`;
       if (!girlBad && !boyBad) {
-        return { pair, tone: "good", verdict: L("Both directions fall in auspicious taras — mutual health and fortune are supported.", "दोनों दिशाओं की तारा शुभ है — परस्पर स्वास्थ्य-सौभाग्य को बल मिलता है।") };
+        return { pair, tone: "good", verdict: L("Both directions fall in auspicious taras — mutual health and fortune are supported.", "दोनों की तारा शुभ है: एक-दूसरे की सेहत और किस्मत के लिए अच्छा।") };
       }
       const who = girlBad && boyBad ? L("both sides", "दोनों पक्षों") : girlBad ? girl : boy;
       return {
         pair, tone: girlBad && boyBad ? "bad" : "mid",
         verdict: L(`The tara for ${who} falls in an inauspicious count (Vipat/Pratyari/Vadha) — tradition links this to health-and-fortune friction on that side; a deeper check is worthwhile.`,
-            `${who} की तारा अशुभ गणना (विपत/प्रत्यरि/वध) में पड़ती है — परंपरा इसे उस पक्ष के स्वास्थ्य-सौभाग्य से जोड़ती है; गहन जांच उचित रहेगी।`),
+            `${who} की तारा अशुभ है। परंपरा में इसे सेहत और किस्मत से जोड़ा जाता है। यह छोटा कूट है (3 अंक), पर पूरी जांच में इसे भी देखा जाता है।`),
       };
     }
     case "yoni": {
       const k = r.yoni;
       const pair = `${boy}: ${v(k.boy_yoni)} · ${girl}: ${v(k.girl_yoni)}`;
-      if (k.score >= 3) return { pair, tone: "good", verdict: L("Friendly yoni natures — instinctive and intimate compatibility is strong.", "योनियाँ मैत्रीपूर्ण हैं — सहज एवं अंतरंग तालमेल अच्छा रहेगा।") };
-      if (k.score === 2) return { pair, tone: "mid", verdict: L("Neutral yoni pairing — different instincts, workable with understanding.", "योनि-मेल सामान्य है — स्वभाव भिन्न, पर समझ से निभ सकता है।") };
+      if (k.score >= 3) return { pair, tone: "good", verdict: L("Friendly yoni natures — instinctive and intimate compatibility is strong.", "शारीरिक और सहज तालमेल अच्छा रहेगा।") };
+      if (k.score === 2) return { pair, tone: "mid", verdict: L("Neutral yoni pairing — different instincts, workable with understanding.", "सहज स्वभाव अलग हैं, पर समझदारी से अच्छी निभ सकती है।") };
       return {
         pair, tone: "bad",
         verdict: L(`These yonis (${v(k.boy_yoni)} vs ${v(k.girl_yoni)}) are traditionally hostile natures — day-to-day temperament and intimacy need real patience from both.`,
-            `ये योनियाँ (${v(k.boy_yoni)} बनाम ${v(k.girl_yoni)}) परंपरा में परस्पर शत्रु मानी जाती हैं — दैनिक स्वभाव व अंतरंग तालमेल में दोनों ओर से धैर्य आवश्यक होगा।`),
+            `परंपरा में ये जोड़ियां (${v(k.boy_yoni)} और ${v(k.girl_yoni)}) मेल नहीं खातीं, इसलिए रोज़ के स्वभाव और नज़दीकी में दोनों को धैर्य रखना होगा।`),
       };
     }
     case "graha_maitri": {
       const k = r.graha_maitri;
       const pair = `${boy}${L(" (moon-sign lord)", " का राशि-स्वामी")}: ${v(k.boy_moon_sign_lord)} · ${girl}: ${v(k.girl_moon_sign_lord)}`;
-      if (k.score >= 4) return { pair, tone: "good", verdict: L("The moon-sign lords are friends — mental wavelengths align easily.", "राशि-स्वामी परस्पर मित्र हैं — मानसिक तरंगदैर्घ्य सहज मिलती है।") };
-      if (k.score >= 1) return { pair, tone: "mid", verdict: L("Partly friendly lords — outlooks differ at times; talking things through matters.", "स्वामियों में आंशिक मैत्री — दृष्टिकोण कभी-कभी अलग होंगे; संवाद महत्वपूर्ण रहेगा।") };
+      if (k.score >= 4) return { pair, tone: "good", verdict: L("The moon-sign lords are friends — mental wavelengths align easily.", "दोनों की सोच आसानी से मिलती है।") };
+      if (k.score >= 1) return { pair, tone: "mid", verdict: L("Partly friendly lords — outlooks differ at times; talking things through matters.", "सोच कभी-कभी अलग होगी, इसलिए खुलकर बात करते रहना ज़रूरी है।") };
       return {
         pair, tone: "bad",
         verdict: L(`${v(k.boy_moon_sign_lord)} and ${v(k.girl_moon_sign_lord)} are traditionally enemy planets — mental compatibility needs deliberate effort, not assumption.`,
-            `${v(k.boy_moon_sign_lord)} और ${v(k.girl_moon_sign_lord)} परंपरा में शत्रु ग्रह हैं — मानसिक तालमेल अपने-आप नहीं, सप्रयास बनेगा।`),
+            `${v(k.boy_moon_sign_lord)} और ${v(k.girl_moon_sign_lord)} परंपरा में दुश्मन ग्रह माने जाते हैं, इसलिए सोच मिलाने में मेहनत लगेगी।`),
       };
     }
     case "gana": {
       const k = r.gana;
       const pair = `${boy}: ${v(k.boy_gana)} · ${girl}: ${v(k.girl_gana)}`;
-      if (k.score >= 5) return { pair, tone: "good", verdict: L("Gana temperaments align — core natures pull in the same direction.", "गण-मेल अच्छा है — मूल स्वभाव एक ही दिशा में चलते हैं।") };
-      if (k.score >= 3) return { pair, tone: "mid", verdict: L("Workable gana pairing — temperaments differ but complement with effort.", "गण-मेल मध्यम — स्वभाव भिन्न हैं पर प्रयास से पूरक बन सकते हैं।") };
+      if (k.score >= 5) return { pair, tone: "good", verdict: L("Gana temperaments align — core natures pull in the same direction.", "दोनों का मूल स्वभाव मिलता है।") };
+      if (k.score >= 3) return { pair, tone: "mid", verdict: L("Workable gana pairing — temperaments differ but complement with effort.", "स्वभाव अलग हैं, पर कोशिश से एक-दूसरे के पूरक बन सकते हैं।") };
       return {
         pair, tone: "bad",
         verdict: L(`Gana dosha: ${boy} is ${v(k.boy_gana)}, ${girl} is ${v(k.girl_gana)} — tradition flags this pairing for temperament clashes; check cancellation before concluding.`,
-            `गण दोष: ${boy} ${v(k.boy_gana)} गण, ${girl} ${v(k.girl_gana)} गण — परंपरा इस जोड़ी को स्वभाव-टकराव से जोड़ती है; निष्कर्ष से पहले निवारण की जांच कराएँ।`),
+            `गण दोष: ${boy} ${v(k.boy_gana)} गण, ${girl} ${v(k.girl_gana)} गण। स्वभाव में टकराव हो सकता है। यह दोष कई बार दूसरे नियमों से कट जाता है, इसलिए फ़ैसले से पहले जांच कराएँ।`),
       };
     }
     case "bhakoot": {
@@ -140,27 +140,27 @@ function kootaDetail(key: string, r: AshtakootResult, isHi: boolean): KootaDetai
       const pair = r.person1 && r.person2
         ? `${boy}${L(" (moon sign)", " की राशि")}: ${isHi ? r.person1.moon_sign_hi : r.person1.moon_sign} · ${girl}: ${isHi ? r.person2.moon_sign_hi : r.person2.moon_sign}`
         : null;
-      if (k.score >= k.max) return { pair, tone: "good", verdict: L("Auspicious bhakoot — the moon signs support prosperity and family growth together.", "शुभ भकूट — दोनों राशियाँ मिलकर समृद्धि व पारिवारिक वृद्धि को बल देती हैं।") };
+      if (k.score >= k.max) return { pair, tone: "good", verdict: L("Auspicious bhakoot — the moon signs support prosperity and family growth together.", "दोनों की राशियां घर-परिवार और तरक्की के लिए अच्छी हैं।") };
       const d = k.difference;
       const axis = d === 2 || d === 12
-        ? L("the 2-12 (Dwirdwadash) axis — traditionally financial strain and family friction", "2-12 (द्विर्द्वादश) अक्ष — परंपरा में आर्थिक तनाव व पारिवारिक खिंचाव")
+        ? L("the 2-12 (Dwirdwadash) axis — traditionally financial strain and family friction", "परंपरा में पैसे और परिवार में खिंचाव से जोड़ा जाता है (2-12 अक्ष)")
         : d === 6 || d === 8
-          ? L("the 6-8 (Shadashtak) axis — traditionally the heaviest, linked to health and longevity concerns", "6-8 (षडाष्टक) अक्ष — सबसे भारी, स्वास्थ्य-आयु से जुड़ा")
-          : L("the 5-9 (Nav-Pancham) axis — traditionally linked to progeny matters", "5-9 (नव-पंचम) अक्ष — संतान पक्ष से जुड़ा");
+          ? L("the 6-8 (Shadashtak) axis — traditionally the heaviest, linked to health and longevity concerns", "परंपरा में सेहत से जुड़ी चिंता से जोड़ा जाता है, यह सबसे भारी भकूट दोष है (6-8 अक्ष)")
+          : L("the 5-9 (Nav-Pancham) axis — traditionally linked to progeny matters", "परंपरा में संतान से जुड़ी बातों से जोड़ा जाता है (5-9 अक्ष)");
       return {
         pair, tone: "bad",
         verdict: L(`Bhakoot dosha on ${axis}. Its cancellation rules (same sign-lord, friendly lords) are common — verify before treating it as final.`,
-            `भकूट दोष — ${axis}। इसके निवारण-नियम (एक ही राशि-स्वामी, मित्र स्वामी) प्रचलित हैं — अंतिम मानने से पहले जांच अवश्य कराएँ।`),
+            `भकूट दोष: इसे ${axis}। दोनों राशियों के स्वामी एक हों या मित्र हों तो यह दोष कट जाता है, इसलिए फ़ैसले से पहले जांच ज़रूर कराएँ।`),
       };
     }
     case "nadi": {
       const k = r.nadi;
       const pair = `${boy}: ${v(k.boy_nadi)} ${L("nadi", "नाड़ी")} · ${girl}: ${v(k.girl_nadi)} ${L("nadi", "नाड़ी")}`;
-      if (!k.nadi_dosha) return { pair, tone: "good", verdict: L("Different nadis — the heaviest koota scores full; health-and-progeny compatibility is supported.", "नाड़ियाँ भिन्न हैं — सबसे भारी कूट पूर्ण अंक पाता है; स्वास्थ्य-संतान पक्ष अनुकूल।") };
+      if (!k.nadi_dosha) return { pair, tone: "good", verdict: L("Different nadis — the heaviest koota scores full; health-and-progeny compatibility is supported.", "दोनों की नाड़ी अलग है, इसलिए सबसे ज़रूरी 8 अंक पूरे मिले। सेहत और संतान के लिए अच्छा।") };
       return {
         pair, tone: "bad",
         verdict: L(`Both share the ${v(k.boy_nadi)} nadi — Nadi dosha, traditionally linked to health and progeny. It also has the most cancellation rules of any dosha, so verify parihara before deciding.`,
-            `दोनों की नाड़ी एक ही (${v(k.boy_nadi)}) है — नाड़ी दोष, जो परंपरा में स्वास्थ्य-संतान से जुड़ा है। पर इसी दोष के निवारण-नियम सबसे अधिक हैं — निर्णय से पहले परिहार की जांच अनिवार्य है।`),
+            `दोनों की नाड़ी एक ही (${v(k.boy_nadi)}) है: नाड़ी दोष। परंपरा में इसे सेहत और संतान से जोड़ा जाता है, पर इसके कटने के नियम भी सबसे ज़्यादा हैं। फ़ैसले से पहले जांच ज़रूर कराएँ।`),
       };
     }
   }
@@ -168,6 +168,62 @@ function kootaDetail(key: string, r: AshtakootResult, isHi: boolean): KootaDetai
 }
 
 const TONE_COLOR = { good: "#1a7a3a", mid: "#8a6414", bad: "#8a2f24" } as const;
+
+/** What each koota is about, in two or three everyday words (for the "सीधी बात" summary). */
+const KOOTA_PLAIN: Record<string, { hi: string; en: string }> = {
+  varna: { hi: "आपसी आदर", en: "mutual respect" }, vashya: { hi: "एक-दूसरे की बात मानना", en: "give and take" },
+  tara: { hi: "सेहत और किस्मत", en: "health and luck" }, yoni: { hi: "शारीरिक तालमेल", en: "physical harmony" },
+  graha_maitri: { hi: "सोच और दोस्ती", en: "thinking and friendship" }, gana: { hi: "मूल स्वभाव", en: "basic nature" },
+  bhakoot: { hi: "घर-परिवार और तरक्की", en: "family and prosperity" }, nadi: { hi: "सेहत और संतान", en: "health and children" },
+};
+
+/** The result in plain words: is it a good match, the doshas, what is strong and what needs care. */
+function PlainSummary({ r, mangal, isHi }: { r: AshtakootResult; mangal: MangalDoshaResult | null; isHi: boolean }) {
+  const scored: { key: string; max: number; score: number }[] = [];
+  for (const k of KOOTAS) {
+    const score = (r[k.key as keyof AshtakootResult] as { score?: number } | undefined)?.score;
+    if (typeof score === "number") scored.push({ key: k.key, max: k.max, score });
+  }
+  const strong = scored.filter((k) => k.score >= k.max).sort((a, b) => b.max - a.max).slice(0, 3);
+  const weak = scored.filter((k) => k.score / k.max < 0.5).sort((a, b) => b.max - a.max);
+  const name = (key: string) => (isHi ? KOOTA_PLAIN[key].hi : KOOTA_PLAIN[key].en);
+  const level = r.total >= 28 ? (isHi ? "बहुत अच्छी" : "very good") : r.total >= 21 ? (isHi ? "अच्छी" : "good")
+    : r.total >= 18 ? (isHi ? "ठीक-ठाक" : "acceptable") : (isHi ? "कमज़ोर" : "weak");
+  const nadiDosha = r.nadi?.nadi_dosha;
+  const bhakootDosha = r.bhakoot && r.bhakoot.score < r.bhakoot.max;
+  const m1 = mangal?.person1?.has_mangal_dosha, m2 = mangal?.person2?.has_mangal_dosha;
+  const mangalLine = mangal == null ? null
+    : !m1 && !m2 ? (isHi ? "मंगल दोष: किसी में नहीं।" : "Mangal dosha: neither has it.")
+    : mangal.mutual_cancellation ? (isHi ? "मंगल दोष: दोनों में है, इसलिए आपस में कट जाता है।" : "Mangal dosha: both have it, so it cancels out.")
+    : m1 && m2 ? (isHi ? "मंगल दोष: दोनों में है। फ़ैसले से पहले इसकी जांच कराएँ।" : "Mangal dosha: both have it; get it checked before deciding.")
+    : (isHi ? `मंगल दोष: केवल ${m1 ? "वर" : "वधू"} में है। फ़ैसले से पहले इसकी जांच कराएँ।` : `Mangal dosha: only the ${m1 ? "boy" : "girl"} has it; get it checked before deciding.`);
+  return (
+    <div className={`result-box${isHi ? " devanagari" : ""}`} style={{ border: "2px solid var(--gold)", background: "#fffaf0", fontSize: "0.92rem", lineHeight: 1.7, marginBottom: "1.25rem" }}>
+      <div className="result-label" style={{ marginBottom: "0.3rem" }}>{isHi ? "सीधी बात" : "In plain words"}</div>
+      <p style={{ margin: "0 0 0.4rem" }}>
+        {isHi
+          ? <>36 में से <strong>{r.total} गुण</strong> मिले: यह जोड़ी <strong>{level}</strong> है। परंपरा में 18 या उससे ज़्यादा गुण हों तो रिश्ता ठीक माना जाता है।</>
+          : <><strong>{r.total} of 36</strong> points: a <strong>{level}</strong> match. Tradition treats 18 or more as acceptable.</>}
+      </p>
+      <p style={{ margin: "0 0 0.4rem" }}>
+        {mangalLine ? <>{mangalLine} </> : null}
+        {isHi ? (nadiDosha ? "नाड़ी दोष: है। " : "नाड़ी दोष: नहीं। ") : (nadiDosha ? "Nadi dosha: yes. " : "Nadi dosha: no. ")}
+        {isHi ? (bhakootDosha ? "भकूट दोष: है।" : "भकूट दोष: नहीं।") : (bhakootDosha ? "Bhakoot dosha: yes." : "Bhakoot dosha: no.")}
+      </p>
+      {strong.length > 0 && (
+        <p style={{ margin: "0 0 0.4rem", color: TONE_COLOR.good }}>
+          <strong>{isHi ? "अच्छी बातें:" : "Strong:"}</strong> {strong.map((k) => name(k.key)).join(isHi ? ", " : ", ")}
+        </p>
+      )}
+      {weak.length > 0 && (
+        <p style={{ margin: 0, color: TONE_COLOR.mid }}>
+          <strong>{isHi ? "ध्यान देने की बातें:" : "Needs care:"}</strong> {weak.map((k) => name(k.key)).join(", ")}
+          {isHi ? " (हर एक का कारण नीचे लिखा है)" : " (the reason for each is below)"}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /** Donut gauge for the /36 score — tick marks at the classical thresholds
  *  (18 acceptable · 24 good · 28 excellent) so "where do we fall" reads at
@@ -391,6 +447,8 @@ export default function MatchingTool() {
                   </p>
                 </div>
               )}
+
+              <PlainSummary r={result} mangal={mangal} isHi={isHi} />
 
               <Divider />
 
