@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { BirthRequest } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import PlaceSearch, { Place } from "./PlaceSearch";
-import { timezoneNameFor, utcOffsetHoursAt } from "@/lib/timezone";
+import { timezoneNameFor, utcOffsetHoursAt, formatUtcOffset } from "@/lib/timezone";
 import { useTodayIso } from "@/lib/useToday";
 
 interface BirthFormProps {
@@ -144,7 +144,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
           <PlaceSearch value={place} onSelect={setPlace} />
           {resolvedOffset !== null && place && (
             <p className="form-hint" style={{ marginTop: "-0.5rem", marginBottom: "0.75rem" }}>
-              {place.tzName} · UTC{resolvedOffset >= 0 ? "+" : ""}{resolvedOffset}{" "}
+              {place.tzName} · {formatUtcOffset(resolvedOffset)}{" "}
               {isHi ? (tob ? "(आपकी जन्म-तिथि के अनुसार)" : "(जन्म-तिथि अनुसार)") : "(for your birth date)"}
             </p>
           )}

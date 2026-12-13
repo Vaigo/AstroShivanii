@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatUtcOffset } from "@/lib/timezone";
 import { useI18n } from "@/lib/i18n";
 import Link from "next/link";
 import KundliChart from "@/components/KundliChart";
@@ -552,7 +553,7 @@ export default function KundliResultView({
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "तिथि" : "Date"}:</strong> {lastBirth.dob}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय" : "Time"}:</strong> {lastBirth.tob ?? (isHi ? "सूर्योदय (अनुमानित)" : "sunrise (approx.)")}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "स्थान" : "Place"}:</strong> {lastBirth.lat.toFixed(4)}°N, {lastBirth.lon.toFixed(4)}°E</span>
-            <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय-क्षेत्र" : "Timezone"}:</strong> UTC{lastBirth.tz >= 0 ? "+" : ""}{lastBirth.tz}</span>
+            <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय-क्षेत्र" : "Timezone"}:</strong> {formatUtcOffset(lastBirth.tz)}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "अयनांश" : "Ayanamsa"}:</strong> {isHi ? "लाहिरी" : "Lahiri"} {result.ascendant.ayanamsa.toFixed(4)}°</span>
           </div>
           <p style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.4rem" }}>
