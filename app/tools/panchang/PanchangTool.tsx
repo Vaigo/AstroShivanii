@@ -269,14 +269,16 @@ function MonthCalendar({ year, month, festivals, dayInfos, masaStart, masaEnd, i
               key={c.iso}
               className={cls}
               onClick={() => onPickDay(c.iso)}
-              title={[info && (isHi ? `${info.masa_hi} ${info.tithi_hi}` : `${info.masa} ${info.tithi}`), ...fests.map((f) => festLabel(f, isHi))].filter(Boolean).join(" · ")}
+              title={[info && (isHi
+                ? `${info.masa_adhika ? "अधिक " : ""}${info.masa_hi}${info.masa_adhika ? " (पुरुषोत्तम मास)" : ""} ${info.tithi_hi}`
+                : `${info.masa_adhika ? "Adhika " : ""}${info.masa}${info.masa_adhika ? " (Purushottam Maas)" : ""} ${info.tithi}`), ...fests.map((f) => festLabel(f, isHi))].filter(Boolean).join(" · ")}
               style={accent ? { borderTopColor: accent, background: lead?.major ? undefined : `${accent}14` } : undefined}
             >
               <span className="pcal-day">{c.day}</span>
               {today && <span className={`pcal-today-chip${isHi ? " devanagari" : ""}`}>{isHi ? "आज" : "Today"}</span>}
               {info && (
                 <span className={`${dev}pcal-tithi`}>
-                  <span className="pcal-tithi-masa">{isHi ? info.masa_hi : info.masa} </span>{tithiShort}
+                  <span className="pcal-tithi-masa">{info.masa_adhika ? (isHi ? "अधिक " : "Adh. ") : ""}{isHi ? info.masa_hi : info.masa} </span>{tithiShort}
                 </span>
               )}
               {lead && (
@@ -617,8 +619,8 @@ export default function PanchangTool() {
           {panchang.masa && (
             <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "#8a5a17", fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.2rem" }}>
               {isHi
-                ? `${panchang.masa.name_hi} मास${panchang.tithi.name_hi ? ` · ${panchang.tithi.paksha === "Shukla" ? "शुक्ल पक्ष" : "कृष्ण पक्ष"} ${panchang.tithi.name_hi}` : ""}`
-                : `${panchang.masa.name} month · ${panchang.tithi.paksha} paksha ${tithiNameEn(panchang.tithi)}`}
+                ? `${panchang.masa.adhika ? "अधिक " : ""}${panchang.masa.name_hi} मास${panchang.masa.adhika ? " (पुरुषोत्तम मास)" : ""}${panchang.tithi.name_hi ? ` · ${panchang.tithi.paksha === "Shukla" ? "शुक्ल पक्ष" : "कृष्ण पक्ष"} ${panchang.tithi.name_hi}` : ""}`
+                : `${panchang.masa.adhika ? "Adhika " : ""}${panchang.masa.name} month${panchang.masa.adhika ? " (Purushottam Maas)" : ""} · ${panchang.tithi.paksha} paksha ${tithiNameEn(panchang.tithi)}`}
             </p>
           )}
           <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.85rem", marginBottom: "0.75rem" }}>
