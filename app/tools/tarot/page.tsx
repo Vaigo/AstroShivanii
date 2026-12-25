@@ -4,6 +4,8 @@ import TarotTool from "./TarotTool";
 import type { FaqItem } from "@/lib/faq";
 import RelatedLinks from "@/components/RelatedLinks";
 import ToolFaq from "@/components/ToolFaq";
+import EbookPromo from "@/components/EbookPromo";
+import { EBOOK_PRICE } from "@/lib/rashifal2027";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
@@ -98,6 +100,7 @@ export default function Page() {
         </p>
       </div>
       <div className="container" style={{ maxWidth: "860px", paddingBottom: "2.5rem" }}>
+        <EbookPromo price={EBOOK_PRICE} />
         <article className="guide-article">
           <ToolFaq faqs={FAQS} />
         </article>

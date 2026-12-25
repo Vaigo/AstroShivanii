@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EbookPromo from "@/components/EbookPromo";
+import { EBOOK_PRICE } from "@/lib/rashifal2027";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import MuhurtaPastHider from "@/components/MuhurtaPastHider";
@@ -234,6 +236,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </div>
           ))
         )}
+
+        <EbookPromo price={EBOOK_PRICE} />
 
         <article className="guide-article" style={{ marginTop: "2rem" }}>
           <h2 className="guide-h2 devanagari">आम सवाल</h2>

@@ -2848,6 +2848,14 @@ a:hover { color: var(--saffron); }
 .mu-card-date { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--maroon-deep); }
 .mu-card-day { font-size: 0.85rem; color: var(--ink-light); margin-bottom: 0.35rem; }
 .mu-card-time { font-size: 0.82rem; line-height: 1.5; color: var(--ink-light); }
+.ebook-promo { display: flex; align-items: center; gap: 1rem; max-width: 640px; margin: 1.5rem auto; padding: 0.8rem 1rem; border: 1px solid var(--gold); border-radius: 12px; background: rgba(255, 248, 228, 0.65); color: inherit; text-decoration: none; }
+.ebook-promo img { border-radius: 4px; flex: none; }
+.ebook-promo > span { flex: 1; line-height: 1.55; font-size: 0.95rem; }
+.ebook-promo strong, .ebook-promo > span > span { display: block; }
+.ebook-promo strong { font-size: 1.08rem; color: var(--maroon); }
+.ebook-promo b { color: var(--maroon); font-size: 1.3rem; }
+.ebook-promo:hover, .ebook-promo:focus-visible { background: rgba(255, 243, 210, 0.95); }
+
 .mu-personal {
   border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(201, 154, 58, 0.14), rgba(201, 154, 58, 0.05));
   border-radius: 4px; padding: 1.1rem 1.2rem; margin: 0 0 2rem; text-align: center;
