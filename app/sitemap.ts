@@ -3,6 +3,7 @@ import { GUIDES } from "@/lib/guides";
 import { READINGS } from "@/lib/readings";
 import { NAKSHATRAS } from "@/lib/nakshatras";
 import { RASHIS } from "@/lib/rashis";
+import { RASHIFAL_2027 } from "@/lib/rashifal2027";
 import { SEO_CITIES } from "@/lib/seo-cities";
 import { MUHURTA_PAGES } from "@/lib/muhurta-pages";
 import { FESTIVAL_PAGES } from "@/lib/festival-pages";
@@ -96,6 +97,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SEO_CITIES.map((c) => url(`/rahu-kaal/${c.slug}`, 0.8, "daily", true)),
     ...SEO_CITIES.map((c) => url(`/choghadiya/${c.slug}`, 0.8, "daily", true)),
     ...RASHIS.map((r) => url(`/rashifal/${r.slug}`, 0.8, "daily", true)),
+    url("/rashifal-2027", 0.9, "weekly"),
+    ...RASHIFAL_2027.map((b) => url(`/rashifal-2027/${b.slug}`, 0.9, "monthly")),
     ...MUHURTA_PAGES.map((p) => url(`/muhurta/${p.slug}`, 0.9, "weekly", true)),
     ...FESTIVAL_PAGES.map((f) => url(`/festivals/${f.slug}`, 0.9, "weekly")),
   ];

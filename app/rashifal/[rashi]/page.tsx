@@ -103,6 +103,10 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
         {/* key: moving between rashi pages in the browser must not carry one rashi's fetched day to the next */}
         <RashifalRashiLive key={r.slug} rashiIndex={r.index} rashiEn={r.name} rashiHi={r.name_hi} initial={baked} />
 
+        <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1.5rem" }}>
+          पूरे साल का फल: <Link href={`/rashifal-2027/${r.slug}/`}>{r.name_hi} राशिफल 2027 (PDF, ₹28)</Link>
+        </p>
+
         <article className="guide-article" style={{ marginTop: "2.5rem" }}>
           <h2 className="guide-h2 devanagari">{r.name_hi} राशि — स्वभाव और प्रोफ़ाइल</h2>
           <p className="guide-p devanagari">{r.traits_hi}</p>

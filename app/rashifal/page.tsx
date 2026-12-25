@@ -41,6 +41,9 @@ export default async function Page() {
         <RashifalAllLive initial={baked} />
 
         <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "2rem" }}>
+          <strong>नया साल:</strong> <Link href="/rashifal-2027/">राशिफल 2027</Link>, हर राशि की अलग PDF, ₹28
+        </p>
+        <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1rem" }}>
           अपनी सही चंद्र-राशि नहीं पता? <Link href="/tools/kundli/">निःशुल्क कुंडली</Link> से जानें · साप्ताहिक
           राशिफल: <Link href="/tools/rashifal/">राशिफल टूल</Link>
         </p>

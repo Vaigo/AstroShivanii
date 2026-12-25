@@ -14,6 +14,7 @@ import Icon, { IconName } from "./Icon";
 import ToolIcon, { ToolIconName } from "./ToolIcon";
 import { FAQS } from "@/lib/faq";
 import { GUIDES } from "@/lib/guides";
+import { RASHIS } from "@/lib/rashis";
 import { CATEGORIES } from "@/lib/turant-uttar-data";
 
 const READINGS: Array<{
@@ -189,6 +190,34 @@ export default function HomePage() {
 
       {/* ── Google Reviews (renders only once real reviews are in lib/reviews.ts) ── */}
       <GoogleReviews />
+
+      {/* ── राशिफल 2027 e-books: one PDF per Moon sign ── */}
+      <section className="section" style={{ paddingTop: "3rem", paddingBottom: "3rem" }}>
+        <div className="container" style={{ maxWidth: "900px" }}>
+          <Reveal>
+            <PatrikaFrame style={{ border: "1.5px solid var(--gold)" }}>
+              <div style={{ textAlign: "center", marginBottom: "1.1rem" }}>
+                <h2 style={{ fontSize: "1.5rem", marginBottom: "0.25rem" }}>{isHi ? "राशिफल 2027" : "Rashifal 2027"}</h2>
+                <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--ink-light)", fontSize: "0.95rem", margin: 0 }}>
+                  {isHi
+                    ? "पूरे साल का फल, महीना-दर-महीना और शुभ तारीखों के साथ। हर राशि की अलग PDF, ₹28 में।"
+                    : "The whole year month by month, with good dates. A separate Hindi PDF for each Moon sign, ₹28."}
+                </p>
+              </div>
+              <div className="tu-category-grid">
+                {RASHIS.map((r) => (
+                  <Link key={r.slug} href={`/rashifal-2027/${r.slug}`} className="tu-category-chip" style={{ textDecoration: "none" }}>
+                    <span className="tu-category-chip-text">{isHi ? `${r.name_hi} 2027` : `${r.name} 2027`}</span>
+                  </Link>
+                ))}
+              </div>
+              <p style={{ textAlign: "center", marginTop: "1rem" }}>
+                <Link href="/rashifal-2027" className="btn btn-primary btn-sm">{isHi ? "सभी 12 राशियां देखें" : "See all 12 signs"}</Link>
+              </p>
+            </PatrikaFrame>
+          </Reveal>
+        </div>
+      </section>
 
       {/* ── Free Tools ───────────────────────────────────────────────────────── */}
       <section className="section" style={{ background: "rgba(81,19,32,0.04)" }}>

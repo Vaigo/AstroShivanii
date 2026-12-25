@@ -155,6 +155,9 @@ export default async function RashiPage({ params }: Props) {
               <Link href="/tools/rashifal" className="btn btn-ghost" style={{ color: "var(--gold-bright)", borderColor: "var(--gold)" }}>
                 आज का {r.name_hi} राशिफल
               </Link>
+              <Link href={`/rashifal-2027/${r.slug}`} className="btn btn-ghost" style={{ color: "var(--gold-bright)", borderColor: "var(--gold)" }}>
+                {r.name_hi} राशिफल 2027 — ₹28
+              </Link>
               <Link href="/readings/birth-chart" className="btn btn-primary">
                 Get your chart read by Shivanii
               </Link>

@@ -69,6 +69,7 @@ export default function Footer() {
             {/* Badge shares a nowrap span with the price — an inline-block
                 ignores a no-break space, so nowrap is what actually prevents
                 the badge wrapping onto a line of its own. */}
+            <li><Link href="/rashifal-2027">राशिफल 2027 PDF — <span style={{ whiteSpace: "nowrap" }}>₹28 <NewBadge isHi={isHi} /></span></Link></li>
             <li><Link href="/tools/shubh-muhurta">शुभ मुहूर्त — <span style={{ whiteSpace: "nowrap" }}>₹51 <NewBadge isHi={isHi} /></span></Link></li>
             <li><Link href="/tools/turant-uttar">तुरंत उत्तर — ₹149</Link></li>
             <li><Link href="/tools/numerology-suite">Numerology Suite — ₹299</Link></li>

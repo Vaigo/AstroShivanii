@@ -155,7 +155,7 @@ export function fetchTurantUttarAI(
 export interface CreatedOrder { order_id: string; amount: number; currency: string; key_id: string; }
 
 export function createPaymentOrder(body: {
-  kind: "booking" | "turant-uttar" | "time-rectification" | "numerology-suite" | "varshphal-yearly" | "name-correction" | "palmistry" | "palmistry-plus" | "muhurta-personal"; slug: string;
+  kind: "booking" | "turant-uttar" | "time-rectification" | "numerology-suite" | "varshphal-yearly" | "name-correction" | "palmistry" | "palmistry-plus" | "muhurta-personal" | "rashifal-2027"; slug: string;
   name?: string; email?: string; whatsapp?: string; dob?: string; tob?: string; notes?: string; ref_code?: string;
   // birth place — required for the birth-chart/kundli-report product so the
   // auto-generated PDF uses an accurate chart; harmless to omit elsewhere.
@@ -170,6 +170,18 @@ export function verifyPayment(body: {
   razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string;
 }) {
   return siteFetch<{ verified: boolean }>("/v1/site/payments/verify", { body });
+}
+
+/* ── Rashifal 2027 e-books ── */
+
+/** Is this e-book order paid? The server asks the payment gateway when it has not seen the payment itself. */
+export function fetchEbookStatus(orderId: string) {
+  return siteFetch<{ paid: boolean; rashi: string }>(`/v1/site/ebooks/${encodeURIComponent(orderId)}`);
+}
+
+/** The bought PDF; the server serves it for a paid order only. */
+export function ebookDownloadUrl(orderId: string): string {
+  return `${BASE}/v1/site/ebooks/${encodeURIComponent(orderId)}/download`;
 }
 
 /** Time Rectification's compute step — hard-gated server-side on a verified
