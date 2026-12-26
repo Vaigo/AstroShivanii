@@ -1,0 +1,99 @@
+"use client";
+/** The printed kundli: the same numbers as the screens, laid out as A4 pages under the astrologer's own name. */
+import { useState } from "react";
+import { bavHeat, PointsGrid, savHeat } from "./Ashtak";
+import { BalBars, SEVEN } from "./Bal";
+import Chart from "./Chart";
+import {
+  birthOf, fmtDate, fmtMonth, fmtTime, GRAHA, GRAHAS, HERE_TZ, nowAt, VARGAS,
+  type AshtakData, type BalData, type ChartData, type JaiminiData, type SadeSatiData, type VarshData,
+} from "./data";
+import { degreesOf, panchangFacts, retroOf, signsOf, statusOf } from "./Main";
+import { PHASE, spellName } from "./SadeSati";
+import { ask, useAutosave, type Profile } from "./desk";
+import { Dot, Failed, G, gname, PageHead, Saved, say, sname, StyleSwitch, Table, useTool, type ToolProps } from "./ui";
+
+const PAGES = [["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["jaimini", "जैमिनी", "Jaimini"], ["varsh", "इस साल का वर्षफल", "This year"], ["advice", "मेरी सलाह", "My advice"]] as const;
+type PageId = (typeof PAGES)[number][0];
+
+export default function Report({ client, chart, hi, style, setStyle, me, setMe, advise }: ToolProps & { chart: ChartData; me: Profile; setMe: (m: Profile) => void; advise: ((t: string) => Promise<unknown>) | null }) {
+  const [off, setOff] = useState<PageId[]>(["jaimini"]);
+  const [advice, setAdvice] = useState(client.advice ?? "");
+  const mine = useAutosave<Profile>((m) => ask("PUT", "profile", m)), words = useAutosave<string>((t) => advise?.(t) ?? Promise.resolve());
+  const keep = (m: Profile) => { setMe(m); mine.push(m); };
+  const birth = birthOf(client), today = nowAt(HERE_TZ()), thisYear = +today.slice(0, 4);
+  const year = Math.max(+client.dob.slice(0, 4), today.slice(5, 10) < client.dob.slice(5) ? thisYear - 1 : thisYear);
+  const bal = useTool<BalData>("bal", birth), ash = useTool<AshtakData>("ashtak", birth), sat = useTool<SadeSatiData>("sadesati", birth), jai = useTool<JaiminiData>("jaimini", birth), varsh = useTool<VarshData>("varsh", { birth, year });
+  const all = [bal, ash, sat, jai, varsh], error = all.map((x) => x.error).find(Boolean), ready = all.every((x) => x.data && !x.busy);
+  const on = (p: PageId) => !off.includes(p) && (p !== "advice" || !!advice.trim()), list = PAGES.filter(([p]) => on(p));
+  const print = () => { const t = document.title; document.title = `${client.name} ${hi ? "कुंडली" : "kundli"}`; window.print(); document.title = t; };
+  const page = (id: PageId, title: string, body: React.ReactNode) => on(id) && (
+    <article key={id} className={`wb-page p-${id}`}>
+      <header><div><b>{me.name}</b><span>{me.line}</span></div><div><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob}, {client.place.split(",")[0]}</span></div></header>
+      <h2>{title}</h2>
+      <div className="body">{body}</div>
+      <footer><span>{hi ? "लाहिड़ी अयनांश" : "Lahiri ayanamsa"}, {fmtDate(today, hi)}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
+    </article>
+  );
+  const signs = signsOf(chart), L = chart.lagna, moon = chart.planets.Moon;
+  const figure = (t: string, c: React.ReactNode, sub?: string, key = t) => <figure key={key}>{c}<figcaption>{t}{sub && <small>{sub}</small>}</figcaption></figure>;
+  return (
+    <section>
+      <div className="wb-noprint">
+        <PageHead title={hi ? "कुंडली रिपोर्ट" : "Kundli report"} sub={hi ? "नीचे वैसे ही पन्ने हैं जैसे छपेंगे।" : "The pages below are exactly what will be printed."}>
+          <StyleSwitch {...{ hi, style, setStyle }} />
+          <button type="button" className="wb-new" disabled={!ready || !list.length} onClick={print}>{ready ? (hi ? "PDF सेव करें या छापें" : "Save PDF or print") : hi ? "पन्ने बन रहे हैं" : "Making the pages"}</button>
+        </PageHead>
+        {error && <Failed error={error} hi={hi} />}
+        <div className="wb-card wb-pad wb-setup">
+          <div className="wb-two"><label className="form-group"><span className="form-label">{hi ? "पन्नों पर आपका नाम" : "Your name on the pages"}</span><input className="form-input" value={me.name} maxLength={60} onChange={(e) => keep({ ...me, name: e.target.value })} /></label>
+            <label className="form-group"><span className="form-label">{hi ? "फ़ोन, पता या वेबसाइट" : "Phone, address or website"}</span><input className="form-input" value={me.line} maxLength={90} onChange={(e) => keep({ ...me, line: e.target.value })} /></label></div>
+          <div className="wb-chips"><span>{hi ? "पन्ने:" : "Pages:"}</span>{PAGES.map(([p, h, e]) => p !== "advice" && <button key={p} type="button" aria-pressed={!off.includes(p)} onClick={() => setOff(off.includes(p) ? off.filter((x) => x !== p) : [...off, p])}>{hi ? h : e}</button>)}</div>
+          <label className="form-group"><span className="form-label">{hi ? "मेरी सलाह (लिखेंगे तो आख़िर में एक पन्ना जुड़ेगा)" : "My advice (adds a last page when written)"}</span><textarea className="form-input" rows={3} maxLength={2400} value={advice} onChange={(e) => { setAdvice(e.target.value); if (advise) words.push(e.target.value); }} onBlur={words.flush} /></label>
+          <Saved state={mine.state === "bad" || words.state === "bad" ? "bad" : words.state || mine.state} hi={hi} retry={() => { mine.flush(); words.flush(); }} />
+          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें।" : "The button opens the print window. Choose ‘Save as PDF’ there."}</p>
+        </div>
+      </div>
+      <div className="wb-pages">
+        {page("main", hi ? "जन्म कुंडली" : "Birth chart", <>
+          <dl className="three">{[[hi ? "लग्न" : "Lagna", `${sname(L.sign_index, hi)} ${L.dms}`], [hi ? "चंद्र राशि" : "Moon sign", sname(moon.sign_index, hi)], [hi ? "नक्षत्र" : "Nakshatra", `${hi ? moon.nakshatra.name_hi : moon.nakshatra.name}, ${hi ? "पद" : "pada"} ${moon.nakshatra.pada}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div className="pair">{figure(hi ? "लग्न कुंडली" : "Birth chart", <Chart lagna={L.sign_index} signs={signs} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} hi={hi} frame label="D1" />)}{figure(hi ? "नवांश" : "Navamsha", <Chart lagna={chart.vargas.D9.lagna} signs={chart.vargas.D9.planets} style={style} hi={hi} frame label="D9" />)}</div>
+          <Table head={hi ? ["ग्रह", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", "भाव", "नवांश", "स्थिति"] : ["Graha", "Sign, degree", "Nakshatra", "Star lord", "House", "Navamsha", "State"]} rows={GRAHAS.map((g) => { const p = chart.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, `${sname(p.sign_index, hi)} ${p.dms}`, `${hi ? p.nakshatra.name_hi : p.nakshatra.name} ${p.nakshatra.pada}`, gname(p.nakshatra.lord, hi), p.house, sname(chart.vargas.D9.planets[g], hi), statusOf(p, hi).map((s) => s.t).join(", ")] }; })} />
+          <dl className="facts">{panchangFacts(chart, hi).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </>)}
+        {page("varga", hi ? "वर्ग कुंडलियाँ" : "Vargas", <div className="twelve">{figure(hi ? "चंद्र कुंडली" : "Moon chart", <Chart lagna={moon.sign_index} signs={signs} style={style} hi={hi} small label="Moon" />, hi ? "मन" : "Mind")}{["D2", "D3", "D4", "D7", "D10", "D12", "D16", "D20", "D24", "D30", "D60"].map((id) => { const v = VARGAS.find((x) => x.id === id)!; return figure(`${say(v, hi)} ${id.replace("D", "D-")}`, <Chart lagna={chart.vargas[id].lagna} signs={chart.vargas[id].planets} style={style} hi={hi} small label={id} />, hi ? v.forHi : v.forEn); })}</div>)}
+        {page("dasha", hi ? "विंशोत्तरी महादशा और अंतर्दशा" : "Vimshottari mahadasha and antardasha", <>
+          <p>{hi ? `जन्म पर ${gname(chart.dasha.balance.lord, hi)} दशा शेष: ${chart.dasha.balance.years} वर्ष ${chart.dasha.balance.months} माह ${chart.dasha.balance.days} दिन। हर पंक्ति में अंतर्दशा खत्म होने की तारीख़ है।` : `Balance at birth: ${chart.dasha.balance.lord}, ${chart.dasha.balance.years}y ${chart.dasha.balance.months}m ${chart.dasha.balance.days}d. Each line gives the day the antardasha ends.`}</p>
+          <div className="nine">{chart.dasha.maha.map((m) => { const now = m.start_time <= today && today < m.end_time; return (
+            <div key={m.start_time} className={now ? "now" : ""} style={{ borderTopColor: GRAHA[m.lord].color }}><h3>{gname(m.lord, hi)}<small>{(m.start_time > client.dob ? m.start_time : client.dob).slice(0, 4)} – {m.end_time.slice(0, 4)}</small></h3>
+              <ul>{(m.antardashas ?? []).filter((a) => a.end_time > client.dob).map((a) => <li key={a.start_time} className={a.start_time <= today && today < a.end_time ? "on" : ""}><span><Dot g={a.lord} />{gname(a.lord, hi)}</span><span>{fmtDate(a.end_time, hi)}</span></li>)}</ul></div>); })}</div>
+        </>)}
+        {bal.data && ash.data && page("bal", hi ? "ग्रहों का बल और अष्टकवर्ग" : "Strength and ashtakavarga", <>
+          <h3>{hi ? "षड्बल" : "Shadbala"}</h3><BalBars d={bal.data} hi={hi} />
+          <h3>{hi ? "भाव बल (रूप में)" : "Bhava bala (rupas)"}</h3><Table className="num" head={bal.data.bhava_bala.map((b) => b.house)} rows={[{ key: "v", cells: bal.data.bhava_bala.map((b) => b.total_rupas.toFixed(1)) }]} />
+          <h3>{hi ? "अष्टकवर्ग" : "Ashtakavarga"}</h3><PointsGrid lagna={L.sign_index} hi={hi} rows={[...SEVEN.map((g) => ({ key: g, name: <G key={g} g={g} hi={hi} />, cells: ash.data!.bav[g].points, fill: bavHeat })), { key: "sav", name: <b>{hi ? "सर्वाष्टक" : "SAV"}</b>, cells: ash.data.sav, fill: savHeat }]} />
+          <p>{hi ? "राशि के नीचे का अंक भाव है। सर्वाष्टक में 28 औसत है।" : "The number under a sign is its house. In the SAV 28 is the average."}</p>
+          <h3>{hi ? "विंशोपक बल (20 में से)" : "Vimshopaka (out of 20)"}</h3><Table className="num" head={GRAHAS.map((g) => <G key={g} g={g} hi={hi} />)} rows={[{ key: "v", cells: GRAHAS.map((g) => chart.vimshopaka[g].scores["16"].toFixed(1)) }]} />
+        </>)}
+        {sat.data && page("sadesati", hi ? "साढ़े साती और ढैया" : "Sade Sati and Dhaiya", <>
+          <p>{hi ? `चंद्र राशि ${sname(sat.data.moon_sign, hi)}। साढ़े साती के तीन चरण शनि के चंद्र से 12वीं, पहली और दूसरी राशि में रहने से बनते हैं।` : `Moon sign ${sname(sat.data.moon_sign, hi)}. The three phases are Saturn in the 12th, 1st and 2nd sign from the Moon.`}</p>
+          <Table head={hi ? ["क्या", "कब से", "कब तक", "आयु"] : ["Spell", "From", "To", "Age"]} on={sat.data.spells.find((s) => s.start <= today && today < s.end)?.start} rows={sat.data.spells.map((s) => { const y = (d: string) => Math.max(0, Math.floor((Date.parse(d.slice(0, 10)) - Date.parse(client.dob)) / 31556952000)); return { key: s.start, cells: [<b key="b">{spellName(s, hi)}</b>, s.from_birth ? (hi ? "जन्म से" : "birth") : fmtDate(s.start, hi), fmtDate(s.end, hi), `${y(s.start)}–${y(s.end)}`] }; })} />
+          {[sat.data.spells.find((s) => s.name === "sadesati" && s.end > today)].map((s) => s && <div key="near"><h3>{hi ? (s.start <= today ? "अभी की साढ़े साती, चरण से" : "अगली साढ़े साती, चरण से") : s.start <= today ? "The running Sade Sati by phase" : "The next Sade Sati by phase"}</h3>
+            <Table head={hi ? ["चरण", "शनि की राशि", "कब से", "कब तक", "लग्न से भाव", "शनि के बिंदु"] : ["Phase", "Saturn's sign", "From", "To", "House", "Points"]} rows={s.parts.map((p) => ({ key: p.start, cells: [PHASE[p.phase][hi ? 0 : 1], sname(p.sign_index, hi), fmtDate(p.start, hi), fmtDate(p.end, hi), p.house, p.bav] }))} /></div>)}
+        </>)}
+        {jai.data && page("jaimini", hi ? "जैमिनी" : "Jaimini", <>
+          <div className="pair"><div><Table head={hi ? ["चर कारक", "ग्रह", "अंश"] : ["Karaka", "Graha", "Degree"]} rows={jai.data.karakas["8"].map((k) => ({ key: k.karaka, cells: [hi ? k.karaka_hi : k.karaka, <G key="g" g={k.planet} hi={hi} />, k.dms] }))} /></div>{figure(hi ? "कारकांश कुंडली" : "Karakamsha", <Chart lagna={jai.data.karakamsha} signs={jai.data.navamsa} style={style} hi={hi} label="KL" />)}</div>
+          <h3>{hi ? "आरूढ़ पद" : "Arudha padas"}</h3><Table className="num" head={jai.data.padas.map((p) => p.label)} rows={[{ key: "s", cells: jai.data.padas.map((p) => sname(p.sign_index, hi)) }]} />
+          <h3>{hi ? "चर दशा" : "Chara dasha"}</h3><Table head={hi ? ["राशि", "साल", "कब से", "कब तक"] : ["Sign", "Years", "From", "To"]} rows={jai.data.chara.char_dasha.slice(0, 12).map((p) => ({ key: p.start_time, cells: [sname(p.sign_index, hi), p.years, fmtDate(p.start_time, hi), fmtDate(p.end_time, hi)] }))} />
+        </>)}
+        {varsh.data && page("varsh", hi ? `वर्षफल ${varsh.data.year}–${String(varsh.data.year + 1).slice(2)}` : `Varshphal ${varsh.data.year}–${String(varsh.data.year + 1).slice(2)}`, <>
+          <dl className="three">{[[hi ? "वर्ष प्रवेश" : "Year begins", fmtTime(varsh.data.at, hi)], [hi ? "वर्षेश" : "Year lord", gname(varsh.data.year_lord.planet, hi)], [hi ? "मुंथा" : "Muntha", `${sname(varsh.data.muntha.sign_index, hi)}, ${hi ? "भाव" : "house"} ${varsh.data.muntha.house}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div className="pair">{figure(hi ? "वर्ष कुंडली" : "Year chart", <Chart lagna={varsh.data.lagna.sign_index} signs={Object.fromEntries(GRAHAS.map((g) => [g, varsh.data!.planets[g].sign_index])) as Record<(typeof GRAHAS)[number], number>} marks={[{ sign: varsh.data.muntha.sign_index, text: hi ? "मुंथा" : "Mun" }]} style={style} hi={hi} frame label="Year" />)}
+            <div><Table head={hi ? ["मुद्दा दशा", "कब से", "कब तक"] : ["Mudda", "From", "To"]} rows={varsh.data.mudda.map((p) => ({ key: p.start_date, cells: [<G key="g" g={p.planet} hi={hi} />, fmtDate(p.start_date, hi), fmtDate(p.end_date, hi)] }))} /></div></div>
+          <h3>{hi ? "मासिक कुंडलियाँ" : "Monthly charts"}</h3><div className="twelve six">{varsh.data.months.map((m) => figure(fmtMonth(m.at, hi), <Chart lagna={m.lagna} signs={m.planets} style={style} hi={hi} small label={m.at} />, undefined, m.at))}</div>
+        </>)}
+        {page("advice", hi ? "मेरी सलाह" : "My advice", <p className="advice">{advice}</p>)}
+      </div>
+    </section>
+  );
+}

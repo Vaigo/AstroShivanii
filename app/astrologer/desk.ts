@@ -1,0 +1,93 @@
+"use client";
+/** The account behind the desk: questions to the server, the saved clients, and text that saves itself. */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getSiteToken, SiteApiError } from "@/lib/api/site";
+import type { Client } from "./data";
+
+export interface Profile { name: string; line: string }
+export interface DeskStart {
+  user: { name: string; email: string }; clients: Client[]; profile: Profile | null;
+  limits: { clients: number; calls_per_day: number; calls_today: number };
+}
+
+const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+/** Window events: the login ran out; ask again what failed; save what is still unsaved. */
+export const SIGNED_OUT = "wb-signed-out", AGAIN = "wb-again", FLUSH = "wb-flush";
+
+export async function ask<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/v1/site/workbench/${path}`, {
+      method, headers: { "Content-Type": "application/json", "X-Site-Token": getSiteToken() ?? "" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      keepalive: method === "PATCH" || method === "PUT", // a note saved while the page closes still arrives
+    });
+  } catch {
+    throw new SiteApiError("OFFLINE", "The server could not be reached. Check the internet connection | सर्वर से संपर्क नहीं हो पाया। इंटरनेट कनेक्शन देखें");
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json) {
+    if (res.status === 401) window.dispatchEvent(new Event(SIGNED_OUT));
+    throw new SiteApiError(json?.error?.code ?? "ERROR", json?.error?.message ?? "Something went wrong. Try again | कुछ गड़बड़ हुई। फिर कोशिश करें");
+  }
+  return json.data as T;
+}
+
+const asked = new Map<string, Promise<unknown>>();
+/** One calculation; the same question is asked once. */
+export function call<T>(path: string, body: unknown): Promise<T> {
+  const key = path + JSON.stringify(body);
+  let hit = asked.get(key) as Promise<T> | undefined;
+  if (!hit) {
+    hit = ask<T>("POST", path, body);
+    hit.catch(() => asked.delete(key));
+    if (asked.size > 200) asked.clear();
+    asked.set(key, hit);
+  }
+  return hit;
+}
+export const forget = () => asked.clear();
+
+/** Counts the "ask again" events, so that an effect with it in its list runs again. */
+export function useAgain(): number {
+  const [n, setN] = useState(0);
+  useEffect(() => { const f = () => setN((x) => x + 1); window.addEventListener(AGAIN, f); return () => window.removeEventListener(AGAIN, f); }, []);
+  return n;
+}
+
+/* ── text that saves itself ── */
+const saving = new Set<Promise<unknown>>();
+/** Saves everything still unsaved and waits for it. */
+export async function settle() { window.dispatchEvent(new Event(FLUSH)); await Promise.allSettled([...saving]); }
+
+export type SaveState = "" | "busy" | "ok" | "bad";
+/** `push` a new value on every key press: it is saved a moment after the last one, and at once when the page is hidden or
+ *  this part of the screen goes away. Saves go out one after the other, so an older text never lands on a newer one. */
+export function useAutosave<T>(save: (v: T) => Promise<unknown>): { state: SaveState; push: (v: T) => void; flush: () => void } {
+  const [state, setState] = useState<SaveState>("");
+  const held = useRef<{ v: T } | null>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const saver = useRef(save), last = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => { saver.current = save; });
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    const now = held.current;
+    if (!now) return;
+    held.current = null;
+    const run = saver.current;
+    const job = last.current.then(() => run(now.v)).then(
+      () => setState(held.current ? "busy" : "ok"),
+      () => { held.current ??= now; setState("bad"); });
+    last.current = job; saving.add(job);
+    void job.finally(() => saving.delete(job));
+  }, []);
+  const push = useCallback((v: T) => { held.current = { v }; setState("busy"); clearTimeout(timer.current); timer.current = setTimeout(flush, 900); }, [flush]);
+  useEffect(() => {
+    const hidden = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener(FLUSH, flush); window.addEventListener(AGAIN, flush); window.addEventListener("pagehide", flush); document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener(FLUSH, flush); window.removeEventListener(AGAIN, flush); window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", hidden);
+      flush();
+    };
+  }, [flush]);
+  return { state, push, flush };
+}

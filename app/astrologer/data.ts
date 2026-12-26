@@ -1,0 +1,258 @@
+/** Words, tools and types of the astrologer's desk. */
+import { call } from "./desk";
+
+export type Two = { hi: string; en: string };
+export const GRAHAS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"] as const;
+export type Graha = (typeof GRAHAS)[number];
+
+export const GRAHA: Record<Graha, { hi: string; en: string; shortHi: string; shortEn: string; color: string; ink: string }> = {
+  Sun: { hi: "सूर्य", en: "Sun", shortHi: "सू", shortEn: "Su", color: "#d9822b", ink: "#b35c00" },
+  Moon: { hi: "चंद्र", en: "Moon", shortHi: "चं", shortEn: "Mo", color: "#9fb0c0", ink: "#4d6478" },
+  Mars: { hi: "मंगल", en: "Mars", shortHi: "मं", shortEn: "Ma", color: "#c0392b", ink: "#a82a1c" },
+  Mercury: { hi: "बुध", en: "Mercury", shortHi: "बु", shortEn: "Me", color: "#3f8f55", ink: "#23703b" },
+  Jupiter: { hi: "गुरु", en: "Jupiter", shortHi: "गु", shortEn: "Ju", color: "#d3a21c", ink: "#8a6200" },
+  Venus: { hi: "शुक्र", en: "Venus", shortHi: "शु", shortEn: "Ve", color: "#cf7fa6", ink: "#a13e70" },
+  Saturn: { hi: "शनि", en: "Saturn", shortHi: "श", shortEn: "Sa", color: "#3c4a73", ink: "#2c3a66" },
+  Rahu: { hi: "राहु", en: "Rahu", shortHi: "रा", shortEn: "Ra", color: "#75619a", ink: "#5d4785" },
+  Ketu: { hi: "केतु", en: "Ketu", shortHi: "के", shortEn: "Ke", color: "#8d6b48", ink: "#6e4d2c" },
+};
+
+export const SIGNS: Two[] = [
+  { hi: "मेष", en: "Aries" }, { hi: "वृषभ", en: "Taurus" }, { hi: "मिथुन", en: "Gemini" }, { hi: "कर्क", en: "Cancer" },
+  { hi: "सिंह", en: "Leo" }, { hi: "कन्या", en: "Virgo" }, { hi: "तुला", en: "Libra" }, { hi: "वृश्चिक", en: "Scorpio" },
+  { hi: "धनु", en: "Sagittarius" }, { hi: "मकर", en: "Capricorn" }, { hi: "कुंभ", en: "Aquarius" }, { hi: "मीन", en: "Pisces" },
+];
+export const SIGN_LORD: Graha[] = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"];
+
+/** Houses a graha aspects, counted from its own (the API's own table, nodes included). */
+export const DRISHTI: Record<Graha, number[]> = {
+  Sun: [7], Moon: [7], Mercury: [7], Venus: [7], Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9],
+};
+
+/** What each house is read for. */
+export const HOUSE_MEANING: Two[] = [
+  { hi: "शरीर, स्वभाव, आरंभ", en: "Body, nature, beginnings" },
+  { hi: "धन, वाणी, परिवार", en: "Money, speech, family" },
+  { hi: "भाई-बहन, साहस, छोटी यात्रा", en: "Siblings, courage, short trips" },
+  { hi: "माता, घर, वाहन, सुख", en: "Mother, home, vehicles, comfort" },
+  { hi: "संतान, बुद्धि, प्रेम, पढ़ाई", en: "Children, intellect, love, study" },
+  { hi: "रोग, क़र्ज़, शत्रु, नौकरी", en: "Illness, debt, rivals, service" },
+  { hi: "विवाह, साझेदारी", en: "Marriage, partnership" },
+  { hi: "आयु, अचानक बदलाव, गुप्त बातें", en: "Longevity, sudden change, hidden things" },
+  { hi: "भाग्य, पिता, धर्म, गुरु", en: "Fortune, father, dharma, teacher" },
+  { hi: "कर्म, करियर, पद", en: "Work, career, position" },
+  { hi: "लाभ, मित्र, इच्छा-पूर्ति", en: "Gains, friends, wishes" },
+  { hi: "ख़र्च, विदेश, नींद, मोक्ष", en: "Expense, foreign lands, sleep, moksha" },
+];
+
+export const VARGAS: Array<{ id: string; hi: string; en: string; forHi: string; forEn: string; extra?: true }> = [
+  { id: "D1", hi: "राशि", en: "Rashi", forHi: "पूरा जीवन", forEn: "The whole life" },
+  { id: "D2", hi: "होरा", en: "Hora", forHi: "धन", forEn: "Wealth" },
+  { id: "D3", hi: "द्रेष्काण", en: "Drekkana", forHi: "भाई-बहन, साहस", forEn: "Siblings, courage" },
+  { id: "D4", hi: "चतुर्थांश", en: "Chaturthamsha", forHi: "घर, संपत्ति", forEn: "Home, property" },
+  { id: "D7", hi: "सप्तांश", en: "Saptamsha", forHi: "संतान", forEn: "Children" },
+  { id: "D9", hi: "नवांश", en: "Navamsha", forHi: "विवाह, धर्म", forEn: "Marriage, dharma" },
+  { id: "D10", hi: "दशांश", en: "Dashamsha", forHi: "करियर, पद", forEn: "Career, position" },
+  { id: "D12", hi: "द्वादशांश", en: "Dwadashamsha", forHi: "माता-पिता", forEn: "Parents" },
+  { id: "D16", hi: "षोडशांश", en: "Shodashamsha", forHi: "वाहन, सुख", forEn: "Vehicles, comfort" },
+  { id: "D20", hi: "विंशांश", en: "Vimshamsha", forHi: "उपासना", forEn: "Worship" },
+  { id: "D24", hi: "चतुर्विंशांश", en: "Chaturvimshamsha", forHi: "विद्या", forEn: "Learning" },
+  { id: "D27", hi: "भांश", en: "Bhamsha", forHi: "बल, कमज़ोरी", forEn: "Strength, weakness" },
+  { id: "D30", hi: "त्रिंशांश", en: "Trimshamsha", forHi: "कष्ट", forEn: "Troubles" },
+  { id: "D40", hi: "खवेदांश", en: "Khavedamsha", forHi: "मातृ पक्ष", forEn: "Mother's line" },
+  { id: "D45", hi: "अक्षवेदांश", en: "Akshavedamsha", forHi: "पितृ पक्ष", forEn: "Father's line" },
+  { id: "D60", hi: "षष्ट्यंश", en: "Shashtyamsha", forHi: "पूर्व कर्म", forEn: "Past karma" },
+  { id: "D5", hi: "पंचांश", en: "Panchamsha", forHi: "यश, अधिकार", forEn: "Fame, authority", extra: true },
+  { id: "D6", hi: "षष्ठांश", en: "Shashthamsha", forHi: "रोग, क़र्ज़", forEn: "Illness, debts", extra: true },
+  { id: "D8", hi: "अष्टांश", en: "Ashtamsha", forHi: "अचानक घटनाएँ", forEn: "Sudden events", extra: true },
+  { id: "D11", hi: "रुद्रांश", en: "Rudramsha", forHi: "संघर्ष, लाभ", forEn: "Struggle, gains", extra: true },
+  { id: "D81", hi: "नव-नवांश", en: "Nava-navamsha", forHi: "नवांश का सूक्ष्म रूप", forEn: "Finer navamsha", extra: true },
+  { id: "D108", hi: "अष्टोत्तरांश", en: "Ashtottaramsha", forHi: "धर्म, वंश", forEn: "Dharma, lineage", extra: true },
+  { id: "D144", hi: "द्वादश-द्वादशांश", en: "Dwadasha-dwadashamsha", forHi: "माता-पिता का सूक्ष्म रूप", forEn: "Finer dwadashamsha", extra: true },
+];
+
+/** step: 0 = works now, 1 = comes next, 2 = after that */
+export type ToolId = string;
+export interface Tool { id: ToolId; step: 0 | 1 | 2; hi: string; en: string; whatHi: string; whatEn: string }
+export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
+  { hi: "कुंडली", en: "Chart", tools: [
+    { id: "main", step: 0, hi: "मुख्य कुंडली", en: "Main chart", whatHi: "लग्न कुंडली, नवांश, ग्रह, विशेष लग्न, मैत्री और आज की स्थिति", whatEn: "Birth chart, navamsha, grahas, special lagnas, friendships and how things stand today" },
+    { id: "varga", step: 0, hi: "वर्ग कुंडलियाँ", en: "Vargas", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, हर ग्रह की स्थिति और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, each graha across them, and Vimshopaka strength" },
+    { id: "yoga", step: 1, hi: "योग", en: "Yogas", whatHi: "कुंडली में बने योग, किस ग्रह से बने और कब फल देंगे", whatEn: "The yogas in the chart, what makes them and when they give results" },
+  ] },
+  { hi: "समय", en: "Timing", tools: [
+    { id: "dasha", step: 0, hi: "विंशोत्तरी दशा", en: "Vimshottari dasha", whatHi: "महादशा से प्राण दशा तक, किसी भी तारीख़ की", whatEn: "From mahadasha to prana, for any date" },
+    { id: "gochar", step: 0, hi: "गोचर", en: "Transits", whatHi: "जन्म कुंडली पर आज या किसी भी दिन के ग्रह, और आगे के राशि बदलाव", whatEn: "Today's or any day's grahas over the birth chart, and the next sign changes" },
+    { id: "sadesati", step: 0, hi: "साढ़े साती और ढैया", en: "Sade Sati", whatHi: "पूरे जीवन की साढ़े साती और ढैया, तीनों चरणों की तारीख़ों के साथ", whatEn: "Every Sade Sati and Dhaiya of the life, with the dates of each phase" },
+    { id: "otherdasha", step: 1, hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी पहले, फिर अष्टोत्तरी, कालचक्र और नारायण दशा", whatEn: "Yogini first, then Ashtottari, Kalachakra and Narayana" },
+    { id: "varsh", step: 0, hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली: मुंथा, वर्षेश, तीनों बल, सहम, मुद्दा दशा और मासिक कुंडलियाँ", whatEn: "Any year's Tajika chart: muntha, year lord, three strengths, sahams, Mudda dasha and monthly charts" },
+  ] },
+  { hi: "बल", en: "Strength", tools: [
+    { id: "shadbala", step: 0, hi: "षड्बल और भाव बल", en: "Shadbala", whatHi: "हर ग्रह और भाव का बल, हर हिस्से के हिसाब के साथ", whatEn: "The strength of each graha and house, part by part" },
+    { id: "ashtak", step: 0, hi: "अष्टकवर्ग", en: "Ashtakavarga", whatHi: "हर ग्रह के बिंदु और सर्वाष्टकवर्ग, राशि और भाव से", whatEn: "Each graha's points and the sarvashtakavarga, by sign and house" },
+  ] },
+  { hi: "पद्धतियाँ", en: "Systems", tools: [
+    { id: "jaimini", step: 0, hi: "जैमिनी", en: "Jaimini", whatHi: "चर कारक, कारकांश, आरूढ़ पद, अर्गला, राशि दृष्टि और चर दशा", whatEn: "Chara karakas, karakamsha, arudha padas, argala, rasi drishti and Chara dasha" },
+    { id: "kp", step: 1, hi: "केपी", en: "KP", whatHi: "भाव संधि, उप स्वामी, कार्येश और शासक ग्रह", whatEn: "Cusps, sub lords, significators and ruling planets" },
+    { id: "lalkitab", step: 2, hi: "लाल किताब", en: "Lal Kitab", whatHi: "लाल किताब कुंडली, ऋण, वर्ष कुंडली और उपाय", whatEn: "Lal Kitab chart, debts, annual chart and remedies" },
+  ] },
+  { hi: "रोज़ का काम", en: "Daily work", tools: [
+    { id: "report", step: 0, hi: "PDF रिपोर्ट", en: "PDF report", whatHi: "अपने नाम से छपने वाली पूरी कुंडली: पन्ने चुनें, सलाह लिखें, PDF सेव करें", whatEn: "The whole kundli under your own name: choose pages, write advice, save the PDF" },
+    { id: "milan", step: 0, hi: "कुंडली मिलान", en: "Matching", whatHi: "दो सेव कुंडलियाँ चुनें: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "Pick two saved charts: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
+    { id: "muhurta", step: 2, hi: "मुहूर्त", en: "Muhurta", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों के शुभ समय", whatEn: "Good times for marriage, new home, vehicle and other work" },
+    { id: "panchang", step: 1, hi: "पंचांग", en: "Panchang", whatHi: "किसी भी शहर और दिन का पंचांग, चौघड़िया और राहु काल", whatEn: "Panchang, choghadiya and Rahu Kaal for any city and day" },
+    { id: "prashna", step: 2, hi: "प्रश्न कुंडली", en: "Prashna", whatHi: "इसी समय की कुंडली, एक बटन से", whatEn: "The chart of this very moment, in one tap" },
+  ] },
+];
+export const TOOLS: Tool[] = TOOL_GROUPS.flatMap((g) => g.tools);
+
+export const YOGA_HI: Record<string, string> = {
+  Vishkambha: "विष्कुंभ", Priti: "प्रीति", Ayushman: "आयुष्मान", Saubhagya: "सौभाग्य", Shobhana: "शोभन", Atiganda: "अतिगंड", Sukarma: "सुकर्मा",
+  Dhriti: "धृति", Shula: "शूल", Ganda: "गंड", Vriddhi: "वृद्धि", Dhruva: "ध्रुव", Vyaghata: "व्याघात", Harshana: "हर्षण", Vajra: "वज्र",
+  Siddhi: "सिद्धि", Vyatipata: "व्यतीपात", Variyan: "वरीयान", Parigha: "परिघ", Shiva: "शिव", Siddha: "सिद्ध", Sadhya: "साध्य", Shubha: "शुभ",
+  Shukla: "शुक्ल", Brahma: "ब्रह्म", Indra: "इंद्र", Vaidhriti: "वैधृति",
+};
+export const KARANA_HI: Record<string, string> = {
+  Bava: "बव", Balava: "बालव", Kaulava: "कौलव", Taitila: "तैतिल", Taitula: "तैतिल", Gara: "गर", Garaja: "गर", Vanija: "वणिज", Vishti: "विष्टि (भद्रा)",
+  Shakuni: "शकुनि", Chatushpada: "चतुष्पद", Naga: "नाग", Kimstughna: "किंस्तुघ्न",
+};
+export const VARA_HI: Record<string, string> = {
+  Sunday: "रविवार", Monday: "सोमवार", Tuesday: "मंगलवार", Wednesday: "बुधवार", Thursday: "गुरुवार", Friday: "शुक्रवार", Saturday: "शनिवार",
+};
+
+export interface Period { lord: Graha; start: string; end: string; start_time: string; end_time: string; years: number; antardashas?: Period[] }
+export interface Star { name: string; name_hi: string; lord: Graha; pada: number }
+/** A point of the sky: where it stands, without any reading. */
+export interface Spot { longitude: number; sign_index: number; degrees: number; dms: string; nakshatra: Star }
+export type Relation = "own" | "great_friend" | "friend" | "neutral" | "enemy" | "great_enemy";
+export interface PlanetRow {
+  sign_index: number; house: number; chalit: number; degrees: number; dms: string; retrograde: boolean; speed: number; latitude: number;
+  nakshatra: Star; avastha: { age: string; alertness: string; mood: string; activity: string };
+  is_exalted: boolean; is_debilitated: boolean; is_own_sign: boolean; is_mool_trikona: boolean; is_combust: boolean; is_vargottama: boolean;
+}
+export interface ChartData {
+  tz: number; ayanamsa: number;
+  lagna: { sign_index: number; degrees: number; dms: string; nakshatra: Star };
+  planets: Record<Graha, PlanetRow>;
+  points: Array<Spot & { id: string; kind: "lagna" | "upagraha"; hi: string; en: string; house: number }>;
+  friendship: Partial<Record<Graha, Partial<Record<Graha, { natural: number; temporal: number; compound: Relation }>>>>;
+  vimshopaka: Record<Graha, { scores: Record<string, number>; amsas: Record<string, number> }>;
+  relations: Record<string, Record<Graha, Relation>>;
+  vargas: Record<string, { lagna: number; planets: Record<Graha, number> }>;
+  dasha: { balance: { lord: Graha; years: number; months: number; days: number }; maha: Period[] };
+  panchang: {
+    tithi: { name: string; name_hi: string; paksha: string }; nakshatra: { name: string; name_hi: string; pada: number };
+    yoga: { name: string }; karana: { name: string }; vara: { name: string }; masa: { name: string; name_hi: string };
+    sun_rise: string; sun_set: string;
+  };
+  karakas: Partial<Record<Graha, Two>>;
+}
+
+export interface Client { id: string; name: string; dob: string; tob: string; place: string; lat: number; lon: number; tz: number; timezone?: string | null; note: string; advice?: string }
+
+/** Shown until the astrologer saves someone, and never saved: two made-up births and two public ones every astrologer knows. */
+export const SAMPLE_CLIENTS: Client[] = [
+  { id: "s1", name: "उदाहरण वर", dob: "1990-08-15", tob: "10:30", place: "Lucknow, Uttar Pradesh", lat: 26.8467, lon: 80.9462, tz: 5.5, note: "" },
+  { id: "s4", name: "उदाहरण कन्या", dob: "1993-07-10", tob: "22:15", place: "Jaipur, Rajasthan", lat: 26.9124, lon: 75.7873, tz: 5.5, note: "" },
+  { id: "s2", name: "महात्मा गांधी", dob: "1869-10-02", tob: "07:12", place: "Porbandar, Gujarat", lat: 21.6417, lon: 69.6293, tz: 4.6419, note: "" },
+  { id: "s3", name: "स्वामी विवेकानंद", dob: "1863-01-12", tob: "06:33", place: "Kolkata, West Bengal", lat: 22.5726, lon: 88.3639, tz: 5.8909, note: "" },
+];
+
+/* ── the other tools' answers ── */
+export interface Hit { on: Graha | "Lagna"; house: number; orb: number }
+export interface GocharRow extends Spot {
+  retrograde: boolean; speed: number; from_lagna: number; from_moon: number; good: boolean; vedha_by: Graha[];
+  murti: "gold" | "silver" | "copper" | "iron" | null; tara: string; sav: number; bav?: number; kakshya?: { lord: Graha | "Ascendant"; point: boolean };
+  entered: string | null; leaves: string | null; hits: Hit[];
+}
+export interface GocharEvent { kind: "sign" | "retro" | "direct"; planet: Graha; at: string; sign_index: number; from_lagna: number; from_moon: number }
+export interface GocharData { at: string; planets: Record<Graha, GocharRow>; events: GocharEvent[] }
+export interface Spell {
+  name: "sadesati" | "dhaiya4" | "dhaiya8"; start: string; end: string; from_birth: boolean;
+  parts: Array<{ phase: number; sign_index: number; start: string; end: string; house: number; bav: number; sav: number }>;
+}
+export interface SadeSatiData { moon_sign: number; lagna_sign: number; saturn: { sign_index: number; house: number; dignity: string; rules: number[] }; spells: Spell[] }
+export interface BalRow {
+  sthana_bala: number; sthana_parts: Record<string, number>; dig_bala: number; kaal_bala: number; kaal_parts: Record<string, number>;
+  chesta_bala: number; chesta_counted: boolean; naisargika_bala: number; drik_bala: number; total_virupas: number; total_rupas: number;
+  minimum_required: number; percent_strength: number; ishta_phala: number; kashta_phala: number;
+}
+export interface BalData {
+  shadbala: Record<string, BalRow>; lords: Record<string, Graha>;
+  bhava_bala: Array<{ house: number; sign_index: number; lord: Graha; lord_bala: number; dig_bala: number; drik_bala: number; total_virupas: number; total_rupas: number }>;
+}
+export type Giver = Graha | "Ascendant";
+export interface AshtakData {
+  signs: Record<string, number>; sav: number[];
+  bav: Record<string, { points: number[]; givers: Record<string, number[]>; trikona: number[]; reduced: number[]; pinda: { rashi_pinda: number; graha_pinda: number; sodhya_pinda: number } }>;
+}
+export interface CharaPeriod { sign_index: number; years?: number; lord?: string; cycle?: number; start_time: string; end_time: string; antardashas?: CharaPeriod[] }
+export interface JaiminiData {
+  lagna: number; signs: Record<Graha, number>; navamsa: Record<Graha, number>; navamsa_lagna: number; atmakaraka: Graha; karakamsha: number;
+  karakas: Record<string, Array<{ karaka: string; karaka_hi: string; meaning: string; meaning_hi: string; planet: Graha; dms: string; score: number; degree_gap_to_next: number | null; sign_index: number; house: number }>>;
+  padas: Array<{ label: string; of_house: number; sign_index: number; house: number; lord_used: Graha }>;
+  drishti: Record<string, number[]>; argala: Record<string, Array<{ from: number; by: Graha[]; against: number; stopped_by: Graha[] }>>;
+  chara: { char_dasha: CharaPeriod[] };
+}
+interface Manglik { has_mangal_dosha: boolean; manglik_from_lagna: boolean; manglik_from_moon: boolean; mars_house: number; mars_house_from_moon: number; mars_sign_index: number; cancellations: string[]; cancellations_hi: string[] }
+type Koota = { score: number; max: number } & Record<string, unknown>;
+export interface MilanData {
+  full: { ashtakoot: Record<string, Koota> & { total: number; verdict: string; verdict_hi: string }; mangal_dosha: { person1: Manglik; person2: Manglik; mutual_cancellation: boolean } };
+  rajju: { person1_rajju_group: number; person2_rajju_group: number; rajju_dosha: boolean; vedha_dosha: boolean };
+  papa: { person1: { papa_score: number; malefic_placements: Array<{ planet: Graha; house: number }> }; person2: { papa_score: number; malefic_placements: Array<{ planet: Graha; house: number }> } };
+}
+export interface VarshData {
+  year: number; age: number; at: string; tz: number; day_chart: boolean; lagna: Spot; natal_lagna: number; natal: Record<Graha, number>;
+  planets: Record<Graha, Spot & { retrograde: boolean; house: number }>;
+  muntha: { sign_index: number; house: number; house_from_birth_lagna: number; lord: Graha };
+  year_lord: Bearer & { by_aspect: boolean }; bearers: Bearer[];
+  bala: Record<string, { pancha: { kshetra: number; uchcha: number; hadda: number; drekkana: number; navamsha: number; total: number; label: string }; dwadasha: number; harsha: { place: number; sign: number; gender: number; time: number; total: number } }>;
+  sahams: Array<Spot & { name: string; house: number }>;
+  mudda: Array<{ planet: Graha; start_date: string; end_date: string; duration_days: number }>;
+  months: Array<{ at: string; lagna: number; planets: Record<Graha, number> }>;
+}
+export interface Bearer { role: string; role_hi: string; planet: Graha; house: number; aspects: boolean; bala: number }
+
+export const birthOf = (c: Client) => ({ dob: c.dob, tob: c.tob, lat: c.lat, lon: c.lon, tz: c.tz });
+/** The nine sub-periods of a period: an antardasha list comes with the chart, deeper ones are asked for once. */
+export function subPeriods(p: Period, tz: number): Promise<Period[]> {
+  if (p.antardashas) return Promise.resolve(p.antardashas);
+  return call<{ periods: Period[] }>("dasha/children", { lord: p.lord, start_time: p.start_time, end_time: p.end_time, years: p.years, tz }).then((d) => d.periods);
+}
+
+/* ── dates ── */
+const MONTHS_HI = ["जन", "फ़र", "मार्च", "अप्रैल", "मई", "जून", "जुल", "अग", "सित", "अक्टू", "नव", "दिस"];
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function fmtDate(iso: string, hi: boolean): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d} ${(hi ? MONTHS_HI : MONTHS_EN)[m - 1]} ${y}`;
+}
+/** "2026-12-25T14:05" now on the clock at UTC offset `tz`. */
+export const nowAt = (tz: number) => new Date(Date.now() + tz * 3600_000).toISOString().slice(0, 16);
+export const running = (list: Period[], at: string) => list.findIndex((p) => p.start_time <= at && at < p.end_time);
+export const fmtTime = (iso: string, hi: boolean) => `${fmtDate(iso, hi)}, ${iso.slice(11, 16)}`;
+/** "2027-06" as "जून 2027". */
+export const fmtMonth = (iso: string, hi: boolean) => `${(hi ? MONTHS_HI : MONTHS_EN)[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+/** The astrologer's own clock (transits are read on it, whatever the birth place was). */
+export const HERE_TZ = () => -new Date().getTimezoneOffset() / 60;
+export const mod12 = (n: number) => ((n % 12) + 12) % 12;
+
+/* ── words shared by several tools ── */
+export const RELATION: Record<Relation, Two> = {
+  own: { hi: "स्वराशि", en: "Own" }, great_friend: { hi: "अधिमित्र", en: "Great friend" }, friend: { hi: "मित्र", en: "Friend" },
+  neutral: { hi: "सम", en: "Neutral" }, enemy: { hi: "शत्रु", en: "Enemy" }, great_enemy: { hi: "अधिशत्रु", en: "Great enemy" },
+};
+export const AVASTHA: Record<string, Two> = {
+  bala: { hi: "बाल", en: "Infant" }, kumara: { hi: "कुमार", en: "Youth" }, yuva: { hi: "युवा", en: "Adult" }, vriddha: { hi: "वृद्ध", en: "Old" }, mrita: { hi: "मृत", en: "Dead" },
+  jagrat: { hi: "जाग्रत", en: "Awake" }, swapna: { hi: "स्वप्न", en: "Dreaming" }, sushupti: { hi: "सुषुप्ति", en: "Asleep" },
+  deepta: { hi: "दीप्त", en: "Bright" }, swastha: { hi: "स्वस्थ", en: "At ease" }, mudita: { hi: "मुदित", en: "Glad" }, shanta: { hi: "शांत", en: "Calm" }, deena: { hi: "दीन", en: "Low" }, duhkhita: { hi: "दुखित", en: "Unhappy" },
+  shayana: { hi: "शयन", en: "Lying down" }, upaveshana: { hi: "उपवेशन", en: "Sitting" }, netrapani: { hi: "नेत्रपाणि", en: "Hand on eyes" }, prakashana: { hi: "प्रकाशन", en: "Shining" },
+  gamana: { hi: "गमन", en: "Going" }, agamana: { hi: "आगमन", en: "Coming" }, sabha: { hi: "सभा", en: "In assembly" }, agama: { hi: "आगम", en: "Acquiring" },
+  bhojana: { hi: "भोजन", en: "Eating" }, nrityalipsa: { hi: "नृत्यलिप्सा", en: "Eager to dance" }, kautuka: { hi: "कौतुक", en: "Curious" }, nidra: { hi: "निद्रा", en: "Sleeping" },
+};
+export const TARA_WORD: Record<string, Two & { good: boolean | null }> = {
+  janma: { hi: "जन्म", en: "Janma", good: null }, sampat: { hi: "संपत", en: "Sampat", good: true }, vipat: { hi: "विपत", en: "Vipat", good: false },
+  kshema: { hi: "क्षेम", en: "Kshema", good: true }, pratyak: { hi: "प्रत्यक", en: "Pratyak", good: false }, sadhana: { hi: "साधक", en: "Sadhaka", good: true },
+  naidhana: { hi: "वध", en: "Naidhana", good: false }, mitra: { hi: "मित्र", en: "Mitra", good: true }, parama_mitra: { hi: "अतिमित्र", en: "Ati-mitra", good: true },
+};
+export const MURTI_WORD: Record<string, Two> = { gold: { hi: "स्वर्ण", en: "Gold" }, silver: { hi: "रजत", en: "Silver" }, copper: { hi: "ताम्र", en: "Copper" }, iron: { hi: "लौह", en: "Iron" } };

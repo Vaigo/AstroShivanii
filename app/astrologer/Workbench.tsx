@@ -1,0 +1,252 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import PlaceSearch, { type Place } from "@/components/PlaceSearch";
+import { useI18n } from "@/lib/i18n";
+import { pickMessageLang } from "@/lib/hindi-labels";
+import Ashtak from "./Ashtak";
+import Bal from "./Bal";
+import type { Pick } from "./Chart";
+import { DashaFull, DashaPanel, useDasha } from "./Dasha";
+import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type Tool } from "./data";
+import { ask, call, useAgain, type DeskStart, type Profile } from "./desk";
+import { readJhd, saveJhd } from "./download";
+import Gochar from "./Gochar";
+import Jaimini from "./Jaimini";
+import Main from "./Main";
+import Milan from "./Milan";
+import Report from "./Report";
+import SadeSati from "./SadeSati";
+import { Csv, Failed, type Style } from "./ui";
+import Vargas from "./Vargas";
+import Varsh from "./Varsh";
+
+const STEP = [{ hi: "चल रहा है", en: "Working" }, { hi: "अगला", en: "Next" }, { hi: "उसके बाद", en: "After that" }];
+
+export default function Workbench({ start, leave }: { start: DeskStart; leave: () => void }) {
+  const { lang, setLang } = useI18n();
+  const hi = lang === "hi";
+  const [mine, setMine] = useState<Client[]>(start.clients);
+  const examples = !mine.length, clients = examples ? SAMPLE_CLIENTS : mine;
+  const [me, setMe] = useState<Profile>(start.profile ?? { name: start.user.name, line: "" });
+  const [cid, setCid] = useState("");
+  const [loaded, setLoaded] = useState<{ id: string; data: ChartData } | null>(null);
+  const [error, setError] = useState("");
+  const [tool, setTool] = useState("main");
+  const [style, setStyle] = useState<Style>("north");
+  const [second, setSecond] = useState("D9");
+  const [pick, setPick] = useState<Pick>(null);
+  const [drawer, setDrawer] = useState<"" | "list" | "new">("");
+  const again = useAgain();
+  const client = clients.find((c) => c.id === cid) ?? clients[0];
+
+  const change = async (id: string, p: Partial<Client>) => {
+    const d = await ask<{ client: Client }>("PATCH", `clients/${id}`, p);
+    setMine((l) => l.map((c) => (c.id === id ? d.client : c)));
+  };
+  const add = async (list: Array<Omit<Client, "id">>) => {
+    const d = await ask<{ clients: Client[] }>("POST", "clients", { clients: list }), ids = new Set(d.clients.map((c) => c.id));
+    setMine((l) => [...d.clients.filter((c, i) => d.clients.findIndex((x) => x.id === c.id) === i), ...l.filter((c) => !ids.has(c.id))]);
+    setCid(d.clients[0].id); setTool("main"); setDrawer("");
+  };
+  const remove = async (id: string | null) => {
+    await ask("DELETE", id ? `clients/${id}` : "clients");
+    setMine((l) => (id ? l.filter((c) => c.id !== id) : []));
+  };
+
+  const { id, dob, tob, lat, lon, tz } = client;
+  useEffect(() => {
+    let live = true;
+    call<ChartData>("chart", birthOf({ dob, tob, lat, lon, tz } as Client))
+      .then((data) => { if (live) { setLoaded({ id, data }); setError(""); setPick(null); } })
+      .catch((e: Error) => live && setError(e.message));
+    return () => { live = false; };
+  }, [id, dob, tob, lat, lon, tz, again]);
+  const chart = loaded?.id === client.id ? loaded.data : null;
+  const dasha = useDasha(chart);
+  const main = useRef<HTMLDivElement>(null);
+  const go = (t: string) => { setTool(t); main.current?.scrollTo(0, 0); };
+  const same = { client, hi, style, setStyle };
+  const current = TOOLS.find((t) => t.id === tool);
+
+  return (
+    <div className="wb" lang={lang}>
+      <nav className="wb-rail" aria-label={hi ? "टूल" : "Tools"}>
+        <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
+        {TOOL_GROUPS.map((g) => (
+          <div key={g.en}><h2>{hi ? g.hi : g.en}</h2>
+            {g.tools.map((t) => <button key={t.id} type="button" className={`${tool === t.id ? "on" : ""}${t.step ? " later" : ""}`} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
+          </div>
+        ))}
+        <Account user={start.user} hi={hi} leave={leave} />
+      </nav>
+
+      <div className="wb-body">
+        <header className="wb-top">
+          <button type="button" className="wb-client" onClick={() => setDrawer("list")} aria-haspopup="dialog">
+            {tool === "main" && chart ? <b>{hi ? "मेरी कुंडलियाँ" : "My charts"}</b> : <><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob} · {client.place.split(",")[0]}</span></>}<i>{hi ? "बदलें" : "Change"}</i>
+          </button>
+          <button type="button" className="wb-new" onClick={() => setDrawer("new")}>{hi ? "नई कुंडली" : "New chart"}</button>
+          <button type="button" className="wb-pdf" aria-current={tool === "report" ? "page" : undefined} onClick={() => go("report")}>{hi ? "PDF रिपोर्ट" : "PDF report"}</button>
+          <button type="button" className="wb-lang" onClick={() => setLang(hi ? "en" : "hi")}>{hi ? "English" : "हिंदी"}</button>
+          <Link href="/" className="wb-exit">{hi ? "वेबसाइट" : "Website"}</Link>
+        </header>
+
+        <main className="wb-main" ref={main}>
+          {error && <Failed error={error} hi={hi} />}
+          {!chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
+          {tool === "all" && <AllTools hi={hi} go={go} />}
+          {chart && tool === "main" && (
+            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, go }} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
+              dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
+          )}
+          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull d={dasha} chart={chart} dob={client.dob} hi={hi} name={client.name} /></div><div className="wb-phoneonly"><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
+          {chart && <div key={client.id} className="wb-tool">
+            {tool === "varga" && <Vargas {...same} chart={chart} open={(v) => { setSecond(v); go("main"); }} />}
+            {tool === "gochar" && <Gochar {...same} chart={chart} />}
+            {tool === "sadesati" && <SadeSati {...same} />}
+            {tool === "shadbala" && <Bal {...same} chart={chart} />}
+            {tool === "ashtak" && <Ashtak {...same} chart={chart} />}
+            {tool === "jaimini" && <Jaimini {...same} />}
+            {tool === "milan" && <Milan {...same} chart={chart} clients={clients} />}
+            {tool === "varsh" && <Varsh {...same} />}
+            {tool === "report" && <Report {...same} chart={chart} me={me} setMe={setMe} advise={examples ? null : (advice) => change(client.id, { advice })} />}
+          </div>}
+          {current && current.step > 0 && <Later t={current} hi={hi} back={() => go("main")} />}
+        </main>
+
+        <nav className="wb-tabs" aria-label={hi ? "मुख्य टूल" : "Main tools"}>
+          {[["main", "कुंडली", "Chart"], ["dasha", "दशा", "Dasha"], ["gochar", "गोचर", "Transits"], ["all", "सभी टूल", "All tools"]].map(([t, h, e]) =>
+            <button key={t} type="button" className={tool === t || (t === "all" && !["main", "dasha", "gochar"].includes(tool)) ? "on" : ""} onClick={() => go(t)}>{hi ? h : e}</button>)}
+        </nav>
+      </div>
+
+      {drawer && <Drawer mode={drawer} setMode={setDrawer} clients={clients} examples={examples} limit={start.limits.clients} cid={client.id} hi={hi}
+        pick={(c) => { setCid(c); setDrawer(""); }} add={add} change={change} remove={remove} account={<Account user={start.user} hi={hi} leave={leave} />} />}
+    </div>
+  );
+}
+
+function AllTools({ hi, go }: { hi: boolean; go: (t: string) => void }) {
+  return (
+    <section>
+      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1><p>{hi ? "जो अभी चल रहे हैं, उन्हें खोलकर देखें। बाक़ी में दबाकर पढ़ें कि वहाँ क्या मिलेगा।" : "Open the ones that work now. Press the others to read what they will show."}</p></div></header>
+      {TOOL_GROUPS.map((g) => (
+        <div key={g.en} className="wb-toolgroup"><h2>{hi ? g.hi : g.en}</h2>
+          <div>{g.tools.map((t) => <button key={t.id} type="button" className={`s${t.step}`} onClick={() => go(t.id)}><b>{hi ? t.hi : t.en}</b><i>{hi ? STEP[t.step].hi : STEP[t.step].en}</i><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Later({ t, hi, back }: { t: Tool; hi: boolean; back: () => void }) {
+  return (
+    <section className="wb-later">
+      <h1>{hi ? t.hi : t.en}</h1><p>{hi ? t.whatHi : t.whatEn}</p>
+      <p><i className="wb-tag">{hi ? STEP[t.step].hi : STEP[t.step].en}</i> {hi ? "इस नमूने में यह अभी नहीं बना है।" : "Not built in this prototype yet."}</p>
+      <button type="button" className="wb-new" onClick={back}>{hi ? "मुख्य कुंडली पर लौटें" : "Back to the main chart"}</button>
+    </section>
+  );
+}
+
+function Account({ user, hi, leave }: { user: DeskStart["user"]; hi: boolean; leave: () => void }) {
+  return <p className="wb-account"><b>{user.name || user.email}</b>{user.name && <span>{user.email}</span>}<button type="button" onClick={leave}>{hi ? "लॉगआउट" : "Log out"}</button></p>;
+}
+
+interface DrawerProps {
+  mode: "list" | "new"; setMode: (m: "" | "list" | "new") => void; clients: Client[]; examples: boolean; limit: number; cid: string; hi: boolean; account: React.ReactNode;
+  pick: (id: string) => void; add: (c: Array<Omit<Client, "id">>) => Promise<void>; change: (id: string, p: Partial<Client>) => Promise<void>; remove: (id: string | null) => Promise<void>;
+}
+function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pick, add, change, remove }: DrawerProps) {
+  const [q, setQ] = useState("");
+  const [asking, setAsking] = useState("");
+  const [editing, setEditing] = useState<Client | null>(null);
+  const [bad, setBad] = useState("");
+  const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = box.current; if (d && !d.open) d.showModal(); }, []);
+  const found = clients.filter((c) => `${c.name} ${c.place} ${c.dob}`.toLowerCase().includes(q.trim().toLowerCase()));
+  /** One change on the server: the buttons wait, and an error stays on the screen. */
+  async function run(job: () => Promise<void>) {
+    setBusy(true); setBad("");
+    try { await job(); } catch (e) { setBad(pickMessageLang((e as Error).message, hi)); }
+    setBusy(false); setAsking("");
+  }
+  async function load(files: FileList | null) {
+    const list = await Promise.all([...(files ?? [])].slice(0, 500).map(async (f) => ({ f, c: readJhd(f.name, f.size > 20_000 ? "" : await f.text()) })));
+    const good = list.flatMap((x) => x.c ?? []), wrong = list.filter((x) => !x.c).map((x) => x.f.name);
+    if (good.length) await run(() => add(good));
+    if (wrong.length) setBad(hi ? `ये फ़ाइलें नहीं खुलीं: ${wrong.slice(0, 5).join(", ")}` : `These files did not open: ${wrong.slice(0, 5).join(", ")}`);
+  }
+  const turn = (m: "" | "list" | "new") => { setBad(""); setAsking(""); setEditing(null); setMode(m); };
+  return (
+    <dialog ref={box} className="wb-drawer" onClose={() => setMode("")} onClick={(e) => e.target === box.current && setMode("")} aria-label={hi ? "कुंडलियाँ" : "Charts"}>
+      <div>
+        <header>
+          <div className="wb-switch" role="group"><button type="button" aria-pressed={mode === "list"} onClick={() => turn("list")}>{hi ? "मेरी कुंडलियाँ" : "My charts"}</button><button type="button" aria-pressed={mode === "new"} onClick={() => turn("new")}>{hi ? "नई कुंडली" : "New chart"}</button></div>
+          <button type="button" className="wb-link" onClick={() => setMode("")}>{hi ? "बंद करें" : "Close"}</button>
+        </header>
+        {bad && <p className="wb-err big" role="alert">{bad}</p>}
+        {mode === "new" || editing ? (
+          <ClientForm key={editing?.id ?? "new"} old={editing} hi={hi} busy={busy} save={(f) => run(async () => { if (editing) { await change(editing.id, f); setEditing(null); } else await add([f as Omit<Client, "id">]); })} back={editing ? () => turn("list") : undefined} />
+        ) : (
+          <>
+            <input className="wb-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={hi ? "नाम, शहर या साल खोजें" : "Search name, city or year"} aria-label={hi ? "खोजें" : "Search"} />
+            {examples && <p className="wb-hint">{hi ? "ये उदाहरण हैं। अपनी पहली कुंडली सेव करते ही ये हट जाएँगे।" : "These are examples. They go away when you save your first chart."}</p>}
+            <ul>
+              {found.map((c) => (
+                <li key={c.id} className={c.id === cid ? "on" : ""}>
+                  <button type="button" onClick={() => pick(c.id)}><b>{c.name}</b><span>{fmtDate(c.dob, hi)}, {c.tob} · {c.place}</span></button>
+                  {!examples && (asking === c.id
+                    ? <button type="button" className="wb-del" disabled={busy} onClick={() => run(() => remove(c.id))}>{hi ? "हाँ, हटाएँ" : "Yes, delete"}</button>
+                    : <><button type="button" className="wb-link" onClick={() => { setBad(""); setEditing(c); }}>{hi ? "सुधारें" : "Edit"}</button><button type="button" className="wb-link" onClick={() => setAsking(c.id)}>{hi ? "हटाएँ" : "Delete"}</button></>)}
+                </li>
+              ))}
+              {!found.length && <li className="wb-empty">{hi ? "इस नाम की कोई कुंडली नहीं मिली।" : "No chart with this name."}</li>}
+            </ul>
+            <div className="wb-files">
+              <label className="wb-get">{hi ? ".jhd फ़ाइलें खोलें" : "Open .jhd files"}<input type="file" accept=".jhd" multiple disabled={busy} onChange={(e) => { void load(e.target.files).finally(() => { e.target.value = ""; }); }} /></label>
+              <button type="button" className="wb-get" onClick={() => saveJhd(clients.find((c) => c.id === cid)!)}>{hi ? "यह कुंडली .jhd में सेव करें" : "Save this chart as .jhd"}</button>
+              {!examples && <Csv hi={hi} name={hi ? "मेरी कुंडलियाँ" : "My charts"} rows={() => [hi ? ["नाम", "जन्म तारीख़", "समय", "स्थान", "अक्षांश", "देशांतर", "UTC से घंटे", "नोट", "सलाह"] : ["Name", "Birth date", "Time", "Place", "Latitude", "Longitude", "Hours from UTC", "Notes", "Advice"], ...clients.map((c) => [c.name, c.dob, c.tob, c.place, c.lat, c.lon, c.tz, c.note, c.advice])]} />}
+            </div>
+            <p className="wb-hint">{hi ? "जगन्नाथ होरा की फ़ाइलें यहाँ सीधे खुलती हैं, एक साथ कई भी।" : "Jagannatha Hora files open here directly, many at once."}</p>
+            <div className="wb-mine">
+              {!examples && <p className="wb-hint">{hi ? `सेव कुंडलियाँ: ${clients.length}, ज़्यादा से ज़्यादा ${limit}। ये सिर्फ़ आपके खाते में दिखती हैं।` : `Saved charts: ${clients.length} of ${limit}. Only your account shows them.`} {asking === "all"
+                ? <button type="button" className="wb-del" disabled={busy} onClick={() => run(() => remove(null))}>{hi ? `हाँ, सभी ${clients.length} हटाएँ` : `Yes, delete all ${clients.length}`}</button>
+                : <button type="button" className="wb-link" onClick={() => setAsking("all")}>{hi ? "सब हटाएँ" : "Delete all"}</button>}</p>}
+              {account}
+            </div>
+          </>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
+/** A new chart, or the corrections of a saved one: then only what changed is sent. */
+function ClientForm({ old, hi, busy, save, back }: { old: Client | null; hi: boolean; busy: boolean; save: (f: Partial<Client>) => void; back?: () => void }) {
+  const [name, setName] = useState(old?.name ?? ""); const [dob, setDob] = useState(old?.dob ?? ""); const [tob, setTob] = useState(old?.tob ?? "");
+  const [was] = useState<Place | null>(old && { label: old.place, lat: old.lat, lon: old.lon, tzName: old.timezone ?? "" });
+  const [place, setPlace] = useState<Place | null>(was);
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!place) return;
+    // the server works out the birth's own offset from the zone's name, summer time and old local times included
+    const where = place === was ? {} : { place: place.label, lat: place.lat, lon: place.lon, timezone: place.tzName };
+    save({ name: name.trim(), dob, tob, ...where });
+  }
+  return (
+    <form onSubmit={submit}>
+      <label className="form-group"><span className="form-label">{hi ? "नाम" : "Name"}</span><input className="form-input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} pattern=".*\S.*" /></label>
+      <div className="wb-two">
+        <label className="form-group"><span className="form-label">{hi ? "जन्म तारीख़" : "Date of birth"}</span><input className="form-input" type="date" value={dob} onChange={(e) => setDob(e.target.value)} min="1800-01-01" max="2399-12-31" required /></label>
+        <label className="form-group"><span className="form-label">{hi ? "जन्म समय" : "Time of birth"}</span><input className="form-input" type="time" value={tob} onChange={(e) => setTob(e.target.value)} required /></label>
+      </div>
+      <PlaceSearch value={place} onSelect={setPlace} />
+      <button type="submit" className="wb-new" disabled={!place || busy}>{old ? (hi ? "सुधार सेव करें" : "Save the changes") : hi ? "कुंडली बनाएँ और सेव करें" : "Make and save the chart"}</button>
+      {back && <button type="button" className="wb-link" onClick={back}>{hi ? "रहने दें" : "Cancel"}</button>}
+      {!old && <p className="wb-hint">{hi ? "किसी की जन्म जानकारी उनकी सहमति से ही सेव करें।" : "Save a person's birth details only with their consent."}</p>}
+    </form>
+  );
+}

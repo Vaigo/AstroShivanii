@@ -1,0 +1,172 @@
+"use client";
+import { useEffect, useState } from "react";
+import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, subPeriods, type ChartData, type Period } from "./data";
+import { Csv, Dot, gname, sname } from "./ui";
+
+const LEVELS = [
+  { hi: "महादशा", en: "Maha" }, { hi: "अंतर्दशा", en: "Antar" }, { hi: "प्रत्यंतर", en: "Pratyantar" },
+  { hi: "सूक्ष्म", en: "Sookshma" }, { hi: "प्राण", en: "Prana" },
+];
+
+export interface DashaState {
+  /** The opened period of each level; `lists[i]` is where `path[i]` was chosen from. */
+  path: Period[]; lists: Period[][]; at: string; isNow: boolean; busy: boolean; failed: boolean;
+  open: (level: number, p: Period) => void;
+  back: (level: number) => void;
+  goTo: (at: string | null) => void;
+}
+
+/** One dasha browser shared by the small panel and the full page, so both always show the same period. */
+export function useDasha(chart: ChartData | null): DashaState {
+  const [state, setState] = useState<{ chart: ChartData | null; path: Period[]; lists: Period[][]; at: string; isNow: boolean }>({ chart: null, path: [], lists: [], at: "", isNow: true });
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function walk(c: ChartData, at: string, isNow: boolean) {
+    setBusy(true); setFailed(false);
+    const path: Period[] = [], lists: Period[][] = [c.dasha.maha];
+    try {
+      for (let level = 0; level < 5; level++) {
+        const i = running(lists[level], at);
+        if (i < 0) break;
+        path.push(lists[level][i]);
+        if (level < 4) lists.push(await subPeriods(lists[level][i], c.tz));
+      }
+    } catch { setFailed(true); }
+    setState({ chart: c, path, lists, at, isNow });
+    setBusy(false);
+  }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new chart starts from its running dasha, which is fetched
+    if (chart) void walk(chart, nowAt(chart.tz), true);
+  }, [chart]);
+
+  async function open(level: number, p: Period) {
+    const path = [...state.path.slice(0, level), p], lists = state.lists.slice(0, level + 1);
+    setFailed(false);
+    if (level < 4) {
+      setBusy(true);
+      try { lists.push(await subPeriods(p, chart!.tz)); } catch { setFailed(true); }
+      setBusy(false);
+    }
+    setState((s) => ({ ...s, path, lists }));
+  }
+  const back = (level: number) => setState((s) => ({ ...s, path: s.path.slice(0, level), lists: s.lists.slice(0, level + 1) }));
+  const goTo = (at: string | null) => { if (chart) void walk(chart, at ?? nowAt(chart.tz), at === null); };
+  const live = state.chart === chart;
+  return { path: live ? state.path : [], lists: live ? state.lists : [], at: state.at, isNow: state.isNow, busy, failed, open, back, goTo };
+}
+
+function when(p: Period, level: number, hi: boolean) {
+  const t = (iso: string) => fmtDate(iso, hi) + (level > 2 ? `, ${iso.slice(11)}` : "");
+  return { from: t(p.start_time), to: t(p.end_time) };
+}
+const age = (iso: string, dob: string) => Math.max(0, Math.floor((Date.parse(iso.slice(0, 10)) - Date.parse(dob)) / 31556952000));
+
+function Row({ p, level, on, now, at, dob, hi, onClick }: { p: Period; level: number; on: boolean; now: boolean; at: string; dob: string; hi: boolean; onClick?: () => void }) {
+  const { from, to } = when(p, level, hi);
+  const done = now ? ((Date.parse(at) - Date.parse(p.start_time)) / (Date.parse(p.end_time) - Date.parse(p.start_time))) * 100 : 0;
+  return (
+    <button type="button" className={`wb-row${on ? " on" : ""}${now ? " now" : ""}`} onClick={onClick} disabled={!onClick} aria-pressed={on}>
+      <Dot g={p.lord} />
+      <b>{hi ? GRAHA[p.lord].hi : GRAHA[p.lord].en}</b>
+      {level === 0 && <em>{hi ? `आयु ${age(p.start_time, dob)}–${age(p.end_time, dob)}` : `age ${age(p.start_time, dob)}–${age(p.end_time, dob)}`}</em>}
+      <span className="wb-when">{from}<br />{to} {hi ? "तक" : ""}</span>
+      {now && <span className="wb-bar"><u style={{ width: `${done}%` }} /></span>}
+    </button>
+  );
+}
+
+export function DashaDate({ d, hi }: { d: DashaState; hi: boolean }) {
+  return (
+    <div className="wb-dashadate">
+      <label>{hi ? "इस तारीख़ की दशा" : "Dasha on this date"}
+        <input type="date" value={d.at.slice(0, 10)} min="1800-01-01" max="2399-12-31" onChange={(e) => e.target.value.length === 10 && d.goTo(`${e.target.value}T12:00`)} />
+      </label>
+      {!d.isNow && <button type="button" className="wb-link" onClick={() => d.goTo(null)}>{hi ? "आज पर लौटें" : "Back to today"}</button>}
+    </div>
+  );
+}
+
+/** The narrow form: the opened chain on top, one list of nine below. */
+export function DashaPanel({ d, dob, hi, onFull }: { d: DashaState; dob: string; hi: boolean; onFull?: () => void }) {
+  // start on the antardashas of the running mahadasha: that is what gets read first
+  const [level, setLevel] = useState(1);
+  const shown = Math.min(level, Math.max(0, d.lists.length - 1));
+  const list = d.lists[shown] ?? [];
+  const nowI = running(list, d.at);
+  return (
+    <section className="wb-card wb-dasha">
+      <header><h2>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</h2>{onFull && <button type="button" className="wb-link" onClick={onFull}>{hi ? "पाँचों स्तर देखें" : "All five levels"}</button>}</header>
+      <DashaDate d={d} hi={hi} />
+      <div className="wb-chain" role="tablist" aria-label={hi ? "दशा का स्तर" : "Dasha level"}>
+        {LEVELS.map((l, i) => (
+          <button key={i} type="button" role="tab" aria-selected={shown === i} disabled={i >= d.lists.length} className={shown === i ? "on" : ""} onClick={() => setLevel(i)}>
+            <small>{hi ? l.hi : l.en}</small>
+            <b>{d.path[i] ? <><Dot g={d.path[i].lord} />{hi ? GRAHA[d.path[i].lord].hi : GRAHA[d.path[i].lord].en}</> : "–"}</b>
+          </button>
+        ))}
+      </div>
+      <div className={`wb-rows${d.busy ? " busy" : ""}`}>
+        {list.map((p, i) => <Row key={p.start_time + p.lord} p={p} level={shown} dob={dob} hi={hi} at={d.at} now={i === nowI} on={d.path[shown] === p}
+          onClick={() => { d.open(shown, p); if (shown < 4) setLevel(shown + 1); }} />)}
+      </div>
+      {d.failed && <p className="wb-err">{hi ? "यह दशा नहीं खुली। फिर से दबाएँ।" : "This period did not open. Press it again."}</p>}
+    </section>
+  );
+}
+
+/** The nine mahadashas from birth to 120 as one ribbon, with a needle on today (or the chosen day). */
+export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: ChartData; dob: string; hi: boolean; at: string; isNow: boolean; chosen?: Period; open: (p: Period) => void }) {
+  const maha = chart.dasha.maha, t0 = Date.parse(dob), t1 = Date.parse(maha[8].end_time), x = Date.parse(at);
+  return (
+      <div className="wb-life" aria-label={hi ? "पूरे जीवन की महादशाएँ" : "Mahadashas of the whole life"}>
+        {maha.map((p) => {
+          const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100;
+          return (
+            <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[p.lord].color }} onClick={() => open(p)}
+              title={`${GRAHA[p.lord].hi} ${p.start.slice(0, 4)}–${p.end.slice(0, 4)}`}>
+              <b className={w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : ""}><span>{gname(p.lord, hi)}</span><i>{hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn}</i></b>{w >= 4 && <small>{p.end.slice(0, 4)}</small>}
+            </button>
+          );
+        })}
+        {x > t0 && x < t1 && <i className="wb-needle" style={{ left: `${((x - t0) / (t1 - t0)) * 100}%` }}><span>{isNow ? (hi ? "आज" : "today") : fmtDate(at, hi)}</span></i>}
+      </div>
+  );
+}
+
+/** The wide form: a life line, then five columns from mahadasha to prana. */
+export function DashaFull({ d, chart, dob, hi, name }: { d: DashaState; chart: ChartData; dob: string; hi: boolean; name: string }) {
+  const maha = chart.dasha.maha;
+  const b = chart.dasha.balance;
+  return (
+    <section className="wb-full">
+      <header className="wb-pagehead">
+        <div>
+          <h1>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</h1>
+          <p>{hi ? `जन्म पर ${GRAHA[b.lord].hi} दशा शेष: ${b.years} वर्ष ${b.months} माह ${b.days} दिन` : `Balance at birth: ${GRAHA[b.lord].en}, ${b.years}y ${b.months}m ${b.days}d`}</p>
+        </div>
+        <div className="wb-actions"><DashaDate d={d} hi={hi} />
+          <Csv hi={hi} name={`${name} ${hi ? "विंशोत्तरी दशा" : "vimshottari"}`} rows={() => [hi ? ["महादशा", "अंतर्दशा", "कब से", "कब तक"] : ["Mahadasha", "Antardasha", "From", "To"], ...maha.flatMap((p) => (p.antardashas ?? []).map((a) => [gname(p.lord, hi), gname(a.lord, hi), a.start_time.replace("T", " "), a.end_time.replace("T", " ")]))]} /></div>
+      </header>
+      <LifeLine {...{ chart, dob, hi }} at={d.at} isNow={d.isNow} chosen={d.path[0]} open={(p) => d.open(0, p)} />
+      {d.path.length > 1 && <p className="wb-told">{d.path.slice(0, 3).map((p, i) => { const g = chart.planets[p.lord], rules = SIGN_LORD.flatMap((l, s) => (l === p.lord ? [((s - chart.lagna.sign_index + 12) % 12) + 1] : [])).sort((x, y) => x - y); return (
+        <span key={i}><small>{hi ? LEVELS[i].hi : LEVELS[i].en}</small><b><Dot g={p.lord} />{gname(p.lord, hi)}</b> {hi ? `भाव ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, स्वामी ${rules.join(", ")}` : ""}` : `house ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, rules ${rules.join(", ")}` : ""}`}</span>); })}</p>}
+      <div className={`wb-cols${d.busy ? " busy" : ""}`}>
+        {LEVELS.map((l, i) => {
+          const list = d.lists[i] ?? [];
+          const nowI = running(list, d.at);
+          return (
+            <div key={i} className="wb-col">
+              <h2>{hi ? l.hi : l.en}</h2>
+              {list.length === 0 && <p className="wb-empty">{hi ? "बाईं ओर कोई दशा दबाएँ" : "Press a period on the left"}</p>}
+              {list.map((p, k) => <Row key={p.start_time + p.lord} p={p} level={i} dob={dob} hi={hi} at={d.at} now={k === nowI} on={d.path[i] === p} onClick={i < 4 ? () => d.open(i, p) : undefined} />)}
+            </div>
+          );
+        })}
+      </div>
+      {d.failed && <p className="wb-err">{hi ? "यह दशा नहीं खुली। फिर से दबाएँ।" : "This period did not open. Press it again."}</p>}
+    </section>
+  );
+}

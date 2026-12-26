@@ -47,6 +47,18 @@ export default function PrivacyPage() {
             daily codes are deleted after 90 days; only the totals are kept. If your browser asks sites not to track
             you (Do Not Track or Global Privacy Control), nothing is counted.
           </p>
+          <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Astrologer&apos;s desk</h2>
+          <p style={{ marginBottom: "1rem" }}>
+            If you are an astrologer and use the desk with your account, we store the clients you save: their name, their
+            date, time and place of birth, and your notes and advice. We also store the name and contact line you print on
+            your reports. We keep all this only so that you find it again, and use it for nothing else. No other account can
+            see it, and our team looks at it only when you ask us for help. Save a person&apos;s details only with their consent.
+          </p>
+          <p style={{ marginBottom: "1rem" }}>
+            You can delete one client or all of them at any time. They are gone from your account at once, and from our backup
+            copies within 90 days. We also count how many calculations an account makes each day, to keep the desk working
+            for everyone, and delete these counts after 90 days. To have your whole account deleted, write to us.
+          </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Payments</h2>
           <p style={{ marginBottom: "1rem" }}>
             Payments are processed securely by a payment gateway. We do not store any card or payment information.
@@ -69,6 +81,18 @@ export default function PrivacyPage() {
             एक बेनाम कोड मिलता है जो रोज़ बदल जाता है, इसलिए किसी को एक दिन से दूसरे दिन तक पहचाना नहीं जा सकता। ये रोज़ के कोड
             90 दिन बाद मिट जाते हैं, केवल कुल गिनती रहती है। अगर आपका ब्राउज़र साइटों से ट्रैक न करने को कहता है (Do Not Track
             या Global Privacy Control), तो कुछ नहीं गिना जाता।
+          </p>
+          <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>ज्योतिष डेस्क (हिंदी में)</h2>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            अगर आप ज्योतिषी हैं और अपने खाते से डेस्क इस्तेमाल करते हैं, तो आप जिन क्लाइंट को सेव करते हैं उनका नाम, जन्म तारीख़,
+            समय और स्थान, और आपके लिखे नोट और सलाह हम सहेजते हैं। रिपोर्ट पर छपने वाला आपका नाम और संपर्क भी सहेजते हैं। यह सब
+            सिर्फ़ इसलिए रखा जाता है कि आपको दोबारा मिल सके, किसी और काम में नहीं आता। कोई दूसरा खाता इसे नहीं देख सकता, और हमारी
+            टीम इसे तभी देखती है जब आप ख़ुद मदद माँगें। किसी की जानकारी उनकी सहमति से ही सेव करें।
+          </p>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            आप किसी एक क्लाइंट को या सभी को कभी भी हटा सकते हैं। वे आपके खाते से उसी समय हट जाते हैं, और हमारी बैकअप कॉपियों से 90
+            दिन के भीतर। डेस्क सबके लिए ठीक चलती रहे, इसलिए हम यह भी गिनते हैं कि एक खाते से दिन में कितनी गणनाएँ हुईं; यह गिनती
+            90 दिन बाद मिट जाती है। पूरा खाता हटवाना हो तो हमें लिखें।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>

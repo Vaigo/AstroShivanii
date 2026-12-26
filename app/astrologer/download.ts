@@ -1,0 +1,82 @@
+/** Files the astrologer can take away: a table for Excel, a chart as a picture, and charts to and from Jagannatha Hora. */
+import type { Client } from "./data";
+
+function save(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name.replace(/[\\/:*?"<>|]+/g, " ").trim();
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export type Cell = string | number | null | undefined;
+/** Excel opens it straight away: UTF-8 with its mark, every text quoted, and no cell can start a formula. */
+export function saveCsv(name: string, rows: Cell[][]) {
+  const cell = (v: Cell) => (typeof v === "number" ? String(v) : `"${String(v ?? "").replace(/^([=+@\-\t\r])/, "'$1").replace(/"/g, '""')}"`);
+  save(`${name}.csv`, new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+}
+
+/** The chart exactly as drawn, 1600 px wide, with its title under it. Drawn shape by shape, so the page's own fonts are used. */
+export async function savePng(svg: SVGSVGElement, name: string, title: string, sub: string) {
+  await document.fonts.ready;
+  const W = 1600, pad = 80, k = (W - 2 * pad) / 404, H = W + 170;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext("2d")!;
+  c.fillStyle = "#fffdf7"; c.fillRect(0, 0, W, H);
+  c.save(); c.translate(pad, pad); c.scale(k, k); c.translate(2, 2);
+  for (const el of svg.querySelectorAll<SVGGraphicsElement>("polygon, rect, path, circle, text")) {
+    const css = getComputedStyle(el);
+    if (el.closest(".wb-frame") || css.display === "none" || css.visibility === "hidden") continue;
+    if (el instanceof SVGTextElement) {
+      const runs = el.querySelectorAll("tspan").length ? [...el.childNodes] : [el];
+      let at = 0;
+      for (const run of runs) {
+        const text = run.textContent ?? "";
+        if (!text) continue;
+        const own = run instanceof Element ? getComputedStyle(run) : css;
+        const p = el.getStartPositionOfChar(Math.min(at, el.getNumberOfChars() - 1));
+        c.font = `${own.fontWeight} ${own.fontSize} ${own.fontFamily}`; c.fillStyle = own.fill; c.textAlign = "left";
+        c.fillText(text, p.x, p.y);
+        at += text.length;
+      }
+      continue;
+    }
+    const shape = el instanceof SVGPathElement ? new Path2D(el.getAttribute("d") ?? "") : new Path2D();
+    const n = (a: string) => Number(el.getAttribute(a) ?? 0);
+    if (el instanceof SVGPolygonElement) { [...el.points].forEach((p, i) => (i ? shape.lineTo(p.x, p.y) : shape.moveTo(p.x, p.y))); shape.closePath(); }
+    if (el instanceof SVGRectElement) shape.roundRect(n("x"), n("y"), n("width"), n("height"), n("rx"));
+    if (el instanceof SVGCircleElement) shape.arc(n("cx"), n("cy"), n("r"), 0, 7);
+    if (css.fill !== "none") { c.globalAlpha = Number(css.fillOpacity || 1); c.fillStyle = css.fill.startsWith("url") ? "#fffdf7" : css.fill; c.fill(shape); c.globalAlpha = 1; }
+    if (css.stroke !== "none") { c.lineWidth = parseFloat(css.strokeWidth) || 1; c.strokeStyle = css.stroke; c.stroke(shape); }
+  }
+  c.restore();
+  const body = getComputedStyle(svg).fontFamily;
+  c.textAlign = "center"; c.fillStyle = "#511320"; c.font = `700 52px ${body}`; c.fillText(title, W / 2, H - 100);
+  c.fillStyle = "#7a5a4a"; c.font = `400 36px ${body}`; c.fillText(sub, W / 2, H - 44);
+  canvas.toBlob((b) => b && save(`${name}.png`, b), "image/png");
+}
+
+/* ── Jagannatha Hora files (.jhd): time, zone, longitude and latitude as H.MM with decimal minutes, east negative; then the zone twice in plain hours ── */
+const hm = (x: number) => { const a = Math.abs(x), h = Math.floor(a + 1e-9), m = (a - h) * 60; return (Math.sign(x) || 1) * (h + m / 100); };
+const fromHm = (x: number) => { const a = Math.abs(x), h = Math.floor(a + 1e-9); return (Math.sign(x) || 1) * (h + ((a - h) * 100) / 60); };
+
+export function saveJhd(c: Client) {
+  const [y, m, d] = c.dob.split("-").map(Number), [h, mi] = c.tob.split(":").map(Number);
+  const zone = (-hm(c.tz)).toFixed(6), tz = (-c.tz).toFixed(6), [city, ...rest] = c.place.split(",");
+  const lines = [m, d, y, (h + mi / 100).toFixed(6), zone, (-hm(c.lon)).toFixed(6), hm(c.lat).toFixed(6), "0.000000", tz, tz, 0, 0, city.trim(), rest.join(",").trim() || "India", 1, "1013.250000", "20.000000", 0];
+  save(`${c.name}.jhd`, new Blob([lines.join("\r\n") + "\r\n"], { type: "text/plain" }));
+}
+
+/** A chart from a .jhd file, or null when it is not one. The name is the file's name, as in Jagannatha Hora. */
+export function readJhd(fileName: string, text: string): Client | null {
+  const l = text.split(/\r?\n/).map((x) => x.trim()), n = l.slice(0, 7).map(Number);
+  if (l.length < 7 || n.some((x) => !Number.isFinite(x))) return null;
+  const [m, d, y, t, zone, lon, lat] = n;
+  const two = (x: number) => String(x).padStart(2, "0");
+  const minutes = Math.round(fromHm(t) * 60), dob = `${String(y).padStart(4, "0")}-${two(m)}-${two(d)}`;
+  if (y < 1800 || y > 2399 || fromHm(zone) > 12 || fromHm(zone) < -14 || Number.isNaN(Date.parse(dob)) || minutes < 0 || minutes >= 1440 || Math.abs(fromHm(lat)) > 90 || Math.abs(fromHm(lon)) > 180) return null;
+  return {
+    id: `c${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name: fileName.replace(/\.jhd$/i, "").trim().slice(0, 80) || "-", dob, tob: `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`,
+    lat: +fromHm(lat).toFixed(4), lon: +(-fromHm(lon)).toFixed(4), tz: +(-fromHm(zone)).toFixed(4), place: [l[12], l[13]].filter((x) => /\p{L}{2}/u.test(x ?? "") && x !== "Unknown").join(", ") || `${fromHm(lat).toFixed(2)}, ${(-fromHm(lon)).toFixed(2)}`, note: "",
+  };
+}
