@@ -1,5 +1,5 @@
 "use client";
-import { DRISHTI, GRAHA, GRAHAS, SIGNS, type Graha } from "./data";
+import { DRISHTI, GRAHA, GRAHAS, mod12, SIGNS, type Graha } from "./data";
 
 type Pt = [number, number];
 interface Token { key: string; text: string; graha?: Graha; mark?: boolean }
@@ -66,6 +66,13 @@ const EAST: Pt[][] = [
 ];
 const EAST_NO: Pt[] = [[B - 11, A - 12], [A - 10, A - 24], [A - 27, A - 11], [A - 11, B - 12], [A - 27, B + 12], [A - 10, B + 27], [B - 11, 388], [B + 10, B + 27], [B + 27, B + 12], [389, B - 12], [B + 27, A - 11], [B + 10, A - 24]];
 const mid = (pts: Pt[]): Pt => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+/** The gold line of the new first house in the East Indian chart: two sides, away from the sign's number. */
+const eastFrom = (s: number): string => {
+  const pts = EAST[s], [cx, cy] = mid(pts), far = (p: Pt) => Math.hypot(p[0] - 200, p[1] - 200), [tip, side, edge] = [...pts].sort((a, b) => far(a) - far(b));
+  // on the slanting side it stops before the number
+  const stop: Pt = [edge[0] + (tip[0] - edge[0]) * 0.7, edge[1] + (tip[1] - edge[1]) * 0.7], k = s % 3 ? 0.94 : 0.9;
+  return "M" + (s % 3 ? [stop, edge, side] : [pts[3], pts[0], pts[1]]).map(([x, y]) => `${cx + (x - cx) * k} ${cy + (y - cy) * k}`).join(" ");
+};
 /** Places for n names in a sign of the East Indian chart, or null when they do not fit at this size. */
 function eastSpots(sign: number, n: number, step: number, wide: number): Pt[] | null {
   const pts = EAST[sign], ys = pts.map((p) => p[1]), top = Math.min(...ys), bottom = Math.max(...ys);
@@ -103,7 +110,10 @@ function ringSpots(x: number, y: number, flat: boolean, n: number, long: number)
 }
 
 interface Props {
+  /** The sign of the first house. */
   lagna: number;
+  /** The sign of the real lagna, when the houses are counted from somewhere else. */
+  asc?: number;
   signs: Record<Graha, number>;
   /** Degrees and retrograde marks: only the birth chart has them. */
   degrees?: Partial<Record<Graha | "Lagna", number>>;
@@ -129,7 +139,7 @@ interface Props {
   ring?: { signs: Record<Graha, number>; retro?: Partial<Record<Graha, boolean>>; pick?: Graha | null; onPick?: (g: Graha | null) => void };
 }
 
-export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, onPick, showDrishti, label, small: tiny, marks, heat, frame, tapHouses, lit, ring }: Props) {
+export default function Chart({ lagna, asc, signs, degrees, retro, style, hi, pick, onPick, showDrishti, label, small: tiny, marks, heat, frame, tapHouses, lit, ring }: Props) {
   const small = tiny || !!ring;
   const houses = showDrishti || tapHouses;
   const houseOf = (g: Graha) => ((signs[g] - lagna + 12) % 12) + 1;
@@ -138,7 +148,7 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
   const seen = new Set<number>(lit ?? (chosen && showDrishti ? DRISHTI[chosen].map((n) => ((home! + n - 2) % 12) + 1) : []));
 
   const names = new Map<number, Token[]>();
-  names.set(1, [{ key: "Lagna", text: hi ? "ल" : "As" }]);
+  names.set(asc === undefined ? 1 : mod12(asc - lagna) + 1, [{ key: "Lagna", text: hi ? "ल" : "As" }]);
   const order = [...GRAHAS].sort((a, b) => (degrees?.[a] ?? 0) - (degrees?.[b] ?? 0));
   for (const g of order) {
     const h = houseOf(g);
@@ -187,6 +197,7 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
         <>
           {Object.entries(POLY).map(([h, pts]) => <polygon key={h} className={cls(+h)} points={pts.map((p) => p.join(",")).join(" ")} style={fill(+h)} onClick={tapHouse(+h)} />)}
           <g className="wb-lines"><rect x={0} y={0} width={400} height={400} /><path d="M0 0 400 400M400 0 0 400M200 0 400 200 200 400 0 200Z" /></g>
+          {asc !== undefined && <path className="wb-from" d="M107 100 200 7 293 100" />}
           {Object.entries(SIGN_AT).map(([h, [x, y]]) => <text key={h} className="wb-signno" x={x} y={y + 5} textAnchor="middle" fontSize={small ? 19 : 15}>{((lagna + +h - 1) % 12) + 1}</text>)}
           {heat && Object.entries(MIDDLE).map(([h, at]) => value(+h, at))}
           {!heat && [...names].map(([h, list]) => { const k = fit(h, list.length), at = northSpots(h, list.length, baseStep * k, baseWide * k); return list.map((t, i) => token(t, at[i] ?? at[at.length - 1], k)); })}
@@ -195,6 +206,7 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
         <>
           {EAST.map((pts, s) => { const h = ((s - lagna + 12) % 12) + 1; return <polygon key={s} className={cls(h)} points={pts.map((p) => p.join(",")).join(" ")} style={fill(h)} onClick={tapHouse(h)} />; })}
           <g className="wb-lines"><rect x={0} y={0} width={400} height={400} /><path d={`M${A} 0V400M${B} 0V400M0 ${A}H400M0 ${B}H400M0 0L${A} ${A}M400 0L${B} ${A}M0 400L${A} ${B}M400 400L${B} ${B}`} /></g>
+          {asc !== undefined && <path className="wb-from" d={eastFrom(lagna)} />}
           {EAST_NO.map(([x, y], s) => <text key={s} className="wb-signno" x={x} y={y + 5} textAnchor="middle" fontSize={small ? 17 : 14}>{s + 1}</text>)}
           {heat && EAST.map((pts, s) => value(((s - lagna + 12) % 12) + 1, mid(pts)))}
           {!heat && [...names].map(([h, list]) => {
@@ -210,6 +222,7 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
             <path d="M100 0V100M200 0V100M300 0V100M100 300V400M200 300V400M300 300V400M0 100H100M0 200H100M0 300H100M300 100H400M300 200H400M300 300H400" />
             <path d={`M${SOUTH[lagna][0] * 100 + 24} ${SOUTH[lagna][1] * 100}L${SOUTH[lagna][0] * 100} ${SOUTH[lagna][1] * 100 + 24}`} />
           </g>
+          {asc !== undefined && <path className="wb-from" d={`M${SOUTH[lagna][0] * 100 + 5} ${SOUTH[lagna][1] * 100 + 95}v-90h90`} />}
           {!small && SOUTH.map(([c, r], s) => <text key={s} className="wb-signno" x={c * 100 + 95} y={r * 100 + 95} textAnchor="end" fontSize={12}>{hi ? SIGNS[s].hi : SIGNS[s].en.slice(0, 3)}</text>)}
           {heat && SOUTH.map(([c, r], s) => value(((s - lagna + 12) % 12) + 1, [c * 100 + 50, r * 100 + 46]))}
           {!heat && [...names].map(([h, list]) => {

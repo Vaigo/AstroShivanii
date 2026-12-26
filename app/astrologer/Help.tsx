@@ -10,7 +10,7 @@ import { useHelp } from "./Term";
 
 export interface Asked { id: string; at: DOMRect }
 
-export function WordCard({ asked, client, chart, tool, go, close, hi }: { asked: Asked; client: Client; chart: ChartData | null; tool: string; go: (t: string) => void; close: () => void; hi: boolean }) {
+export function WordCard({ asked, client, chart, turned, tool, go, close, hi }: { /** the page counts from elsewhere; this card stays with the birth lagna */ turned: boolean; asked: Asked; client: Client; chart: ChartData | null; tool: string; go: (t: string) => void; close: () => void; hi: boolean }) {
   const box = useRef<HTMLDialogElement>(null), { set, words } = useHelp();
   const t = termOf(asked.id)!, teller = chart ? tellerOf(asked.id) : undefined;
   const { data, error, busy } = useAnswer(teller?.path ?? "bal", client, !!teller?.path);
@@ -26,7 +26,7 @@ export function WordCard({ asked, client, chart, tool, go, close, hi }: { asked:
         <dl>
           <div><dt>{hi ? "यह क्या है" : "What it is"}</dt><dd>{say(t.what, hi)}</dd></div>
           <div><dt>{hi ? "कैसे पढ़ें" : "How to read it"}</dt><dd>{say(t.how, hi)}</dd></div>
-          {here && <div className="here"><dt>{hi ? "इस कुंडली में" : "In this chart"}</dt><dd aria-live="polite">{here}</dd></div>}
+          {here && <div className="here"><dt>{turned ? (hi ? "जन्म लग्न से" : "From the birth lagna") : hi ? "इस कुंडली में" : "In this chart"}</dt><dd aria-live="polite">{here}</dd></div>}
         </dl>
         <footer>
           {full && <button type="button" className="wb-get" onClick={() => { close(); go(full.id); }}>{hi ? `${full.hi} खोलें` : `Open ${full.en}`}</button>}

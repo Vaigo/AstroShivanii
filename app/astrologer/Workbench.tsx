@@ -35,6 +35,7 @@ import Sudarshana from "./Sudarshana";
 import { HelpContext, useEasy } from "./Term";
 import Topic from "./Topic";
 import Tour from "./Tour";
+import type { Turn } from "./turn";
 import { Csv, Failed, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
@@ -54,12 +55,14 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [options, setOptions] = useState<DeskOptions>(start.options);
   const [second, setSecond] = useState("D9");
   const [pick, setPick] = useState<Pick>(null);
+  /** What the open chart's houses are counted from; another chart starts from its own lagna. */
+  const [turnOf, setTurnOf] = useState<{ id: string; turn: Turn }>({ id: "", turn: null });
   const [drawer, setDrawer] = useState<"" | "list" | "new">("");
   const [pass, setPass] = useState(start.pass);
   const [ending] = useState(() => (pass.free || !pass.active || !pass.until ? 99 : daysLeft(pass.until)));
   const again = useAgain();
   useEffect(() => { const f = () => setPass((p) => ({ ...p, active: false })); window.addEventListener(UNPAID, f); return () => window.removeEventListener(UNPAID, f); }, []);
-  const client = clients.find((c) => c.id === cid) ?? clients[0];
+  const client = clients.find((c) => c.id === cid) ?? clients[0], turn = turnOf.id === client.id ? turnOf.turn : null, setTurn = (t: Turn) => { setTurnOf({ id: client.id, turn: t }); setPick(null); };
 
   const change = async (id: string, p: Partial<Client>) => {
     const d = await ask<{ client: Client }>("PATCH", `clients/${id}`, p);
@@ -150,7 +153,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
           {!paying && tool === "all" && <AllTools {...{ hi, go, tour }} find={seek} />}
           {chart && tool === "main" && (
-            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
+            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
@@ -164,7 +167,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "muhurta" && <Muhurta {...same} clients={clients} />}
             {tool === "prashna" && <Prashna {...same} />}
             {tool === "panchang" && <Panchang {...same} chart={chart} />}
-            {tool === "gochar" && <Gochar {...same} chart={chart} />}
+            {tool === "gochar" && <Gochar {...same} {...{ chart, turn }} />}
             {tool === "sadesati" && <SadeSati {...same} />}
             {tool === "shadbala" && <Bal {...same} chart={chart} />}
             {tool === "ashtak" && <Ashtak {...same} chart={chart} />}
@@ -193,9 +196,9 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         if (o.to === "tool") go(o.tool, o.aim);
         else if (o.to === "word") setAsked({ id: o.id, at: new DOMRect(window.innerWidth / 2 - 200, 90, 0, 0) });
         else if (o.to === "client") setCid(o.id);
-        else { go("main"); if (o.to === "varga") setSecond(o.varga); else setPick(o.to === "graha" ? { graha: o.graha } : { house: o.house }); }
+        else { go("main"); if (o.to === "varga") setSecond(o.varga); else { setTurn(null); setPick(o.to === "graha" ? { graha: o.graha } : { house: o.house }); } }
       }} />}
-      {asked && <WordCard key={asked.id} {...{ asked, client, chart, tool, go, hi }} close={() => setAsked(null)} />}
+      {asked && <WordCard key={asked.id} {...{ asked, client, chart, tool, go, hi }} turned={!!turn && tool === "main"} close={() => setAsked(null)} />}
       {walk && <Tour hi={hi} end={() => { setTouring(false); setEasy({ toured: true }); }} />}
     </div></HelpContext></ChosenContext>
   );

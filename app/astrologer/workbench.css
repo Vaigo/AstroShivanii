@@ -50,13 +50,13 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb-err.big { background: #fbe6de; border-radius: 8px; margin-bottom: 12px; }
 
 /* first screen */
-.wb-home { display: grid; gap: 12px; grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 336px; align-items: start; max-width: 1500px; }
+.wb-home { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 336px; align-items: start; max-width: 1500px; }
 .wb-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .wb-facts div { display: flex; gap: 7px; align-items: baseline; white-space: nowrap; }
 .wb-facts dt { color: var(--muted); font-size: 14px; }
 .wb-facts dd { font-weight: 600; }
-.wb-home:has(> .wb-glance) { grid-template-rows: auto auto auto auto 1fr; }
-.wb-home > :is(.wb-asks, .wb-glance) { grid-column: 1 / -1; margin: 0; }
+.wb-home { grid-template-rows: auto auto auto auto 1fr; } .wb-home:has(> .wb-glance) { grid-template-rows: auto auto auto auto auto 1fr; }
+.wb-home > :is(.wb-asks, .wb-glance, .wb-turn) { grid-column: 1 / -1; margin: 0; }
 .wb-side { grid-column: 3; grid-row: auto / span 2; display: grid; gap: 12px; align-content: start; }
 .wb-grahas { grid-column: 1 / 3; }
 .wb-card { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
@@ -69,6 +69,13 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: #fff; }
 .wb-switch button { padding: 5px 11px; font-size: 14px; white-space: nowrap; }
 .wb-switch button[aria-pressed="true"] { background: var(--maroon); color: #fff6e0; font-weight: 600; }
+
+/* where the houses are counted from */
+.wb-turn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; scroll-margin-top: 8px; } .wb-turn > b { font-weight: 600; color: var(--ink-light); }
+.wb-turn select { border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 5px 8px; font-size: 14px; height: 34px; min-width: 0; max-width: 100%; } .wb-turn select.on { background: var(--maroon); color: #fff6e0; font-weight: 600; } .wb-turn select.on :is(option, optgroup) { background: #fff; color: var(--ink); font-weight: 400; }
+.wb-turn.on { background: var(--see); border: 1px solid #d9a94a; border-radius: 10px; padding: 9px 14px; } .wb-turn p { flex: 1 1 340px; font-size: 14.5px; } .wb-turn strong { color: var(--maroon-deep); } .wb .wb-turn .wb-link { padding: 0 2px; }
+.wb-from { fill: none; stroke: #d39a2c; stroke-width: 5; stroke-linejoin: round; pointer-events: none; }
+.wb .wb-take { display: block; margin: 0 14px 10px; padding: 6px 13px; border: 1px solid var(--maroon); border-radius: 7px; color: var(--maroon); font-weight: 600; font-size: 14.5px; } .wb .wb-take:hover { background: var(--see); }
 
 /* charts */
 .wb-chart { font-family: var(--font-body); user-select: none; }
@@ -201,9 +208,9 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
   .wb .wb-new { padding: 10px 12px; }
   .wb-main { padding: 12px 12px 24px; }
   .wb-home { grid-template-columns: minmax(0, 1fr); }
-  .wb-home > *, .wb-home > .wb-side > *, .wb-home > :is(.wb-asks, .wb-glance) { grid-column: 1; }
+  .wb-home > *, .wb-home > .wb-side > *, .wb-home > :is(.wb-asks, .wb-glance, .wb-turn) { grid-column: 1; }
   .wb-facts { gap: 2px 18px; }
-  .wb-home > .wb-asks { order: -1; } .wb-home > .wb-charts { order: 0; } .wb-home > .wb-glance { order: 2; } .wb-home > .wb-charts.second { order: 3; }
+  .wb-home > .wb-asks { order: -1; } .wb-home > :is(.wb-turn, .wb-charts) { order: 0; } .wb-home > .wb-glance { order: 2; } .wb-home > .wb-charts.second { order: 3; }
   .wb-grahas { order: 4; } .wb-side > :is(.wb-today, .wb-dasha, .wb-note) { order: 5; }
   .wb-row { min-height: 50px; }
   .wb-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -247,6 +254,8 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-table td :is(.wb-g, .ink) { color: inherit; }
 .wb-table tr.tap { cursor: pointer; } .wb-table tr.tap:hover { background: #fdf6e3; }
 .wb-table tr.on, .wb-table tr.on:hover { background: var(--pick); }
+/* many columns: long heads take two lines, so the last column stays on the screen */
+.wb-table:is(.wide, .nine) th { white-space: normal; line-height: 1.3; vertical-align: bottom; } .wb-table.wide :is(th, td):not(:first-child) { padding-inline: 8px; } .wb-table.wide .wb-tag { padding-inline: 6px; } .wb-table.nine :is(th, td):not(:first-child) { padding-inline: 9px; }
 .wb-table.num :is(th, td):not(:first-child) { text-align: right; }
 .wb-table.num th .wb-g { justify-content: flex-end; }
 .wb-table.parts td b { color: var(--maroon-deep); } .wb-table.parts td:first-child span { padding-left: 14px; }

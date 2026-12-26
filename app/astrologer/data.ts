@@ -139,6 +139,8 @@ export interface PlanetRow {
 }
 export interface ChartData {
   tz: number; ayanamsa: number;
+  /** Set only on a chart turned to another house (turn.ts): the chart as it was, counted from the birth lagna. */
+  born?: ChartData;
   lagna: { sign_index: number; degrees: number; dms: string; nakshatra: Star };
   planets: Record<Graha, PlanetRow>;
   points: Array<Spot & { id: string; kind: "lagna" | "upagraha"; hi: string; en: string; house: number }>;

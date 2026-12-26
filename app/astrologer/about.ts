@@ -2,7 +2,7 @@
  *  the tools draw. Pure functions; GrahaCard.tsx only lays them out. A part whose numbers are still on their way is left out. */
 import { AVASTHA, degMin, fmtDate, GRAHAS, HOUSE_MEANING, RELATION, SIGN_LORD, type AshtakData, type BalData, type ChartData, type FoundYoga, type GocharData, type Graha, type Period, type YogaData } from "./data";
 import {
-  and, because, bhav, cap, graha, gn, HIGH, inHouse, inVarga, kindly, lookingAt, lordOf, looksFrom, makersOf, matter, nth, POWER, powerOf, rules, seat, SEVEN, signOf, sn, speaksAt, yogaName, type Line, type Tone,
+  and, because, bhav, cap, graha, gn, HIGH, houseFrom, inHouse, inVarga, kindly, lookingAt, lordOf, looksFrom, makersOf, matter, nth, POWER, powerOf, rules, seat, SEVEN, signOf, sn, speaksAt, yogaName, type Line, type Tone,
 } from "./read";
 import { MATTERS } from "./topics";
 
@@ -56,22 +56,22 @@ function press(c: ChartData, sky: GocharData, h: number, hi: boolean): Line {
 export function skyOf(c: ChartData, g: Graha, sky: GocharData, hi: boolean): Line[] {
   const p = sky.planets[g], m = p.good ? (p.vedha_by.length ? "mid" : "good") : "bad";
   return [
-    { k: m, b: hi ? `${gn(g, hi)} आज ${sn(p.sign_index, hi)} में${p.retrograde && g !== "Rahu" && g !== "Ketu" ? ", वक्री" : ""}` : `${g} is in ${sn(p.sign_index, hi)} today${p.retrograde && g !== "Rahu" && g !== "Ketu" ? ", retrograde" : ""}`, t: hi ? `लग्न से भाव ${p.from_lagna}, चंद्र से भाव ${p.from_moon} (${p.good ? "शुभ" : "शुभ नहीं"}${p.good && p.vedha_by.length ? `, ${graha(p.vedha_by, hi)} का वेध` : ""})${p.leaves ? `, ${upto(p.leaves, hi)}` : ""}।` : `House ${p.from_lagna} from the lagna, ${p.from_moon} from the Moon (${p.good ? "good" : "not good"}${p.good && p.vedha_by.length ? `, vedha by ${graha(p.vedha_by, hi)}` : ""})${p.leaves ? `, ${upto(p.leaves, hi)}` : ""}.` },
+    { k: m, b: hi ? `${gn(g, hi)} आज ${sn(p.sign_index, hi)} में${p.retrograde && g !== "Rahu" && g !== "Ketu" ? ", वक्री" : ""}` : `${g} is in ${sn(p.sign_index, hi)} today${p.retrograde && g !== "Rahu" && g !== "Ketu" ? ", retrograde" : ""}`, t: hi ? `${c.born ? "यहाँ" : "लग्न"} से भाव ${p.from_lagna}, चंद्र से भाव ${p.from_moon} (${p.good ? "शुभ" : "शुभ नहीं"}${p.good && p.vedha_by.length ? `, ${graha(p.vedha_by, hi)} का वेध` : ""})${p.leaves ? `, ${upto(p.leaves, hi)}` : ""}।` : `House ${p.from_lagna} from ${c.born ? "here" : "the lagna"}, ${p.from_moon} from the Moon (${p.good ? "good" : "not good"}${p.good && p.vedha_by.length ? `, vedha by ${graha(p.vedha_by, hi)}` : ""})${p.leaves ? `, ${upto(p.leaves, hi)}` : ""}.` },
     press(c, sky, c.planets[g].house, hi),
   ];
 }
 
 /* ── a house ── */
 export function houseLines(c: ChartData, h: number, d: Known, hi: boolean): Line[] {
-  const s = signOf(c, h), l = lordOf(c, h), st = d.yoga?.planets[l], on = inHouse(c, h), by = lookingAt(c, h), out: Line[] = [];
-  out.push({ k: "", b: sn(s, hi), t: (hi ? HOUSE_MEANING[h - 1].hi : HOUSE_MEANING[h - 1].en) + end(hi) });
-  out.push({ k: st ? POWER[st.level].k : "", b: hi ? `स्वामी ${gn(l, hi)}${st ? `, ${POWER[st.level].hi}` : ""}` : `Lord ${l}${st ? `, ${POWER[st.level].en.toLowerCase()}` : ""}`, t: `${cap(seat(c, l, hi))}${st && st.why.length ? `${hi ? "। " : "; "}${because(st, hi)}` : ""}${end(hi)}` });
+  const s = signOf(c, h), l = lordOf(c, h), st = d.yoga?.planets[l], on = inHouse(c, h), by = lookingAt(c, h), out: Line[] = [], real = c.born ? houseFrom(c.born.lagna.sign_index, s) : h;
+  out.push({ k: "", b: sn(s, hi), t: (hi ? HOUSE_MEANING[h - 1].hi : HOUSE_MEANING[h - 1].en) + end(hi) + (c.born ? (hi ? ` जन्म लग्न से यह भाव ${real} है।` : ` From the birth lagna it is house ${real}.`) : "") });
+  out.push({ k: st ? POWER[st.level].k : "", b: hi ? `स्वामी ${gn(l, hi)}${st ? `, ${POWER[st.level].hi}` : ""}` : `Lord ${l}${st ? `, ${POWER[st.level].en.toLowerCase()}` : ""}`, t: `${cap(seat(c, l, hi))}${st && st.why.length && !c.born ? `${hi ? "। " : "; "}${because(st, hi)}` : ""}${end(hi)}` });
   const tone = (x: Graha[]): Tone => (!x.length ? "" : x.every((g) => g === l || kindly(c, g)) ? "good" : x.some((g) => g === l || kindly(c, g)) ? "mid" : "bad");
   out.push({ k: tone(on), b: hi ? "बैठे ग्रह" : "Grahas in it", t: (on.length ? graha(on, hi) : cap(none(hi))) + end(hi) }, { k: tone(by), b: hi ? "दृष्टि डालते हैं" : "Looking at it", t: (by.length ? graha(by, hi) : cap(none(hi))) + end(hi) });
   if (d.ash) { const n = d.ash.sav[s]; out.push({ k: n >= 30 ? "good" : n >= 25 ? "mid" : "bad", b: hi ? `${n} बिंदु` : `${n} points`, t: hi ? "सर्वाष्टकवर्ग में। 28 औसत है।" : "In the sarvashtakavarga. 28 is the average." }); }
-  if (d.bal) { const i = [...d.bal.bhava_bala].sort((a, b) => b.total_virupas - a.total_virupas).findIndex((x) => x.house === h) + 1, r = d.bal.bhava_bala[h - 1].total_rupas; out.push({ k: i <= 4 ? "good" : i <= 8 ? "mid" : "bad", b: hi ? `भाव बल में क्रम ${i}` : `${nth(i)} in Bhava bala`, t: hi ? `${r.toFixed(1)} रूप, बारह भावों में से।` : `${r.toFixed(1)} rupas, among the twelve houses.` }); }
+  if (d.bal) { const i = [...d.bal.bhava_bala].sort((a, b) => b.total_virupas - a.total_virupas).findIndex((x) => x.house === real) + 1, r = d.bal.bhava_bala[real - 1].total_rupas; out.push({ k: i <= 4 ? "good" : i <= 8 ? "mid" : "bad", b: hi ? `भाव बल में क्रम ${i}` : `${nth(i)} in Bhava bala`, t: hi ? `${r.toFixed(1)} रूप, बारह भावों में से।` : `${r.toFixed(1)} rupas, among the twelve houses.` }); }
   const go = and(GRAHAS.filter((g) => c.planets[g].chalit === h && c.planets[g].house !== h).map((g) => gn(g, hi)), hi), out_ = and(on.filter((g) => c.planets[g].chalit !== h).map((g) => gn(g, hi)), hi);
-  if (go || out_) out.push({ k: "", b: hi ? "चलित में" : "In the chalit", t: [go && (hi ? `यहाँ आता है: ${go}` : `Comes in: ${go}`), out_ && (hi ? `यहाँ से जाता है: ${out_}` : `${go ? "leaves" : "Leaves"}: ${out_}`)].filter(Boolean).join("; ") + end(hi) });
+  if ((go || out_) && !c.born) out.push({ k: "", b: hi ? "चलित में" : "In the chalit", t: [go && (hi ? `यहाँ आता है: ${go}` : `Comes in: ${go}`), out_ && (hi ? `यहाँ से जाता है: ${out_}` : `${go ? "leaves" : "Leaves"}: ${out_}`)].filter(Boolean).join("; ") + end(hi) });
   if (d.sky) out.push(press(c, d.sky, h, hi));
   return out;
 }
