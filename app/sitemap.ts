@@ -1,3 +1,4 @@
+import { DESK_OPEN } from "@/lib/config";
 import type { MetadataRoute } from "next";
 import { GUIDES } from "@/lib/guides";
 import { READINGS } from "@/lib/readings";
@@ -98,6 +99,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SEO_CITIES.map((c) => url(`/choghadiya/${c.slug}`, 0.8, "daily", true)),
     ...RASHIS.map((r) => url(`/rashifal/${r.slug}`, 0.8, "daily", true)),
     url("/rashifal-2027", 0.9, "weekly"),
+    ...(DESK_OPEN ? [url("/astrologer", 0.7, "monthly")] : []),
     ...RASHIFAL_2027.map((b) => url(`/rashifal-2027/${b.slug}`, 0.9, "monthly")),
     ...MUHURTA_PAGES.map((p) => url(`/muhurta/${p.slug}`, 0.9, "weekly", true)),
     ...FESTIVAL_PAGES.map((f) => url(`/festivals/${f.slug}`, 0.9, "weekly")),

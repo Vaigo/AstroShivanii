@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
+import { DeskBanner, DeskButton } from "./DeskPromo";
 import Divider from "./Divider";
 import PatrikaFrame from "./PatrikaFrame";
 import Reveal from "./Reveal";
@@ -174,6 +175,7 @@ export default function HomePage() {
                   {t("hero.ctaSecondary")}
                 </Link>
               </div>
+              <DeskButton />
 
               <p style={{ fontSize: "0.85rem", color: "var(--muted)", fontStyle: "italic" }}>
                 {t("hero.trustLine")} &nbsp;·&nbsp; Vedic Astrology · Hindi & English
@@ -627,6 +629,8 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      <DeskBanner />
 
       {/* ── Book CTA banner ──────────────────────────────────────────────────── */}
       <section

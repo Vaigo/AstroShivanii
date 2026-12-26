@@ -1,0 +1,48 @@
+"use client";
+/** A stretch of time as rows of coloured pieces with one needle, and the astrologer's own city. */
+import { useState } from "react";
+import PlaceSearch, { type Place } from "@/components/PlaceSearch";
+
+export interface Piece { from: string; to: string; text: React.ReactNode; tone?: "good" | "bad" | "mid" | ""; title: string; out?: boolean }
+const ms = (iso: string) => Date.parse(`${iso.slice(0, 16)}Z`);
+
+export function Strips({ from, to, ticks, rows, at, atText, className }: {
+  from: string; to: string; ticks: Array<{ at: string; text: string }>; rows: Array<{ name: React.ReactNode; key: string; pieces: Piece[] }>; at?: string; atText?: string; className?: string;
+}) {
+  const t0 = ms(from), span = ms(to) - t0, x = (iso: string) => Math.max(0, Math.min(100, ((ms(iso) - t0) / span) * 100));
+  const needle = at && ms(at) >= t0 && ms(at) <= t0 + span ? x(at) : null;
+  return (
+    <div className={`wb-card wb-strips needled ${className ?? ""}`}>
+      <div className="wb-strip months"><b /><div>{ticks.map((m) => x(m.at) < 97 && <span key={m.at} style={{ left: `${x(m.at)}%` }}>{m.text}</span>)}</div></div>
+      {rows.map((r) => (
+        <div key={r.key} className="wb-strip"><b>{r.name}</b>
+          <div>{r.pieces.map((p) => { const a = x(p.from), w = x(p.to) - a; return w > 0.05 && <span key={p.from + p.title} className={`${p.tone ?? ""}${p.out ? " out" : ""}`} style={{ left: `${a}%`, width: `${w}%` }} title={p.title}>{p.text}</span>; })}
+            {needle !== null && <s style={{ left: `${needle}%` }} />}</div>
+        </div>
+      ))}
+      {needle !== null && atText && <div className="wb-strip months"><b /><div><span className="now" style={{ left: `${needle}%` }}>{atText}</span></div></div>}
+    </div>
+  );
+}
+
+/* ── the astrologer's own city: kept in this browser, used by the panchang and KP's ruling planets ── */
+const DELHI: Place = { label: "New Delhi, Delhi", lat: 28.6139, lon: 77.209, tzName: "Asia/Kolkata" };
+const KEY = "wb-here";
+function kept(): Place {
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Place | null;
+    return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && p.label && p.tzName ? p : DELHI;
+  } catch { return DELHI; }
+}
+export function useHere(): [Place, (p: Place) => void] {
+  const [place, set] = useState<Place>(kept);
+  return [place, (p) => { set(p); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private window: the city lasts until the page closes */ } }];
+}
+/** The wall clock of a place now, "2026-12-25T14:05". */
+export const nowIn = (zone: string) => new Date().toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T").slice(0, 16);
+
+export function City({ place, set, hi }: { place: Place; set: (p: Place) => void; hi: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!open) return <button type="button" className="wb-city" onClick={() => setOpen(true)}><b>{place.label.split(",")[0]}</b><i>{hi ? "शहर बदलें" : "Change city"}</i></button>;
+  return <div className="wb-cityfind"><PlaceSearch value={null} onSelect={(p) => { if (p) { set(p); setOpen(false); } }} label={hi ? "शहर" : "City"} /><button type="button" className="wb-link" onClick={() => setOpen(false)}>{hi ? "रहने दें" : "Cancel"}</button></div>;
+}

@@ -13,13 +13,17 @@ import { ask, call, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Gochar from "./Gochar";
 import Jaimini from "./Jaimini";
+import Kp from "./Kp";
 import Main from "./Main";
 import Milan from "./Milan";
+import OtherDasha from "./OtherDasha";
+import Panchang from "./Panchang";
 import Report from "./Report";
 import SadeSati from "./SadeSati";
 import { Csv, Failed, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
+import Yoga from "./Yoga";
 
 const STEP = [{ hi: "चल रहा है", en: "Working" }, { hi: "अगला", en: "Next" }, { hi: "उसके बाद", en: "After that" }];
 
@@ -103,6 +107,10 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull d={dasha} chart={chart} dob={client.dob} hi={hi} name={client.name} /></div><div className="wb-phoneonly"><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} open={(v) => { setSecond(v); go("main"); }} />}
+            {tool === "yoga" && <Yoga {...same} chart={chart} />}
+            {tool === "otherdasha" && <OtherDasha {...same} chart={chart} />}
+            {tool === "kp" && <Kp {...same} />}
+            {tool === "panchang" && <Panchang {...same} chart={chart} />}
             {tool === "gochar" && <Gochar {...same} chart={chart} />}
             {tool === "sadesati" && <SadeSati {...same} />}
             {tool === "shadbala" && <Bal {...same} chart={chart} />}

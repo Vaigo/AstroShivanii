@@ -123,7 +123,7 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb-life button { min-width: 0; padding: 7px 8px; border-top: 6px solid; border-right: 1px solid var(--line-soft); overflow: hidden; white-space: nowrap; }
 .wb-life button small { display: block; font-size: 13px; color: var(--muted); }
 .wb-life b i { font-style: normal; display: none; } .wb-life b.short > span { display: none; } .wb-life b.short > i { display: inline; }
-.wb-life button.on { background: var(--pick); }
+.wb-life button.on { background: var(--pick); } .wb-life b.none > :is(span, i) { display: none; }
 .wb-needle { position: absolute; top: -8px; bottom: -4px; width: 2px; background: #a02a1e; pointer-events: none; }
 .wb-needle span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 600 13px var(--font-body); color: #a02a1e; white-space: nowrap; }
 .wb-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -230,7 +230,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-stack { display: grid; gap: 12px; min-width: 0; }
 .wb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .wb-hint.in { margin: 0; padding: 4px 16px 14px; }
-.wb-scroll { overflow-x: auto; scrollbar-width: thin; }
+.wb-scroll { overflow-x: auto; scrollbar-width: thin; } .wb-card > .wb-scroll:first-child { border-radius: 9px 9px 0 0; } .wb-card > .wb-scroll:last-child { border-radius: 0 0 9px 9px; } .wb-card > .wb-scroll:only-child { border-radius: 9px; }
 .wb-table { width: 100%; border-collapse: collapse; }
 .wb-table th { text-align: left; font-size: 14px; font-weight: 600; color: var(--muted); padding: 7px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .wb-table td { padding: 6px 12px; border-bottom: 1px solid var(--line-soft); }
@@ -309,7 +309,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-saturn-line i { position: absolute; top: 0; bottom: 0; } :is(.wb-saturn-line, .wb-key) .p1 { background: #8d98bf; } :is(.wb-saturn-line, .wb-key) .p2 { background: #333f68; } :is(.wb-saturn-line, .wb-key) .p3 { background: #66739f; } .wb-key .dh { background: #e0ab57; }
 .wb-saturn-line u { position: absolute; top: -10px; bottom: -4px; width: 2px; background: #a02a1e; z-index: 2; pointer-events: none; } .wb-saturn-line u span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 14px; font-weight: 600; color: #a02a1e; }
 .wb-ages { position: relative; height: 26px; margin-top: 4px; } .wb-ages span { position: absolute; transform: translateX(-50%); color: var(--muted); font-size: 14px; }
-.wb-key > i:not(.wb-rel) { width: 16px; height: 12px; border-radius: 3px; } .wb-key span { color: var(--muted); margin-left: auto; }
+.wb-key > i:not(.wb-rel, .wb-tag) { width: 16px; height: 12px; border-radius: 3px; } .wb-key span { color: var(--muted); margin-left: auto; }
 .wb-dl { margin: 6px 0 18px; } .wb-dl div { display: flex; gap: 10px; padding: 4px 0; } .wb-dl dt { width: 100px; color: var(--muted); } .wb-dl dd { font-weight: 600; }
 .wb-spells { list-style: none; margin: 6px -8px 0; } .wb-spells button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 8px; border-radius: 6px; } .wb-spells button:hover { background: #fdf6e3; } .wb-spells button.on { background: var(--pick); } .wb-spells span { color: var(--muted); }
 
@@ -330,6 +330,41 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-sahams { columns: 2; padding: 0 16px 14px; column-gap: 24px; } .wb-sahams p { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line-soft); break-inside: avoid; font-size: 14px; } .wb-sahams span { color: var(--muted); }
 .wb-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
+/* yogas, the other dashas, KP, panchang */
+.wb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wb-split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wb-split.wb-yogas { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); } .wb-split.wb-dashas { grid-template-columns: 236px minmax(0, 1fr); }
+.wb-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.wb-yogabar { display: grid; gap: 10px; justify-items: start; margin-bottom: 12px; }
+.wb-yogalist { list-style: none; display: grid; gap: 5px; } .wb .wb-yogalist button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; width: 100%; padding: 8px 10px 8px 13px; background: var(--sheet); border: 1px solid var(--line); border-left: 6px solid #d3a21c; border-radius: 8px; }
+.wb .wb-yogalist .good { border-left-color: #5c9a5f; } .wb .wb-yogalist .hard { border-left-color: #c9694f; } .wb .wb-yogalist button:hover { background: #fdf6e3; } .wb .wb-yogalist button[aria-pressed="true"] { background: var(--pick); } .wb-yogalist .silent > :is(b, span) { opacity: .6; }
+.wb-yogalist b { font-size: 16px; } .wb-yogalist span { grid-row: 2; font-size: 14px; color: var(--ink-light); } .wb-yogalist em { grid-row: 1 / span 2; grid-column: 2; display: grid; gap: 3px; justify-items: end; } .wb-yogalist .wb-tag { margin: 0; }
+.wb-stack.wb-yogaone { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } .wb-yogaone > .wb-yogacard { grid-column: 1 / -1; } .wb-yogaone > .wb-charts:nth-child(2) { grid-column: 1 / -1; } .wb-yogacard { border-top: 6px solid #d3a21c; } .wb-yogacard.good { border-top-color: #5c9a5f; } .wb-yogacard.hard { border-top-color: #c9694f; } .wb-yogacard > :is(h2, p) { padding: 0 18px; margin-bottom: 9px; } .wb .wb-yogacard > h2 { font: 400 27px/1.35 var(--font-devanagari); padding-top: 12px; margin-bottom: 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; } .wb-yogacard > h2 small { font-family: var(--font-body); } .wb-yogacard .result { font-size: 17px; line-height: 1.55; } .wb-yogacard p small { display: block; color: var(--muted); font-size: 14px; } .wb-yogacard .wb-table { border-top: 1px solid var(--line-soft); }
+
+.wb-dot.sq { border-radius: 2px; }
+.wb-dashalist > div { margin-bottom: 14px; } .wb-dashalist h2 { font-size: 14px; color: var(--muted); padding: 0 4px 4px; } .wb .wb-dashalist button { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid transparent; } .wb .wb-dashalist button:hover { background: var(--see); } .wb .wb-dashalist button[aria-pressed="true"] { background: var(--sheet); border-color: var(--maroon); }
+.wb-dashalist b { font-size: 16px; } .wb-dashalist .wb-tag { margin: 0; } .wb-dashalist span { grid-column: 1 / -1; font-size: 14px; color: var(--ink-light); } .wb-dashalist .dim b { font-weight: 500; }
+.wb-dashas .wb-life { margin: 34px 0 4px; } .wb-dashas .wb-key { margin-top: 8px; } .wb-cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wb-col .long { position: relative; max-height: 540px; overflow-y: auto; scrollbar-width: thin; }
+.wb-strips.needled .wb-strip { min-height: 34px; } .wb-strips.needled .wb-strip:not(.months) > div { height: 28px; } .wb-strips.needled .wb-strip:not(.months) > div > span { line-height: 28px; }
+.wb-strip s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #a02a1e; z-index: 1; pointer-events: none; } .wb-strip.months span.now { border: 0; padding: 0; transform: translateX(-50%); color: #a02a1e; font-weight: 600; white-space: nowrap; }
+.wb-strip:not(.months) > div > span.bad { background: #f0c8bb; } .wb-strip span > i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 3px; } .wb-strips.long .wb-strip { grid-template-columns: 104px 1fr; } .wb-strips.day .wb-strip { grid-template-columns: 92px 1fr; }
+
+.wb-wheel .ring { fill: #fbf1d8; stroke: #e2cd9c; } .wb-wheel .ring.odd { fill: #f4e5c0; } .wb-wheel .wb-lines { stroke-width: 1.2; } .wb-wheel .wb-lines circle:last-child { stroke-width: 3; } .wb-wheel .wb-house.home { fill: var(--pick); } .wb-wheel .lead { fill: none; stroke-width: 1; } .wb-wheel .patch { fill: #fffef9; } .wb-wheel .patch.home { fill: var(--pick); } .wb-tok.on .spot { fill: var(--maroon); }
+.wb-strips.day .wb-strip > div > span:is(.good, .bad).out { overflow: visible; padding-left: 4px; } .wb-topics > header { flex-wrap: wrap; } .wb .legend span { margin: 0; display: inline-flex; align-items: center; } .legend .mark { width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; background: #d3a21c; } .legend .mark.good { background: #5c9a5f; } .legend .mark.bad { background: #c9694f; }
+.wb-kp .wb-chart { width: min(100% - 28px, 520px); }
+.wb-topics .wb-chips { padding: 0 14px 12px; } .wb-chips.in { padding: 0 14px 10px; } .wb .wb-chips .mark { width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; flex: none; background: #d3a21c; } .wb .wb-chips .mark.good { background: #5c9a5f; } .wb .wb-chips .mark.bad { background: #c9694f; }
+.wb-topics .told { border-top: 1px solid var(--line-soft); padding: 12px 0 6px; } .wb-topics .told > :is(h3, p) { padding: 0 16px; margin-bottom: 8px; } .wb-topics h3 { font: 400 24px/1.35 var(--font-devanagari); color: var(--maroon-deep); display: flex; align-items: center; gap: 10px; } .wb-topics h3 .wb-tag { font-family: var(--font-body); font-size: 14px; } .wb-topics p small { color: var(--muted); font-size: 14px; margin-right: 8px; } .wb-topics p .wb-g { margin-right: 12px; }
+.wb-subwin p { flex-basis: 100%; font-size: 14px; color: var(--ink-light); } .wb-subwin.warn { background: #faecce; border-left: 6px solid #c98b2b; } .wb-subwin.warn p { color: #6b3a00; font-weight: 600; }
+.wb-pagehead.wb-gap { margin: 20px 0 10px; } .wb-pagehead.wb-gap .wb-sub { margin: 0; }
+.wb-numrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; } .wb-numrow > label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--maroon-deep); margin-bottom: 12px; } .wb-numrow label input { width: 112px; padding: 5px 12px; font-size: 24px; font-weight: 700; text-align: center; border: 2px solid var(--maroon); border-radius: 8px; background: #fff; }
+.wb .wb-city { border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 5px 11px; } .wb-city:hover { background: var(--see); } .wb-city i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--maroon); margin-left: 10px; text-decoration: underline; text-underline-offset: 3px; }
+.wb-cityfind { display: flex; align-items: end; gap: 8px; } .wb-cityfind .form-group { margin: 0; width: 290px; } .wb-cityfind .form-label { font-size: 14px; }
+
+.wb-daymast { margin-bottom: 12px; } .wb-daymast .wb-who { align-self: center; } .wb-daymast .wb-facts { grid-column: 1 / -1; } .wb-daytags { margin-bottom: 12px; gap: 6px 4px; }
+.wb-table.limbs td span b { color: var(--ink); font-weight: 600; }
+.wb-cal > i { background: #f8f0dc; } .wb-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; } .wb-cal > b { background: var(--maroon-deep); color: #f3e3c2; text-align: center; padding: 7px 2px; font-size: 14px; } .wb .wb-cal button { display: grid; grid-auto-rows: max-content; align-content: start; background: var(--sheet); padding: 7px 10px 9px; min-height: 104px; font-size: 14px; line-height: 1.35; } .wb .wb-cal button:hover { background: var(--see); } .wb .wb-cal button.today { background: var(--pick); }
+.wb-cal strong { font: 400 25px/1.2 var(--font-devanagari); color: var(--maroon-deep); display: flex; justify-content: space-between; align-items: center; } .wb-cal .sun strong { color: #c0392b; } .wb-cal strong i { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #7a5a4a; } .wb-cal strong i.dark { background: #3a2a2a; } .wb-cal strong i.full { background: #fff3c4; } .wb-cal > b span { font-weight: inherit; } .wb-cal u { display: none; } .wb-cal span { font-weight: 600; } .wb-cal small { font-size: 13px; color: var(--muted); } .wb-cal em { font-style: normal; font-weight: 600; font-size: 13px; color: #a8480c; margin-top: 3px; }
+.wb-table.monthrows td b { font-weight: 600; } .wb-table.monthrows .end { color: var(--ink-light); } .wb-table.monthrows .end b { color: var(--ink); } .wb-table.monthrows .notes { display: flex; flex-wrap: wrap; gap: 3px 0; min-width: 160px; } .wb-table.monthrows :is(td, th) { padding-inline: 9px; } .wb-table.ephem :is(td, th) { padding-inline: 6px; white-space: nowrap; font-size: 14px; } .wb-table.ephem .fresh { background: #f8e6b8; border-radius: 4px; padding: 2px 5px; margin-left: -5px; } .wb-table.ephem b { font-weight: 600; }
+
 /* ── the printed kundli: A4 at 96 dpi ── */
 .wb-setup { max-width: 794px; margin: 0 auto 20px; display: grid; gap: 12px; }
 .wb-pages { display: grid; justify-content: center; gap: 20px; }
@@ -343,6 +378,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-page .twelve { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px; } .p-jaimini .pair { grid-template-columns: 1fr 260px !important; } .wb-page .twelve svg { width: 168px; margin: 0 auto; } .wb-page .twelve.six { grid-template-columns: repeat(6, 1fr); gap: 10px; } .wb-page .twelve.six svg { width: 100%; }
 .wb-page .nine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .wb-page .nine > div { border: 1px solid var(--line); border-top: 5px solid; padding: 6px 10px; } .wb-page .nine > div.now { background: #fdf3da; } .wb-page .nine h3 { display: flex; justify-content: space-between; } .wb-page .nine small { font-weight: 400; } .wb-page .nine ul { list-style: none; } .wb-page .nine li { display: flex; justify-content: space-between; padding: 2px 0; } .wb-page .nine li.on { font-weight: 700; color: #a02a1e; } .wb-page .nine .wb-dot { width: 8px; height: 8px; }
 .wb-page .wb-table :is(td, th) { padding: 5px 7px; font-size: 14px; } .wb-page .wb-table.points :is(td, th) { padding: 4px 2px; } .wb-page .wb-scroll { overflow: visible; flex: none; } .wb-page .wb-bars > div { padding: 4px 0; } .wb-page .wb-hint.in { padding: 0; }
+.wb-page .kptabs { gap: 14px; } .wb-page .kptabs .wb-table :is(td, th) { padding: 4px 4px; font-size: 13px; white-space: nowrap; }
 .wb-page .advice { white-space: pre-wrap; font-size: 17px; line-height: 1.75; }
 
 @page wbreport { size: A4; margin: 0; }
@@ -357,6 +393,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 
 @media screen and (max-width: 1240px) {
   .wb-split.wide-right, .wb-split { grid-template-columns: minmax(0, 1fr); } .wb-split.narrow-left { grid-template-columns: 250px minmax(0, 1fr); }
+  .wb-split.even { grid-template-columns: minmax(0, 1fr); } .wb-split.wb-yogas { grid-template-columns: 310px minmax(0, 1fr); } .wb-stack.wb-yogaone { grid-template-columns: minmax(0, 1fr); } .wb-dashas .wb-life button { padding-inline: 0; text-align: center; } .wb-dashas .wb-life b.mid > span { display: none; } .wb-dashas .wb-life b.mid > i { display: inline; } .wb-cols.three .wb-row em { display: none; } .wb-cols.three .wb-when { white-space: nowrap; } .wb .wb-cols.three .wb-row { padding-inline: 8px; } .wb-table.monthrows .notes { flex-wrap: nowrap; } .wb-four { grid-template-columns: 1fr 1fr; } 
   .wb-months { grid-template-columns: 1fr 1fr; } .wb-mast { grid-template-columns: minmax(0, 1fr); } .wb-three div:first-child { padding-left: 0; border-left: 0; }
 }
 @media screen and (max-width: 900px) {
@@ -365,10 +402,13 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
   .wb-three { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; } .wb-three div { padding: 0 0 0 10px; } .wb-three dd { font-size: 20px; } .wb-three small { font-size: 13px; white-space: normal; display: block; }
   .wb-mast .wb-facts { margin: 0; padding: 10px 0 0; } .wb-mast .wb-life button { padding: 5px 4px; } .wb-mast .wb-life button small { display: none; }
   .wb-mast { order: -1; } .wb-home > .wb-charts { order: 0; }
-  .wb-pair, .wb-trio, .wb-split.narrow-left, .wb-months, .wb-couple { grid-template-columns: minmax(0, 1fr); } .wb-couple .wb-get { justify-self: center; }
+  .wb-pair, .wb-trio, .wb-split:is(.narrow-left, .wb-yogas), .wb-months, .wb-couple { grid-template-columns: minmax(0, 1fr); } .wb-cols.three .wb-row em { display: inline; } .wb .wb-cols.three .wb-row { padding-inline: 14px; } .wb-couple .wb-get { justify-self: center; }
   .wb-clock .wb-switch { margin-left: 0; } .wb-pagehead { margin-bottom: 12px; }
   .wb-bars > div { grid-template-columns: 74px 1fr 62px; gap: 8px; padding: 7px 12px; } .wb-bars > div > span { display: none; }
   .wb-ladder li { grid-template-columns: 96px 1fr 76px; } .wb-ladder .wb-track { display: none; }
+  .wb-split.wb-dashas { grid-template-columns: minmax(0, 1fr); } .wb-dashalist > div { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; } .wb-dashalist h2 { display: none; } .wb .wb-dashalist button { flex: none; width: auto; background: var(--sheet); border-color: var(--line); } .wb-cols.three { grid-template-columns: minmax(0, 1fr); } .wb-cols.three .wb-col { border-right: 0; border-bottom: 1px solid var(--line); }
+  .wb-col .long { max-height: 400px; }
+  .wb-strips.long .wb-strip { grid-template-columns: 90px 900px; } .wb-strips.day .wb-strip { grid-template-columns: 78px 1500px; } .wb-cityfind { flex-wrap: wrap; } .wb .wb-chips button { padding: 7px 11px; }
   .wb-strip { grid-template-columns: 68px 640px; } .wb-strips { overflow-x: auto; } .wb-strip > b { position: sticky; left: -16px; background: var(--sheet); z-index: 2; height: 100%; }
   .wb-saturn { padding-inline: 14px; } .wb-key span { margin: 0; }
   .wb-grahas > header { flex-wrap: wrap; } .wb-grahas .wb-switch { max-width: 100%; overflow-x: auto; }
@@ -377,6 +417,10 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
   .wb-main .wb-table:not(.points) :is(td, th) { padding-inline: 8px; } .wb-main .wb-table :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--sheet); padding-left: 12px; } .wb-main .wb-table tr.on td:first-child { background: var(--pick); }
   .wb-table.nine :is(td, th):nth-child(4) { display: none; } .wb-table.nine td:nth-child(-n+3) span:not(.wb-g) { display: block; font-size: 13px; } .wb-main .wb-table.nine :is(td, th) { padding-inline: 5px; font-size: 14px; } .wb-main .wb-table.nine :is(td, th):first-child { padding-left: 12px; } .wb-table.nine .wb-tag { display: table; margin: 1px 0; padding: 1px 5px; }
   .wb-koots :is(td, th):nth-child(4) { display: none; } .wb-koots td:first-child span { display: block; font-size: 13px; }
+  .wb-dashas .wb-life button { padding: 6px 0; text-align: center; } .wb-dashas .wb-life button small, .wb-life b.few > :is(span, i) { display: none; }
+  .wb-yogaone { scroll-margin-top: 80px; } .wb-hours td:last-child { white-space: normal; }
+  .wb .wb-cal button { min-height: 62px; padding: 5px 2px 6px; text-align: center; justify-items: center; } .wb-cal > b { font-size: 12px; } .wb-cal strong { font-size: 21px; gap: 4px; } .wb-cal strong i { width: 10px; height: 10px; } .wb-cal :is(span, small, em) { display: none; } .wb-cal u { display: block; text-decoration: none; font-size: 12.5px; color: var(--ink-light); } .wb-cal button:has(em) u { color: #a8480c; font-weight: 700; }
+  .wb-fest { margin-bottom: 12px; } .wb .wb-fest button { display: grid; grid-template-columns: 26px 74px minmax(0, 1fr); gap: 4px 8px; width: 100%; text-align: left; padding: 9px 14px; border-top: 1px solid var(--line-soft); } .wb-fest span { color: var(--muted); } .wb-fest em { font-style: normal; font-weight: 600; }
   .wb-life b.mid > span { display: none; } .wb-life b.mid > i { display: inline; }
 }
 

@@ -59,12 +59,12 @@ export const Csv = ({ hi, name, rows }: { hi: boolean; name: string; rows: () =>
   <button type="button" className="wb-get" onClick={() => saveCsv(name, rows())}>{hi ? "एक्सेल में लें" : "Save for Excel"}</button>;
 
 /** A chart with its own heading and a button that saves it as a picture. */
-export function ChartCard({ title, small, client, hi, className, extra, children, ...chart }: React.ComponentProps<typeof Chart> & { title: string; small?: boolean; client: Client; className?: string; extra?: React.ReactNode; children?: React.ReactNode }) {
+export function ChartCard({ title, small, client, hi, className, extra, children, draw, ...chart }: React.ComponentProps<typeof Chart> & { title: string; small?: boolean; client: Client; className?: string; extra?: React.ReactNode; children?: React.ReactNode; draw?: React.ReactNode }) {
   const box = useRef<HTMLElement>(null);
   return (
     <section className={`wb-card wb-charts ${className ?? ""}`} ref={box}>
       <header><h2>{title}</h2>{extra}<button type="button" className="wb-get" onClick={() => { const svg = box.current?.querySelector("svg"); if (svg) void savePng(svg, `${client.name} ${title}`, `${client.name} · ${title}`, `${client.dob}, ${client.tob}, ${client.place.split(",")[0]} · astroshivanii.com`); }}>{hi ? "चित्र लें" : "Picture"}</button></header>
-      <Chart {...chart} small={small} hi={hi} />
+      {draw ?? <Chart {...chart} small={small} hi={hi} />}
       {children}
     </section>
   );

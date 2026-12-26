@@ -2864,3 +2864,38 @@ a:hover { color: var(--saffron); }
   .mu-cards { grid-template-columns: 1fr 1fr; }
   .mu-card-date { font-size: 1.05rem; }
 }
+
+/* The astrologer's desk on the homepage: a button in the hero and a running band near the end (components/DeskPromo.tsx) */
+.desk-button { display: inline-flex; align-items: center; gap: 0.9rem; margin: 0 auto 1.4rem; padding: 0.7rem 1.5rem 0.7rem 1rem; border-radius: 10px; border: 1.5px solid var(--gold); background: linear-gradient(120deg, var(--maroon-deep), var(--maroon)); color: var(--gold-bright); text-align: left; text-decoration: none; box-shadow: 0 0 0 4px rgba(201, 154, 58, 0.18), 0 6px 18px rgba(81, 19, 32, 0.25); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.desk-button:hover, .desk-button:focus-visible { transform: translateY(-2px); color: var(--gold-bright); box-shadow: 0 0 0 5px rgba(201, 154, 58, 0.32), 0 10px 24px rgba(81, 19, 32, 0.35); }
+.desk-button svg { flex: none; }
+.desk-button small, .desk-button strong { display: block; line-height: 1.45; }
+.desk-button small { font-size: 0.88rem; color: #f3e3c2; }
+.desk-button strong { font-size: 1.15rem; }
+.desk-button b { font-size: 1.3rem; margin-left: 0.4rem; }
+.desk-banner { display: flex; align-items: center; gap: 1.25rem; padding: 0.95rem 1.5rem; background: var(--maroon-deep); color: #f6e8cc; border-top: 2px solid var(--gold); text-decoration: none; overflow: hidden; }
+.desk-banner:hover, .desk-banner:focus-visible { color: #fff3d6; }
+.desk-banner > strong { flex: none; color: var(--gold-bright); font-size: 1.05rem; }
+.desk-window { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.desk-track { display: flex; width: max-content; animation: deskRun 48s linear infinite; }
+.desk-run { display: flex; }
+.desk-run > span { display: inline-flex; align-items: center; white-space: nowrap; font-size: 1.02rem; }
+.desk-run > span::after { content: ""; width: 7px; height: 7px; margin: 0 1.4rem; background: var(--gold); transform: rotate(45deg); }
+.desk-banner:hover .desk-track, .desk-banner:focus-visible .desk-track { animation-play-state: paused; }
+.desk-open { flex: none; padding: 0.45rem 1.1rem; border-radius: 7px; background: var(--gold-bright); color: var(--maroon-deep); font-weight: 700; }
+@keyframes deskRun { to { transform: translateX(-50%); } }
+@media (max-width: 700px) {
+  .desk-banner { flex-wrap: wrap; justify-content: space-between; gap: 0.7rem 1rem; padding: 0.9rem 1rem; }
+  .desk-window { order: 3; flex: 1 0 100%; }
+  .desk-button { gap: 0.6rem; padding: 0.65rem 0.7rem; }
+  .desk-button svg { width: 29px; height: 29px; }
+  .desk-button b { display: none; }
+  .desk-button small, .desk-button strong { white-space: nowrap; }
+  .desk-button strong { font-size: 0.97rem; }
+  .desk-button .devanagari strong { font-size: 1.12rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-track { animation: none !important; width: auto; }
+  .desk-run { flex-wrap: wrap; row-gap: 0.2rem; }
+  .desk-run[aria-hidden] { display: none; }
+}

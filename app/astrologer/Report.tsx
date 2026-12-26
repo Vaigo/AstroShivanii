@@ -5,26 +5,33 @@ import { bavHeat, PointsGrid, savHeat } from "./Ashtak";
 import { BalBars, SEVEN } from "./Bal";
 import Chart from "./Chart";
 import {
-  birthOf, fmtDate, fmtMonth, fmtTime, GRAHA, GRAHAS, HERE_TZ, nowAt, VARGAS,
-  type AshtakData, type BalData, type ChartData, type JaiminiData, type SadeSatiData, type VarshData,
+  birthOf, fmtDate, fmtMonth, fmtTime, GRAHA, GRAHAS, HERE_TZ, nowAt, running, VARGAS,
+  type AshtakData, type BalData, type ChartData, type JaiminiData, type KpData, type OtherDashaData, type SadeSatiData, type VarshData, type YogaData,
 } from "./data";
 import { degreesOf, panchangFacts, retroOf, signsOf, statusOf } from "./Main";
 import { PHASE, spellName } from "./SadeSati";
 import { ask, useAutosave, type Profile } from "./desk";
+import { bitName } from "./OtherDasha";
+import { dms } from "./Kp";
+import Wheel from "./Wheel";
+import { LEVEL6 } from "./words";
+import { makersOf, POWER, powerOf } from "./Yoga";
 import { Dot, Failed, G, gname, PageHead, Saved, say, sname, StyleSwitch, Table, useTool, type ToolProps } from "./ui";
 
-const PAGES = [["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["jaimini", "जैमिनी", "Jaimini"], ["varsh", "इस साल का वर्षफल", "This year"], ["advice", "मेरी सलाह", "My advice"]] as const;
+const PAGES = [["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["yoga", "योग", "Yogas"], ["yogini", "योगिनी दशा", "Yogini dasha"], ["jaimini", "जैमिनी", "Jaimini"], ["kp", "केपी", "KP"], ["varsh", "इस साल का वर्षफल", "This year"], ["advice", "मेरी सलाह", "My advice"]] as const;
 type PageId = (typeof PAGES)[number][0];
 
 export default function Report({ client, chart, hi, style, setStyle, me, setMe, advise }: ToolProps & { chart: ChartData; me: Profile; setMe: (m: Profile) => void; advise: ((t: string) => Promise<unknown>) | null }) {
-  const [off, setOff] = useState<PageId[]>(["jaimini"]);
+  const [off, setOff] = useState<PageId[]>(["yogini", "jaimini", "kp"]);
   const [advice, setAdvice] = useState(client.advice ?? "");
   const mine = useAutosave<Profile>((m) => ask("PUT", "profile", m)), words = useAutosave<string>((t) => advise?.(t) ?? Promise.resolve());
   const keep = (m: Profile) => { setMe(m); mine.push(m); };
   const birth = birthOf(client), today = nowAt(HERE_TZ()), thisYear = +today.slice(0, 4);
   const year = Math.max(+client.dob.slice(0, 4), today.slice(5, 10) < client.dob.slice(5) ? thisYear - 1 : thisYear);
   const bal = useTool<BalData>("bal", birth), ash = useTool<AshtakData>("ashtak", birth), sat = useTool<SadeSatiData>("sadesati", birth), jai = useTool<JaiminiData>("jaimini", birth), varsh = useTool<VarshData>("varsh", { birth, year });
-  const all = [bal, ash, sat, jai, varsh], error = all.map((x) => x.error).find(Boolean), ready = all.every((x) => x.data && !x.busy);
+  // these three are asked for only when their page is wanted
+  const want = (p: PageId) => (off.includes(p) ? null : birth), yog = useTool<YogaData>("yoga", want("yoga")), odd = useTool<OtherDashaData>("otherdasha", want("yogini")), kp = useTool<KpData>("kp", want("kp"));
+  const all = [bal, ash, sat, jai, varsh, ...(want("yoga") ? [yog] : []), ...(want("yogini") ? [odd] : []), ...(want("kp") ? [kp] : [])], error = all.map((x) => x.error).find(Boolean), ready = all.every((x) => x.data && !x.busy);
   const on = (p: PageId) => !off.includes(p) && (p !== "advice" || !!advice.trim()), list = PAGES.filter(([p]) => on(p));
   const print = () => { const t = document.title; document.title = `${client.name} ${hi ? "कुंडली" : "kundli"}`; window.print(); document.title = t; };
   const page = (id: PageId, title: string, body: React.ReactNode) => on(id) && (
@@ -81,10 +88,23 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
           {[sat.data.spells.find((s) => s.name === "sadesati" && s.end > today)].map((s) => s && <div key="near"><h3>{hi ? (s.start <= today ? "अभी की साढ़े साती, चरण से" : "अगली साढ़े साती, चरण से") : s.start <= today ? "The running Sade Sati by phase" : "The next Sade Sati by phase"}</h3>
             <Table head={hi ? ["चरण", "शनि की राशि", "कब से", "कब तक", "लग्न से भाव", "शनि के बिंदु"] : ["Phase", "Saturn's sign", "From", "To", "House", "Points"]} rows={s.parts.map((p) => ({ key: p.start, cells: [PHASE[p.phase][hi ? 0 : 1], sname(p.sign_index, hi), fmtDate(p.start, hi), fmtDate(p.end, hi), p.house, p.bav] }))} /></div>)}
         </>)}
+        {yog.data && page("yoga", hi ? "कुंडली के मुख्य योग" : "The main yogas of the chart", <Table className="wrap" head={hi ? ["योग", "किससे बना", "बल", "फल"] : ["Yoga", "Made by", "Strength", "Result"]}
+          rows={yog.data.found.filter((y) => !y.silent).map((y) => ({ y, p: powerOf(y, yog.data!.planets) })).sort((a, b) => "strong fair weak".indexOf(a.p) - "strong fair weak".indexOf(b.p)).slice(0, 17).map(({ y, p }) => ({ key: y.id, cells: [<b key="b">{hi ? y.hi : y.en}</b>, makersOf(y).map((g) => gname(g, hi)).join(", ") || "–", say(POWER[p], hi), hi ? y.result_hi : y.result_en] }))} />)}
+        {odd.data && page("yogini", hi ? "योगिनी दशा" : "Yogini dasha", (() => {
+          const list = odd.data.dashas.yogini.periods.filter((p) => p.end_time > client.dob), n = Math.max(0, running(list, today));
+          return <div className="pair"><div><h3>{hi ? "महादशा" : "Mahadasha"}</h3><Table head={hi ? ["योगिनी", "कब से", "कब तक"] : ["Yogini", "From", "To"]} on={list[n].start_time} rows={list.slice(0, 24).map((p) => ({ key: p.start_time, cells: [bitName(p, "yogini", hi), fmtDate(p.start_time, hi), fmtDate(p.end_time, hi)] }))} /></div>
+            <div>{list.slice(n, n + 2).map((m) => <div key={m.start_time}><h3>{hi ? `${bitName(m, "yogini", hi)} की अंतर्दशाएँ` : `Antardashas of ${bitName(m, "yogini", hi)}`}</h3><Table head={hi ? ["योगिनी", "कब से", "कब तक"] : ["Yogini", "From", "To"]} on={m.antardashas!.find((a) => a.start_time <= today && today < a.end_time)?.start_time} rows={m.antardashas!.map((a) => ({ key: a.start_time, cells: [bitName(a, "yogini", hi), fmtDate(a.start_time, hi), fmtDate(a.end_time, hi)] }))} /></div>)}</div></div>;
+        })())}
         {jai.data && page("jaimini", hi ? "जैमिनी" : "Jaimini", <>
           <div className="pair"><div><Table head={hi ? ["चर कारक", "ग्रह", "अंश"] : ["Karaka", "Graha", "Degree"]} rows={jai.data.karakas["8"].map((k) => ({ key: k.karaka, cells: [hi ? k.karaka_hi : k.karaka, <G key="g" g={k.planet} hi={hi} />, k.dms] }))} /></div>{figure(hi ? "कारकांश कुंडली" : "Karakamsha", <Chart lagna={jai.data.karakamsha} signs={jai.data.navamsa} style={style} hi={hi} label="KL" />)}</div>
           <h3>{hi ? "आरूढ़ पद" : "Arudha padas"}</h3><Table className="num" head={jai.data.padas.map((p) => p.label)} rows={[{ key: "s", cells: jai.data.padas.map((p) => sname(p.sign_index, hi)) }]} />
           <h3>{hi ? "चर दशा" : "Chara dasha"}</h3><Table head={hi ? ["राशि", "साल", "कब से", "कब तक"] : ["Sign", "Years", "From", "To"]} rows={jai.data.chara.char_dasha.slice(0, 12).map((p) => ({ key: p.start_time, cells: [sname(p.sign_index, hi), p.years, fmtDate(p.start_time, hi), fmtDate(p.end_time, hi)] }))} />
+        </>)}
+        {kp.data && page("kp", hi ? "केपी पद्धति" : "KP system", <>
+          <div className="pair">{figure(hi ? "भाव चक्र" : "Houses", <Wheel cusps={kp.data.cusps.map((c) => c.longitude)} planets={kp.data.planets} hi={hi} label="KP" />, hi ? `कृष्णमूर्ति अयनांश ${dms(kp.data.ayanamsa)}, प्लेसिडस भाव` : `Krishnamurti ayanamsa ${dms(kp.data.ayanamsa)}, Placidus houses`)}
+            <div><h3>{hi ? "ग्रह किन भावों के कार्येश हैं" : "Houses each graha signifies"}</h3><Table className="wrap" head={hi ? ["ग्रह", "भाव"] : ["Graha", "Houses"]} rows={GRAHAS.map((g) => ({ key: g, cells: [<G key="g" g={g} hi={hi} />, [...new Set(kp.data!.planets[g].signifies.flat())].sort((a, b) => a - b).join(", ")] }))} /></div></div>
+          <div className="pair kptabs">{([[hi ? "भाव" : "Cusp", kp.data.cusps.map((c, i) => [String(i + 1), c] as const)], [hi ? "ग्रह" : "Graha", GRAHAS.map((g) => [gname(g, hi), kp.data!.planets[g]] as const)]] as const).map(([t, rows]) =>
+            <Table key={t} head={[t, hi ? "राशि, अंश" : "Sign, degree", ...LEVEL6.slice(1, 4).map((l) => say(l, hi))]} rows={rows.map(([n, p]) => ({ key: n, cells: [<b key="n">{n}</b>, `${sname(p.sign_index, hi)} ${dms(p.degrees)}`, ...p.lords.slice(1, 4).map((g) => gname(g, hi))] }))} />)}</div>
         </>)}
         {varsh.data && page("varsh", hi ? `वर्षफल ${varsh.data.year}–${String(varsh.data.year + 1).slice(2)}` : `Varshphal ${varsh.data.year}–${String(varsh.data.year + 1).slice(2)}`, <>
           <dl className="three">{[[hi ? "वर्ष प्रवेश" : "Year begins", fmtTime(varsh.data.at, hi)], [hi ? "वर्षेश" : "Year lord", gname(varsh.data.year_lord.planet, hi)], [hi ? "मुंथा" : "Muntha", `${sname(varsh.data.muntha.sign_index, hi)}, ${hi ? "भाव" : "house"} ${varsh.data.muntha.house}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

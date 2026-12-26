@@ -1,0 +1,117 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { birthOf, fmtDate, fmtTime, GRAHA, nowAt, running, type ChartData, type DashaBit, type Graha, type OneDasha, type OtherDashaData } from "./data";
+import { Strips, type Piece } from "./Strips";
+import { Csv, Dot, gname, PageHead, say, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { DASHAS, YOGINI } from "./words";
+
+const SIGN_COLOR = ["#c0392b", "#8d6b48", "#3f8f55", "#5f87b0"];    // fire, earth, air, water
+const color = (p: DashaBit) => (p.lord ? GRAHA[p.lord].color : SIGN_COLOR[p.sign! % 4]);
+const GROUPS = [["नक्षत्र दशाएँ", "Nakshatra dashas"], ["राशि दशाएँ", "Rasi dashas"], ["शर्त वाली दशाएँ", "Conditional dashas"]];
+
+export function bitName(p: DashaBit, id: string, hi: boolean, short = false): string {
+  if (p.sign !== undefined) return sname(p.sign, hi);
+  const g = p.lord as Graha, y = id === "yogini" ? YOGINI[g] : undefined;
+  if (y) return short ? say(y, hi) : `${say(y, hi)} (${gname(g, hi)})`;
+  return gname(g, hi);
+}
+const years = (y: number, hi: boolean) => { const all = Math.round(y * 12), n = Math.floor(all / 12), m = all % 12; if (y * 12 < 1.95) return `${Math.round(y * 365.256)} ${hi ? "दिन" : "d"}`; return `${n ? `${n} ${hi ? "साल" : "y"}` : ""}${n && m ? " " : ""}${m || !n ? `${m} ${hi ? "माह" : "m"}` : ""}`; };
+
+/** The whole life of one dasha as a ribbon. */
+function Ribbon({ d, id, dob, at, isNow, hi, chosen, open }: { d: OneDasha; id: string; dob: string; at: string; isNow: boolean; hi: boolean; chosen: DashaBit; open: (p: DashaBit) => void }) {
+  const t0 = Date.parse(dob), end = Math.min(Date.parse(d.periods[d.periods.length - 1].end_time), t0 + 100 * 31556952000), list = d.periods.filter((p) => Date.parse(p.end_time) > t0 && Date.parse(p.start_time) < end), x = Date.parse(at);
+  return (
+    <div className="wb-life" aria-label={hi ? "पूरे जीवन की दशाएँ" : "The dashas of the whole life"}>
+      {list.map((p) => {
+        const a = Math.max(t0, Date.parse(p.start_time)), b = Math.min(end, Date.parse(p.end_time)), w = ((b - a) / (end - t0)) * 100, name = bitName(p, id, hi, true), tight = w < 7 || (!hi && w * 8 < name.length * 8.3 + 10);
+        return <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: color(p) }} title={`${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${p.end_time.slice(0, 4)}`} onClick={() => open(p)}>
+          <b className={`${tight ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`}><span>{name}</span><i>{p.lord ? (hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn) : p.sign! + 1}</i></b>{w >= 6 && <small>{p.end_time.slice(0, 4)}</small>}</button>;
+      })}
+      {x > t0 && x < end && <i className="wb-needle" style={{ left: `${((x - t0) / (end - t0)) * 100}%` }}><span>{isNow ? (hi ? "आज" : "today") : fmtDate(at, hi)}</span></i>}
+    </div>
+  );
+}
+
+function Column({ title, list, id, at, hi, chosen, open, time }: { title: string; list: DashaBit[]; id: string; at: string; hi: boolean; chosen?: DashaBit; open?: (p: DashaBit) => void; time?: boolean }) {
+  const box = useRef<HTMLDivElement>(null), n = running(list, at), first = list[0]?.start_time;
+  useEffect(() => { const b = box.current, r = b?.querySelector<HTMLElement>(".now"); if (b) b.scrollTop = r ? Math.max(0, r.offsetTop - 110) : 0; }, [first, n]);
+  const t = (iso: string) => (time ? fmtTime(iso, hi) : fmtDate(iso, hi));
+  return (
+    <div className="wb-col"><h2>{title}</h2><div className="long" ref={box}>
+      {list.map((p, i) => (
+        <button key={p.start_time + i} type="button" className={`wb-row${chosen === p ? " on" : ""}${i === n ? " now" : ""}`} disabled={!open} aria-pressed={chosen === p} onClick={open && (() => open(p))}>
+          {p.lord ? <Dot g={p.lord} /> : <i className="wb-dot sq" style={{ background: color(p) }} aria-hidden="true" />}<b>{bitName(p, id, hi, true)}</b><em>{years(p.years, hi)}</em>
+          <span className="wb-when">{t(p.start_time)}<br />{t(p.end_time)} {hi ? "तक" : ""}</span>
+          {i === n && <span className="wb-bar"><u style={{ width: `${((Date.parse(at) - Date.parse(p.start_time)) / (Date.parse(p.end_time) - Date.parse(p.start_time))) * 100}%` }} /></span>}
+        </button>
+      ))}</div>
+    </div>
+  );
+}
+
+export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: ChartData }) {
+  const { data, error } = useTool<OtherDashaData>("otherdasha", birthOf(client));
+  const [id, setId] = useState("yogini");
+  const [day, setDay] = useState("");
+  const [path, setPath] = useState<[DashaBit | null, DashaBit | null]>([null, null]);
+  const at = day ? `${day}T12:00` : nowAt(client.tz);
+  const d = data?.dashas[id];
+  const maha = d && (path[0] ?? d.periods[Math.max(0, running(d.periods, at))]);
+  const subs = maha?.antardashas ?? [], antar = path[1] ?? subs[Math.max(0, running(subs, at))];
+  const third = useTool<{ periods: DashaBit[] }>("otherdasha/children", d?.by === "graha" && antar ? { dasha: id, lord: antar.lord, start_time: antar.start_time, years: antar.years, tz: data!.tz } : null);
+  if (!data || !d || !maha || !antar) return <Wait error={error} hi={hi} />;
+  const info = DASHAS.find((x) => x.id === id)!;
+  const pickDasha = (x: string) => { setId(x); setPath([null, null]); };
+  const on = (x: string) => { const list = data.dashas[x].periods, m = list[running(list, at)], a = m?.antardashas?.[running(m.antardashas, at)]; return m && a ? `${bitName(m, x, hi, true)}, ${bitName(a, x, hi, true)}` : hi ? "दशा पूरी" : "completed"; };
+  // five years of antardashas side by side, one year back and four ahead
+  const y = +at.slice(0, 4), from = `${y - 1}${at.slice(4).replace("-02-29", "-02-28")}`, to = `${y + 4}${at.slice(4).replace("-02-29", "-02-28")}`;
+  const brief = (p: DashaBit, x: string) => (p.sign !== undefined && !hi ? sname(p.sign, false).slice(0, 3) : bitName(p, x, hi, true));
+  const pieces = (list: DashaBit[], x: string): Piece[] => list.flatMap((m) => (m.antardashas ?? []).filter((a) => a.end_time > from && a.start_time < to).map((a) => ({
+    from: a.start_time, to: a.end_time, title: `${bitName(m, x, hi)}, ${bitName(a, x, hi)}: ${fmtDate(a.start_time, hi)} – ${fmtDate(a.end_time, hi)}`,
+    text: <><i style={{ background: color(m) }} /><i style={{ background: color(a) }} />{brief(m, x)}, {brief(a, x)}</> })));
+  const beside = [...new Set(["yogini", "narayana", id])];
+  const csv = () => [hi ? ["दशा", "महादशा", "अंतर्दशा", "कब से", "कब तक"] : ["Dasha", "Mahadasha", "Antardasha", "From", "To"], ...d.periods.flatMap((m) => (m.antardashas ?? []).map((a) => [say(info, hi), bitName(m, id, hi), bitName(a, id, hi), a.start_time.replace("T", " "), a.end_time.replace("T", " ")]))];
+  return (
+    <section>
+      <PageHead title={hi ? "योगिनी और अन्य दशाएँ" : "Yogini and other dashas"} sub={hi ? "तेरह दशाएँ। जो शास्त्र की शर्त से इस कुंडली पर लागू हैं, उन पर निशान है।" : "Thirteen dashas. Those whose classical condition this birth meets are marked."}>
+        <div className="wb-dashadate"><label>{hi ? "इस तारीख़ की दशा" : "Dasha on this date"}<input type="date" value={at.slice(0, 10)} min="1801-01-01" max="2394-12-31" onChange={(e) => { if (e.target.value.length === 10) { setDay(e.target.value); setPath([null, null]); } }} /></label>
+          {day && <button type="button" className="wb-link" onClick={() => { setDay(""); setPath([null, null]); }}>{hi ? "आज पर लौटें" : "Back to today"}</button>}</div>
+        <Csv hi={hi} name={`${client.name} ${hi ? `${info.hi} दशा` : `${info.en} dasha`}`} rows={csv} />
+      </PageHead>
+      <div className="wb-split wb-dashas">
+        <nav className="wb-dashalist" aria-label={hi ? "दशाएँ" : "Dashas"}>{GROUPS.map(([h, e], g) => (
+          <div key={e}><h2>{hi ? h : e}</h2>{DASHAS.filter((x) => x.group === g).map((x) => { const fits = data.dashas[x.id].applies; return (
+            <button key={x.id} type="button" aria-pressed={x.id === id} className={g === 2 && !fits ? "dim" : ""} onClick={() => pickDasha(x.id)}><b>{say(x, hi)}</b>{fits !== null && (fits ? <Tag k="good">{hi ? "लागू" : "Applies"}</Tag> : <Tag>{hi ? "शर्त नहीं मिलती" : "Not met"}</Tag>)}<span>{on(x.id)}</span></button>); })}</div>
+        ))}</nav>
+        <div className="wb-stack">
+          <section className="wb-card wb-pad">
+            <h2>{say(info, hi)} {hi ? "दशा" : "dasha"}</h2><p>{hi ? info.forHi : info.forEn}</p>
+            {id === "kalachakra" && <p className="wb-key"><Tag>{hi ? `देह राशि: ${sname(d.deha!, hi)}` : `Deha: ${sname(d.deha!, hi)}`}</Tag><Tag>{hi ? `जीव राशि: ${sname(d.jiva!, hi)}` : `Jiva: ${sname(d.jiva!, hi)}`}</Tag><Tag>{d.direct ? (hi ? "सव्य क्रम" : "Savya (direct)") : hi ? "अपसव्य क्रम" : "Apasavya (reverse)"}</Tag></p>}
+            {id === "narayana" && <p className="wb-key"><Tag>{hi ? `आरंभ: ${sname(d.first!, hi)}` : `Begins from ${sname(d.first!, hi)}`}</Tag><Tag>{d.direct ? (hi ? "सीधा क्रम" : "Direct") : hi ? "उल्टा क्रम" : "Reverse"}</Tag></p>}
+            {id === "sudasa" && <p className="wb-key"><Tag>{hi ? `श्री लग्न: ${sname(d.shri_sign!, hi)}` : `Shri Lagna in ${sname(d.shri_sign!, hi)}`}</Tag><Tag>{hi ? `आरंभ: ${sname(d.first!, hi)}` : `Begins from ${sname(d.first!, hi)}`}</Tag></p>}
+            {d.applies === false && <p className="wb-hint">{hi ? "इस कुंडली में शास्त्र की शर्त पूरी नहीं होती। फिर भी देखना चाहें तो दशा नीचे है।" : "This birth does not meet the text's condition. The dasha is below if you still want to see it."}</p>}
+            <Ribbon {...{ d, id, at, hi }} dob={client.dob} isNow={!day} chosen={maha} open={(p) => setPath([p, null])} />
+          </section>
+          <div className={`wb-cols three${third.busy ? " busy" : ""}`}>
+            <Column title={hi ? "महादशा" : "Mahadasha"} list={d.periods} {...{ id, at, hi }} chosen={maha} open={(p) => setPath([p, null])} />
+            <Column title={hi ? "अंतर्दशा" : "Antardasha"} list={subs} {...{ id, at, hi }} chosen={antar} open={d.by === "graha" ? (p) => setPath([maha, p]) : undefined} />
+            {d.by === "graha" ? (third.data ? <Column title={hi ? "प्रत्यंतर" : "Pratyantar"} list={third.data.periods} {...{ id, at, hi }} time /> : <div className="wb-col"><h2>{hi ? "प्रत्यंतर" : "Pratyantar"}</h2><Wait error={third.error} hi={hi} /></div>)
+              : <SignFacts sign={antar.sign!} maha={maha.sign!} chart={chart} hi={hi} />}
+          </div>
+        </div>
+      </div>
+      <h2 className="wb-sub">{hi ? "पाँच साल, दशाएँ साथ-साथ" : "Five years, the dashas side by side"}</h2>
+      <Strips from={from} to={to} at={at} atText={day ? fmtDate(at, hi) : hi ? "आज" : "today"} className="long"
+        ticks={Array.from({ length: 6 }, (_, i) => ({ at: `${y - 1 + i}-01-01T00:00`, text: String(y - 1 + i) })).filter((t) => t.at > from)}
+        rows={[{ key: "v", name: hi ? "विंशोत्तरी" : "Vimshottari", pieces: pieces(chart.dasha.maha, "v") }, ...beside.map((x) => ({ key: x, name: say(DASHAS.find((q) => q.id === x)!, hi), pieces: pieces(data.dashas[x].periods, x) }))]} />
+      <p className="wb-hint">{hi ? "हर टुकड़ा एक अंतर्दशा है: पहला नाम महादशा, दूसरा अंतर्दशा। दो दशाएँ एक ही बात कहें तो घटना का भरोसा बढ़ता है।" : "Each piece is one antardasha: first the mahadasha, then the antardasha. When two dashas say the same thing, trust in the event grows."}</p>
+    </section>
+  );
+}
+
+/** For a sign dasha: where the two signs fall and who sits there. */
+function SignFacts({ sign, maha, chart, hi }: { sign: number; maha: number; chart: ChartData; hi: boolean }) {
+  const L = chart.lagna.sign_index, house = (s: number) => ((s - L + 12) % 12) + 1, inside = (s: number) => (Object.keys(chart.planets) as Graha[]).filter((g) => chart.planets[g].sign_index === s);
+  const row = (name: string, s: number) => ({ key: name, cells: [name, `${sname(s, hi)}, ${house(s)}`, inside(s).map((g) => gname(g, hi)).join(", ") || "–"] });
+  return <div className="wb-col"><h2>{hi ? "इन राशियों में क्या है" : "What these signs hold"}</h2><Table className="wrap" head={hi ? ["दशा", "राशि, भाव", "ग्रह"] : ["Dasha", "Sign, house", "Grahas"]} rows={[row(hi ? "महा" : "Maha", maha), row(hi ? "अंतर" : "Antar", sign)]} /></div>;
+}

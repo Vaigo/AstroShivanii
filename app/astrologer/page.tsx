@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { DESK_OPEN } from "@/lib/config";
 import Door from "./Door";
 import "./workbench.css";
 
-// Not linked and not indexed until the owner opens it. Who may use it is the API's switch, SITE_DESK (GrahaAPI backend/app/site_desk.py).
+// Linked and indexed only while DESK_OPEN (lib/config.ts). Who may use it is the API's switch, SITE_DESK (GrahaAPI backend/app/site_desk.py).
 export const metadata: Metadata = {
   title: "ज्योतिष डेस्क | Jyotish Desk",
-  robots: { index: false, follow: false },
+  description: "ज्योतिषियों के लिए कुंडली, 23 वर्ग, 128 योग, 14 दशाएँ, गोचर, केपी, जैमिनी, वर्षफल, पंचांग और अपने नाम से PDF रिपोर्ट, एक ही जगह।",
+  alternates: { canonical: "/astrologer/" },
+  ...(DESK_OPEN ? {} : { robots: { index: false, follow: false } }),
 };
 
 export default function Page() {

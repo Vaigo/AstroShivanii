@@ -78,13 +78,13 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
   { hi: "कुंडली", en: "Chart", tools: [
     { id: "main", step: 0, hi: "मुख्य कुंडली", en: "Main chart", whatHi: "लग्न कुंडली, नवांश, ग्रह, विशेष लग्न, मैत्री और आज की स्थिति", whatEn: "Birth chart, navamsha, grahas, special lagnas, friendships and how things stand today" },
     { id: "varga", step: 0, hi: "वर्ग कुंडलियाँ", en: "Vargas", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, हर ग्रह की स्थिति और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, each graha across them, and Vimshopaka strength" },
-    { id: "yoga", step: 1, hi: "योग", en: "Yogas", whatHi: "कुंडली में बने योग, किस ग्रह से बने और कब फल देंगे", whatEn: "The yogas in the chart, what makes them and when they give results" },
+    { id: "yoga", step: 0, hi: "योग", en: "Yogas", whatHi: "128 शास्त्रीय योगों में से कौन बने, किस ग्रह से, कितने बली और कब फल देंगे", whatEn: "Which of 128 classical yogas are formed, by which grahas, how strong, and when they give results" },
   ] },
   { hi: "समय", en: "Timing", tools: [
     { id: "dasha", step: 0, hi: "विंशोत्तरी दशा", en: "Vimshottari dasha", whatHi: "महादशा से प्राण दशा तक, किसी भी तारीख़ की", whatEn: "From mahadasha to prana, for any date" },
     { id: "gochar", step: 0, hi: "गोचर", en: "Transits", whatHi: "जन्म कुंडली पर आज या किसी भी दिन के ग्रह, और आगे के राशि बदलाव", whatEn: "Today's or any day's grahas over the birth chart, and the next sign changes" },
     { id: "sadesati", step: 0, hi: "साढ़े साती और ढैया", en: "Sade Sati", whatHi: "पूरे जीवन की साढ़े साती और ढैया, तीनों चरणों की तारीख़ों के साथ", whatEn: "Every Sade Sati and Dhaiya of the life, with the dates of each phase" },
-    { id: "otherdasha", step: 1, hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी पहले, फिर अष्टोत्तरी, कालचक्र और नारायण दशा", whatEn: "Yogini first, then Ashtottari, Kalachakra and Narayana" },
+    { id: "otherdasha", step: 0, hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा और शर्त वाली आठ दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa and the eight conditional dashas, side by side with Vimshottari" },
     { id: "varsh", step: 0, hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली: मुंथा, वर्षेश, तीनों बल, सहम, मुद्दा दशा और मासिक कुंडलियाँ", whatEn: "Any year's Tajika chart: muntha, year lord, three strengths, sahams, Mudda dasha and monthly charts" },
   ] },
   { hi: "बल", en: "Strength", tools: [
@@ -93,14 +93,14 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
   ] },
   { hi: "पद्धतियाँ", en: "Systems", tools: [
     { id: "jaimini", step: 0, hi: "जैमिनी", en: "Jaimini", whatHi: "चर कारक, कारकांश, आरूढ़ पद, अर्गला, राशि दृष्टि और चर दशा", whatEn: "Chara karakas, karakamsha, arudha padas, argala, rasi drishti and Chara dasha" },
-    { id: "kp", step: 1, hi: "केपी", en: "KP", whatHi: "भाव संधि, उप स्वामी, कार्येश और शासक ग्रह", whatEn: "Cusps, sub lords, significators and ruling planets" },
+    { id: "kp", step: 0, hi: "केपी", en: "KP", whatHi: "भाव, उप स्वामी, चार स्तर के कार्येश, शासक ग्रह और 1 से 249 अंक की प्रश्न कुंडली", whatEn: "Cusps, sub lords, four-level significators, ruling planets and the horary chart of a number from 1 to 249" },
     { id: "lalkitab", step: 2, hi: "लाल किताब", en: "Lal Kitab", whatHi: "लाल किताब कुंडली, ऋण, वर्ष कुंडली और उपाय", whatEn: "Lal Kitab chart, debts, annual chart and remedies" },
   ] },
   { hi: "रोज़ का काम", en: "Daily work", tools: [
     { id: "report", step: 0, hi: "PDF रिपोर्ट", en: "PDF report", whatHi: "अपने नाम से छपने वाली पूरी कुंडली: पन्ने चुनें, सलाह लिखें, PDF सेव करें", whatEn: "The whole kundli under your own name: choose pages, write advice, save the PDF" },
     { id: "milan", step: 0, hi: "कुंडली मिलान", en: "Matching", whatHi: "दो सेव कुंडलियाँ चुनें: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "Pick two saved charts: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
     { id: "muhurta", step: 2, hi: "मुहूर्त", en: "Muhurta", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों के शुभ समय", whatEn: "Good times for marriage, new home, vehicle and other work" },
-    { id: "panchang", step: 1, hi: "पंचांग", en: "Panchang", whatHi: "किसी भी शहर और दिन का पंचांग, चौघड़िया और राहु काल", whatEn: "Panchang, choghadiya and Rahu Kaal for any city and day" },
+    { id: "panchang", step: 0, hi: "पंचांग", en: "Panchang", whatHi: "किसी भी शहर का पूरा दिन एक पट्टी में, और पूरे महीने का पंचांग ग्रहों के साथ", whatEn: "The whole day of any city in one strip, and the whole month with the grahas" },
     { id: "prashna", step: 2, hi: "प्रश्न कुंडली", en: "Prashna", whatHi: "इसी समय की कुंडली, एक बटन से", whatEn: "The chart of this very moment, in one tap" },
   ] },
 ];
@@ -213,6 +213,43 @@ export interface VarshData {
 }
 export interface Bearer { role: string; role_hi: string; planet: Graha; house: number; aspects: boolean; bala: number }
 
+/* ── yogas, the other dashas, KP, panchang ── */
+export interface Yoga { id: string; group: string; tone: "good" | "mixed" | "hard"; popular: boolean; hi: string; en: string; rule_hi: string; rule_en: string; result_hi: string; result_en: string }
+export interface FoundYoga extends Yoga { silent: boolean; hits: Array<{ form: Two | null; makers: Graha[] }> }
+export interface Standing { level: "strong" | "fair" | "weak"; why: string[]; house: number; sign_index: number; percent: number | null }
+export interface YogaData { groups: Array<Two & { id: string }>; planets: Record<Graha, Standing>; found: FoundYoga[]; absent: Yoga[] }
+
+export interface DashaBit { lord?: Graha; sign?: number; start_time: string; end_time: string; years: number; antardashas?: DashaBit[] }
+export interface OneDasha { by: "graha" | "sign"; applies: boolean | null; total?: number; direct?: boolean; deha?: number; jiva?: number; full_years?: number; first?: number; shri_sign?: number; periods: DashaBit[] }
+export interface OtherDashaData { tz: number; dashas: Record<string, OneDasha> }
+
+export interface KpPoint { longitude: number; sign_index: number; degrees: number; lords: Graha[] }
+export interface KpTopic { id: string; cusp: number; give: number[]; deny: number[]; decider: Graha; for: number[]; against: number[]; givers: Graha[] }
+export interface KpRuling { rows: Array<{ id: string; planet: Graha }>; moon: KpPoint; lagna: KpPoint; retrograde: Graha[]; agents: Record<"Rahu" | "Ketu", Graha[]> }
+export interface KpSub { number: number; from: string; to: string; sub: Graha; before: Graha; after: Graha }
+export interface KpTables {
+  cusps: KpPoint[]; planets: Record<Graha, KpPoint & { retrograde: boolean; house: number; signifies: number[][]; agents: Graha[] }>;
+  houses: Graha[][][]; topics: KpTopic[]; ruling: KpRuling;
+}
+export interface KpData extends KpTables { ayanamsa: number; lagna_sub: KpSub; dasha: Period[] }
+export interface KpNumberData extends KpTables { number: { number: number; start: number; end: number; sign_index: number; star: Graha; sub: Graha } }
+
+export interface Stretch { start: string; end: string }
+export interface Limb extends Stretch { index: number }
+export interface Named extends Stretch { id: string }
+export interface DayRow {
+  date: string; tz: number; weekday: number; sunrise: string; sunset: string; next_sunrise: string;
+  tithi: Limb[]; nakshatra: Limb[]; yoga: Limb[]; karana: Limb[]; moon_sign: Limb[]; masa: number; masa_amanta: number; adhika: boolean; yogas: Named[]; marks: Named[];
+}
+export interface Festival { date: string; name: string; name_hi: string; major: boolean }
+export interface Samvat { vikram: number; shaka: number; samvatsara: number }
+export interface DayData extends DayRow {
+  moonrise: string | null; moonset: string | null; samvat: Samvat; windows: Named[];
+  choghadiya: Array<Stretch & { name: string; lord: Graha }>; hora: Array<Stretch & { planet: Graha }>; muhurta: Array<Stretch & { name: string; good: boolean }>;
+  lagna: Array<Stretch & { sign_index: number }>; planets: Record<Graha, Spot & { retrograde: boolean }>; festivals: Festival[];
+}
+export interface MonthData { month: string; samvat: Samvat; days: Array<DayRow & { planets: Record<Graha, number> }>; festivals: Festival[] }
+
 export const birthOf = (c: Client) => ({ dob: c.dob, tob: c.tob, lat: c.lat, lon: c.lon, tz: c.tz });
 /** The nine sub-periods of a period: an antardasha list comes with the chart, deeper ones are asked for once. */
 export function subPeriods(p: Period, tz: number): Promise<Period[]> {
@@ -229,7 +266,7 @@ export function fmtDate(iso: string, hi: boolean): string {
 }
 /** "2026-12-25T14:05" now on the clock at UTC offset `tz`. */
 export const nowAt = (tz: number) => new Date(Date.now() + tz * 3600_000).toISOString().slice(0, 16);
-export const running = (list: Period[], at: string) => list.findIndex((p) => p.start_time <= at && at < p.end_time);
+export const running = (list: Array<{ start_time: string; end_time: string }>, at: string) => list.findIndex((p) => p.start_time <= at && at < p.end_time);
 export const fmtTime = (iso: string, hi: boolean) => `${fmtDate(iso, hi)}, ${iso.slice(11, 16)}`;
 /** "2027-06" as "जून 2027". */
 export const fmtMonth = (iso: string, hi: boolean) => `${(hi ? MONTHS_HI : MONTHS_EN)[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
