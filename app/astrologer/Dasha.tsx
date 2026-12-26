@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, subPeriods, type ChartData, type Period } from "./data";
-import { Csv, Dot, gname, sname } from "./ui";
+import { Csv, Dot, gname, Needle, sname, todayYear } from "./ui";
 
 const LEVELS = [
   { hi: "महादशा", en: "Maha" }, { hi: "अंतर्दशा", en: "Antar" }, { hi: "प्रत्यंतर", en: "Pratyantar" },
@@ -131,7 +131,7 @@ export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: C
             </button>
           );
         })}
-        {x > t0 && x < t1 && <i className="wb-needle" style={{ left: `${((x - t0) / (t1 - t0)) * 100}%` }}><span>{isNow ? (hi ? "आज" : "today") : fmtDate(at, hi)}</span></i>}
+        <Needle x={((x - t0) / (t1 - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} />
       </div>
   );
 }

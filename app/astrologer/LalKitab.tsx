@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Pick as Chosen } from "./Chart";
 import { birthOf, fmtDate, GRAHA, GRAHAS, HERE_TZ, nowAt, type Graha, type LkChart, type LkData, type LkPeriod, type LkState, type LkYear, type Two } from "./data";
-import { ChartCard, Csv, Dot, Failed, G, gname, names, PageHead, say, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { ChartCard, Csv, Dot, Failed, G, gname, names, Needle, PageHead, say, Switch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 
 type Tone = "good" | "bad" | "mid" | "";
 const STATE: Array<{ id: keyof LkState; k: Tone } & Two> = [
@@ -129,7 +129,7 @@ function Cycle({ rows, hi }: { rows: LkPeriod[]; hi: boolean }) {
       <div className="wb-pagehead wb-gap"><div><h2 className="wb-sub">{hi ? "35 साल का चक्र" : "The 35-year cycle"}</h2>{third !== null && <p>{hi ? `अभी ${gname(now.planet, true)} का समय, उसका ${["पहला", "दूसरा", "तीसरा"][third]} हिस्सा ${gname(now.parts[third], true)} का है।` : `Now the time of ${now.planet}; its ${["first", "second", "third"][third]} part belongs to ${now.parts[third]}.`}</p>}</div>
         <Switch value={String(round)} set={(v) => setRound(+v)} label={hi ? "कौन सा चक्र" : "Which round"} options={["1", "2", "3"].map((n) => [n, hi ? `चक्र ${n}` : `Round ${n}`])} /></div>
       <div className="wb-life wb-cycle">{list.map((r) => { const w = ((Date.parse(r.end) - Date.parse(r.start)) / span) * 100; return <div key={r.start} className={`seg${r === now ? " on" : ""}`} style={{ width: `${w}%`, borderTopColor: GRAHA[r.planet].color }} title={`${gname(r.planet, hi)} ${fmtDate(r.start, hi)} – ${fmtDate(r.end, hi)}`}><b className={w < 7 ? "short" : "mid"}><span>{gname(r.planet, hi)}</span><i>{hi ? GRAHA[r.planet].shortHi : GRAHA[r.planet].shortEn}</i></b>{w >= 4 && <small>{r.from_age}–{r.to_age}</small>}</div>; })}
-        {x > 0 && x < 100 && <i className="wb-needle" style={{ left: `${x}%` }}><span>{hi ? "आज" : "today"}</span></i>}</div>
+        <Needle x={x} text={todayYear(today, hi)} /></div>
       <section className="wb-card"><Table head={hi ? ["ग्रह", "उम्र", "कब से", "कब तक", "तीन हिस्से"] : ["Graha", "Age", "From", "To", "Three parts"]} on={now.round === round ? now.start : null} rows={list.map((r) => ({ key: r.start, cells: [<G key="g" g={r.planet} hi={hi} />, `${r.from_age} – ${r.to_age}`, fmtDate(r.start, hi), fmtDate(r.end, hi), r.parts.map((p) => gname(p, hi)).join(", ")] }))} />
         <p className="wb-hint in">{hi ? "यह आम चक्र है, जो सबके लिए जन्म से शनि के साथ शुरू होता है।" : "This is the common cycle, which starts with Saturn at birth for everyone."}</p></section>
     </>

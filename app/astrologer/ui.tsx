@@ -13,6 +13,10 @@ export interface ToolProps { client: Client; hi: boolean; style: Style; setStyle
 export const Dot = ({ g }: { g: Graha }) => <i className="wb-dot" style={{ background: GRAHA[g].color }} aria-hidden="true" />;
 export const gname = (g: Graha, hi: boolean) => (hi ? GRAHA[g].hi : GRAHA[g].en);
 export const sname = (s: number, hi: boolean) => (hi ? SIGNS[s].hi : SIGNS[s].en);
+/** The red line on a ribbon, `x` percent from its start. Its words lean inwards near an end, so they stay on the screen. */
+export const Needle = ({ x, text }: { x: number; text: string }) => x <= 0 || x >= 100 ? null : (
+  <i className="wb-needle" style={{ left: `${x}%` }}><span style={{ transform: `translateX(-${x < 15 ? (x / 15) * 50 : x > 85 ? 100 - ((100 - x) / 15) * 50 : 50}%)` }}>{text}</span></i>);
+export const todayYear = (at: string, hi: boolean) => `${hi ? "आज" : "today"} ${at.slice(0, 4)}`;
 export const say = (t: Two, hi: boolean) => (hi ? t.hi : t.en);
 /** "सूर्य, मंगल और शनि" */
 export const names = (list: Graha[], hi: boolean) => list.map((g) => gname(g, hi)).join(", ").replace(/, ([^,]*)$/, hi ? " और $1" : " and $1");
