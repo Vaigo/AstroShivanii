@@ -122,7 +122,7 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb-life button { min-width: 0; padding: 7px 8px; border-top: 6px solid; border-right: 1px solid var(--line-soft); overflow: hidden; white-space: nowrap; }
 .wb-life button small { display: block; font-size: 13px; color: var(--muted); }
 /* a piece too narrow for its letters shows none, never half a letter */
-.wb-life > :is(button, .seg) { container-type: inline-size; } @container (max-width: 12px) { .wb-life b { visibility: hidden; } } @container (max-width: 46px) { .wb-life small { visibility: hidden; } } @container (max-width: 56px) { .wb-life b:lang(en) > span { display: none; } .wb-life b:lang(en) > i { display: inline; } } @container (min-width: 37px) { .wb-life.wb-cycle small { visibility: visible; } }
+.wb-life > :is(button, .seg) { container-type: inline-size; } @container (max-width: 12px) { .wb-life b { visibility: hidden; } } @container (max-width: 61px) { .wb-life small > span { display: none; } } @container (max-width: 46px) { .wb-life small { visibility: hidden; } } @container (max-width: 56px) { .wb-life b:lang(en) > span { display: none; } .wb-life b:lang(en) > i { display: inline; } } @container (min-width: 37px) { .wb-life.wb-cycle small { visibility: visible; } }
 .wb-life b i { font-style: normal; display: none; } .wb-life b.short > span { display: none; } .wb-life b.short > i { display: inline; }
 .wb-life button.on { background: var(--pick); } .wb-life b.none > :is(span, i) { display: none; }
 .wb-needle { position: absolute; top: -8px; bottom: -4px; width: 2px; background: #a02a1e; pointer-events: none; }

@@ -123,11 +123,11 @@ export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: C
   return (
       <div className="wb-life" aria-label={hi ? "पूरे जीवन की महादशाएँ" : "Mahadashas of the whole life"}>
         {maha.map((p) => {
-          const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100;
+          const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100, since = (from === t0 ? dob : p.start).slice(0, 4);
           return (
             <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[p.lord].color }} onClick={() => open(p)}
-              title={`${GRAHA[p.lord].hi} ${p.start.slice(0, 4)}–${p.end.slice(0, 4)}`}>
-              <b className={w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : ""}><span>{gname(p.lord, hi)}</span><i>{hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn}</i></b>{w >= 4 && <small>{p.end.slice(0, 4)}</small>}
+              title={`${gname(p.lord, hi)} ${since}–${p.end.slice(0, 4)}`}>
+              <b className={w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : ""}><span>{gname(p.lord, hi)}</span><i>{hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn}</i></b>{w >= 4 && <small>{since}<span>–{p.end.slice(0, 4)}</span></small>}
             </button>
           );
         })}

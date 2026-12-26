@@ -25,7 +25,7 @@ function Ribbon({ d, id, dob, at, isNow, hi, chosen, open }: { d: OneDasha; id: 
       {list.map((p) => {
         const a = Math.max(t0, Date.parse(p.start_time)), b = Math.min(end, Date.parse(p.end_time)), w = ((b - a) / (end - t0)) * 100, name = bitName(p, id, hi, true), tight = w < 7 || (!hi && w * 8 < name.length * 8.3 + 10);
         return <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: color(p) }} title={`${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${p.end_time.slice(0, 4)}`} onClick={() => open(p)}>
-          <b className={`${tight ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`}><span>{name}</span><i>{p.lord ? (hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn) : p.sign! + 1}</i></b>{w >= 6 && <small>{p.end_time.slice(0, 4)}</small>}</button>;
+          <b className={`${tight ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`}><span>{name}</span><i>{p.lord ? (hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn) : p.sign! + 1}</i></b>{w >= 6 && <small>{(a === t0 ? dob : p.start_time).slice(0, 4)}<span>–{p.end_time.slice(0, 4)}</span></small>}</button>;
       })}
       {x > t0 && x < end && <i className="wb-needle" style={{ left: `${((x - t0) / (end - t0)) * 100}%` }}><span>{isNow ? (hi ? "आज" : "today") : fmtDate(at, hi)}</span></i>}
     </div>
