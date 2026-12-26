@@ -1,5 +1,5 @@
 /** Words of the almanac, the yogas' strength and the other dashas, by the number the server sends. */
-import { KARANA_HI, YOGA_HI, type DeskOptions, type Graha, type Two } from "./data";
+import { KARANA_HI, YOGA_HI, type DeskOptions, type EclipseType, type Graha, type Mood, type Star, type Two } from "./data";
 
 const two = (hi: string, en: string): Two[] => { const e = en.split(" "); return hi.split(" ").map((h, i) => ({ hi: h.replace(/_/g, " "), en: e[i].replace(/_/g, " ") })); };
 
@@ -100,6 +100,8 @@ export const COUNTED: Record<string, Two & { why: Two }> = {
   abhisheka: { hi: "अभिषेक", en: "Abhisheka", why: { hi: "पद, अधिकार", en: "Rank, authority" } },
 };
 /** The 28 stars: Abhijit stands between Uttara Ashadha and Shravana. */
+/** The name of a point's star in the words the desk's own lists use. */
+export const starName = (s: Star, hi: boolean) => (hi ? NAKSHATRA.find((n) => n.en === s.name)?.hi ?? s.name_hi : s.name);
 export const STAR28: Two[] = [...NAKSHATRA.slice(0, 21), { hi: "अभिजित", en: "Abhijit" }, ...NAKSHATRA.slice(21)];
 /** A star of 27 in the count of 28. */
 export const to28 = (n: number) => (n > 20 ? n + 1 : n);
@@ -140,6 +142,20 @@ export function nameLetter(name: string): string {
   const low = n.toLowerCase();
   return LATIN.find(([k]) => low.startsWith(k) && !(k === "ri" && !/^ri[sdt]/.test(low)))?.[1] ?? "अ";
 }
+
+/** The avakahada table: the sound a name begins with, for each of the 108 padas (the same as in lib/nakshatras.ts). */
+const SOUNDS = "चू चे चो ला ली लू ले लो अ ई उ ए ओ वा वी वू वे वो का की कू घ ङ छ के को हा ही हू हे हो डा डी डू डे डो मा मी मू मे मो टा टी टू टे टो पा पी पू ष ण ठ पे पो रा री रू रे रो ता ती तू ते तो ना नी नू ने नो या यी यू ये यो भा भी भू धा फा ढा भे भो जा जी खी खू खे खो गा गी गू गे गो सा सी सू से सो दा दी दू थ झ ञ दे दो चा ची".split(" ");
+export const SOUND = (star: number, pada: number, hi: boolean): string => { const s = SOUNDS[star * 4 + pada - 1]; return hi ? s : roman(s); };
+const CON: Record<string, string> = { च: "Ch", ल: "L", व: "V", क: "K", घ: "Gh", ङ: "Ng", छ: "Chh", ह: "H", ड: "D", म: "M", ट: "T", प: "P", ष: "Sh", ण: "N", ठ: "Th", र: "R", त: "T", न: "N", य: "Y", भ: "Bh", ध: "Dh", फ: "Ph", ढ: "Dh", ज: "J", ख: "Kh", ग: "G", स: "S", द: "D", थ: "Th", झ: "Jh", ञ: "Ny" };
+const VOW: Record<string, string> = { "\u093e": "aa", "\u0940": "ee", "\u0942": "oo", "\u0947": "e", "\u094b": "o" }, OWN: Record<string, string> = { अ: "A", ई: "Ee", उ: "U", ए: "E", ओ: "O" };
+const roman = (s: string) => OWN[s] ?? CON[s[0]] + (VOW[s[1]] ?? "a");
+
+/* ── eclipses ── */
+export const ECLIPSE: Record<EclipseType, Two> = {
+  total: { hi: "खग्रास (पूर्ण)", en: "total" }, annular: { hi: "कंकण (वलय)", en: "annular" }, hybrid: { hi: "कंकण और खग्रास", en: "hybrid" }, partial: { hi: "खंडग्रास (आंशिक)", en: "partial" }, penumbral: { hi: "उपच्छाया", en: "penumbral" },
+};
+export const eclipseName = (of: "Sun" | "Moon", type: EclipseType, hi: boolean) => (hi ? `${ECLIPSE[type].hi} ${of === "Sun" ? "सूर्य" : "चंद्र"} ग्रहण` : `${ECLIPSE[type].en[0].toUpperCase()}${ECLIPSE[type].en.slice(1)} ${of === "Sun" ? "solar" : "lunar"} eclipse`);
+export const MOOD: Record<Mood, Two> = { good: { hi: "शुभ", en: "Good" }, mid: { hi: "मध्यम", en: "Middling" }, bad: { hi: "सावधानी", en: "With care" } };
 
 /* ── settings ── */
 export const AYANAMSA: Record<string, Two> = {

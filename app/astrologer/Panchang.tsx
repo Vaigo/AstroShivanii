@@ -27,7 +27,7 @@ export const hour = (iso: string, day: string, hi: boolean) => (iso.slice(0, 10)
 /** A stretch, the date written once. */
 export const range = (s: Stretch, day: string, hi: boolean) => (s.start.slice(0, 10) !== day && s.start.slice(0, 10) === s.end.slice(0, 10) ? `${s.start.slice(11, 16)} – ${hour(s.end, day, hi)}` : `${hour(s.start, day, hi)} – ${hour(s.end, day, hi)}`);
 export const longDate = (iso: string, hi: boolean, how: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00Z`).toLocaleDateString(hi ? "hi-IN-u-nu-latn" : "en-IN", { timeZone: "UTC", year: "numeric", month: "long", ...how });
-const monthName = (r: DayRow, hi: boolean) => { const m = say(MASA[r.masa], hi); return r.adhika ? (hi ? `अधिक ${m} (पुरुषोत्तम मास)` : `Adhika ${m} (Purushottama)`) : m; };
+export const monthName = (r: { masa: number; adhika: boolean }, hi: boolean) => { const m = say(MASA[r.masa], hi); return r.adhika ? (hi ? `अधिक ${m} (पुरुषोत्तम मास)` : `Adhika ${m} (Purushottama)`) : m; };
 
 export default function Panchang({ client, chart, hi }: ToolProps & { chart: ChartData }) {
   const [place, setPlace] = useHere();

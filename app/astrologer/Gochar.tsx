@@ -39,9 +39,9 @@ export function Moment({ at, setAt, tz, hi, children }: { at: string; setAt: (at
 }
 export const giver = (l: Giver, hi: boolean) => (l === "Ascendant" ? (hi ? "लग्न" : "Lagna") : gname(l, hi));
 
-export default function Gochar({ client, chart, hi, style, setStyle, turn: first }: ToolProps & { chart: ChartData; /** as the first page counts its houses; changes here stay here */ turn: Turn }) {
+export default function Gochar({ client, chart, hi, style, setStyle, turn: first, aim }: ToolProps & { chart: ChartData; /** the moment to open at, on the astrologer's own clock */ aim?: string; /** as the first page counts its houses; changes here stay here */ turn: Turn }) {
   const tz = HERE_TZ();
-  const [at, setAt] = useState(() => nowAt(tz));
+  const [at, setAt] = useState(() => aim || nowAt(tz));
   const [turn, setTurn] = useState<Turn>(first);
   const [pick, setPick] = useState<Pick>(null);
   const { data, error, busy } = useTool<GocharData>("gochar", { birth: birthOf(client), at, at_tz: tz, months: 12 });

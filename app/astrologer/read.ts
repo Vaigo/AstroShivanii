@@ -2,9 +2,9 @@
  *  answer a question, the graha card and the word cards, so that all of them say the same thing. */
 import {
   DRISHTI, fmtDate, GRAHA, GRAHAS, mod12, running, SIGN_LORD, SIGNS,
-  type BalData, type ChartData, type FoundYoga, type GocharData, type Graha, type KpTopic, type Period, type Standing, type Two, type YogaData,
+  type BalData, type ChartData, type FoundYoga, type GocharData, type Graha, type KpTopic, type Period, type SkyEvent, type Standing, type Two, type YogaData,
 } from "./data";
-import { WHY } from "./words";
+import { eclipseName, NAKSHATRA, WHY } from "./words";
 
 export type Tone = "good" | "mid" | "bad" | "";
 /** One line of a summary: its mark, the point in a few words, and the reason. */
@@ -38,6 +38,8 @@ const LORD_HI = ["लग्नेश", "धनेश", "तृतीयेश", 
 /** "छठे", as in "छठे भाव में" */
 export const ORD = ["", "पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"];
 export const nth = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
+/** Which aspect: "तीसरी", "3rd". */
+export const nthLook = (n: number, hi: boolean) => (hi ? ["", "पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं", "छठी", "सातवीं", "आठवीं", "नौवीं", "दसवीं"][n] : nth(n));
 /** "सप्तमेश", "7th lord" */
 export const lordName = (h: number, hi: boolean) => (hi ? LORD_HI[h - 1] : h === 1 ? "lagna lord" : `${nth(h)} lord`);
 export const rules = (c: ChartData, g: Graha) => SIGN_LORD.flatMap((l, s) => (l === g ? [houseFrom(c.lagna.sign_index, s)] : [])).sort((a, b) => a - b);
@@ -97,6 +99,8 @@ export const POWER: Record<Power, { hi: string; en: string; k: "good" | "mid" | 
 };
 /** Why a graha is strong or weak: "उच्च, केंद्र या त्रिकोण में". */
 export const because = (s: Standing, hi: boolean) => s.why.map((w) => (hi ? WHY[w].hi : WHY[w].en)).join(", ");
+/** A strength in percent, never "100" while it is still below what is needed. */
+export const pct = (n: number) => `${n < 100 ? Math.min(99, Math.round(n)) : Math.round(n)}%`;
 export const byStrength = (b: BalData) => [...SEVEN].sort((x, y) => b.shadbala[y].percent_strength - b.shadbala[x].percent_strength);
 
 /* ── yogas ── */
@@ -154,6 +158,33 @@ export function span(s: { from: string; to: string | null }, now: string, hi: bo
   const a = s.from.slice(0, 10) <= now.slice(0, 10) ? (hi ? "अभी से" : "from now") : hi ? `${fmtDate(s.from, hi)} से` : `from ${fmtDate(s.from, hi)}`;
   return s.to === null ? (hi ? `${a} आगे तक` : `${a} on`) : hi ? `${a} ${fmtDate(s.to, hi)} तक` : `${a} to ${fmtDate(s.to, hi)}`;
 }
+/** "1 साल 6 महीने", "12 दिन": how long lies between two moments, whichever comes first. */
+export function gap(a: string, b: string, hi: boolean): string {
+  const [x, y] = [a, b].map((s) => s.slice(0, 10)).sort(), n = (s: string) => s.split("-").map(Number), [y1, m1, d1] = n(x), [y2, m2, d2] = n(y);
+  const months = (y2 - y1) * 12 + m2 - m1 - (d2 < d1 ? 1 : 0), years = Math.floor(months / 12), rest = months % 12, days = Math.round((Date.parse(y) - Date.parse(x)) / 86400_000);
+  const one = (k: number, h: string, e: string) => (k ? [hi ? `${k} ${h}` : `${k} ${e}${k > 1 ? "s" : ""}`] : []);
+  return (months < 2 ? one(days, "दिन", "day") : years < 10 ? [...one(years, "साल", "year"), ...one(rest, "महीने", "month")] : one(years, "साल", "year")).join(" ");
+}
+/** One change of the sky in a few words: "शनि मीन में", "Mars turns retrograde". */
+export function skyWord(e: SkyEvent, hi: boolean): string {
+  const g = gn(e.planet, hi), o = e.other === "Lagna" ? (hi ? "लग्न" : "lagna") : e.other ? gn(e.other, hi) : "", s = sn(e.sign_index, hi), back = (e.kind === "sign" || e.kind === "star") && RETRO.includes(e.planet) && e.direct === false;
+  const star = e.star === undefined ? "" : hi ? NAKSHATRA[e.star].hi : NAKSHATRA[e.star].en;
+  switch (e.kind) {
+    case "sign": return hi ? `${g} ${back ? "वक्री होकर वापस " : ""}${s} में` : `${g} ${back ? "goes back into" : "enters"} ${s}`;
+    case "star": return hi ? `${g} ${back ? "वक्री होकर वापस " : ""}${star} नक्षत्र में` : `${g} ${back ? "goes back into" : "enters"} ${star}`;
+    case "pada": return hi ? `${g} ${star} पद ${e.pada} में` : `${g} in ${star}, pada ${e.pada}`;
+    case "retro": return hi ? `${g} वक्री` : `${g} turns retrograde`;
+    case "direct": return hi ? `${g} मार्गी` : `${g} turns direct`;
+    case "sets": return hi ? `${g} अस्त` : `${g} becomes combust`;
+    case "rises": return hi ? `${g} उदय` : `${g} rises from combustion`;
+    case "meet": return hi ? `${g} और ${o} की युति${e.war ? ", ग्रह युद्ध" : ""}` : `${g} joins ${o}${e.war ? ", a planetary war" : ""}`;
+    case "new_moon": return hi ? "अमावस्या" : "New Moon";
+    case "full_moon": return hi ? "पूर्णिमा" : "Full Moon";
+    case "birth": return hi ? `${g} जन्म के ${o} पर` : `${g} on the birth ${o}`;
+    case "eclipse": return eclipseName(e.planet as "Sun" | "Moon", e.type!, hi);
+  }
+}
+const RETRO: Graha[] = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 /** The houses both Jupiter and Saturn stand in or look at. */
 export function doubled(d: GocharData): number[] {
   const reach = (g: Graha) => [d.planets[g].from_lagna, ...looksFrom(g, d.planets[g].from_lagna)], j = reach("Jupiter"), s = reach("Saturn");

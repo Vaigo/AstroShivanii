@@ -2,6 +2,7 @@
 /** A stretch of time as rows of coloured pieces with one needle, and the astrologer's own city. */
 import { useEffect, useRef, useState } from "react";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
+import { HERE_TZ, nowAt } from "./data";
 
 export interface Piece { from: string; to: string; text: React.ReactNode; tone?: "good" | "bad" | "mid" | ""; title: string; out?: boolean; press?: () => void }
 const ms = (iso: string) => Date.parse(`${iso.slice(0, 16)}Z`);
@@ -48,6 +49,14 @@ export function useHere(): [Place, (p: Place) => void] {
 }
 /** The wall clock of a place now, "2026-12-25T14:05". */
 export const nowIn = (zone: string) => new Date().toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T").slice(0, 16);
+
+/** What the astrologer's own clock shows when the clock of `zone` shows `at`: for opening the transits of a moment found there. */
+export function onMyClock(at: string, zone: string): string {
+  const utc = Date.parse(`${at.slice(0, 16)}Z`), shown = (ms: number) => Date.parse(`${new Date(ms).toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T").slice(0, 16)}Z`);
+  let ms = 2 * utc - shown(utc);
+  ms += utc - shown(ms); // the offset of that very moment, should summer time begin in between
+  return nowAt(HERE_TZ(), ms);
+}
 
 export function City({ place, set, hi }: { place: Place; set: (p: Place) => void; hi: boolean }) {
   const [open, setOpen] = useState(false);

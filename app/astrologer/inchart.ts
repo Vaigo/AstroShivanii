@@ -6,7 +6,7 @@ import {
   type SadeSatiData, type SbcData, type SpecialData, type SpecialRow, type VarshData, type YogaData,
 } from "./data";
 import {
-  and, between, bhavFor, byStrength, dashaAt, doubled, exchanges, goodYogas, graha, gn, HIGH, houseFrom, inVarga, kpVerdict, lookingAt, lordOf, makersOf, mangal, matter, ORD, seat, SEVEN, sn, yogaName,
+  and, between, bhavFor, byStrength, pct, dashaAt, doubled, exchanges, goodYogas, graha, gn, HIGH, houseFrom, inVarga, kpVerdict, lookingAt, lordOf, makersOf, mangal, matter, ORD, seat, SEVEN, sn, yogaName,
 } from "./read";
 import { DASHAS, NAKSHATRA, STAR28, TOPIC, YOGINI } from "./words";
 
@@ -126,7 +126,7 @@ const most = (get: (r: BalRow) => number, digits = 1) => ({ hi }: Open, d: BalDa
 };
 const st = (k: string) => most((r) => r.sthana_parts[k]), kl = (k: string) => most((r) => r.kaal_parts[k]);
 ask("bal", {
-  shadbala: ({ hi }, d) => { const o = byStrength(d), n = (g: Graha) => `${gn(g, hi)} (${Math.round(d.shadbala[g].percent_strength)}%)`, low = o.filter((g) => d.shadbala[g].percent_strength < 100); return hi ? `सबसे बली ${n(o[0])}, सबसे कमज़ोर ${n(o[6])}। ${low.length ? `100% से कम: ${graha(low, hi)}।` : "सातों का बल पूरा है।"}` : `Strongest ${n(o[0])}, weakest ${n(o[6])}. ${low.length ? `Below 100%: ${graha(low, hi)}.` : "All seven have full strength."}`; },
+  shadbala: ({ hi }, d) => { const o = byStrength(d), n = (g: Graha) => `${gn(g, hi)} (${pct(d.shadbala[g].percent_strength)})`, low = o.filter((g) => d.shadbala[g].percent_strength < 100); return hi ? `सबसे बली ${n(o[0])}, सबसे कमज़ोर ${n(o[6])}। ${low.length ? `100% से कम: ${graha(low, hi)}।` : "सातों का बल पूरा है।"}` : `Strongest ${n(o[0])}, weakest ${n(o[6])}. ${low.length ? `Below 100%: ${graha(low, hi)}.` : "All seven have full strength."}`; },
   sthana: most((r) => r.sthana_bala), dig: most((r) => r.dig_bala), kaal: most((r) => r.kaal_bala), naisargika: most((r) => r.naisargika_bala), drik: most((r) => r.drik_bala), rupa: most((r) => r.total_rupas, 2),
   chesta: ({ hi }, d) => { const o = SEVEN.filter((g) => d.shadbala[g].chesta_counted).sort((a, b) => d.shadbala[b].chesta_bala - d.shadbala[a].chesta_bala), n = (g: Graha) => `${gn(g, hi)} (${f1(d.shadbala[g].chesta_bala)})`; return hi ? `सबसे ज़्यादा ${n(o[0])}, सबसे कम ${n(o[o.length - 1])}।` : `Most: ${n(o[0])}. Least: ${n(o[o.length - 1])}.`; },
   p_uchcha: st("uchcha"), p_sapta: st("saptavargaja"), p_oja: st("ojayugma"), p_kendra: st("kendradi"), p_drek: st("drekkana"), p_nat: kl("natonnata"), p_paksha: kl("paksha"), p_tri: kl("tribhaga"), p_ayana: kl("ayana"),

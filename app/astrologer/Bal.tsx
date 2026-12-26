@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { birthOf, GRAHAS, type BalData, type BalRow, type ChartData, type Graha } from "./data";
-import { SEVEN } from "./read";
+import { pct, SEVEN } from "./read";
 import { Term, Word } from "./Term";
 import { balLines } from "./glance";
 import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
@@ -32,7 +32,7 @@ export function BalBars({ d, hi }: { d: BalData; hi: boolean }) {
       {SEVEN.map((g) => { const r = d.shadbala[g], ok = r.percent_strength >= 100; return (
         <div key={g}><b><Dot g={g} />{gname(g, hi)}</b>
           <div className="wb-track"><i className={ok ? "" : "weak"} style={{ width: `${(r.percent_strength / top) * 100}%` }} /><u style={{ left: `${(100 / top) * 100}%` }} /></div>
-          <span><b>{r.total_rupas.toFixed(2)}</b> / {(r.minimum_required / 60).toFixed(1)}</span><Tag k={ok ? "good" : "bad"}>{Math.round(r.percent_strength)}%</Tag>
+          <span><b>{r.total_rupas.toFixed(2)}</b> / {(r.minimum_required / 60).toFixed(1)}</span><Tag k={ok ? "good" : "bad"}>{pct(r.percent_strength)}</Tag>
         </div>); })}
       <p className="wb-hint in">{hi ? "पूरा बल रूप में / जितना चाहिए। खड़ी रेखा: 100%।" : "Total strength in rupas / what is needed. The upright line is 100%."}</p>
     </div>
@@ -50,7 +50,7 @@ export default function Bal({ client, chart, hi, style, setStyle }: ToolProps & 
   const f = (x: number) => (Math.abs(x) < 0.005 ? "0" : x.toFixed(1));
   const sums: Array<[string, string, (g: Graha) => string | number]> = [
     ["कुल षष्ट्यंश", "Total virupas", (g) => S[g].total_virupas.toFixed(1)], ["कुल रूप", "Total rupas", (g) => S[g].total_rupas.toFixed(2)], ["चाहिए (रूप)", "Needed (rupas)", (g) => (S[g].minimum_required / 60).toFixed(1)],
-    ["प्रतिशत", "Percent", (g) => `${Math.round(S[g].percent_strength)}%`], ["क्रम", "Rank", (g) => order.indexOf(g) + 1], ["इष्ट फल", "Ishta phala", (g) => S[g].ishta_phala.toFixed(1)], ["कष्ट फल", "Kashta phala", (g) => S[g].kashta_phala.toFixed(1)],
+    ["प्रतिशत", "Percent", (g) => pct(S[g].percent_strength)], ["क्रम", "Rank", (g) => order.indexOf(g) + 1], ["इष्ट फल", "Ishta phala", (g) => S[g].ishta_phala.toFixed(1)], ["कष्ट फल", "Kashta phala", (g) => S[g].kashta_phala.toFixed(1)],
   ];
   const lords = data.lords;
   return (

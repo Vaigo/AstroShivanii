@@ -13,6 +13,7 @@ import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, t
 import { AGAIN, ask, call, ChosenContext, forget, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Events from "./Events";
+import Eclipse from "./Eclipse";
 import Find from "./Find";
 import Gochar from "./Gochar";
 import { WordCard, type Asked } from "./Help";
@@ -30,6 +31,8 @@ import Report from "./Report";
 import SadeSati from "./SadeSati";
 import Sbc from "./Sbc";
 import Settings from "./Settings";
+import SkyFind from "./SkyFind";
+import SkyMonth from "./SkyMonth";
 import Special from "./Special";
 import Sudarshana from "./Sudarshana";
 import { HelpContext, useEasy } from "./Term";
@@ -167,13 +170,16 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "muhurta" && <Muhurta {...same} clients={clients} />}
             {tool === "prashna" && <Prashna {...same} />}
             {tool === "panchang" && <Panchang {...same} chart={chart} />}
-            {tool === "gochar" && <Gochar {...same} {...{ chart, turn }} />}
+            {tool === "gochar" && <Gochar key={aim} {...same} {...{ chart, turn, aim }} />}
+            {tool === "skyfind" && <SkyFind {...same} {...{ chart, go }} />}
+            {tool === "skymonth" && <SkyMonth {...same} go={go} />}
+            {tool === "eclipse" && <Eclipse {...same} chart={chart} />}
             {tool === "sadesati" && <SadeSati {...same} />}
             {tool === "shadbala" && <Bal {...same} chart={chart} />}
             {tool === "ashtak" && <Ashtak {...same} chart={chart} />}
             {tool === "jaimini" && <Jaimini {...same} />}
             {tool === "milan" && <Milan {...same} chart={chart} clients={clients} />}
-            {tool === "varsh" && <Varsh {...same} />}
+            {tool === "varsh" && <Varsh {...same} chart={chart} />}
             {tool === "special" && <Special {...same} chart={chart} />}
             {tool === "events" && <Events {...same} chart={chart} save={examples ? null : (events) => change(client.id, { events })} />}
             {tool === "sudarshana" && <Sudarshana {...same} />}

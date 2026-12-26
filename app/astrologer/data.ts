@@ -87,9 +87,11 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; icon: IconName; whyHi:
     { id: "dasha", hi: "विंशोत्तरी दशा", en: "Vimshottari dasha", whatHi: "महादशा से प्राण दशा तक, किसी भी तारीख़ की", whatEn: "From mahadasha to prana, for any date" },
     { id: "otherdasha", hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा और शर्त वाली आठ दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa and the eight conditional dashas, side by side with Vimshottari" },
     { id: "gochar", hi: "गोचर", en: "Transits", whatHi: "जन्म कुंडली पर आज या किसी भी दिन के ग्रह, और आगे के राशि बदलाव", whatEn: "Today's or any day's grahas over the birth chart, and the next sign changes" },
+    { id: "skyfind", hi: "गोचर खोज", en: "Transit search", whatHi: "कोई ग्रह जन्म के ग्रह पर, किसी राशि, अंश या नक्षत्र में, या दूसरे ग्रह के साथ कब आएगा: आगे और पीछे की तारीख़ें, उस दिन की आयु और दशा के साथ", whatEn: "When a graha reaches a birth point, a sign, a degree, a star or another graha: the dates ahead and behind, with the age and the dasha of that day" },
+    { id: "skymonth", hi: "गोचर कैलेंडर", en: "Transit calendar", whatHi: "पूरा महीना एक पन्ने पर: राशि बदलना, वक्री-मार्गी, अस्त-उदय, युति, जन्म के ग्रहों पर आना, और रोज़ का चंद्र बल", whatEn: "A whole month on one page: sign changes, retrograde and direct turns, combustion, conjunctions, touches on birth grahas, and each day's Moon" },
     { id: "sadesati", hi: "साढ़े साती और ढैया", en: "Sade Sati", whatHi: "पूरे जीवन की साढ़े साती और ढैया, तीनों चरणों की तारीख़ों के साथ", whatEn: "Every Sade Sati and Dhaiya of the life, with the dates of each phase" },
     { id: "sbc", hi: "सर्वतोभद्र चक्र", en: "Sarvatobhadra", whatHi: "81 खानों का चक्र: किसी भी दिन कौन सा ग्रह जन्म के तारे, नाम के अक्षर, राशि, तिथि और वार को वेध रहा है", whatEn: "The square of 81: which graha strikes the birth star, the name's letter, the sign, tithi and weekday on any day" },
-    { id: "varsh", hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली: मुंथा, वर्षेश, तीनों बल, 36 सहम, मुद्दा दशा और मासिक कुंडलियाँ", whatEn: "Any year's Tajika chart: muntha, year lord, three strengths, 36 sahams, Mudda dasha and monthly charts" },
+    { id: "varsh", hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली, जन्म के या अभी के शहर से: मुंथा, वर्षेश, तीनों बल, 36 सहम, मुद्दा दशा, मासिक कुंडलियाँ और तिथि प्रवेश", whatEn: "Any year's Tajika chart, for the birth city or the present one: muntha, year lord, three strengths, 36 sahams, Mudda dasha, monthly charts and the tithi pravesha" },
     { id: "sudarshana", hi: "सुदर्शन चक्र", en: "Sudarshana chakra", whatHi: "लग्न, चंद्र और सूर्य की कुंडली एक चक्र में, हर साल और हर महीने के भाव के साथ", whatEn: "The charts from the lagna, the Moon and the Sun in one wheel, with the house of every year and month" },
     { id: "events", hi: "घटनाएँ और समय जाँच", en: "Events and birth time", whatHi: "जीवन की घटनाएँ लिखें, उस दिन की सब दशाएँ और गोचर साथ देखें, दशा प्रवेश कुंडली खोलें और जन्म समय जाँचें", whatEn: "Write down life events, see every dasha and transit of that day together, open the dasha pravesh chart and check the birth time" },
   ] },
@@ -104,9 +106,10 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; icon: IconName; whyHi:
   ] },
   { hi: "रोज़ का काम", en: "Daily work", icon: "briefcase", whyHi: "जातकों के लिए", whyEn: "for clients", tools: [
     { id: "report", hi: "PDF रिपोर्ट", en: "PDF report", whatHi: "अपने नाम से छपने वाली पूरी कुंडली: पन्ने चुनें, सलाह लिखें, PDF सेव करें", whatEn: "The whole kundli under your own name: choose pages, write advice, save the PDF" },
-    { id: "milan", hi: "कुंडली मिलान", en: "Matching", whatHi: "दो सेव कुंडलियाँ चुनें: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "Pick two saved charts: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
+    { id: "milan", hi: "कुंडली मिलान", en: "Matching", whatHi: "दो सेव कुंडलियों से, या सिर्फ़ नक्षत्र, तारीख़ या नाम के अक्षर से: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "From two saved charts, or from the star, the date or the name's letter alone: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
     { id: "muhurta", hi: "मुहूर्त", en: "Muhurta", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों की तारीख़ें, उस दिन का सही लग्न, और किसी भी समय की पूरी जाँच", whatEn: "Dates for marriage, a new home, a vehicle and other work, the right lagna of the day, and a full check of any moment" },
     { id: "panchang", hi: "पंचांग", en: "Panchang", whatHi: "किसी भी शहर का पूरा दिन एक पट्टी में, और पूरे महीने का पंचांग ग्रहों के साथ", whatEn: "The whole day of any city in one strip, and the whole month with the grahas" },
+    { id: "eclipse", hi: "ग्रहण", en: "Eclipses", whatHi: "सूर्य और चंद्र ग्रहण की तारीख़ें, आपके शहर में दिखने का समय, सूतक, जन्म कुंडली पर असर और बारह राशियों का फल", whatEn: "Solar and lunar eclipses: when your city sees them, the sutak, what they touch in the birth chart, and the result for all twelve signs" },
     { id: "prashna", hi: "प्रश्न कुंडली", en: "Prashna", whatHi: "सवाल की घड़ी की कुंडली 12 विषयों पर: इत्थशाल और बाक़ी ताजिक योग, चंद्र का रास्ता और जवाब की वजह", whatEn: "The chart of the moment a question is asked, on 12 subjects: ithasala and the other Tajika yogas, the Moon's path and the reason for the answer" },
     { id: "settings", hi: "सेटिंग", en: "Settings", whatHi: "अपनी पद्धति चुनें: अयनांश, राहु-केतु, सूर्योदय, दशा का साल, भाव चलित, जैमिनी के नियम, वर्ग की पद्धति और कुंडली की शैली", whatEn: "Choose your own method: ayanamsa, nodes, sunrise, dasha year, bhava chalit, Jaimini rules, varga methods and chart style" },
   ] },
@@ -349,6 +352,37 @@ export interface SbcData {
   birth: { cells: Record<"star" | "sign" | "tithi" | "weekday", Cell>; star: number; tithi: number; weekday: number; moon: Spot };
 }
 
+/* ── the moving sky ── */
+/** One time a graha comes to what is looked for: `until` for a stay, null for one exact moment. */
+export interface SkyPart { at: string; until: string | null; direct: boolean; point: Spot; from_lagna: number; from_moon: number; age: number | null; dasha: Graha[] }
+export interface SkyFindData { visits: SkyPart[][]; now: Spot & { retrograde: boolean; from_lagna: number; from_moon: number }; target: Spot | null }
+export type SkyKind = "sign" | "star" | "pada" | "retro" | "direct" | "sets" | "rises" | "meet" | "new_moon" | "full_moon" | "birth" | "eclipse";
+export interface SkyEvent {
+  at: string; kind: SkyKind; planet: Graha; sign_index: number; from_lagna: number; from_moon: number; point: Spot | null;
+  direct?: boolean; star?: number; pada?: number; new_star?: boolean; other?: Graha | "Lagna"; war?: boolean; good?: boolean; type?: EclipseType; visible?: boolean;
+}
+export type Mood = "good" | "mid" | "bad";
+export interface SkyDay { date: string; weekday: number; sunrise: string; tithi: number; moon: Spot; from_moon: number; chandra: Mood; tara: string }
+export interface SkyMonthData { month: string; moon_sign: number; lagna_sign: number; events: SkyEvent[]; days: SkyDay[] }
+export type EclipseType = "total" | "annular" | "hybrid" | "partial" | "penumbral";
+export interface EclipseRow {
+  of: "Sun" | "Moon"; type: EclipseType; at: string; tz: number; magnitude: number; point: Spot; from_lagna: number; from_moon: number; result: Mood; /** for each birth sign */ results: Mood[];
+  age: number | null; dasha: Graha[]; near: Array<{ on: Graha | "Lagna"; house: number; orb: number }>; visible: boolean;
+  seen: { from: string; to: string; best: string; magnitude: number; covered: number; rising: boolean; setting: boolean } | null; sutak: { from: string; for_weak: string; to: string } | null;
+  contacts?: Partial<Record<"shade_in" | "shade_out" | "first" | "last" | "inner_first" | "inner_last", string>>; chart: { lagna: number; signs: Record<Graha, number> };
+}
+export interface EclipseData { year: number; years: number; moon_sign: number; eclipses: EclipseRow[] }
+export interface PraveshData {
+  year: number; age: number; at: string; tz: number; lagna: Spot; planets: Record<Graha, Spot & { retrograde: boolean; house: number }>; natal_lagna: number; natal: Record<Graha, number>;
+  tithi: number; masa_amanta: number; adhika: boolean; lords: { day: Graha; hora: Graha } | null; /** by the other way of counting, when that is another day */ other_way: string | null;
+}
+export interface StarPada { star: number; pada: number }
+export interface StarMatchData {
+  signs: { boy: number; girl: number }; ashtakoot: MilanData["full"]["ashtakoot"]; /** the higher total, when the pada alone leaves the vashya open */ up_to: number | null;
+  rajju: { boy: number; girl: number; dosha: boolean }; vedha: boolean; with_all: Record<"boy" | "girl", Array<{ total: number; nadi: boolean; bhakoot: boolean }>>;
+}
+export interface StarDayData { parts: Array<StarPada & { sign_index: number; from: string; until: string }> }
+
 export const birthOf = (c: Client) => ({ dob: c.dob, tob: c.tob, lat: c.lat, lon: c.lon, tz: c.tz });
 /** The nine sub-periods of a period: an antardasha list comes with the chart, deeper ones are asked for once. */
 export function subPeriods(p: Period, tz: number): Promise<Period[]> {
@@ -363,8 +397,8 @@ export function fmtDate(iso: string, hi: boolean): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return `${d} ${(hi ? MONTHS_HI : MONTHS_EN)[m - 1]} ${y}`;
 }
-/** "2026-12-25T14:05" now on the clock at UTC offset `tz`. */
-export const nowAt = (tz: number) => new Date(Date.now() + tz * 3600_000).toISOString().slice(0, 16);
+/** "2026-12-25T14:05": now, or the moment `ms`, on the clock at UTC offset `tz`. */
+export const nowAt = (tz: number, ms = Date.now()) => new Date(ms + tz * 3600_000).toISOString().slice(0, 16);
 export const running = (list: Array<{ start_time: string; end_time: string }>, at: string) => list.findIndex((p) => p.start_time <= at && at < p.end_time);
 export const fmtTime = (iso: string, hi: boolean) => `${fmtDate(iso, hi)}, ${iso.slice(11, 16)}`;
 /** "2027-06" as "जून 2027". */

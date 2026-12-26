@@ -2,7 +2,7 @@
  *  the tools draw. Pure functions; GrahaCard.tsx only lays them out. A part whose numbers are still on their way is left out. */
 import { AVASTHA, degMin, fmtDate, GRAHAS, HOUSE_MEANING, RELATION, SIGN_LORD, type AshtakData, type BalData, type ChartData, type FoundYoga, type GocharData, type Graha, type Period, type YogaData } from "./data";
 import {
-  and, because, bhav, cap, graha, gn, HIGH, houseFrom, inHouse, inVarga, kindly, lookingAt, lordOf, looksFrom, makersOf, matter, nth, POWER, powerOf, rules, seat, SEVEN, signOf, sn, speaksAt, yogaName, type Line, type Tone,
+  and, because, bhav, cap, graha, gn, HIGH, houseFrom, inHouse, inVarga, kindly, lookingAt, lordOf, looksFrom, makersOf, matter, nth, POWER, pct, powerOf, rules, seat, SEVEN, signOf, sn, speaksAt, yogaName, type Line, type Tone,
 } from "./read";
 import { MATTERS } from "./topics";
 
@@ -26,7 +26,7 @@ export function strengthOf(c: ChartData, g: Graha, d: Known, hi: boolean): Line[
   const out: Line[] = [], p = c.planets[g], s = d.yoga?.planets[g], r = d.bal?.shadbala[g], word = (k: string) => (AVASTHA[k] ? (hi ? AVASTHA[k].hi : AVASTHA[k].en) : k), v = inVarga(c, "D9", g), V = c.vimshopaka[g].scores["16"];
   if (s) { const w = because(s, hi); out.push({ k: POWER[s.level].k, b: hi ? `कुल मिलाकर ${POWER[s.level].hi}` : `${POWER[s.level].en} on the whole`, t: w ? cap(w) + end(hi) : hi ? "कोई ख़ास बढ़त या कमी नहीं।" : "Nothing marks it up or down." }); }
   if (r) {
-    out.push({ k: r.percent_strength >= 100 ? "good" : "bad", b: hi ? `षड्बल ${Math.round(r.percent_strength)}%` : `Shadbala ${Math.round(r.percent_strength)}%`, t: hi ? `${r.total_rupas.toFixed(2)} रूप, चाहिए ${(r.minimum_required / 60).toFixed(1)}।` : `${r.total_rupas.toFixed(2)} rupas; ${(r.minimum_required / 60).toFixed(1)} are needed.` });
+    out.push({ k: r.percent_strength >= 100 ? "good" : "bad", b: hi ? `षड्बल ${pct(r.percent_strength)}` : `Shadbala ${pct(r.percent_strength)}`, t: hi ? `${r.total_rupas.toFixed(2)} रूप, चाहिए ${(r.minimum_required / 60).toFixed(1)}।` : `${r.total_rupas.toFixed(2)} rupas; ${(r.minimum_required / 60).toFixed(1)} are needed.` });
     const lean = Math.round(r.ishta_phala) - Math.round(r.kashta_phala);
     out.push({ k: lean > 0 ? "good" : "mid", b: hi ? `इष्ट ${r.ishta_phala.toFixed(0)}, कष्ट ${r.kashta_phala.toFixed(0)}` : `Ishta ${r.ishta_phala.toFixed(0)}, kashta ${r.kashta_phala.toFixed(0)}`, t: lean > 0 ? (hi ? "अपनी दशा में सुख ज़्यादा देता है।" : "It gives more comfort in its dasha.") : lean === 0 ? (hi ? "अपनी दशा में सुख और मेहनत बराबर देता है।" : "Comfort and effort come alike in its dasha.") : hi ? "अपनी दशा में मेहनत ज़्यादा कराता है।" : "It asks for more effort in its dasha." });
   }

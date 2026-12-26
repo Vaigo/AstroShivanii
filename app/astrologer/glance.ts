@@ -3,17 +3,16 @@
 import {
   fmtDate, mod12, running, RELATION, SIGN_LORD, TARA_WORD,
   type AshtakData, type BalData, type ChartData, type DashaBit, type DayData, type GocharData, type Graha, type JaiminiData, type KpData, type LkData, type MilanData, type Named,
-  type OtherDashaData, type Period, type SpecialData, type Two, type VarshData, type YogaData,
+  type EclipseData, type OtherDashaData, type Period, type PraveshData, type SkyFindData, type SkyMonthData, type SkyPart, type SpecialData, type StarMatchData, type Two, type VarshData, type YogaData,
 } from "./data";
 import {
   and, because, between, bhavFor, byStrength, cap, dashaAt, doubled, goodYogas, graha, gn, HIGH, houseFrom, inVarga, kpVerdict, looksFrom, makersOf, matter, POWER, powerOf, rules,
-  seat, SEVEN, signOf, sn, speaksAt, timesOf, TRIK, yogaName, type Line, type Tone,
+  gap, pct, seat, SEVEN, signOf, skyWord, sn, speaksAt, timesOf, TRIK, yogaName, type Line, type Tone,
 } from "./read";
 
-import { DASHAS, NAKSHATRA, tithi, TOPIC, YOGINI } from "./words";
+import { DASHAS, eclipseName, NAKSHATRA, tithi, TOPIC, YOGINI } from "./words";
 
 const say = (t: Two, hi: boolean) => (hi ? t.hi : t.en);
-const pct = (x: number) => `${Math.round(x)}%`;
 const end = (hi: boolean) => (hi ? "।" : ".");
 const upto = (iso: string, hi: boolean) => (hi ? `${fmtDate(iso, hi)} तक` : `until ${fmtDate(iso, hi)}`);
 const level = (d: YogaData, g: Graha, hi: boolean) => say(POWER[d.planets[g].level], hi).toLowerCase();
@@ -232,6 +231,64 @@ export function milanLines(d: MilanData, koots: Array<[string, string, string]>,
     zero.length ? { k: "bad", b: hi ? `शून्य अंक: ${zero.join(", ")}` : `Zero marks: ${zero.join(", ")}`, t: hi ? "इन्हीं पर बात करें: दोष लगता है या कटता है, दोनों कुंडलियों से देखें।" : "Talk about these: see from both charts whether the dosha holds or is cancelled." } : { k: "good", b: hi ? "किसी कूट में शून्य नहीं" : "No koota with zero", t: hi ? "आठों कूटों में कुछ न कुछ मिला है।" : "Each of the eight gives something." },
     M.mutual_cancellation ? { k: "good", b: hi ? "मंगल दोष आपस में कटता है" : "Mangal dosha cancels", t: hi ? "दोनों की कुंडली में है।" : "Both charts have it." } : m1 !== m2 ? { k: "bad", b: hi ? "मंगल दोष सिर्फ़ एक में" : "Mangal dosha in one only", t: hi ? `${m1 ? "वर" : "वधू"} की कुंडली में है, दूसरी में नहीं।` : `In the ${m1 ? "groom's" : "bride's"} chart, not in the other.` } : { k: "good", b: hi ? "मंगल दोष की चिंता नहीं" : "No worry of Mangal dosha", t: hi ? "दोनों में नहीं है, या अपनी जगह कट गया है।" : "Neither has it, or it is lifted where it stands." },
     { k: R.rajju_dosha || R.vedha_dosha ? "bad" : gap > 2 ? "mid" : "good", b: hi ? "रज्जु, वेध, पाप साम्य" : "Rajju, vedha, papa samya", t: `${R.rajju_dosha ? (hi ? "रज्जु एक ही है" : "The rajju is the same") : hi ? "रज्जु अलग" : "The rajju differs"}, ${R.vedha_dosha ? (hi ? "नक्षत्रों में वेध है" : "the stars have vedha") : hi ? "वेध नहीं" : "no vedha"}, ${hi ? `पाप अंक का अंतर ${gap}।` : `papa points differ by ${gap}.`}` },
+  ];
+}
+
+/** `who`: whose best stars are named, the open chart's side. */
+export function starLines(d: StarMatchData, koots: Array<[string, string, string]>, who: "boy" | "girl", hi: boolean): Line[] {
+  const A = d.ashtakoot, names = (f: (k: { score: number; max: number }) => boolean) => koots.filter(([k]) => f(A[k])).map(([, h, e]) => (hi ? h : e)), zero = names((k) => k.score === 0), full = names((k) => k.score === k.max);
+  // a star counts by its best pada, and only where neither Nadi nor Bhakoot dosha stands
+  const best = NAKSHATRA.map((n, s) => ({ n, v: Math.max(...d.with_all[who].slice(s * 4, s * 4 + 4).filter((x) => !x.nadi && !x.bhakoot).map((x) => x.total), 0) })).filter((x) => x.v >= 25).sort((a, b) => b.v - a.v).slice(0, 6);
+  return [
+    { k: A.total >= 25 ? "good" : A.total >= 18 ? "mid" : "bad", b: hi ? `36 में से ${A.total} गुण` : `${A.total} of 36 gunas`, t: `${A.total >= 25 ? (hi ? "अच्छा मेल।" : "A good match.") : A.total >= 18 ? (hi ? "माना जाता है।" : "Accepted.") : hi ? "18 से कम।" : "Under 18."}${full.length ? (hi ? ` पूरे अंक: ${full.join(", ")}।` : ` Full marks: ${full.join(", ")}.`) : ""}` },
+    zero.length ? { k: "bad", b: hi ? `शून्य अंक: ${zero.join(", ")}` : `Zero marks: ${zero.join(", ")}`, t: hi ? "दोष कटता है या नहीं, यह पूरी कुंडली से ही तय होता है।" : "Whether the dosha is cancelled can be settled only from the whole charts." } : { k: "good", b: hi ? "किसी कूट में शून्य नहीं" : "No koota with zero", t: hi ? "आठों कूटों में कुछ न कुछ मिला है।" : "Each of the eight gives something." },
+    { k: d.rajju.dosha || d.vedha ? "bad" : "good", b: hi ? "रज्जु और वेध" : "Rajju and vedha", t: `${d.rajju.dosha ? (hi ? "रज्जु एक ही है" : "The rajju is the same") : hi ? "रज्जु अलग" : "The rajju differs"}, ${d.vedha ? (hi ? "नक्षत्रों में वेध है।" : "the stars have vedha.") : hi ? "वेध नहीं।" : "no vedha."}` },
+    ...(best.length ? [{ k: "" as Tone, b: hi ? `${who === "boy" ? "इस वर" : "इस वधू"} के लिए सबसे अच्छे नक्षत्र` : `Best stars for this ${who === "boy" ? "groom" : "bride"}`, t: `${best.map((x) => `${say(x.n, hi)} (${x.v})`).join(", ")}${end(hi)}` }] : []),
+  ];
+}
+
+/* ── the moving sky ── */
+/** `p`: the time the page shows at its head. */
+export function skyfindLines(d: SkyFindData, planet: Graha, p: SkyPart, c: ChartData, back: boolean, hi: boolean): Line[] {
+  const v = d.visits.find((x) => x.includes(p)) ?? d.visits[0], next = d.visits[d.visits.indexOf(v) + 1], days = v.map((x) => fmtDate(x.at, hi)), [m, a] = p.dasha;
+  return [
+    { k: "", b: hi ? `लग्न से भाव ${p.from_lagna}, चंद्र से ${p.from_moon}` : `House ${p.from_lagna} from the lagna, ${p.from_moon} from the Moon`, t: hi ? `${gn(planet, hi)} उस समय ${matter(p.from_lagna, hi)} के भाव में ${back ? "था" : "होगा"}।` : `${planet} ${back ? "was" : "is"} then in the house of ${matter(p.from_lagna, hi)}.` },
+    ...(v.length > 1 ? [{ k: "mid" as Tone, b: hi ? `इसी फेरे में ${v.length} बार` : `${v.length} times in this round`, t: hi ? `वक्री चाल से: ${and(days, hi)}।` : `By retrograde motion: ${and(days, hi)}.` }] : []),
+    ...(m && a ? [{ k: "" as Tone, b: hi ? `${back ? "तब" : "उस समय"} ${gn(m, hi)} महादशा, ${gn(a, hi)} अंतर्दशा` : `${m} mahadasha, ${a} antardasha then`, t: `${cap(m === a ? `${gn(m, hi)} ${seat(c, m, hi)}` : `${gn(m, hi)} ${seat(c, m, hi)}; ${gn(a, hi)} ${seat(c, a, hi)}`)}${end(hi)}` }] : []),
+    ...(next ? [{ k: "" as Tone, b: back ? (hi ? "उससे पहले" : "Before that") : hi ? "उसके बाद" : "After that", t: hi ? `${fmtDate(next[0].at, hi)} को, यानी ${gap(p.at, next[0].at, hi)} ${back ? "पहले" : "बाद"}।` : `On ${fmtDate(next[0].at, hi)}, ${gap(p.at, next[0].at, hi)} ${back ? "earlier" : "later"}.` }] : []),
+  ];
+}
+
+const HEAVY: Graha[] = ["Saturn", "Jupiter", "Rahu", "Ketu", "Mars"];
+export function skymonthLines(d: SkyMonthData, hi: boolean): Line[] {
+  const day = (x: string) => String(+x.slice(8, 10)), days = (l: typeof d.days) => and(l.map((x) => day(x.date)), hi), on = (e: SkyMonthData["events"][number]) => `${day(e.at)}: ${skyWord(e, hi)}`;
+  const fine = d.days.filter((x) => x.chandra === "good" && TARA_WORD[x.tara].good), eighth = d.days.filter((x) => x.from_moon === 8), big = d.events.filter((e) => (HEAVY.includes(e.planet) && ["sign", "retro", "direct"].includes(e.kind)) || e.kind === "eclipse"), touch = d.events.filter((e) => e.kind === "birth" && HEAVY.includes(e.planet));
+  return [
+    { k: "good", b: hi ? "चंद्र और तारा, दोनों अच्छे" : "Moon and tara both good", t: fine.length ? `${hi ? "तारीख़" : "On the"} ${days(fine)}${end(hi)}` : hi ? "इस महीने कोई दिन नहीं।" : "No day this month." },
+    ...(eighth.length ? [{ k: "bad" as Tone, b: hi ? "चंद्र आठवें में" : "Moon in the eighth", t: hi ? `तारीख़ ${days(eighth)}। नया काम टालते हैं।` : `On the ${days(eighth)}. New work is put off.` }] : []),
+    { k: "", b: hi ? "बड़े बदलाव" : "Big changes", t: big.length ? `${big.map(on).join("; ")}${end(hi)}` : hi ? "धीमे ग्रहों में कोई राशि या चाल नहीं बदलता।" : "No slow graha changes its sign or its motion." },
+    ...(touch.length ? [{ k: "mid" as Tone, b: hi ? "जन्म के ग्रहों पर धीमे ग्रह" : "Slow grahas on birth points", t: `${touch.map(on).join("; ")}${end(hi)}` }] : []),
+  ];
+}
+
+export function eclipseLines(d: EclipseData, c: ChartData, city: string, now: string, hi: boolean): Line[] {
+  const ahead = d.eclipses.filter((e) => e.at >= now), here = ahead.find((e) => e.visible), hit = (ahead.length ? ahead : d.eclipses).filter((e) => e.near.length), count = (k: "good" | "mid" | "bad") => d.eclipses.filter((e) => e.result === k).length;
+  const on = (e: EclipseData["eclipses"][number]) => `${fmtDate(e.at, hi)} (${and(e.near.map((n) => (n.on === "Lagna" ? (hi ? "लग्न" : "lagna") : gn(n.on, hi))), hi)})`;
+  return [
+    here ? { k: "", b: hi ? `${city} में अगला ग्रहण` : `Next one seen in ${city}`, t: hi ? `${fmtDate(here.at, hi)}, ${eclipseName(here.of, here.type, hi)}, ${here.seen!.from.slice(11)} से ${here.seen!.to.slice(11)}।` : `${fmtDate(here.at, hi)}, ${eclipseName(here.of, here.type, hi).toLowerCase()}, ${here.seen!.from.slice(11)} to ${here.seen!.to.slice(11)}.` }
+      : { k: "", b: hi ? `${city} में दिखने वाला` : `Seen in ${city}`, t: hi ? "इन सालों में आगे कोई नहीं।" : "None ahead in these years." },
+    hit.length ? { k: "mid", b: hi ? "जन्म के ग्रह या लग्न को छूते हैं" : "Touching a birth graha or the lagna", t: `${hit.slice(0, 5).map(on).join("; ")}${hit.length > 5 ? (hi ? ` और ${hit.length - 5} बार` : ` and ${hit.length - 5} more`) : ""}${end(hi)}` } : { k: "good", b: hi ? "जन्म के किसी बिंदु पर नहीं" : "On no birth point", t: hi ? "आगे का कोई ग्रहण जन्म के ग्रह या लग्न के 5° के भीतर नहीं।" : "No eclipse ahead falls within 5° of a birth graha or the lagna." },
+    { k: "", b: hi ? `${sn(d.moon_sign, hi)} राशि के लिए` : `For the birth sign ${sn(d.moon_sign, hi)}`, t: hi ? `इन ${d.eclipses.length} में से ${count("good")} शुभ, ${count("mid")} मध्यम, ${count("bad")} में सावधानी।` : `Of these ${d.eclipses.length}: ${count("good")} good, ${count("mid")} middling, ${count("bad")} with care.` },
+  ];
+}
+
+export function praveshLines(d: PraveshData, hi: boolean): Line[] {
+  const L = d.lagna.sign_index, far = houseFrom(d.natal_lagna, L), l = SIGN_LORD[L], h = d.planets[l].house, moon = d.planets.Moon.house;
+  return [
+    { k: TRIK.includes(far) ? "mid" : "", b: hi ? `लग्न ${sn(L, hi)}` : `Lagna ${sn(L, hi)}`, t: hi ? `जन्म लग्न से भाव ${far}: साल का ज़ोर ${matter(far, hi)} पर।` : `House ${far} from the birth lagna: the year leans on ${matter(far, hi)}.` },
+    { k: TRIK.includes(h) ? "bad" : [1, 4, 5, 7, 9, 10, 11].includes(h) ? "good" : "mid", b: hi ? `लग्नेश ${gn(l, hi)} भाव ${h} में` : `Lagna lord ${l} in house ${h}`, t: `${cap(matter(h, hi))}${end(hi)}` },
+    { k: [6, 8, 12].includes(moon) ? "mid" : "", b: hi ? `चंद्र भाव ${moon} में` : `Moon in house ${moon}`, t: hi ? `इस साल मन ${matter(moon, hi)} में लगा रहेगा।` : `The mind stays with ${matter(moon, hi)} this year.` },
+    ...(d.lords ? [{ k: "" as Tone, b: hi ? "साल के मुख्य ग्रह" : "Main grahas of the year", t: d.lords.day === d.lords.hora ? (hi ? `वार और होरा, दोनों का स्वामी ${gn(d.lords.day, hi)}, भाव ${d.planets[d.lords.day].house} में।` : `${d.lords.day} rules both the weekday and the hora, in house ${d.planets[d.lords.day].house}.`) : hi ? `वार का स्वामी ${gn(d.lords.day, hi)} (भाव ${d.planets[d.lords.day].house}) और होरा का स्वामी ${gn(d.lords.hora, hi)} (भाव ${d.planets[d.lords.hora].house})।` : `${d.lords.day}, lord of the weekday (house ${d.planets[d.lords.day].house}), and ${d.lords.hora}, lord of the hora (house ${d.planets[d.lords.hora].house}).` }] : []),
   ];
 }
 
