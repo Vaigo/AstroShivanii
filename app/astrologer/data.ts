@@ -1,4 +1,5 @@
 /** Words, tools and types of the astrologer's desk. */
+import type { IconName } from "@/components/Icon";
 import { call } from "./desk";
 
 export type Two = { hi: string; en: string };
@@ -73,34 +74,35 @@ export const VARGAS: Array<{ id: string; hi: string; en: string; forHi: string; 
 
 export type ToolId = string;
 export interface Tool { id: ToolId; hi: string; en: string; whatHi: string; whatEn: string }
-export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
-  { hi: "कुंडली", en: "Chart", tools: [
+/** `why`: what question the group answers, in a word or two beside its name. */
+export const TOOL_GROUPS: Array<{ hi: string; en: string; icon: IconName; whyHi: string; whyEn: string; tools: Tool[] }> = [
+  { hi: "कुंडली", en: "Chart", icon: "kundli", whyHi: "जन्म के समय", whyEn: "at birth", tools: [
     { id: "main", hi: "मुख्य कुंडली", en: "Main chart", whatHi: "लग्न कुंडली, नवांश, ग्रह, विशेष लग्न, मैत्री और आज की स्थिति", whatEn: "Birth chart, navamsha, grahas, special lagnas, friendships and how things stand today" },
     { id: "topic", hi: "सवाल से देखें", en: "Ask by question", whatHi: "विवाह, नौकरी, धन, संतान, घर या विदेश: भाव, स्वामी, कारक, वर्ग, योग, दशा और गोचर एक ही पन्ने पर", whatEn: "Marriage, work, money, children, home or abroad: house, lord, karaka, varga, yogas, dasha and transit on one page" },
     { id: "varga", hi: "वर्ग कुंडलियाँ", en: "Vargas", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, छह वर्ग कई पद्धतियों से, हर ग्रह की स्थिति और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, six of them by several methods, each graha across them, and Vimshopaka strength" },
     { id: "yoga", hi: "योग", en: "Yogas", whatHi: "128 शास्त्रीय योगों में से कौन बने, किस ग्रह से, कितने बली और कब फल देंगे", whatEn: "Which of 128 classical yogas are formed, by which grahas, how strong, and when they give results" },
     { id: "special", hi: "विशेष अंश और तारे", en: "Special degrees", whatHi: "इष्ट काल, भयात-भभोग, मृत्यु भाग, पुष्कर, गंडांत, योगी-अवयोगी, नौ तारा, स्फुट और जन्म के 36 सहम", whatEn: "Ishta kaal, mrityu bhaga, pushkara, gandanta, yogi and avayogi, the nine taras, sphutas and the 36 sahams of the birth" },
   ] },
-  { hi: "समय", en: "Timing", tools: [
+  { hi: "समय", en: "Timing", icon: "clock", whyHi: "कब होगा", whyEn: "when it happens", tools: [
     { id: "dasha", hi: "विंशोत्तरी दशा", en: "Vimshottari dasha", whatHi: "महादशा से प्राण दशा तक, किसी भी तारीख़ की", whatEn: "From mahadasha to prana, for any date" },
+    { id: "otherdasha", hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा और शर्त वाली आठ दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa and the eight conditional dashas, side by side with Vimshottari" },
     { id: "gochar", hi: "गोचर", en: "Transits", whatHi: "जन्म कुंडली पर आज या किसी भी दिन के ग्रह, और आगे के राशि बदलाव", whatEn: "Today's or any day's grahas over the birth chart, and the next sign changes" },
     { id: "sadesati", hi: "साढ़े साती और ढैया", en: "Sade Sati", whatHi: "पूरे जीवन की साढ़े साती और ढैया, तीनों चरणों की तारीख़ों के साथ", whatEn: "Every Sade Sati and Dhaiya of the life, with the dates of each phase" },
-    { id: "otherdasha", hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा और शर्त वाली आठ दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa and the eight conditional dashas, side by side with Vimshottari" },
-    { id: "events", hi: "घटनाएँ और समय जाँच", en: "Events and birth time", whatHi: "जीवन की घटनाएँ लिखें, उस दिन की सब दशाएँ और गोचर साथ देखें, दशा प्रवेश कुंडली खोलें और जन्म समय जाँचें", whatEn: "Write down life events, see every dasha and transit of that day together, open the dasha pravesh chart and check the birth time" },
-    { id: "sudarshana", hi: "सुदर्शन चक्र", en: "Sudarshana chakra", whatHi: "लग्न, चंद्र और सूर्य की कुंडली एक चक्र में, हर साल और हर महीने के भाव के साथ", whatEn: "The charts from the lagna, the Moon and the Sun in one wheel, with the house of every year and month" },
     { id: "sbc", hi: "सर्वतोभद्र चक्र", en: "Sarvatobhadra", whatHi: "81 खानों का चक्र: किसी भी दिन कौन सा ग्रह जन्म के तारे, नाम के अक्षर, राशि, तिथि और वार को वेध रहा है", whatEn: "The square of 81: which graha strikes the birth star, the name's letter, the sign, tithi and weekday on any day" },
     { id: "varsh", hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली: मुंथा, वर्षेश, तीनों बल, 36 सहम, मुद्दा दशा और मासिक कुंडलियाँ", whatEn: "Any year's Tajika chart: muntha, year lord, three strengths, 36 sahams, Mudda dasha and monthly charts" },
+    { id: "sudarshana", hi: "सुदर्शन चक्र", en: "Sudarshana chakra", whatHi: "लग्न, चंद्र और सूर्य की कुंडली एक चक्र में, हर साल और हर महीने के भाव के साथ", whatEn: "The charts from the lagna, the Moon and the Sun in one wheel, with the house of every year and month" },
+    { id: "events", hi: "घटनाएँ और समय जाँच", en: "Events and birth time", whatHi: "जीवन की घटनाएँ लिखें, उस दिन की सब दशाएँ और गोचर साथ देखें, दशा प्रवेश कुंडली खोलें और जन्म समय जाँचें", whatEn: "Write down life events, see every dasha and transit of that day together, open the dasha pravesh chart and check the birth time" },
   ] },
-  { hi: "बल", en: "Strength", tools: [
+  { hi: "बल", en: "Strength", icon: "bars", whyHi: "कौन कितना बली", whyEn: "how strong", tools: [
     { id: "shadbala", hi: "षड्बल और भाव बल", en: "Shadbala", whatHi: "हर ग्रह और भाव का बल, हर हिस्से के हिसाब के साथ", whatEn: "The strength of each graha and house, part by part" },
     { id: "ashtak", hi: "अष्टकवर्ग", en: "Ashtakavarga", whatHi: "हर ग्रह के बिंदु और सर्वाष्टकवर्ग, राशि और भाव से", whatEn: "Each graha's points and the sarvashtakavarga, by sign and house" },
   ] },
-  { hi: "पद्धतियाँ", en: "Systems", tools: [
+  { hi: "पद्धतियाँ", en: "Systems", icon: "book", whyHi: "दूसरे तरीक़े", whyEn: "other methods", tools: [
     { id: "jaimini", hi: "जैमिनी", en: "Jaimini", whatHi: "चर कारक, कारकांश, आरूढ़ पद, अर्गला, राशि दृष्टि और चर दशा", whatEn: "Chara karakas, karakamsha, arudha padas, argala, rasi drishti and Chara dasha" },
     { id: "kp", hi: "केपी", en: "KP", whatHi: "भाव, उप स्वामी, चार स्तर के कार्येश, शासक ग्रह और 1 से 249 अंक की प्रश्न कुंडली", whatEn: "Cusps, sub lords, four-level significators, ruling planets and the horary chart of a number from 1 to 249" },
     { id: "lalkitab", hi: "लाल किताब", en: "Lal Kitab", whatHi: "लाल किताब की कुंडली, हर ग्रह का फल और उपाय, ऋण, 35 साल का चक्र और 120 साल तक की वर्ष कुंडली", whatEn: "The Lal Kitab chart, each graha's reading and remedies, debts, the 35-year cycle and year charts up to 120" },
   ] },
-  { hi: "रोज़ का काम", en: "Daily work", tools: [
+  { hi: "रोज़ का काम", en: "Daily work", icon: "briefcase", whyHi: "जातकों के लिए", whyEn: "for clients", tools: [
     { id: "report", hi: "PDF रिपोर्ट", en: "PDF report", whatHi: "अपने नाम से छपने वाली पूरी कुंडली: पन्ने चुनें, सलाह लिखें, PDF सेव करें", whatEn: "The whole kundli under your own name: choose pages, write advice, save the PDF" },
     { id: "milan", hi: "कुंडली मिलान", en: "Matching", whatHi: "दो सेव कुंडलियाँ चुनें: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "Pick two saved charts: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
     { id: "muhurta", hi: "मुहूर्त", en: "Muhurta", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों की तारीख़ें, उस दिन का सही लग्न, और किसी भी समय की पूरी जाँच", whatEn: "Dates for marriage, a new home, a vehicle and other work, the right lagna of the day, and a full check of any moment" },

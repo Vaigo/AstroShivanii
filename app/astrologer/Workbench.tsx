@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Icon from "@/components/Icon";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 import { useI18n } from "@/lib/i18n";
 import { pickMessageLang } from "@/lib/hindi-labels";
@@ -122,10 +123,11 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
         <button type="button" className="wb-find" onClick={seek}>{hi ? "खोजें" : "Search"}<kbd aria-hidden="true">/</kbd></button>
         {TOOL_GROUPS.map((g) => (
-          <div key={g.en}><h2>{hi ? g.hi : g.en}</h2>
-            {g.tools.map((t) => <button key={t.id} type="button" className={tool === t.id ? "on" : ""} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
+          <div key={g.en} className="wb-group"><GroupName g={g} hi={hi} />
+            {g.tools.filter((t) => t.id !== "settings").map((t) => <button key={t.id} type="button" className={tool === t.id ? "on" : ""} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
           </div>
         ))}
+        <button type="button" className={`wb-set${tool === "settings" ? " on" : ""}`} aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}</button>
         {account}
       </nav>
 
@@ -199,13 +201,16 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   );
 }
 
+/** The name of a group of tools, with its mark and the question it answers: plainly not one more tool. */
+const GroupName = ({ g, hi }: { g: (typeof TOOL_GROUPS)[number]; hi: boolean }) => <h2 className="wb-groupname"><Icon name={g.icon} size={17} strokeWidth={2} />{hi ? g.hi : g.en}<small>{hi ? g.whyHi : g.whyEn}</small></h2>;
+
 function AllTools({ hi, go, find, tour }: { hi: boolean; go: (t: string) => void; find: () => void; tour: () => void }) {
   return (
     <section>
       <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div><div className="wb-actions"><button type="button" className="wb-link" onClick={tour}>{hi ? "डेस्क का परिचय" : "Tour of the desk"}</button></div></header>
       <button type="button" className="wb-search wb-seek" onClick={find}>{hi ? "खोजें: मंगल दोष, शनि, भाव 7, नवांश" : "Search: Mangal dosha, Saturn, house 7, navamsha"}</button>
       {TOOL_GROUPS.map((g) => (
-        <div key={g.en} className="wb-toolgroup"><h2>{hi ? g.hi : g.en}</h2>
+        <div key={g.en} className="wb-toolgroup"><GroupName g={g} hi={hi} />
           <div>{g.tools.map((t) => <button key={t.id} type="button" onClick={() => go(t.id)}><b>{hi ? t.hi : t.en}</b><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
         </div>
       ))}

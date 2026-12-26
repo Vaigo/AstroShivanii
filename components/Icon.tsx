@@ -38,9 +38,18 @@ export type IconName =
   | "type"
   | "droplet"
   | "beads"
-  | "temple";
+  | "temple"
+  | "kundli"
+  | "bars";
 
 const PATHS: Record<IconName, ReactNode> = {
+  kundli: (
+    <>
+      <rect x="3" y="3" width="18" height="18" />
+      <path d="M12 3l9 9-9 9-9-9z" />
+    </>
+  ),
+  bars: <path d="M5 21v-7M12 21V9M19 21V3" />,
   planet: (
     <>
       <circle cx="12" cy="12" r="5" />

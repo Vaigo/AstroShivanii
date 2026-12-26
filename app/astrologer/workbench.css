@@ -16,14 +16,20 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb .wb-link { color: var(--maroon); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; white-space: nowrap; }
 
 /* rail */
-.wb-rail { background: var(--maroon-deep); color: #f3e3c2; overflow-y: auto; padding: 14px 10px 24px; scrollbar-width: none; }
+.wb-rail { background: var(--maroon-deep); color: #f3e3c2; overflow-y: auto; padding: 14px 10px 24px; scrollbar-width: thin; scrollbar-color: rgba(231, 195, 106, .4) transparent; }
 .wb-rail .wb-brand { display: block; width: 100%; padding: 4px 10px 12px; }
 .wb-brand b { display: block; font: 400 23px/1.3 var(--font-devanagari); color: var(--gold-bright); }
 .wb-brand small { font-size: 13px; color: var(--muted-light); }
-.wb-rail h2 { font-size: 13px; font-weight: 600; color: var(--muted-light); padding: 12px 10px 3px; }
-.wb-rail div button { display: block; width: 100%; padding: 4px 10px; border-radius: 6px; font-size: 15px; }
-.wb-rail div button:hover { background: rgba(231, 195, 106, .12); }
-.wb-rail div button.on { background: var(--gold-bright); color: var(--maroon-deep); font-weight: 700; }
+/* each group is its own box: a gold name with its mark on top, its tools stepped in under it */
+.wb-groupname { display: flex; align-items: center; gap: 8px; } .wb-groupname svg { flex: none; } .wb-groupname small { margin-left: auto; }
+.wb-group { margin-top: 9px; padding-bottom: 4px; border-radius: 9px; background: rgba(255, 233, 184, .07); border: 1px solid rgba(231, 195, 106, .2); }
+.wb-rail .wb-groupname { font-size: 15px; color: var(--gold-bright); padding: 5px 10px; margin-bottom: 3px; border-bottom: 1px solid rgba(231, 195, 106, .2); }
+.wb-rail .wb-groupname small { font-size: 13px; color: var(--muted-light); white-space: nowrap; }
+.wb-group:has(.on) { border-color: rgba(231, 195, 106, .6); }
+.wb-rail :is(.wb-group button, .wb-set) { display: block; width: calc(100% - 10px); margin-inline: 5px; padding: 3px 8px 3px 30px; border-radius: 6px; font-size: 15px; }
+.wb-rail :is(.wb-group button, .wb-set):hover { background: rgba(231, 195, 106, .14); }
+.wb-rail :is(.wb-group button, .wb-set).on { background: var(--gold-bright); color: var(--maroon-deep); font-weight: 700; }
+.wb-rail button.wb-set { margin-top: 10px; padding: 6px 6px; font-weight: 600; }
 
 /* top */
 .wb-body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
@@ -152,7 +158,7 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 
 /* tool list */
 .wb-toolgroup { margin-bottom: 20px; }
-.wb-toolgroup h2 { margin-bottom: 8px; font-size: 18px; }
+.wb-toolgroup h2 { margin-bottom: 8px; font-size: 18px; } .wb-toolgroup h2 small { margin-left: 2px; }
 .wb-toolgroup > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
 .wb-toolgroup button { display: grid; align-content: start; gap: 3px 10px; padding: 11px 14px 13px; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; }
 .wb-toolgroup button:hover { border-color: var(--maroon); }
