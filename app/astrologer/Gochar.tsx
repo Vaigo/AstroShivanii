@@ -5,7 +5,9 @@ import {
   birthOf, DRISHTI, fmtDate, fmtTime, GRAHAS, HERE_TZ, mod12, MURTI_WORD, nowAt, TARA_WORD,
   type ChartData, type Giver, type GocharData, type GocharEvent, type Graha,
 } from "./data";
-import { ChartCard, Csv, Dot, G, gname, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { Term } from "./Term";
+import { gocharLines } from "./glance";
+import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 const STEPS: Array<[number, string, string, string]> = [[1, "d", "दिन", "day"], [7, "d", "सप्ताह", "week"], [1, "m", "माह", "month"], [1, "y", "साल", "year"]];
 function shift(at: string, n: number, unit: string): string {
@@ -57,7 +59,7 @@ export default function Gochar({ client, chart, hi, style, setStyle }: ToolProps
     : ["Graha", "Sign and degree", "Nakshatra", "From lagna", "From Moon", "Result from Moon", "Murti", "Tara", "Points", "Kakshya", "In this sign until"];
   return (
     <section className={busy ? "wb-busy" : ""}>
-      <PageHead title={hi ? "गोचर" : "Transits"} sub={hi ? "जन्म कुंडली पर किसी भी समय का आकाश। किसी ग्रह को दबाएँ, दोनों कुंडलियों में दिखेगा।" : "The sky of any moment over the birth chart. Press a graha to follow it in both charts."}>
+      <PageHead term="gochar" title={hi ? "गोचर" : "Transits"} sub={hi ? "जन्म कुंडली पर किसी भी समय का आकाश। किसी ग्रह को दबाएँ, दोनों कुंडलियों में दिखेगा।" : "The sky of any moment over the birth chart. Press a graha to follow it in both charts."}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "गोचर" : "transits"} ${at.slice(0, 10)}`} rows={() => [head, ...GRAHAS.map((x) => {
           const r = data.planets[x];
@@ -68,6 +70,7 @@ export default function Gochar({ client, chart, hi, style, setStyle }: ToolProps
       <Moment {...{ at, setAt, tz, hi }}>
         <Switch value={from} set={setFrom} label={hi ? "कहाँ से गिनें" : "Count from"} options={[["lagna", hi ? "लग्न से" : "From lagna"], ["moon", hi ? "चंद्र से" : "From Moon"]]} />
       </Moment>
+      <Glance hi={hi} lines={gocharLines(data, chart, hi)} />
       <div className="wb-pair">
         <ChartCard title={hi ? "जन्म, घेरे में गोचर" : "Birth, sky around it"} client={client} hi={hi} lagna={base} signs={natal} style={style} pick={g ? { house: mod12(signs[g] - base) + 1 } : null} onPick={setPick} tapHouses lit={g ? DRISHTI[g].map((n) => mod12(signs[g] - base + n - 1) + 1) : []} ring={{ signs, retro, pick: g, onPick: (x) => setPick(x ? { graha: x } : null) }} label={hi ? "जन्म कुंडली, बाहर गोचर के ग्रह" : "Birth chart with the transiting grahas around it"} />
         <ChartCard title={`${hi ? "गोचर" : "Sky"}, ${fmtTime(at, hi)}`} client={client} hi={hi} lagna={base} signs={signs} degrees={degrees} retro={retro} style={style} pick={pick} onPick={setPick} showDrishti label={hi ? "गोचर कुंडली" : "Transit chart"} />
@@ -80,7 +83,7 @@ export default function Gochar({ client, chart, hi, style, setStyle }: ToolProps
           <button type="button" className="wb-link" onClick={() => setPick(null)}>{hi ? "हटाएँ" : "Clear"}</button>
         </div>
       ) : <p className="wb-told idle">{hi ? "किसी ग्रह को दबाएँ: वह जन्म के किन ग्रहों को छू रहा है और कितने अंश दूर है, यहाँ दिखेगा।" : "Press a graha to see which birth grahas it touches and how many degrees away."}</p>}
-      <div className="wb-card"><Table className="wide" head={head} on={g} press={(k) => setPick(g === k ? null : { graha: k as Graha })} rows={GRAHAS.map((x) => {
+      <div className="wb-card"><Table className="wide" head={head.map((h, i) => (i === 8 ? <Term key="b" id="bindu">{h}</Term> : h))} on={g} press={(k) => setPick(g === k ? null : { graha: k as Graha })} rows={GRAHAS.map((x) => {
         const r = data.planets[x], t = TARA_WORD[r.tara];
         return { key: x, cells: [
           <G key="g" g={x} hi={hi} />, <>{sname(r.sign_index, hi)} <span>{r.dms}</span>{r.retrograde && <> <Tag>{hi ? "वक्री" : "Retro"}</Tag></>}</>, <>{hi ? r.nakshatra.name_hi : r.nakshatra.name} <span>{r.nakshatra.pada}</span></>, r.from_lagna, r.from_moon, result(x),

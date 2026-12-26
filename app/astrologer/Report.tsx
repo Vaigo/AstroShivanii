@@ -2,7 +2,7 @@
 /** The printed kundli: the same numbers as the screens, laid out as A4 pages under the astrologer's own name. */
 import { useState } from "react";
 import { bavHeat, PointsGrid, savHeat } from "./Ashtak";
-import { BalBars, SEVEN } from "./Bal";
+import { BalBars } from "./Bal";
 import Chart from "./Chart";
 import {
   birthOf, fmtDate, fmtMonth, fmtTime, GRAHA, GRAHAS, HERE_TZ, nowAt, running, VARGAS,
@@ -13,9 +13,10 @@ import { PHASE, spellName } from "./SadeSati";
 import { ask, useAutosave, useChosen, type Profile } from "./desk";
 import { bitName } from "./OtherDasha";
 import { dms } from "./Kp";
+import { HelpContext, NO_HELP } from "./Term";
 import Wheel from "./Wheel";
 import { ayanamsaName, LEVEL6 } from "./words";
-import { makersOf, POWER, powerOf } from "./Yoga";
+import { makersOf, POWER, powerOf, SEVEN } from "./read";
 import { Dot, Failed, G, gname, PageHead, Saved, say, sname, StyleSwitch, Table, useTool, type ToolProps } from "./ui";
 
 const PAGES = [["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["yoga", "योग", "Yogas"], ["yogini", "योगिनी दशा", "Yogini dasha"], ["jaimini", "जैमिनी", "Jaimini"], ["kp", "केपी", "KP"], ["varsh", "इस साल का वर्षफल", "This year"], ["advice", "मेरी सलाह", "My advice"]] as const;
@@ -62,7 +63,7 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
           <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें।" : "The button opens the print window. Choose ‘Save as PDF’ there."}</p>
         </div>
       </div>
-      <div className="wb-pages">
+      <HelpContext value={NO_HELP}><div className="wb-pages">
         {page("main", hi ? "जन्म कुंडली" : "Birth chart", <>
           <dl className="three">{[[hi ? "लग्न" : "Lagna", `${sname(L.sign_index, hi)} ${L.dms}`], [hi ? "चंद्र राशि" : "Moon sign", sname(moon.sign_index, hi)], [hi ? "नक्षत्र" : "Nakshatra", `${hi ? moon.nakshatra.name_hi : moon.nakshatra.name}, ${hi ? "पद" : "pada"} ${moon.nakshatra.pada}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="pair">{figure(hi ? "लग्न कुंडली" : "Birth chart", <Chart lagna={L.sign_index} signs={signs} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} hi={hi} frame label="D1" />)}{figure(hi ? "नवांश" : "Navamsha", <Chart lagna={chart.vargas.D9.lagna} signs={chart.vargas.D9.planets} style={style} hi={hi} frame label="D9" />)}</div>
@@ -114,7 +115,7 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
           <h3>{hi ? "मासिक कुंडलियाँ" : "Monthly charts"}</h3><div className="twelve six">{varsh.data.months.map((m) => figure(fmtMonth(m.at, hi), <Chart lagna={m.lagna} signs={m.planets} style={style} hi={hi} small label={m.at} />, undefined, m.at))}</div>
         </>)}
         {page("advice", hi ? "मेरी सलाह" : "My advice", <p className="advice">{advice}</p>)}
-      </div>
+      </div></HelpContext>
     </section>
   );
 }

@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
 import { birthOf, GRAHAS, mod12, SIGNS, type AshtakData, type ChartData, type Giver, type Graha } from "./data";
-import { balHeat, SEVEN } from "./Bal";
+import { balHeat } from "./Bal";
+import { SEVEN } from "./read";
 import { giver } from "./Gochar";
-import { ChartCard, Csv, Dot, PageHead, sname, StyleSwitch, Table, useTool, Wait, type ToolProps } from "./ui";
+import { Word } from "./Term";
+import { ashtakLines } from "./glance";
+import { ChartCard, Csv, Dot, Glance, PageHead, sname, StyleSwitch, Table, useTool, Wait, type ToolProps } from "./ui";
 
 export const GIVERS: Giver[] = [...SEVEN, "Ascendant"];
 export const savHeat = (v: number) => balHeat(v, 18, 38);
@@ -33,7 +36,7 @@ export default function Ashtak({ client, chart, hi, style, setStyle }: ToolProps
   const sees = (g: Giver) => (who === "all" ? data.bav[g].points[s!] : data.bav[who].givers[g][s!]);
   return (
     <section>
-      <PageHead title={hi ? "अष्टकवर्ग" : "Ashtakavarga"} sub={hi ? "किसी ग्रह को चुनें: उसके बिंदु कुंडली में और नीचे की सारणी में दिखेंगे।" : "Choose a graha to see its points on the chart and in the table below."}>
+      <PageHead term="bindu" title={hi ? "अष्टकवर्ग" : "Ashtakavarga"} sub={hi ? "किसी ग्रह को चुनें: उसके बिंदु कुंडली में और नीचे की सारणी में दिखेंगे।" : "Choose a graha to see its points on the chart and in the table below."}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "अष्टकवर्ग" : "ashtakavarga"}`} rows={() => {
           const head = ["", ...SIGNS.map((x) => (hi ? x.hi : x.en))], put = (t: string, r: number[]) => [t, ...r];
@@ -41,6 +44,7 @@ export default function Ashtak({ client, chart, hi, style, setStyle }: ToolProps
             ...GIVERS.flatMap((g) => [[(hi ? "प्रस्तर: " : "Prastara: ") + giver(g, hi)], head, ...GIVERS.map((b) => put(giver(b, hi), data.bav[g].givers[b])), put(hi ? "त्रिकोण शोधन" : "After trikona", data.bav[g].trikona), put(hi ? "एकाधिपत्य शोधन" : "After ekadhipatya", data.bav[g].reduced), [hi ? "राशि, ग्रह, शोध्य पिंड" : "Rashi, graha, sodhya pinda", data.bav[g].pinda.rashi_pinda, data.bav[g].pinda.graha_pinda, data.bav[g].pinda.sodhya_pinda], []])];
         }} />
       </PageHead>
+      <Glance hi={hi} lines={ashtakLines(data, chart, hi)} />
       <div className="wb-chips">
         <button type="button" aria-pressed={who === "all"} onClick={() => setWho("all")}>{hi ? "सर्वाष्टकवर्ग" : "Sarvashtakavarga"}</button>
         {GIVERS.map((g) => <button key={g} type="button" aria-pressed={who === g} onClick={() => setWho(g)}>{nm(g)}</button>)}
@@ -57,7 +61,7 @@ export default function Ashtak({ client, chart, hi, style, setStyle }: ToolProps
             ]} />}
             <p className="wb-hint in">{hi ? "राशि के नीचे का अंक लग्न से भाव है। सर्वाष्टक में 28 औसत है।" : "The number under a sign is its house. In the sarvashtakavarga 28 is the average."}</p>
           </section>
-          <section className="wb-card"><header><h2>{hi ? "शोध्य पिंड" : "Sodhya pinda"}</h2></header>
+          <section className="wb-card"><header><h2><Word>{hi ? "शोध्य पिंड" : "Sodhya pinda"}</Word></h2></header>
             <Table className="num" head={["", hi ? "राशि पिंड" : "Rashi", hi ? "ग्रह पिंड" : "Graha", hi ? "शोध्य पिंड" : "Sodhya"]} on={who} rows={SEVEN.map((g) => ({ key: g, cells: [nm(g), data.bav[g].pinda.rashi_pinda, data.bav[g].pinda.graha_pinda, <b key="b">{data.bav[g].pinda.sodhya_pinda}</b>] }))} />
           </section>
         </div>

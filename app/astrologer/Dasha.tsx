@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, subPeriods, type ChartData, type Period } from "./data";
-import { Csv, Dot, gname, Needle, sname, todayYear } from "./ui";
+import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, subPeriods, type ChartData, type Client, type Period } from "./data";
+import { dashaLines } from "./glance";
+import { Term, useHelp, Word } from "./Term";
+import { Csv, Dot, Glance, gname, Needle, sname, todayYear, useAnswer } from "./ui";
 
 const LEVELS = [
   { hi: "महादशा", en: "Maha" }, { hi: "अंतर्दशा", en: "Antar" }, { hi: "प्रत्यंतर", en: "Pratyantar" },
@@ -98,7 +100,7 @@ export function DashaPanel({ d, dob, hi, onFull }: { d: DashaState; dob: string;
   const nowI = running(list, d.at);
   return (
     <section className="wb-card wb-dasha">
-      <header><h2>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</h2>{onFull && <button type="button" className="wb-link" onClick={onFull}>{hi ? "पाँचों स्तर देखें" : "All five levels"}</button>}</header>
+      <header><h2><Word>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</Word></h2>{onFull && <button type="button" className="wb-link" onClick={onFull}>{hi ? "पाँचों स्तर देखें" : "All five levels"}</button>}</header>
       <DashaDate d={d} hi={hi} />
       <div className="wb-chain" role="tablist" aria-label={hi ? "दशा का स्तर" : "Dasha level"}>
         {LEVELS.map((l, i) => (
@@ -136,20 +138,28 @@ export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: C
   );
 }
 
+/** What the opened periods come to: the running ones, or those of the chosen day. */
+export function DashaGlance({ d, client, chart, hi }: { d: DashaState; client: Client; chart: ChartData; hi: boolean }) {
+  const { glance } = useHelp(), { data, busy, error } = useAnswer("yoga", client, glance);
+  return <Glance hi={hi} error={error} lines={data && !busy && d.path.length ? dashaLines(d.path, chart, data, hi) : null} />;
+}
+
 /** The wide form: a life line, then five columns from mahadasha to prana. */
-export function DashaFull({ d, chart, dob, hi, name }: { d: DashaState; chart: ChartData; dob: string; hi: boolean; name: string }) {
+export function DashaFull({ d, chart, client, hi }: { d: DashaState; chart: ChartData; client: Client; hi: boolean }) {
+  const { dob, name } = client;
   const maha = chart.dasha.maha;
   const b = chart.dasha.balance;
   return (
     <section className="wb-full">
       <header className="wb-pagehead">
         <div>
-          <h1>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</h1>
+          <h1>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}<Term id="vimshottari" chip /></h1>
           <p>{hi ? `जन्म पर ${GRAHA[b.lord].hi} दशा शेष: ${b.years} वर्ष ${b.months} माह ${b.days} दिन` : `Balance at birth: ${GRAHA[b.lord].en}, ${b.years}y ${b.months}m ${b.days}d`}</p>
         </div>
         <div className="wb-actions"><DashaDate d={d} hi={hi} />
           <Csv hi={hi} name={`${name} ${hi ? "विंशोत्तरी दशा" : "vimshottari"}`} rows={() => [hi ? ["महादशा", "अंतर्दशा", "कब से", "कब तक"] : ["Mahadasha", "Antardasha", "From", "To"], ...maha.flatMap((p) => (p.antardashas ?? []).map((a) => [gname(p.lord, hi), gname(a.lord, hi), a.start_time.replace("T", " "), a.end_time.replace("T", " ")]))]} /></div>
       </header>
+      <DashaGlance {...{ d, client, chart, hi }} />
       <LifeLine {...{ chart, dob, hi }} at={d.at} isNow={d.isNow} chosen={d.path[0]} open={(p) => d.open(0, p)} />
       {d.path.length > 1 && <p className="wb-told">{d.path.slice(0, 3).map((p, i) => { const g = chart.planets[p.lord], rules = SIGN_LORD.flatMap((l, s) => (l === p.lord ? [((s - chart.lagna.sign_index + 12) % 12) + 1] : [])).sort((x, y) => x - y); return (
         <span key={i}><small>{hi ? LEVELS[i].hi : LEVELS[i].en}</small><b><Dot g={p.lord} />{gname(p.lord, hi)}</b> {hi ? `भाव ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, स्वामी ${rules.join(", ")}` : ""}` : `house ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, rules ${rules.join(", ")}` : ""}`}</span>); })}</p>}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Place } from "@/components/PlaceSearch";
 import { fmtTime, GRAHAS, type Graha, type PrashnaData, type PrashnaLink, type PrashnaStep, type Two } from "./data";
 import { City, nowIn, useHere } from "./Strips";
+import { Word } from "./Term";
 import { ChartCard, Csv, Dot, Failed, G, gname, names, PageHead, say, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { NAKSHATRA } from "./words";
 
@@ -150,7 +151,7 @@ function Answer({ d, client, hi, style, at }: { d: PrashnaData; client: ToolProp
             {!d.moon.next.length && <p className="wb-hint in">{hi ? "राशि बदलने तक चंद्र किसी ग्रह से नहीं मिलता: आगे की गति धीमी मानी जाती है।" : "The Moon meets no graha before it changes sign: things move slowly from here."}</p>}</section>
         </div>
       </div>
-      {d.links && d.links.length > 0 && <section className="wb-card wb-gap"><header><h2>{hi ? "किसका किससे योग" : "Who is joined to whom"}</h2></header>
+      {d.links && d.links.length > 0 && <section className="wb-card wb-gap"><header><h2><Word>{hi ? "किसका किससे योग" : "Who is joined to whom"}</Word></h2></header>
         <Table head={hi ? ["ग्रह", "दृष्टि", "अंशों का अंतर", "सीमा", "योग", "कब पूरा"] : ["Grahas", "Look", "Degrees apart", "Limit", "Yoga", "Exact"]} rows={d.links.map((l) => ({ key: l.planets.join(), cells: [<span key="g" className="ink"><G g={l.planets[0]} hi={hi} />, <G g={l.planets[1]} hi={hi} /></span>, l.look ? say(LOOK[l.look], hi) : "–", l.look ? `${l.gap.toFixed(1)}°` : "–", `${l.orb}°`, <Tag key="t" k={LINK[l.kind].k}>{say(LINK[l.kind], hi)}</Tag>, l.exact ? fmtTime(l.exact, hi) : "–"] }))} />
         <p className="wb-hint in">{hi ? "‘कब पूरा’ वह घड़ी है जब दोनों के अंश बराबर होते हैं। अंशों को दिन या महीने में बदलने पर ग्रंथ एकमत नहीं हैं, इसलिए वह अनुमान यहाँ नहीं दिया।" : "“Exact” is the moment the two have the same degrees. The books do not agree on turning degrees into days or months, so no such guess is given here."}</p></section>}
       <div className="wb-split even wb-gap">

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { birthOf, fmtDate, GRAHA, GRAHAS, HERE_TZ, nowAt, SIGNS, type Cell, type Graha, type SbcData } from "./data";
 import { Moment } from "./Gochar";
-import { ChartCard, Csv, Dot, G, gname, PageHead, say, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { sbcLines } from "./glance";
+import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, say, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { letterCell, NAME_LETTERS, nameLetter, STAR28, STAR28_SHORT, tithi, TITHI_GROUP, VARA } from "./words";
 
 const W = 46, PAD = 44, SIZE = 9 * W + 2 * PAD, FLAT = 27;
@@ -35,6 +36,7 @@ export default function Sbc({ client, hi }: ToolProps) {
   const struckBy = (cells: Cell[]) => GRAHAS.filter((g) => { const p = d.planets[g]; return cells.some((c) => key(c) === key(p.cell) || p.strikes.some((w) => p.lines[w].some((x) => key(x) === key(c)))); });
   const points = mine.map(([id, cells]) => ({ id, cells, by: struckBy(cells) }));
   const hard = points.filter((p) => p.by.some((g) => HARD.includes(g))), soft = points.filter((p) => p.by.some((g) => !HARD.includes(g)));
+  const told = (bad: boolean) => points.map((p) => ({ name: say(POINT[p.id], hi), by: p.by.filter((g) => HARD.includes(g) === bad) })).filter((x) => x.by.length > 0);
   const value: Record<PointId, string> = { star: say(STAR28[d.birth.star], hi), letter, sign: sname(d.birth.moon.sign_index, hi), tithi: `${say(tithi(d.birth.tithi - 1), hi)} (${say(TITHI_GROUP[((d.birth.tithi - 1) % 15) % 5], hi)})`, weekday: say(VARA[d.birth.weekday], hi) };
   const p = pick ? d.planets[pick] : null;
   const hits = (g: Graha) => points.filter((x) => x.by.includes(g)).map((x) => say(POINT[x.id], hi));
@@ -72,11 +74,12 @@ export default function Sbc({ client, hi }: ToolProps) {
   );
   return (
     <section className={busy ? "wb-busy" : ""}>
-      <PageHead title={hi ? "सर्वतोभद्र चक्र" : "Sarvatobhadra chakra"} sub={hi ? "घेरे में लिखे ग्रह उस समय के हैं। किसी ग्रह को दबाएँ, उसका वेध दिखेगा।" : "The grahas around the square are those of the chosen moment. Press one to see what it strikes."}>
+      <PageHead term="sbc" title={hi ? "सर्वतोभद्र चक्र" : "Sarvatobhadra chakra"} sub={hi ? "घेरे में लिखे ग्रह उस समय के हैं। किसी ग्रह को दबाएँ, उसका वेध दिखेगा।" : "The grahas around the square are those of the chosen moment. Press one to see what it strikes."}>
         <label className="wb-letter">{hi ? "नाम का पहला अक्षर" : "First letter of the name"} <select value={letter} onChange={(e) => setLetter(e.target.value)}>{NAME_LETTERS.map((l) => <option key={l}>{l}</option>)}</select></label>
         <Csv hi={hi} name={`${client.name} ${hi ? "सर्वतोभद्र" : "sarvatobhadra"} ${at.slice(0, 10)}`} rows={() => [head, ...GRAHAS.map((g) => [gname(g, hi), star28(d.planets[g].star), words(g), hits(g).join(", "), star28(d.planets[g].latta), d.planets[g].aspects.includes(d.birth.star) ? (hi ? "हाँ" : "yes") : ""])]} />
       </PageHead>
       <Moment {...{ at, setAt, tz, hi }} />
+      <Glance hi={hi} lines={sbcLines(told(true), told(false), GRAHAS.filter((g) => d.planets[g].latta === d.birth.star), hi)} />
       <div className="wb-split">
         <ChartCard title={fmtDate(at, hi)} client={client} hi={hi} lagna={0} signs={d.natal} style="north" label="" draw={square} extra={pick && <button type="button" className="wb-link" onClick={() => setPick(null)}>{hi ? "वेध हटाएँ" : "Clear"}</button>}>
           <p className="wb-key in"><i className="mine" />{hi ? "जन्म के अंग" : "Birth points"}<i className="struck" />{hi ? "वेध में" : "Struck"}{p && <b className="wb-g">{hi ? `${gname(pick!, hi)}: ${words(pick!)}` : `${gname(pick!, hi)}: ${words(pick!)}`}</b>}</p>

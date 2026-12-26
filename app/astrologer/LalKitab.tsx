@@ -3,7 +3,9 @@
 import { useState } from "react";
 import type { Pick as Chosen } from "./Chart";
 import { birthOf, fmtDate, GRAHA, GRAHAS, HERE_TZ, nowAt, type Graha, type LkChart, type LkData, type LkPeriod, type LkState, type LkYear, type Two } from "./data";
-import { ChartCard, Csv, Dot, Failed, G, gname, names, Needle, PageHead, say, Switch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
+import { Word } from "./Term";
+import { lkLines } from "./glance";
+import { ChartCard, Csv, Dot, Failed, G, Glance, gname, names, Needle, PageHead, say, Switch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 
 type Tone = "good" | "bad" | "mid" | "";
 const STATE: Array<{ id: keyof LkState; k: Tone } & Two> = [
@@ -52,10 +54,11 @@ export default function LalKitab({ client, hi }: ToolProps) {
   const title = mode === "birth" ? (hi ? "जन्म की लाल किताब कुंडली" : "Lal Kitab birth chart") : hi ? `वर्ष कुंडली, ${year}वाँ साल` : `Year chart, year ${year}`;
   return (
     <section>
-      <PageHead title={hi ? "लाल किताब" : "Lal Kitab"} sub={hi ? "लग्न हमेशा पहला घर है। राशियाँ नहीं, सिर्फ़ घर देखे जाते हैं।" : "The lagna is always house 1. Signs are left aside; only the houses count."}>
+      <PageHead term="lk" title={hi ? "लाल किताब" : "Lal Kitab"} sub={hi ? "लग्न हमेशा पहला घर है। राशियाँ नहीं, सिर्फ़ घर देखे जाते हैं।" : "The lagna is always house 1. Signs are left aside; only the houses count."}>
         <Switch value={mode} set={setMode} label={hi ? "कौन सी कुंडली" : "Which chart"} options={[["birth", hi ? "जन्म कुंडली" : "Birth chart"], ["year", hi ? "वर्ष कुंडली" : "Year chart"]]} />
         {d && <Csv hi={hi} name={`${client.name} ${title}`} rows={() => sheet(d, mode === "birth" ? b : null, hi)} />}
       </PageHead>
+      {mode === "birth" && <Glance hi={hi} lines={lkLines(b, hi)} />}
       {mode === "year" && <div className="wb-clock"><span className="wb-step big"><button type="button" aria-label={hi ? "पिछला साल" : "Year before"} disabled={year <= 1} onClick={() => setYear(year - 1)}>‹</button><b>{hi ? `${year}वाँ साल` : `Year ${year}`} {y && y.year === year && <small>{fmtDate(y.start, hi)} – {fmtDate(y.end, hi)}</small>}</b><button type="button" aria-label={hi ? "अगला साल" : "Year after"} disabled={year >= 120} onClick={() => setYear(year + 1)}>›</button></span>
         {year !== b.running_year && <button type="button" className="wb-link" onClick={() => setYear(null)}>{hi ? `चल रहा साल (${b.running_year}वाँ)` : `The running year (${b.running_year})`}</button>}</div>}
       {mode === "year" && one.error && d && <Failed error={one.error} hi={hi} />}
@@ -69,11 +72,11 @@ export default function LalKitab({ client, hi }: ToolProps) {
           <Table className="wrap lk9" press={(k) => setG(k as Graha)} on={g} head={hi ? ["ग्रह", "घर", "स्थिति", "साथ में", "देखता है", "जागने की उम्र"] : ["Graha", "House", "State", "With", "Looks at", "Wakes at age"]} rows={GRAHAS.map((x) => { const s = d.planets[x]; return { key: x, cells: [<G key="g" g={x} hi={hi} />, s.house, statesOf(s).map((t) => <Tag key={t.id} k={t.k}>{say(t, hi)}</Tag>), names(s.with, hi) || "–", s.looks.map((l) => `${l.house} (${l.percent}%)`).join(", ") || "–", s.wakes_at] }; })} /></section>
         <div className="wb-split even wb-gap">
           {mode === "birth" && <div className="wb-stack">
-            <section className="wb-card"><header><h2>{hi ? "ऋण" : "Debts"}</h2></header><ul className="wb-why">
+            <section className="wb-card"><header><h2><Word>{hi ? "ऋण" : "Debts"}</Word></h2></header><ul className="wb-why">
             {b.debts.map((x) => <li key={x.id} className="mid"><b>{say(DEBT[x.id], hi)}</b> {hi ? `${gname(x.harmed, true)} के घर में ${names(x.by, true)}।` : `${names(x.by, false)} in a house of ${x.harmed}.`} {hi ? DEBT[x.id].doHi : DEBT[x.id].doEn}</li>)}
             {!b.debts.length && <li className="good">{hi ? "नौ में से कोई ऋण नहीं बनता।" : "None of the nine debts is formed."}</li>}</ul>
             {b.debts.length > 0 && <p className="wb-hint in">{hi ? "ऋण के उपाय में ख़ून के रिश्ते के सब लोग बराबर हिस्सा देते हैं।" : "In the remedy of a debt all blood relatives give an equal share."}{b.debts.some((x) => DEBT[x.id].river) && (hi ? " किताब में इसे नदी में बहाना लिखा है। नदी साफ़ रहे, इसलिए हम दान लिखते हैं।" : " The book has it put in a river. To keep the river clean we write it as a gift.")}</p>}</section>
-            {b.charity.length > 0 && <section className="wb-card"><header><h2>{hi ? "दान में सावधानी" : "Care with gifts"}</h2></header><ul className="wb-why">{b.charity.map((c) => <li key={c.id} className="bad">{c.id === "exalted" ? (hi ? `${names(c.planets, true)} उच्च के घर में ${c.planets.length > 1 ? "हैं" : "है"}, ${c.planets.length > 1 ? "इनकी" : "इसकी"} चीज़ें दान या मुफ़्त में न दें।` : `${names(c.planets, false)} ${c.planets.length > 1 ? "are" : "is"} in an exalted house: do not give away ${c.planets.length > 1 ? "their" : "its"} things.`) : `${say(GIFT[c.id], hi)} (${names(c.planets, hi)}).`}</li>)}</ul></section>}
+            {b.charity.length > 0 && <section className="wb-card"><header><h2><Word>{hi ? "दान में सावधानी" : "Care with gifts"}</Word></h2></header><ul className="wb-why">{b.charity.map((c) => <li key={c.id} className="bad">{c.id === "exalted" ? (hi ? `${names(c.planets, true)} उच्च के घर में ${c.planets.length > 1 ? "हैं" : "है"}, ${c.planets.length > 1 ? "इनकी" : "इसकी"} चीज़ें दान या मुफ़्त में न दें।` : `${names(c.planets, false)} ${c.planets.length > 1 ? "are" : "is"} in an exalted house: do not give away ${c.planets.length > 1 ? "their" : "its"} things.`) : `${say(GIFT[c.id], hi)} (${names(c.planets, hi)}).`}</li>)}</ul></section>}
           </div>}
           <section className="wb-card"><header><h2>{hi ? "इस कुंडली की ख़ास बातें" : "What marks this chart"}</h2></header><ul className="wb-why">
             {[...new Set(d.teva.map((t) => t.id))].map((id) => { const who = d.teva.filter((t) => t.id === id).map((t) => names(t.planets, hi)).join(", "); return <li key={id} className={id === "pious" ? "good" : "mid"}><b>{say(TEVA[id], hi)}</b> {hi ? TEVA[id].tellHi(who) : TEVA[id].tellEn(who)}</li>; })}
@@ -126,7 +129,7 @@ function Cycle({ rows, hi }: { rows: LkPeriod[]; hi: boolean }) {
   const third = now.start <= today && today < now.end ? Math.min(2, Math.floor((3 * (Date.parse(today) - Date.parse(now.start))) / (Date.parse(now.end) - Date.parse(now.start)))) : null;
   return (
     <>
-      <div className="wb-pagehead wb-gap"><div><h2 className="wb-sub">{hi ? "35 साल का चक्र" : "The 35-year cycle"}</h2>{third !== null && <p>{hi ? `अभी ${gname(now.planet, true)} का समय, उसका ${["पहला", "दूसरा", "तीसरा"][third]} हिस्सा ${gname(now.parts[third], true)} का है।` : `Now the time of ${now.planet}; its ${["first", "second", "third"][third]} part belongs to ${now.parts[third]}.`}</p>}</div>
+      <div className="wb-pagehead wb-gap"><div><h2 className="wb-sub"><Word>{hi ? "35 साल का चक्र" : "The 35-year cycle"}</Word></h2>{third !== null && <p>{hi ? `अभी ${gname(now.planet, true)} का समय, उसका ${["पहला", "दूसरा", "तीसरा"][third]} हिस्सा ${gname(now.parts[third], true)} का है।` : `Now the time of ${now.planet}; its ${["first", "second", "third"][third]} part belongs to ${now.parts[third]}.`}</p>}</div>
         <Switch value={String(round)} set={(v) => setRound(+v)} label={hi ? "कौन सा चक्र" : "Which round"} options={["1", "2", "3"].map((n) => [n, hi ? `चक्र ${n}` : `Round ${n}`])} /></div>
       <div className="wb-life wb-cycle">{list.map((r) => { const w = ((Date.parse(r.end) - Date.parse(r.start)) / span) * 100; return <div key={r.start} className={`seg${r === now ? " on" : ""}`} style={{ width: `${w}%`, borderTopColor: GRAHA[r.planet].color }} title={`${gname(r.planet, hi)} ${fmtDate(r.start, hi)} – ${fmtDate(r.end, hi)}`}><b className={w < 7 ? "short" : "mid"}><span>{gname(r.planet, hi)}</span><i>{hi ? GRAHA[r.planet].shortHi : GRAHA[r.planet].shortEn}</i></b>{w >= 4 && <small>{r.from_age}–{r.to_age}</small>}</div>; })}
         <Needle x={x} text={todayYear(today, hi)} /></div>

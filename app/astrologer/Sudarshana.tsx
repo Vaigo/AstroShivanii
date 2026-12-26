@@ -2,7 +2,8 @@
 /** Sudarshana chakra: the charts from the lagna, the Moon and the Sun as three rings, and the house each year and month belongs to. */
 import { useState } from "react";
 import { birthOf, DRISHTI, fmtDate, GRAHA, GRAHAS, HERE_TZ, HOUSE_MEANING, mod12, nowAt, SIGN_LORD, type Graha, type SudarshanaData } from "./data";
-import { ChartCard, Csv, Dot, G, gname, PageHead, say, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { sudarshanaLines } from "./glance";
+import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, say, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 const C = 220, RADII = [44, 104, 162, 217];
 /** House 1 on top, then against the clock like the North Indian chart. */
@@ -74,11 +75,12 @@ export default function Sudarshana({ client, hi }: ToolProps) {
   const good = rows.flatMap((r) => [...r.there, ...r.see]).filter((g) => GOOD.includes(g)).length, hard = rows.flatMap((r) => [...r.there, ...r.see]).length - good;
   return (
     <section>
-      <PageHead title={hi ? "सुदर्शन चक्र" : "Sudarshana chakra"} sub={hi ? "भीतर लग्न से, बीच में चंद्र से, बाहर सूर्य से कुंडली। किसी भाव को दबाएँ।" : "Inside the chart from the lagna, then from the Moon, outside from the Sun. Press a house."}>
+      <PageHead term="sudarshana" title={hi ? "सुदर्शन चक्र" : "Sudarshana chakra"} sub={hi ? "भीतर लग्न से, बीच में चंद्र से, बाहर सूर्य से कुंडली। किसी भाव को दबाएँ।" : "Inside the chart from the lagna, then from the Moon, outside from the Sun. Press a house."}>
         <span className="wb-step big"><button type="button" aria-label={hi ? "पिछला साल" : "Year before"} disabled={!y} onClick={() => step(-1)}>‹</button><b>{hi ? `${y + 1}वाँ साल` : `Year ${y + 1}`} <small>{fmtDate(d.months[y * 12], hi)}</small></b><button type="button" aria-label={hi ? "अगला साल" : "Next year"} disabled={y >= 119} onClick={() => step(1)}>›</button></span>
         {(year !== null || month !== null || pick !== null) && <button type="button" className="wb-link" onClick={() => { setYear(null); setMonth(null); setPick(null); }}>{hi ? "आज पर लौटें" : "Back to today"}</button>}
         <Csv hi={hi} name={`${client.name} ${hi ? "सुदर्शन" : "sudarshana"}`} rows={() => [hi ? ["जीवन का साल", "महीना", "कब से", "साल का भाव", "महीने का भाव"] : ["Year of life", "Month", "From", "The year's house", "The month's house"], ...d.months.slice(0, 1440).map((t, i) => [Math.floor(i / 12) + 1, (i % 12) + 1, t.replace("T", " "), (Math.floor(i / 12) % 12) + 1, ((Math.floor(i / 12) + (i % 12)) % 12) + 1])]} />
       </PageHead>
+      <Glance hi={hi} lines={sudarshanaLines(refs, d.signs, y, m, hi)} />
       <div className="wb-split">
         <ChartCard className="wb-sudarshana" title={hi ? `भाव ${yearHouse} का साल` : `A year of house ${yearHouse}`} client={client} hi={hi} lagna={d.lagna} signs={d.signs} style="north" label="" draw={<Rings {...{ refs, hi }} signs={d.signs} year={yearHouse} month={monthHouse} pick={h} onPick={setPick} label={hi ? "सुदर्शन चक्र" : "Sudarshana chakra"} />}>
           <p className="wb-key in"><i style={{ background: "var(--pick)" }} />{hi ? `साल का भाव ${yearHouse}` : `The year's house ${yearHouse}`}<i style={{ background: "var(--see)", border: "1px solid var(--line)" }} />{hi ? `महीने का भाव ${monthHouse}` : `The month's house ${monthHouse}`}</p>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, type ChartData, type DeskOptions, type Two } from "./data";
 import { useAutosave, useChosen } from "./desk";
+import { HelpSettings } from "./Help";
 import { degreesOf, retroOf, signsOf } from "./Main";
 import { ChartCard, gname, PageHead, Saved, say, sname, StyleSwitch, type ToolProps } from "./ui";
 import { AYANAMSA, ayanamsaName } from "./words";
@@ -26,7 +27,7 @@ export const VARGA_METHODS: Row[] = [
   { k: "d60", hi: "D-60 षष्ट्यंश", en: "D-60 Shashtyamsha", whyHi: "पाराशर: अपनी राशि से गिनती", whyEn: "Parashara: counted from the sign itself", of: [PARASHARA, ["from_aries", "मेष से गिनती", "Counted from Aries"], ["even_reversed", "सम राशि के भाग उल्टे", "Parts of even signs reversed"]] },
 ];
 const YN = (yes: Two, no: Two): Choice[] => [["true", yes.hi, yes.en], ["false", no.hi, no.en]];
-const GROUPS: Array<{ hi: string; en: string; rows: Row[] }> = [
+export const GROUPS: Array<{ hi: string; en: string; rows: Row[] }> = [
   { hi: "गणना", en: "Calculation", rows: [
     { k: "ayanamsa", hi: "अयनांश", en: "Ayanamsa", whyHi: "राशिचक्र कहाँ से शुरू माना जाए। भारत सरकार का पंचांग लाहिड़ी लेता है। केपी टूल हमेशा कृष्णमूर्ति पर चलता है।", whyEn: "Where the zodiac begins. India's national almanac uses Lahiri. The KP tool always keeps Krishnamurti.", of: Object.entries(AYANAMSA).map(([k, t]) => [k, t.hi, t.en]) },
     { k: "node", hi: "राहु-केतु", en: "Rahu and Ketu", whyHi: "सत्य राहु अपनी असली, डोलती चाल से चलता है, मध्यम राहु औसत चाल से। फ़र्क़ क़रीब पौने दो अंश तक।", whyEn: "The true node moves unevenly as it really does, the mean node evenly. They differ by up to about one and three quarter degrees.", of: [["true", "सत्य (स्पष्ट)", "True"], ["mean", "मध्यम", "Mean"]] },
@@ -67,7 +68,7 @@ const PRESETS: Array<Two & { id: string; whatHi: string; whatEn: string; set: Pa
   { id: "chitra", hi: "सत्य चित्रा पद्धति", en: "True Chitra method", whatHi: "सत्य चित्रा, मध्यम राहु, केंद्र से सूर्योदय, उमा-शंभु होरा", whatEn: "True Chitra, mean node, sunrise by the Sun's middle, Uma-Shambhu hora", set: { ayanamsa: "true_citra", node: "mean", positions: "true", sunrise: "hindu", d2: "uma_shambhu" } },
 ];
 
-export default function Settings({ client, chart, hi, style, setStyle }: ToolProps & { chart: ChartData }) {
+export default function Settings({ client, chart, hi, style, setStyle, tour }: ToolProps & { chart: ChartData; tour: () => void }) {
   const { options, choose } = useChosen();
   const [state, setState] = useState<"" | "busy" | "ok" | "bad">("");
   const [error, setError] = useState("");
@@ -104,6 +105,7 @@ export default function Settings({ client, chart, hi, style, setStyle }: ToolPro
               ))}
             </section>
           ))}
+          <HelpSettings hi={hi} tour={tour} />
         </div>
         <aside className="wb-stack wb-effect">
           <ChartCard title={hi ? "इस कुंडली पर असर" : "What it does to this chart"} client={client} hi={hi} extra={<StyleSwitch {...{ hi, style, setStyle }} />} lagna={chart.lagna.sign_index} signs={signsOf(chart)} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} label={hi ? "लग्न कुंडली" : "Birth chart"}>

@@ -1,37 +1,25 @@
 "use client";
-import { useRef, useState } from "react";
-import { birthOf, fmtDate, mod12, nowAt, type ChartData, type FoundYoga, type Graha, type Period, type Standing, type YogaData } from "./data";
+import { useEffect, useRef, useState } from "react";
+import { birthOf, fmtDate, mod12, nowAt, type ChartData, type FoundYoga, type Graha, type YogaData } from "./data";
 import { signsOf } from "./Main";
-import { ChartCard, Csv, G, gname, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { makersOf, POWER, powerOf, timesOf } from "./read";
+import { yogaLines } from "./glance";
+import { ChartCard, Csv, G, Glance, gname, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { WHY } from "./words";
 
-type Power = "strong" | "fair" | "weak";
-export const POWER: Record<Power, { hi: string; en: string; k: "good" | "mid" | "bad" }> = {
-  strong: { hi: "बली", en: "Strong", k: "good" }, fair: { hi: "मध्यम", en: "Middling", k: "mid" }, weak: { hi: "कमज़ोर", en: "Weak", k: "bad" },
-};
-/** A yoga is as strong as its weakest maker; of several forms the best one counts. */
-export function powerOf(y: FoundYoga, planets: Record<Graha, Standing>): Power {
-  const order: Power[] = ["weak", "fair", "strong"];
-  const hits = y.hits.map((h) => (h.makers.length ? Math.min(...h.makers.map((g) => order.indexOf(planets[g].level))) : 1));
-  return order[Math.max(...hits)];
-}
-export const makersOf = (y: FoundYoga): Graha[] => [...new Set(y.hits.flatMap((h) => h.makers))];
-interface Speaks { lords: Graha[]; from: string; to: string; full: boolean }
-/** When it speaks: antardashas where both lords make the yoga. With one maker: its whole mahadasha, and its antardashas in the others. */
-export function timesOf(makers: Graha[], maha: Period[]): Speaks[] {
-  if (makers.length !== 1) return maha.filter((m) => makers.includes(m.lord)).flatMap((m) => (m.antardashas ?? []).filter((a) => makers.includes(a.lord)).map((a) => ({ lords: [m.lord, a.lord], from: a.start_time, to: a.end_time, full: true })));
-  return maha.flatMap<Speaks>((m) => (m.lord === makers[0] ? [{ lords: [m.lord], from: m.start_time, to: m.end_time, full: true }] : (m.antardashas ?? []).filter((a) => a.lord === makers[0]).map((a) => ({ lords: [m.lord, a.lord], from: a.start_time, to: a.end_time, full: false }))));
-}
 const lordsText = (t: { lords: Graha[] }, hi: boolean) => (t.lords.length === 1 ? `${gname(t.lords[0], hi)} ${hi ? "महादशा" : "mahadasha"}` : t.lords.map((g) => gname(g, hi)).join(", "));
 
-export default function Yoga({ client, chart, hi, style, setStyle }: ToolProps & { chart: ChartData }) {
+/** `aim`: the yoga the reader came for, formed or not. */
+export default function Yoga({ client, chart, hi, style, setStyle, aim }: ToolProps & { chart: ChartData; aim: string }) {
   const { data, error } = useTool<YogaData>("yoga", birthOf(client));
-  const [view, setView] = useState<"found" | "absent">("found");
+  const [seen, setView] = useState<"found" | "absent" | null>(null);
   const [group, setGroup] = useState("");
-  const [open, setOpen] = useState("");
-  const [q, setQ] = useState("");
-  const card = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(aim);
+  const [typed, setQ] = useState<string | null>(null);
+  const card = useRef<HTMLDivElement>(null), here = !!data;
+  useEffect(() => { if (here && aim && window.matchMedia("(max-width: 900px)").matches) card.current?.scrollIntoView({ block: "start" }); }, [here, aim]);
   if (!data) return <Wait error={error} hi={hi} />;
+  const wanted = data.absent.find((y) => y.id === aim), view = seen ?? (wanted ? "absent" : "found"), q = typed ?? (wanted ? (hi ? wanted.hi : wanted.en) : "");
   const at = nowAt(client.tz), maha = chart.dasha.maha;
   const source = view === "found" ? data.found : data.absent;
   const listed = data.found.filter((y) => !group || y.group === group);
@@ -47,12 +35,13 @@ export default function Yoga({ client, chart, hi, style, setStyle }: ToolProps &
   const pick = (v: "found" | "absent") => { setView(v); setGroup(""); };
   return (
     <section>
-      <PageHead title={hi ? "योग" : "Yogas"} sub={hi ? `128 शास्त्रीय योगों में से ${data.found.length} बने हैं: ${good} शुभ, ${hard} कष्ट वाले, बाक़ी मिले-जुले।` : `${data.found.length} of 128 classical yogas are formed: ${good} good, ${hard} difficult, the rest mixed.`}>
+      <PageHead term="yoga" title={hi ? "योग" : "Yogas"} sub={hi ? `128 शास्त्रीय योगों में से ${data.found.length} बने हैं: ${good} शुभ, ${hard} कष्ट वाले, बाक़ी मिले-जुले।` : `${data.found.length} of 128 classical yogas are formed: ${good} good, ${hard} difficult, the rest mixed.`}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "योग" : "yogas"}`} rows={() => [hi ? ["योग", "वर्ग", "किससे बना", "बल", "नियम", "फल", "आगे की दशाएँ"] : ["Yoga", "Group", "Made by", "Strength", "Rule", "Result", "Coming periods"],
           ...data.found.map((y) => [hi ? y.hi : y.en, say(data.groups.find((g) => g.id === y.group)!, hi), makersOf(y).map((g) => gname(g, hi)).join(", "), say(word(y), hi), hi ? y.rule_hi : y.rule_en, hi ? y.result_hi : y.result_en,
             timesOf(makersOf(y), maha).filter((t) => t.to > at).slice(0, 4).map((t) => `${lordsText(t, hi)} ${t.from.slice(0, 10)}`).join("; ")])]} />
       </PageHead>
+      <Glance hi={hi} lines={yogaLines(data, chart, at, hi)} />
       <div className="wb-yogabar">
         <Switch value={view} set={pick} label={hi ? "कौन से योग" : "Which yogas"} options={[["found", hi ? `बने हुए (${data.found.length})` : `Formed (${data.found.length})`], ["absent", hi ? `जो नहीं बने (${data.absent.length})` : `Not formed (${data.absent.length})`]]} />
         <div className="wb-chips"><button type="button" aria-pressed={!group} onClick={() => setGroup("")}>{hi ? "सब" : "All"}</button>

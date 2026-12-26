@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Chart from "./Chart";
 import { saveCsv, savePng, type Cell } from "./download";
 import { pickMessageLang } from "@/lib/hindi-labels";
-import { GRAHA, SIGNS, type Client, type DeskOptions, type Graha, type Two } from "./data";
+import { birthOf, GRAHA, HERE_TZ, nowAt, SIGNS, type Client, type DeskOptions, type Graha, type Two } from "./data";
 import { AGAIN, call, useAgain, type SaveState } from "./desk";
+import type { Answers, Path } from "./inchart";
+import type { Line } from "./read";
+import { Term, useHelp, Word } from "./Term";
 
 export type Style = DeskOptions["chart"];
 export interface ToolProps { client: Client; hi: boolean; style: Style; setStyle: (s: Style) => void }
@@ -36,6 +39,17 @@ export function useTool<T>(path: string, body: unknown | null): { data: T | null
   return { data: got.data, error: got.key === key ? got.error : "", busy: got.key !== key };
 }
 
+/** The same question the tool itself asks, so an answer that is already here is not asked for again. */
+function bodyOf(path: Path, client: Client): unknown {
+  const birth = birthOf(client), tz = HERE_TZ(), now = nowAt(tz), at = now.slice(0, 14) + "00";
+  if (path === "gochar") return { birth, at, at_tz: tz, months: 12 };
+  if (path === "special" || path === "sbc") return { birth, at, at_tz: tz };
+  if (path === "varsh") return { birth, year: Math.max(+client.dob.slice(0, 4), now.slice(5, 10) < client.dob.slice(5) ? +now.slice(0, 4) - 1 : +now.slice(0, 4)) };
+  return birth;
+}
+/** A whole tool's answer for the open client, for the places that only read from it. */
+export const useAnswer = <P extends Path>(path: P, client: Client, on = true) => useTool<Answers[P]>(path, on ? bodyOf(path, client) : null);
+
 /** What went wrong, in the chosen language, with a button that asks again. */
 export function Failed({ error, hi }: { error: string; hi: boolean }) {
   return <p className="wb-err big" role="alert">{pickMessageLang(error, hi)} <button type="button" className="wb-link" onClick={() => window.dispatchEvent(new Event(AGAIN))}>{hi ? "फिर कोशिश करें" : "Try again"}</button></p>;
@@ -51,8 +65,9 @@ export function Wait({ error, hi }: { error: string; hi: boolean }) {
   return error ? <Failed error={error} hi={hi} /> : <p className="wb-wait">{hi ? "हिसाब हो रहा है" : "Working it out"}</p>;
 }
 
-export function PageHead({ title, sub, children }: { title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
-  return <header className="wb-pagehead"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="wb-actions">{children}</div>}</header>;
+/** `term`: the word this page is about; "यह क्या है?" stands beside the title. */
+export function PageHead({ title, sub, term, children }: { title: string; sub?: React.ReactNode; term?: string; children?: React.ReactNode }) {
+  return <header className="wb-pagehead"><div><h1>{title}{term && <Term id={term} chip />}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="wb-actions">{children}</div>}</header>;
 }
 
 export function Switch<T extends string>({ value, set, options, label }: { value: T; set: (v: T) => void; options: Array<[T, string]>; label: string }) {
@@ -69,7 +84,7 @@ export function ChartCard({ title, small, client, hi, className, extra, children
   const box = useRef<HTMLElement>(null);
   return (
     <section className={`wb-card wb-charts ${className ?? ""}`} ref={box}>
-      <header><h2>{title}</h2>{extra}<button type="button" className="wb-get" onClick={() => { const svg = box.current?.querySelector("svg"); if (svg) void savePng(svg, `${client.name} ${title}`, `${client.name} · ${title}`, `${client.dob}, ${client.tob}, ${client.place.split(",")[0]} · astroshivanii.com`); }}>{hi ? "चित्र लें" : "Picture"}</button></header>
+      <header><h2><Word>{title}</Word></h2>{extra}<button type="button" className="wb-get" onClick={() => { const svg = box.current?.querySelector("svg"); if (svg) void savePng(svg, `${client.name} ${title}`, `${client.name} · ${title}`, `${client.dob}, ${client.tob}, ${client.place.split(",")[0]} · astroshivanii.com`); }}>{hi ? "चित्र लें" : "Picture"}</button></header>
       {draw ?? <Chart {...chart} small={small} hi={hi} />}
       {children}
     </section>
@@ -81,7 +96,7 @@ export function Table({ head, rows, on, press, className }: { head: React.ReactN
   return (
     <div className="wb-scroll">
       <table className={`wb-table ${className ?? ""}`}>
-        <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+        <thead><tr>{head.map((h, i) => <th key={i}>{typeof h === "string" ? <Word>{h}</Word> : h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.key} className={`${on === r.key ? "on" : ""}${press ? " tap" : ""}`} onClick={press && (() => press(r.key))}>{r.cells.map((c, i) => <td key={i}>{i === 0 && press ? <button type="button" aria-pressed={on === r.key}>{c}</button> : c}</td>)}</tr>)}</tbody>
       </table>
     </div>
@@ -89,3 +104,20 @@ export function Table({ head, rows, on, press, className }: { head: React.ReactN
 }
 
 export const Tag = ({ k, children }: { k?: "good" | "bad" | "mid" | ""; children: React.ReactNode }) => <i className={`wb-tag ${k ?? ""}`}>{children}</i>;
+
+/** Points with their marks: good, mixed, to watch. `mark` is the one the reader came for. */
+export const Reasons = ({ lines, mark }: { lines: Line[]; mark?: string }) =>
+  <ul className="wb-why">{lines.map((l) => <li key={l.b} className={`${l.k}${l.b === mark ? " mark" : ""}`}><b>{l.b}</b><span>{l.t}</span></li>)}</ul>;
+
+/** "एक नज़र में": the tool's own answer in a few lines, the reason beside each. `lines` is null while a number is still on its
+ *  way. `always`: a page whose own answer this is keeps it when the summaries are switched off. */
+export function Glance({ lines, hi, always, error }: { lines: Line[] | null; hi: boolean; always?: boolean; error?: string }) {
+  const { glance } = useHelp();
+  if (!(glance || always) || lines?.length === 0) return null;
+  return (
+    <section className="wb-card wb-glance">
+      <h2>{hi ? "एक नज़र में" : "At a glance"}</h2>
+      {lines ? <Reasons lines={lines} /> : <p className="wb-empty">{error ? pickMessageLang(error, hi) : hi ? "हिसाब हो रहा है" : "Working it out"}</p>}
+    </section>
+  );
+}

@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { birthOf, type ChartData, type Client, fmtDate, GRAHAS, nowAt, running, SIGN_LORD, TARA_WORD, type Graha, type MilanData } from "./data";
-import { ChartCard, Csv, Dot, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { Term } from "./Term";
+import { milanLines } from "./glance";
+import { ChartCard, Csv, Dot, Glance, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 const W: Record<string, string> = {
   Brahmin: "ब्राह्मण", Kshatriya: "क्षत्रिय", Vaishya: "वैश्य", Shudra: "शूद्र", chatushpada: "चतुष्पद", manava: "मानव", jalchar: "जलचर", vanchar: "वनचर", keeta: "कीट",
@@ -59,19 +61,20 @@ export default function Milan({ client, clients, chart, hi, style, setStyle }: T
   const chartOf = (c: ChartData, who: Client, t: string) => <ChartCard title={`${t}: ${who.name}`} client={who} hi={hi} lagna={c.lagna.sign_index} signs={Object.fromEntries(GRAHAS.map((g) => [g, c.planets[g].sign_index])) as Record<Graha, number>} degrees={{ Lagna: c.lagna.degrees, ...Object.fromEntries(GRAHAS.map((g) => [g, c.planets[g].degrees])) }} style={style} label={t} />;
   return (
     <section>
-      <PageHead title={title} sub={`${boy!.name} · ${bride!.name}`}><StyleSwitch {...{ hi, style, setStyle }} />
+      <PageHead term="koota" title={title} sub={`${boy!.name} · ${bride!.name}`}><StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${boy!.name} ${bride!.name} ${hi ? "मिलान" : "matching"}`} rows={() => [hi ? ["कूट", "वर", "वधू", "अंक", "कुल"] : ["Koota", "Groom", "Bride", "Points", "Out of"], ...KOOTS.map(([k, h, e, , , part]) => [hi ? h : e, side(k, part, "boy"), side(k, part, "girl"), A[k].score, A[k].max]), [hi ? "कुल" : "Total", "", "", A.total, 36]]} />
       </PageHead>
       {pickers}
+      <Glance hi={hi} lines={milanLines(data, KOOTS.map(([k, h, e]) => [k, h, e]), hi)} />
       <div className="wb-split narrow-left">
         <section className={`wb-card wb-gauge ${v}`}>
           <svg viewBox="0 0 220 128" aria-hidden="true"><path d="M20 112A90 90 0 0 1 200 112" /><path className="on" d="M20 112A90 90 0 0 1 200 112" pathLength={36} strokeDasharray={`${A.total} 100`} /><path className="mark" d="M110 40v-26" transform={`rotate(${(18 / 36) * 180 - 90} 110 112)`} /></svg>
           <p><b>{A.total}</b> / 36</p><strong>{hi ? A.verdict_hi : A.verdict}</strong><small>{hi ? "18 से ऊपर मिलान माना जाता है" : "18 and above is accepted"}</small>
           {data.full.ashtakoot.nadi.nadi_dosha === true && <Tag k="bad">{hi ? "नाड़ी दोष" : "Nadi dosha"}</Tag>}{A.bhakoot.score === 0 && <Tag k="bad">{hi ? "भकूट दोष" : "Bhakoot dosha"}</Tag>}{A.gana.score === 0 && <Tag k="bad">{hi ? "गण दोष" : "Gana dosha"}</Tag>}
         </section>
-        <section className="wb-card wb-koots"><Table head={hi ? ["कूट", "वर", "वधू", "", "अंक"] : ["Koota", "Groom", "Bride", "", "Points"]} rows={KOOTS.map(([k, h, e, fh, fe, part]) => ({ key: k, cells: [<><b>{hi ? h : e}</b> <span>{hi ? fh : fe}</span></>, side(k, part, "boy"), side(k, part, "girl"), <div key="t" className="wb-track"><i className={A[k].score === 0 ? "weak" : ""} style={{ width: `${(A[k].score / A[k].max) * 100}%` }} /></div>, <><b>{A[k].score}</b> / {A[k].max}</>] }))} /></section>
+        <section className="wb-card wb-koots"><Table head={hi ? ["कूट", "वर", "वधू", "", "अंक"] : ["Koota", "Groom", "Bride", "", "Points"]} rows={KOOTS.map(([k, h, e, fh, fe, part]) => ({ key: k, cells: [<><b>{k === "nadi" || k === "bhakoot" ? <Term id={k}>{hi ? h : e}</Term> : hi ? h : e}</b> <span>{hi ? fh : fe}</span></>, side(k, part, "boy"), side(k, part, "girl"), <div key="t" className="wb-track"><i className={A[k].score === 0 ? "weak" : ""} style={{ width: `${(A[k].score / A[k].max) * 100}%` }} /></div>, <><b>{A[k].score}</b> / {A[k].max}</>] }))} /></section>
       </div>
-      <div className="wb-card wb-gap"><Table className="wrap" head={hi ? ["और जाँच", "वर", "वधू", "नतीजा"] : ["Also checked", "Groom", "Bride", "Result"]} rows={facts.map(([k, a, b, c]) => ({ key: k, cells: [<b key="b">{k}</b>, a, b, c] }))} /></div>
+      <div className="wb-card wb-gap"><Table className="wrap" head={hi ? ["और जाँच", "वर", "वधू", "नतीजा"] : ["Also checked", "Groom", "Bride", "Result"]} rows={facts.map(([k, a, b, c], i) => ({ key: k, cells: [<b key="b"><Term id={["mangal", "rajju", "", "papasamya"][i] ?? ""}>{k}</Term></b>, a, b, c] }))} /></div>
       {[M.person1, M.person2].map((m, i) => m.cancellations.length > 0 && <p key={i} className="wb-hint">{hi ? `${i ? "वधू" : "वर"} का मंगल दोष कटने का कारण: ` : `Why the ${i ? "bride's" : "groom's"} Mangal dosha is cancelled: `}{(hi ? m.cancellations_hi : m.cancellations).join("; ").replace(/ — /g, ": ")}</p>)}
       <div className="wb-pair">{chartOf(one, boy!, hi ? "वर" : "Groom")}{chartOf(two, bride!, hi ? "वधू" : "Bride")}</div>
     </section>

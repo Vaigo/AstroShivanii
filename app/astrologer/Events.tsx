@@ -7,6 +7,7 @@ import {
   type ChartData, type Client, type EventRow, type EventsData, type Graha, type LifeEvent, type Run, type TimeCheckData,
 } from "./data";
 import { degreesOf, retroOf, signsOf } from "./Main";
+import { Word } from "./Term";
 import { ChartCard, Csv, Dot, Failed, G, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { bitName } from "./OtherDasha";
 import { DASHAS, EVENT, NAKSHATRA } from "./words";
@@ -111,7 +112,7 @@ function OneEvent({ client, chart, hi, style, e, r, title, acts }: { client: Cli
       <PageHead title={`${title}, ${fmtDate(e.date, hi)}`} sub={[hi ? `आयु ${r.age} साल` : `age ${r.age}`, want.length ? (hi ? `देखने वाले भाव: ${want.join(", ")}` : `houses looked at: ${want.join(", ")}`) : "", e.note].filter(Boolean).join(" · ")}>{acts}</PageHead>
       <div className="wb-split wb-event">
         <div className="wb-stack">
-          <section className="wb-card"><header><h2>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</h2></header>
+          <section className="wb-card"><header><h2><Word>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}</Word></h2></header>
             <Table head={hi ? ["स्तर", "स्वामी", "बैठा है", "भावेश", kind ? `${v!.hi} में` : "नवांश में", "कब से कब तक"] : ["Level", "Lord", "Sits in", "Rules", kind ? `In ${v!.en}` : "In Navamsha", "From, to"]} rows={r.vimshottari!.map((x, i) => {
               const at = housesOf(x.lord, signs, L), c = varga ?? chart.vargas.D9;
               return { key: LEVELS[i][1], cells: [hi ? LEVELS[i][0] : LEVELS[i][1], <G key="g" g={x.lord} hi={hi} />, h([at.sits]), at.rules.length ? h(at.rules) : <span>{hi ? `राशि स्वामी ${gname(SIGN_LORD[signs[x.lord]], hi)}` : `sign lord ${SIGN_LORD[signs[x.lord]]}`}</span>, h([mod12(c.planets[x.lord] - c.lagna) + 1]), when(x)] };
@@ -183,7 +184,7 @@ function TimeCheck({ client, chart, hi, events, toEvents }: { client: Client; ch
             return { key: String(x.varga), cells: [vname(x.varga), sname(x.sign, hi), turn(x.before), turn(x.after), <Tag key="t" k={margin < 1 ? "bad" : margin < 4 ? "mid" : "good"}>± {margin === 999 ? (hi ? "ढाई घंटे" : "2½ h") : span(margin, hi)}</Tag>] };
           })} />
           <p className="wb-hint in">{hi ? "समय इन दो घड़ियों के बीच कहीं भी हो, उस वर्ग का लग्न यही रहेगा।" : "Anywhere between the two clock times the lagna of that varga stays the same."}</p></section>
-        <section className="wb-card"><header><h2>{hi ? "कुंद जाँच" : "The kunda check"}</h2></header>
+        <section className="wb-card"><header><h2><Word>{hi ? "कुंद जाँच" : "The kunda check"}</Word></h2></header>
           <div className="wb-pad top"><p><Tag k={d.kunda.agrees ? "good" : "mid"}>{d.kunda.agrees ? (hi ? "मेल खाता है" : "Agrees") : hi ? "मेल नहीं खाता" : "Does not agree"}</Tag> {hi ? `कुंद ${sname(d.kunda.sign_index, hi)} ${degMin(d.kunda.longitude)}, नक्षत्र ${d.kunda.nakshatra.name_hi}। जन्म नक्षत्र ${say(NAKSHATRA[d.kunda.birth_star], hi)}।` : `Kunda ${sname(d.kunda.sign_index, hi)} ${degMin(d.kunda.longitude)}, in ${d.kunda.nakshatra.name}. The birth star is ${say(NAKSHATRA[d.kunda.birth_star], hi)}.`}</p>
             {near.length > 0 && <p>{d.kunda.agrees ? (hi ? "यह मेल इतने समय तक रहता है: " : "It agrees from ") : hi ? "पास के समय जिनमें मेल बैठता है: " : "The nearest times that agree: "}<b>{near.join(hi ? " या " : " or ")}</b></p>}
             <p className="wb-hint">{hi ? "लग्न के अंश को 81 से गुणा करके कुंद बनता है। उसका नक्षत्र जन्म नक्षत्र या उससे दसवाँ या उन्नीसवाँ हो तो समय सही माना जाता है। इसे अकेला सबूत न मानें, घटनाओं से भी मिलाएँ।" : "Kunda is the lagna's longitude times 81. When its star is the birth star, or the 10th or 19th from it, the time is held to be right. Do not rely on it alone; check with the events too."}</p></div></section>

@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { fmtDate, GRAHAS, mod12, TARA_WORD, type ChartData, type DayData, type DayRow, type Festival, type Limb, type MonthData, type Named, type Stretch, type Two } from "./data";
 import { City, nowIn, Strips, useHere, type Piece } from "./Strips";
-import { Csv, Dot, G, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { Term, Word } from "./Term";
+import { panchangLines } from "./glance";
+import { Csv, Dot, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { ayana, CHO, DAY_YOGA, DAY_YOGA27, dishaShool, karana, MARK, MASA, moonLives, MUHURTA_HI, NAKSHATRA, PAKSHA, ritu, SAMVATSARA, tithi, VARA, VARA_LORD, WINDOW } from "./words";
 
 const STEPS: Array<["d" | "m", number, string, string]> = [["d", 1, "दिन", "day"], ["d", 7, "सप्ताह", "week"], ["m", 1, "माह", "month"]];
@@ -103,13 +105,14 @@ function DayView({ d, client, chart, hi, now, city }: { d: DayData; client: Tool
         {d.festivals.map((f) => <Tag key={f.name} k="mid">{hi ? f.name_hi : f.name}</Tag>)}
         {d.yogas.map((y) => <Tag key={y.id + y.start} k="good">{say(DAY_YOGA[y.id], hi)} {r(y)}</Tag>)}
         {marks.map((m) => <Tag key={m.id + m.start}>{say(MARK[m.id], hi)} {r(m)}</Tag>)}</p>}
+      <Glance hi={hi} lines={panchangLines(d, chart, client.name, good, bad, r, hi)} />
       <Strips from={d.sunrise} to={d.next_sunrise} ticks={ticks} rows={rows} at={now} atText={hi ? `अभी ${now.slice(11)}` : `now ${now.slice(11)}`} className="day" />
       <div className="wb-split even">
         <section className="wb-card"><header><h2>{hi ? "पाँच अंग" : "The five limbs"}</h2></header><Table className="wrap limbs" head={head2.map((x, i) => (i ? (hi ? "कब तक" : "Until when") : x))} rows={KINDS.map((k) => ({ key: k, cells: [say(LIMB[k], hi), upto(d[k], k)] }))} /></section>
         <section className="wb-card"><header><h2>{hi ? `${client.name} के लिए` : `For ${client.name}`}</h2></header>
           <Table className="wrap" head={hi ? ["बल", "कैसा", "कब"] : ["Strength", "How", "When"]} rows={[
-            ...d.nakshatra.map((x) => { const w = TARA_WORD[taras[(x.index - star + 27) % 9]]; return { key: `t${x.start}`, cells: [hi ? "तारा बल" : "Tara bala", <Tag key="t" k={w.good === null ? "mid" : w.good ? "good" : "bad"}>{say(w, hi)}</Tag>, inDay(x)] }; }),
-            ...d.moon_sign.map((x) => { const n = mod12(x.index - moon.sign_index) + 1, k = [4, 8, 12].includes(n) ? "bad" : [1, 3, 6, 7, 10, 11].includes(n) ? "good" : "mid"; return { key: `c${x.start}`, cells: [hi ? "चंद्र बल" : "Chandra bala", <Tag key="t" k={k}>{hi ? `जन्म राशि से ${n}` : `${n} from the birth Moon`}</Tag>, inDay(x)] }; }),
+            ...d.nakshatra.map((x) => { const w = TARA_WORD[taras[(x.index - star + 27) % 9]]; return { key: `t${x.start}`, cells: [<Term key="n" id="tarabala">{hi ? "तारा बल" : "Tara bala"}</Term>, <Tag key="t" k={w.good === null ? "mid" : w.good ? "good" : "bad"}>{say(w, hi)}</Tag>, inDay(x)] }; }),
+            ...d.moon_sign.map((x) => { const n = mod12(x.index - moon.sign_index) + 1, k = [4, 8, 12].includes(n) ? "bad" : [1, 3, 6, 7, 10, 11].includes(n) ? "good" : "mid"; return { key: `c${x.start}`, cells: [<Term key="n" id="chandrabala">{hi ? "चंद्र बल" : "Chandra bala"}</Term>, <Tag key="t" k={k}>{hi ? `जन्म राशि से ${n}` : `${n} from the birth Moon`}</Tag>, inDay(x)] }; }),
           ]} /><p className="wb-hint in">{hi ? `जन्म नक्षत्र ${NAKSHATRA[star].hi}, जन्म राशि ${sname(moon.sign_index, true)} से।` : `From birth star ${NAKSHATRA[star].en} and birth Moon in ${sname(moon.sign_index, false)}.`}</p></section>
       </div>
       <div className="wb-split even wb-gap">
@@ -117,10 +120,10 @@ function DayView({ d, client, chart, hi, now, city }: { d: DayData; client: Tool
         <section className="wb-card"><header><h2>{hi ? "इन समयों को टालें" : "Times to avoid"}</h2></header><Table head={head2} rows={times(bad)} on={(() => { const w = bad.find(running); return w && w.id + w.start; })()} /></section>
       </div>
       <div className="wb-four wb-gap wb-hours">
-        <section className="wb-card"><header><h2>{hi ? "दिन का चौघड़िया" : "Choghadiya, day"}</h2></header><Table head={head2} rows={cho(0)} on={nowRow(d.choghadiya)} /></section>
-        <section className="wb-card"><header><h2>{hi ? "रात का चौघड़िया" : "Choghadiya, night"}</h2></header><Table head={head2} rows={cho(8)} on={nowRow(d.choghadiya)} /></section>
-        <section className="wb-card"><header><h2>{hi ? "दिन की होरा" : "Hora, day"}</h2></header><Table head={head2} rows={horas(0)} on={nowRow(d.hora)} /></section>
-        <section className="wb-card"><header><h2>{hi ? "रात की होरा" : "Hora, night"}</h2></header><Table head={head2} rows={horas(12)} on={nowRow(d.hora)} /></section>
+        <section className="wb-card"><header><h2><Word>{hi ? "दिन का चौघड़िया" : "Choghadiya, day"}</Word></h2></header><Table head={head2} rows={cho(0)} on={nowRow(d.choghadiya)} /></section>
+        <section className="wb-card"><header><h2><Word>{hi ? "रात का चौघड़िया" : "Choghadiya, night"}</Word></h2></header><Table head={head2} rows={cho(8)} on={nowRow(d.choghadiya)} /></section>
+        <section className="wb-card"><header><h2><Word>{hi ? "दिन की होरा" : "Hora, day"}</Word></h2></header><Table head={head2} rows={horas(0)} on={nowRow(d.hora)} /></section>
+        <section className="wb-card"><header><h2><Word>{hi ? "रात की होरा" : "Hora, night"}</Word></h2></header><Table head={head2} rows={horas(12)} on={nowRow(d.hora)} /></section>
       </div>
       <div className="wb-split even wb-gap">
         <section className="wb-card"><header><h2>{hi ? "सूर्योदय पर ग्रह" : "Grahas at sunrise"}</h2></header><Table head={hi ? ["ग्रह", "राशि और अंश", "नक्षत्र"] : ["Graha", "Sign and degree", "Nakshatra"]} rows={GRAHAS.map((g) => { const p = d.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, <>{sname(p.sign_index, hi)} <span>{p.dms}</span>{p.retrograde && <> <Tag>{hi ? "वक्री" : "Retro"}</Tag></>}</>, <>{hi ? p.nakshatra.name_hi : p.nakshatra.name} <span>{p.nakshatra.pada}</span></>] }; })} /></section>

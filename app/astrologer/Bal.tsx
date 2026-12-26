@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { birthOf, GRAHAS, type BalData, type BalRow, type ChartData, type Graha } from "./data";
-import { ChartCard, Csv, Dot, G, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { SEVEN } from "./read";
+import { Term, Word } from "./Term";
+import { balLines } from "./glance";
+import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
-export const SEVEN = GRAHAS.slice(0, 7) as unknown as Graha[];
 type Part = [string, string, (r: BalRow) => number, "main" | "part"];
 const sthana = (k: string) => (r: BalRow) => r.sthana_parts[k], kaal = (k: string) => (r: BalRow) => r.kaal_parts[k];
 export const PARTS: Part[] = [
@@ -16,6 +18,8 @@ export const PARTS: Part[] = [
   ["नैसर्गिक बल", "Naisargika bala", (r) => r.naisargika_bala, "main"],
   ["दृक् बल", "Drik bala", (r) => r.drik_bala, "main"],
 ];
+/** The card of each part; the six main ones are found by their own names. */
+const PART_TERM: Record<string, string> = { Uchcha: "p_uchcha", Saptavargaja: "p_sapta", "Oja-yugma": "p_oja", Kendradi: "p_kendra", Drekkana: "p_drek", Natonnata: "p_nat", Paksha: "p_paksha", Tribhaga: "p_tri", "Year lord": "p_lords", "Month lord": "p_lords", "Day lord": "p_lords", "Hora lord": "p_lords", Ayana: "p_ayana" };
 export const balHeat = (v: number, lo: number, hi: number) => {
   const t = Math.max(-1, Math.min(1, (v - (lo + hi) / 2) / ((hi - lo) / 2 || 1)));
   return t >= 0 ? `color-mix(in oklab, #a9d3a0 ${Math.round(t * 100)}%, #fffdf4)` : `color-mix(in oklab, #eeb09c ${Math.round(-t * 100)}%, #fffdf4)`;
@@ -51,14 +55,15 @@ export default function Bal({ client, chart, hi, style, setStyle }: ToolProps & 
   const lords = data.lords;
   return (
     <section>
-      <PageHead title={hi ? "षड्बल और भाव बल" : "Shadbala and Bhava bala"} sub={hi ? `सबसे बलवान ${gname(order[0], hi)}, सबसे कमज़ोर ${gname(order[6], hi)}। वर्ष ${gname(lords.year_lord, hi)}, मास ${gname(lords.month_lord, hi)}, वार ${gname(lords.weekday_lord, hi)}, होरा ${gname(lords.hora_lord, hi)}।` : `Strongest ${order[0]}, weakest ${order[6]}. Lords: year ${lords.year_lord}, month ${lords.month_lord}, day ${lords.weekday_lord}, hora ${lords.hora_lord}.`}>
+      <PageHead term="shadbala" title={hi ? "षड्बल और भाव बल" : "Shadbala and Bhava bala"} sub={hi ? `सबसे बलवान ${gname(order[0], hi)}, सबसे कमज़ोर ${gname(order[6], hi)}। वर्ष ${gname(lords.year_lord, hi)}, मास ${gname(lords.month_lord, hi)}, वार ${gname(lords.weekday_lord, hi)}, होरा ${gname(lords.hora_lord, hi)}।` : `Strongest ${order[0]}, weakest ${order[6]}. Lords: year ${lords.year_lord}, month ${lords.month_lord}, day ${lords.weekday_lord}, hora ${lords.hora_lord}.`}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "षड्बल" : "shadbala"}`} rows={() => [["", ...SEVEN.map((g) => gname(g, hi))], ...PARTS.map(([h, e, get]) => [hi ? h : e, ...SEVEN.map((g) => +get(S[g]).toFixed(2))]), ...sums.map(([h, e, get]) => [hi ? h : e, ...SEVEN.map((g) => get(g))]), [],
           hi ? ["भाव", "राशि", "स्वामी", "स्वामी का बल", "दिग्बल", "दृक् बल", "कुल रूप"] : ["House", "Sign", "Lord", "Lord's strength", "Dig", "Drik", "Total rupas"], ...bh.map((b) => [b.house, sname(b.sign_index, hi), gname(b.lord, hi), b.lord_bala, b.dig_bala, b.drik_bala, b.total_rupas])]} />
       </PageHead>
+      <Glance hi={hi} lines={balLines(data, chart, hi)} />
       <div className="wb-split">
-        <section className="wb-card"><header><h2>{hi ? "ग्रहों का बल" : "Strength of the grahas"}</h2></header><BalBars d={data} hi={hi} />
-          <h2 className="wb-inh">{hi ? "इष्ट और कष्ट फल" : "Ishta and kashta phala"}</h2>
+        <section className="wb-card"><header><h2><Word>{hi ? "ग्रहों का बल" : "Strength of the grahas"}</Word></h2></header><BalBars d={data} hi={hi} />
+          <h2 className="wb-inh"><Word>{hi ? "इष्ट और कष्ट फल" : "Ishta and kashta phala"}</Word></h2>
           <div className="wb-ik">{SEVEN.map((g) => <div key={g}><span>{S[g].kashta_phala.toFixed(1)}</span><i className="k"><u style={{ width: `${(S[g].kashta_phala / 60) * 100}%` }} /></i><b><Dot g={g} />{gname(g, hi)}</b><i><u style={{ width: `${(S[g].ishta_phala / 60) * 100}%` }} /></i><span>{S[g].ishta_phala.toFixed(1)}</span></div>)}
             <p className="wb-hint in">{hi ? "बाईं ओर कष्ट, दाईं ओर इष्ट। दोनों 60 में से।" : "Kashta on the left, ishta on the right, each out of 60."}</p></div>
         </section>
@@ -68,8 +73,8 @@ export default function Bal({ client, chart, hi, style, setStyle }: ToolProps & 
       </div>
       <h2 className="wb-sub">{hi ? "हिस्सा-दर-हिस्सा (षष्ट्यंश)" : "Part by part (virupas)"}</h2>
       <div className="wb-card"><Table className="wide num parts" head={["", ...SEVEN.map((g) => <G key={g} g={g} hi={hi} />)]} rows={[
-        ...PARTS.map(([h, e, get, k]) => ({ key: e, cells: [k === "main" ? <b key="b">{hi ? h : e}</b> : <span key="s">{hi ? h : e}</span>, ...SEVEN.map((g) => { const c = e === "Chesta bala" && !S[g].chesta_counted ? "–" : f(get(S[g])); return k === "main" ? <b key={g}>{c}</b> : <span key={g}>{c}</span>; })] })),
-        ...sums.map(([h, e, get]) => ({ key: e, cells: [<b key="b">{hi ? h : e}</b>, ...SEVEN.map((g) => <b key={g}>{get(g)}</b>)] })),
+        ...PARTS.map(([h, e, get, k]) => ({ key: e, cells: [k === "main" ? <b key="b"><Word>{hi ? h : e}</Word></b> : <span key="s"><Term id={PART_TERM[e]}>{hi ? h : e}</Term></span>, ...SEVEN.map((g) => { const c = e === "Chesta bala" && !S[g].chesta_counted ? "–" : f(get(S[g])); return k === "main" ? <b key={g}>{c}</b> : <span key={g}>{c}</span>; })] })),
+        ...sums.map(([h, e, get]) => ({ key: e, cells: [<b key="b"><Word>{hi ? h : e}</Word></b>, ...SEVEN.map((g) => <b key={g}>{get(g)}</b>)] })),
       ]} /></div>
       <p className="wb-hint">{hi ? "सूर्य और चंद्र का चेष्टा बल अयन और पक्ष में गिना जाता है, इसलिए यहाँ – है।" : "Chesta bala of the Sun and the Moon is counted inside Ayana and Paksha, so it is – here."}</p>
     </section>

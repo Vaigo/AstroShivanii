@@ -7,12 +7,14 @@ import { pickMessageLang } from "@/lib/hindi-labels";
 import Ashtak from "./Ashtak";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
-import { DashaFull, DashaPanel, useDasha } from "./Dasha";
+import { DashaFull, DashaGlance, DashaPanel, useDasha } from "./Dasha";
 import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
 import { AGAIN, ask, call, ChosenContext, forget, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Events from "./Events";
+import Find from "./Find";
 import Gochar from "./Gochar";
+import { WordCard, type Asked } from "./Help";
 import Jaimini from "./Jaimini";
 import Kp from "./Kp";
 import LalKitab from "./LalKitab";
@@ -29,6 +31,9 @@ import Sbc from "./Sbc";
 import Settings from "./Settings";
 import Special from "./Special";
 import Sudarshana from "./Sudarshana";
+import { HelpContext, useEasy } from "./Term";
+import Topic from "./Topic";
+import Tour from "./Tour";
 import { Csv, Failed, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
@@ -43,7 +48,8 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [cid, setCid] = useState("");
   const [loaded, setLoaded] = useState<{ id: string; data: ChartData } | null>(null);
   const [error, setError] = useState("");
-  const [tool, setTool] = useState("main");
+  const [tool, setTool] = useState("main"), [aim, setAim] = useState("");
+  const [easy, setEasy] = useEasy(), [asked, setAsked] = useState<Asked | null>(null), [finding, setFinding] = useState(false), [touring, setTouring] = useState(!easy.toured);
   const [options, setOptions] = useState<DeskOptions>(start.options);
   const [second, setSecond] = useState("D9");
   const [pick, setPick] = useState<Pick>(null);
@@ -98,14 +104,23 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const chart = !paying && loaded?.id === client.id ? loaded.data : null;
   const dasha = useDasha(chart);
   const main = useRef<HTMLDivElement>(null);
-  const go = (t: string) => { setTool(t); main.current?.scrollTo(0, 0); };
+  /** `a`: what the tool should open with: a question, a yoga. */
+  const go = (t: string, a = "") => { setTool(t); setAim(a); main.current?.scrollTo(0, 0); };
+  const seek = () => setFinding(true), tour = () => { go("main"); setTouring(true); };
+  const busy = !!drawer || !!asked || finding, walk = touring && !busy && !!chart && tool === "main";
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.("input, textarea, select, dialog") || document.querySelector("dialog[open]")) return; e.preventDefault(); setFinding(true); };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, []);
   const same = { client, hi, style, setStyle };
   const account = <Account user={start.user} hi={hi} leave={leave} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
 
   return (
-    <ChosenContext value={{ options, choose }}><div className="wb" lang={lang}>
+    <ChosenContext value={{ options, choose }}><HelpContext value={{ ...easy, hi, ask: (id, at) => setAsked({ id, at }), set: setEasy }}><div className="wb" lang={lang}>
       <nav className="wb-rail" aria-label={hi ? "टूल" : "Tools"}>
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
+        <button type="button" className="wb-find" onClick={seek}>{hi ? "खोजें" : "Search"}<kbd aria-hidden="true">/</kbd></button>
         {TOOL_GROUPS.map((g) => (
           <div key={g.en}><h2>{hi ? g.hi : g.en}</h2>
             {g.tools.map((t) => <button key={t.id} type="button" className={tool === t.id ? "on" : ""} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
@@ -131,15 +146,16 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
           {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
-          {!paying && tool === "all" && <AllTools hi={hi} go={go} />}
+          {!paying && tool === "all" && <AllTools {...{ hi, go, tour }} find={seek} />}
           {chart && tool === "main" && (
-            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, go }} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
+            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
-          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull d={dasha} chart={chart} dob={client.dob} hi={hi} name={client.name} /></div><div className="wb-phoneonly"><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
+          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} open={(v) => { setSecond(v); go("main"); }} />}
-            {tool === "yoga" && <Yoga {...same} chart={chart} />}
+            {tool === "topic" && <Topic key={aim} {...same} {...{ chart, go, aim }} />}
+            {tool === "yoga" && <Yoga key={aim} {...same} {...{ chart, aim }} />}
             {tool === "otherdasha" && <OtherDasha {...same} chart={chart} />}
             {tool === "kp" && <Kp {...same} />}
             {tool === "lalkitab" && <LalKitab {...same} />}
@@ -153,11 +169,11 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "jaimini" && <Jaimini {...same} />}
             {tool === "milan" && <Milan {...same} chart={chart} clients={clients} />}
             {tool === "varsh" && <Varsh {...same} />}
-            {tool === "special" && <Special {...same} />}
+            {tool === "special" && <Special {...same} chart={chart} />}
             {tool === "events" && <Events {...same} chart={chart} save={examples ? null : (events) => change(client.id, { events })} />}
             {tool === "sudarshana" && <Sudarshana {...same} />}
             {tool === "sbc" && <Sbc {...same} />}
-            {tool === "settings" && <Settings {...same} chart={chart} />}
+            {tool === "settings" && <Settings {...same} {...{ chart, tour }} />}
             {tool === "report" && <Report {...same} chart={chart} me={me} setMe={setMe} advise={examples ? null : (advice) => change(client.id, { advice })} />}
           </div>}
         </main>
@@ -170,14 +186,24 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 
       {drawer && <Drawer mode={drawer} setMode={setDrawer} clients={clients} examples={examples} limit={start.limits.clients} cid={client.id} hi={hi}
         pick={(c) => { setCid(c); setDrawer(""); }} add={add} change={change} remove={remove} account={account} />}
-    </div></ChosenContext>
+      {finding && <Find {...{ client, chart, clients, hi }} close={() => setFinding(false)} open={(o) => {
+        setFinding(false);
+        if (o.to === "tool") go(o.tool, o.aim);
+        else if (o.to === "word") setAsked({ id: o.id, at: new DOMRect(window.innerWidth / 2 - 200, 90, 0, 0) });
+        else if (o.to === "client") setCid(o.id);
+        else { go("main"); if (o.to === "varga") setSecond(o.varga); else setPick(o.to === "graha" ? { graha: o.graha } : { house: o.house }); }
+      }} />}
+      {asked && <WordCard key={asked.id} {...{ asked, client, chart, tool, go, hi }} close={() => setAsked(null)} />}
+      {walk && <Tour hi={hi} end={() => { setTouring(false); setEasy({ toured: true }); }} />}
+    </div></HelpContext></ChosenContext>
   );
 }
 
-function AllTools({ hi, go }: { hi: boolean; go: (t: string) => void }) {
+function AllTools({ hi, go, find, tour }: { hi: boolean; go: (t: string) => void; find: () => void; tour: () => void }) {
   return (
     <section>
-      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div></header>
+      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div><div className="wb-actions"><button type="button" className="wb-link" onClick={tour}>{hi ? "डेस्क का परिचय" : "Tour of the desk"}</button></div></header>
+      <button type="button" className="wb-search wb-seek" onClick={find}>{hi ? "खोजें: मंगल दोष, शनि, भाव 7, नवांश" : "Search: Mangal dosha, Saturn, house 7, navamsha"}</button>
       {TOOL_GROUPS.map((g) => (
         <div key={g.en} className="wb-toolgroup"><h2>{hi ? g.hi : g.en}</h2>
           <div>{g.tools.map((t) => <button key={t.id} type="button" onClick={() => go(t.id)}><b>{hi ? t.hi : t.en}</b><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>

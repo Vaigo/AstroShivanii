@@ -76,6 +76,7 @@ export interface Tool { id: ToolId; hi: string; en: string; whatHi: string; what
 export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
   { hi: "कुंडली", en: "Chart", tools: [
     { id: "main", hi: "मुख्य कुंडली", en: "Main chart", whatHi: "लग्न कुंडली, नवांश, ग्रह, विशेष लग्न, मैत्री और आज की स्थिति", whatEn: "Birth chart, navamsha, grahas, special lagnas, friendships and how things stand today" },
+    { id: "topic", hi: "सवाल से देखें", en: "Ask by question", whatHi: "विवाह, नौकरी, धन, संतान, घर या विदेश: भाव, स्वामी, कारक, वर्ग, योग, दशा और गोचर एक ही पन्ने पर", whatEn: "Marriage, work, money, children, home or abroad: house, lord, karaka, varga, yogas, dasha and transit on one page" },
     { id: "varga", hi: "वर्ग कुंडलियाँ", en: "Vargas", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, छह वर्ग कई पद्धतियों से, हर ग्रह की स्थिति और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, six of them by several methods, each graha across them, and Vimshopaka strength" },
     { id: "yoga", hi: "योग", en: "Yogas", whatHi: "128 शास्त्रीय योगों में से कौन बने, किस ग्रह से, कितने बली और कब फल देंगे", whatEn: "Which of 128 classical yogas are formed, by which grahas, how strong, and when they give results" },
     { id: "special", hi: "विशेष अंश और तारे", en: "Special degrees", whatHi: "इष्ट काल, भयात-भभोग, मृत्यु भाग, पुष्कर, गंडांत, योगी-अवयोगी, नौ तारा, स्फुट और जन्म के 36 सहम", whatEn: "Ishta kaal, mrityu bhaga, pushkara, gandanta, yogi and avayogi, the nine taras, sphutas and the 36 sahams of the birth" },
@@ -146,7 +147,7 @@ export interface ChartData {
   dasha: { balance: { lord: Graha; years: number; months: number; days: number }; maha: Period[] };
   panchang: {
     tithi: { name: string; name_hi: string; paksha: string }; nakshatra: { name: string; name_hi: string; pada: number };
-    yoga: { name: string }; karana: { name: string }; vara: { name: string }; masa: { name: string; name_hi: string };
+    yoga: { name: string }; karana: { name: string }; vara: { name: string }; masa: { name: string; name_hi: string; adhika?: boolean };
     sun_rise: string; sun_set: string;
   };
   karakas: Partial<Record<Graha, Two>>;

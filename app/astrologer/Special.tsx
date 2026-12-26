@@ -1,8 +1,10 @@
 "use client";
 /** Special degrees and stars of a birth: ishta kaal, mrityu bhaga, pushkara, gandanta, yogi, the taras, sphutas, sahams. */
 import { useState } from "react";
-import { birthOf, degMin, GRAHAS, HERE_TZ, nowAt, SIGN_LORD, TARA_WORD, type Body, type Graha, type SahamRow, type SpecialData, type SpecialRow } from "./data";
-import { Csv, Dot, G, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { birthOf, degMin, GRAHAS, HERE_TZ, nowAt, SIGN_LORD, TARA_WORD, type Body, type ChartData, type Graha, type SahamRow, type SpecialData, type SpecialRow } from "./data";
+import { Term, Word } from "./Term";
+import { specialLines } from "./glance";
+import { Csv, Dot, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { COUNTED, NAKSHATRA, SAHAM, SPHUTA, STAR28, to28 } from "./words";
 
 const BODIES: Body[] = ["Lagna", ...GRAHAS, "Mandi", "Gulika"];
@@ -29,7 +31,7 @@ export function Sahams({ list, hi }: { list: SahamRow[]; hi: boolean }) {
   return <div className="wb-card wb-sahams">{list.map((s) => <p key={s.id}><b>{say(SAHAM[s.id], hi)}<small>{say(SAHAM[s.id].why, hi)}</small></b><span>{sname(s.sign_index, hi)} {degMin(s.longitude)}<small>{hi ? `भाव ${s.house}` : `house ${s.house}`}</small></span></p>)}</div>;
 }
 
-export default function Special({ client, hi }: ToolProps) {
+export default function Special({ client, chart, hi }: ToolProps & { chart: ChartData }) {
   const tz = HERE_TZ(), [at] = useState(() => nowAt(tz).slice(0, 14) + "00");
   const [tab, setTab] = useState<"degree" | "star" | "point">("degree");
   const { data: d, error, busy } = useTool<SpecialData>("special", { birth: birthOf(client), at, at_tz: tz });
@@ -44,21 +46,22 @@ export default function Special({ client, hi }: ToolProps) {
         <Csv hi={hi} name={`${client.name} ${hi ? "विशेष अंश" : "special degrees"}`} rows={() => [head, ...BODIES.map((b) => { const r = d.rows[b]; return [bodyName(b, hi), `${sname(r.sign_index, hi)} ${r.dms}`, `${hi ? r.nakshatra.name_hi : r.nakshatra.name} ${r.nakshatra.pada}`, mrityu(r), marks(b, r, hi).map((x) => x[0]).join(", ")]; }),
           [], hi ? ["स्फुट", "राशि और अंश", "नवांश"] : ["Sphuta", "Sign and degree", "Navamsha"], ...Object.entries(d.sphutas).map(([k, p]) => [say(SPHUTA[k], hi), `${sname(p.sign_index, hi)} ${p.dms}`, sname(p.navamsha, hi)]), [], hi ? ["सहम", "राशि और अंश", "भाव"] : ["Saham", "Sign and degree", "House"], ...d.sahams.map((s) => [say(SAHAM[s.id], hi), `${sname(s.sign_index, hi)} ${s.dms}`, s.house])]} />
       </PageHead>
+      <Glance hi={hi} lines={specialLines(d, chart, hi)} />
       {tab === "degree" && <>
         <div className="wb-trio">
-          <div className="wb-card"><small>{hi ? "इष्ट काल" : "Ishta kaal"}</small><b>{ghati(d.ghatis, hi)}</b><span>{hi ? "सूर्योदय से जन्म तक" : "from sunrise to the birth"}</span></div>
-          <div className="wb-card"><small>{hi ? "भयात" : "Bhayat"}</small><b>{ghati(d.passed, hi)}</b><span>{hi ? `जन्म नक्षत्र का बीता भाग। भभोग (पूरा नक्षत्र): ${ghati(d.whole, hi)}` : `passed of the birth star. Bhabhog (the whole star): ${ghati(d.whole, hi)}`}</span></div>
-          <div className="wb-card"><small>{hi ? "योगी और अवयोगी" : "Yogi and avayogi"}</small><b><Dot g={d.yogi.yogi} />{gname(d.yogi.yogi, hi)}, <Dot g={d.yogi.avayogi} />{gname(d.yogi.avayogi, hi)}</b><span>{hi ? `सहयोगी ${gname(d.yogi.sahayogi, hi)}। योग बिंदु ${sname(d.yogi.point.sign_index, hi)} ${degMin(d.yogi.point.longitude)}, ${d.yogi.point.nakshatra.name_hi}` : `Sahayogi ${d.yogi.sahayogi}. Yoga point ${sname(d.yogi.point.sign_index, hi)} ${degMin(d.yogi.point.longitude)}, ${d.yogi.point.nakshatra.name}`}</span></div>
+          <div className="wb-card"><small><Term id="ishtakaal">{hi ? "इष्ट काल" : "Ishta kaal"}</Term></small><b>{ghati(d.ghatis, hi)}</b><span>{hi ? "सूर्योदय से जन्म तक" : "from sunrise to the birth"}</span></div>
+          <div className="wb-card"><small><Term id="bhayat">{hi ? "भयात" : "Bhayat"}</Term></small><b>{ghati(d.passed, hi)}</b><span>{hi ? `जन्म नक्षत्र का बीता भाग। भभोग (पूरा नक्षत्र): ${ghati(d.whole, hi)}` : `passed of the birth star. Bhabhog (the whole star): ${ghati(d.whole, hi)}`}</span></div>
+          <div className="wb-card"><small><Term id="yogi">{hi ? "योगी और अवयोगी" : "Yogi and avayogi"}</Term></small><b><Dot g={d.yogi.yogi} />{gname(d.yogi.yogi, hi)}, <Dot g={d.yogi.avayogi} />{gname(d.yogi.avayogi, hi)}</b><span>{hi ? `सहयोगी ${gname(d.yogi.sahayogi, hi)}। योग बिंदु ${sname(d.yogi.point.sign_index, hi)} ${degMin(d.yogi.point.longitude)}, ${d.yogi.point.nakshatra.name_hi}` : `Sahayogi ${d.yogi.sahayogi}. Yoga point ${sname(d.yogi.point.sign_index, hi)} ${degMin(d.yogi.point.longitude)}, ${d.yogi.point.nakshatra.name}`}</span></div>
         </div>
         <div className="wb-card"><Table className="lastwraps" head={head} rows={BODIES.map((b) => { const r = d.rows[b], m = r.mrityu; return { key: b, cells: [<Name key="n" b={b} hi={hi} />, place(r), star(r),
           m ? <>{m.inside ? <Tag k="bad">{hi ? "इसी अंश में" : "In this degree"}</Tag> : m.gap < 1.5 && <Tag k="mid">{hi ? "पास है" : "Close"}</Tag>}<span>{mrityu(r)}</span></> : "–", marks(b, r, hi).map(([t, k]) => <Tag key={t} k={k}>{t}</Tag>)] }; })} />
           <p className="wb-hint in">{hi ? "मृत्यु भाग हर राशि का वह अंश है जहाँ ग्रह को कमज़ोर माना जाता है। इससे आयु नहीं देखी जाती।" : "Mrityu bhaga is the degree of a sign where a graha is held to be weak. It says nothing about the length of life."}</p>
         </div>
         <div className="wb-split even wb-gap">
-          <section className="wb-card"><header><h2>{hi ? "64वाँ नवांश और 22वाँ द्रेष्काण" : "The 64th navamsha and 22nd drekkana"}</h2></header>
+          <section className="wb-card"><header><h2><Word>{hi ? "64वाँ नवांश और 22वाँ द्रेष्काण" : "The 64th navamsha and 22nd drekkana"}</Word></h2></header>
             <Table head={hi ? ["कहाँ से", "64वाँ नवांश", "22वाँ द्रेष्काण"] : ["From", "64th navamsha", "22nd drekkana"]} rows={(["Lagna", "Moon"] as const).map((b) => { const f = d.far[b], cell = (s: number) => <>{sname(s, hi)} <span>{hi ? "स्वामी" : "lord"}</span> <G g={SIGN_LORD[s]} hi={hi} /></>; return { key: b, cells: [<Name key="n" b={b} hi={hi} />, cell(f.navamsha_64), cell(f.drekkana_22)] }; })} />
             <p className="wb-hint in">{hi ? "इन स्वामियों की दशा में और इन राशियों पर शनि, राहु या मंगल के गोचर में सावधानी देखी जाती है।" : "Care is taken in the dashas of these lords, and while Saturn, Rahu or Mars crosses these signs."}</p></section>
-          <section className="wb-card"><header><h2>{hi ? "ग्रह युद्ध" : "Planetary war"}</h2></header>
+          <section className="wb-card"><header><h2><Word>{hi ? "ग्रह युद्ध" : "Planetary war"}</Word></h2></header>
             {d.wars.length ? <Table className="wrap" head={hi ? ["कौन", "दूरी", "अंश में आगे", "उत्तर में"] : ["Between", "Apart", "Ahead in degrees", "Further north"]} rows={d.wars.map((w) => ({ key: w.pair.join(), cells: [<>{w.pair.map((g) => <span key={g} className="wb-g in"><Dot g={g} />{gname(g, hi)}</span>)}</>, degMin(w.gap), gname(w.ahead, hi), gname(w.north, hi)] }))} />
               : <p className="wb-hint in">{hi ? "मंगल, बुध, गुरु, शुक्र और शनि में से कोई दो एक अंश के भीतर नहीं हैं।" : "No two of Mars, Mercury, Jupiter, Venus and Saturn are within a degree of each other."}</p>}
             {d.wars.length > 0 && <p className="wb-hint in">{hi ? "कुछ ग्रंथ अंश में आगे वाले को जीता मानते हैं, कुछ उत्तर वाले को, इसलिए दोनों दिए हैं।" : "Some books call the one ahead in degrees the winner, some the northern one, so both are given."}</p>}</section>

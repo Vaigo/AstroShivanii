@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { birthOf, fmtDate, fmtTime, GRAHA, nowAt, running, type ChartData, type DashaBit, type Graha, type OneDasha, type OtherDashaData } from "./data";
 import { Strips, type Piece } from "./Strips";
-import { Csv, Dot, gname, Needle, PageHead, say, sname, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
+import { Word } from "./Term";
+import { otherLines } from "./glance";
+import { Csv, Dot, Glance, gname, Needle, PageHead, say, sname, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 import { DASHAS, YOGINI } from "./words";
 
 const SIGN_COLOR = ["#c0392b", "#8d6b48", "#3f8f55", "#5f87b0"];    // fire, earth, air, water
@@ -78,6 +80,7 @@ export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: C
           {day && <button type="button" className="wb-link" onClick={() => { setDay(""); setPath([null, null]); }}>{hi ? "आज पर लौटें" : "Back to today"}</button>}</div>
         <Csv hi={hi} name={`${client.name} ${hi ? `${info.hi} दशा` : `${info.en} dasha`}`} rows={csv} />
       </PageHead>
+      <Glance hi={hi} lines={otherLines(data, chart, nowAt(client.tz), hi)} />
       <div className="wb-split wb-dashas">
         <nav className="wb-dashalist" aria-label={hi ? "दशाएँ" : "Dashas"}>{GROUPS.map(([h, e], g) => (
           <div key={e}><h2>{hi ? h : e}</h2>{DASHAS.filter((x) => x.group === g).map((x) => { const fits = data.dashas[x.id].applies; return (
@@ -95,7 +98,7 @@ export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: C
           <div className={`wb-cols three${third.busy ? " busy" : ""}`}>
             <Column title={hi ? "महादशा" : "Mahadasha"} list={d.periods} {...{ id, at, hi }} chosen={maha} open={(p) => setPath([p, null])} />
             <Column title={hi ? "अंतर्दशा" : "Antardasha"} list={subs} {...{ id, at, hi }} chosen={antar} open={d.by === "graha" ? (p) => setPath([maha, p]) : undefined} />
-            {d.by === "graha" ? (third.data ? <Column title={hi ? "प्रत्यंतर" : "Pratyantar"} list={third.data.periods} {...{ id, at, hi }} time /> : <div className="wb-col"><h2>{hi ? "प्रत्यंतर" : "Pratyantar"}</h2><Wait error={third.error} hi={hi} /></div>)
+            {d.by === "graha" ? (third.data ? <Column title={hi ? "प्रत्यंतर" : "Pratyantar"} list={third.data.periods} {...{ id, at, hi }} time /> : <div className="wb-col"><h2><Word>{hi ? "प्रत्यंतर" : "Pratyantar"}</Word></h2><Wait error={third.error} hi={hi} /></div>)
               : <SignFacts sign={antar.sign!} maha={maha.sign!} chart={chart} hi={hi} />}
           </div>
         </div>

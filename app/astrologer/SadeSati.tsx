@@ -25,7 +25,7 @@ export default function SadeSati({ client, hi }: ToolProps) {
   const sat = data.saturn;
   return (
     <section>
-      <PageHead title={hi ? "साढ़े साती और ढैया" : "Sade Sati and Dhaiya"} sub={hi ? `चंद्र राशि ${sname(data.moon_sign, hi)}। जन्म से 100 साल तक, शनि के हर प्रवेश की तारीख़ के साथ।` : `Moon sign ${sname(data.moon_sign, hi)}. From birth to age 100, with the date of every entry of Saturn.`}>
+      <PageHead term="sadesati" title={hi ? "साढ़े साती और ढैया" : "Sade Sati and Dhaiya"} sub={hi ? `चंद्र राशि ${sname(data.moon_sign, hi)}। जन्म से 100 साल तक, शनि के हर प्रवेश की तारीख़ के साथ।` : `Moon sign ${sname(data.moon_sign, hi)}. From birth to age 100, with the date of every entry of Saturn.`}>
         <Csv hi={hi} name={`${client.name} ${hi ? "साढ़े साती" : "sade sati"}`} rows={() => [hi ? ["क्या", "चरण", "राशि", "कब से", "कब तक", "शनि के बिंदु", "सर्वाष्टक"] : ["Spell", "Phase", "Sign", "From", "To", "Saturn's points", "SAV"], ...data.spells.flatMap((s) => s.parts.map((p) => [spellName(s, hi), PHASE[p.phase][hi ? 0 : 1], sname(p.sign_index, hi), p.start.slice(0, 10), p.end.slice(0, 10), p.bav, p.sav]))]} />
       </PageHead>
       <div className={`wb-nowband ${now ? kind(now) : "free"}`}>

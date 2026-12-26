@@ -1,18 +1,17 @@
 "use client";
 import { useState } from "react";
-import { birthOf, fmtDate, fmtTime, GRAHAS, nowAt, SIGNS, type Graha, type KpData, type KpNumberData, type KpPoint, type KpRuling, type KpSub, type KpTables, type KpTopic, type Period } from "./data";
+import { birthOf, fmtDate, fmtTime, GRAHAS, nowAt, SIGNS, type Graha, type KpData, type KpNumberData, type KpPoint, type KpRuling, type KpSub, type KpTables, type Period } from "./data";
 import { City, nowIn, useHere } from "./Strips";
 import type { Place } from "@/components/PlaceSearch";
-import { ChartCard, Csv, Dot, Failed, G, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { kpVerdict as verdict, main4 } from "./read";
+import { Term, Word } from "./Term";
+import { kpLines } from "./glance";
+import { ChartCard, Csv, Dot, Failed, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import Wheel from "./Wheel";
 import { LEVEL6, RULER, TOPIC } from "./words";
 
 type Mode = "birth" | "ruling" | "number";
 export const dms = (d: number) => { const s = Math.round(d * 3600), two = (n: number) => String(n).padStart(2, "0"); return `${Math.floor(s / 3600)}°${two(Math.floor(s / 60) % 60)}′${two(s % 60)}″`; };
-const verdict = (t: KpTopic): { k: "good" | "mid" | "bad"; hi: string; en: string } =>
-  !t.for.length ? { k: "bad", hi: "वादा नहीं", en: "Not promised" } : t.against.length ? { k: "mid", hi: "मिला-जुला", en: "Mixed" } : { k: "good", hi: "वादा है", en: "Promised" };
-/** The four strongest significators of a topic carry its timing. */
-const main4 = (t: KpTopic) => t.givers.slice(0, 4);
 const LEVELS = [{ hi: "भाव में बैठे ग्रह के नक्षत्र में", en: "In the star of an occupant" }, { hi: "भाव में बैठे", en: "Occupants" }, { hi: "भावेश के नक्षत्र में", en: "In the star of the owner" }, { hi: "भाव का स्वामी", en: "Owner" }];
 
 export default function Kp(props: ToolProps) {
@@ -45,13 +44,14 @@ function Birth({ client, hi, tabs }: Part) {
   const near = Math.min(birth - sec(sub.from), sec(sub.to) - birth) / 60000, late = sec(sub.to) - birth < birth - sec(sub.from);
   return (
     <section>
-      <PageHead title={hi ? "केपी" : "KP"} sub={hi ? `कृष्णमूर्ति अयनांश ${dms(data.ayanamsa)}, प्लेसिडस भाव। कोई विषय या ग्रह दबाएँ, चक्र में दिखेगा।` : `Krishnamurti ayanamsa ${dms(data.ayanamsa)}, Placidus houses. Press a topic or a graha to see it on the wheel.`}>
+      <PageHead term="sublord" title={hi ? "केपी" : "KP"} sub={hi ? `कृष्णमूर्ति अयनांश ${dms(data.ayanamsa)}, प्लेसिडस भाव। कोई विषय या ग्रह दबाएँ, चक्र में दिखेगा।` : `Krishnamurti ayanamsa ${dms(data.ayanamsa)}, Placidus houses. Press a topic or a graha to see it on the wheel.`}>
         {tabs}<Csv hi={hi} name={`${client.name} ${hi ? "केपी" : "KP"}`} rows={() => sheet(data, hi)} />
       </PageHead>
+      <Glance hi={hi} lines={kpLines(data, near, hi)} />
       <SubWindow sub={sub} hi={hi} near={near} warn={near < 2 ? (hi ? `जन्म समय इस सीमा से सिर्फ़ ${Math.max(1, Math.ceil(near))} मिनट दूर है। समय ज़रा भी ${late ? "आगे" : "पीछे"} हो तो लग्न का उप स्वामी ${gname(late ? sub.after : sub.before, hi)} होगा। फल कहने से पहले समय जाँचें।` : `The birth time is only ${Math.max(1, Math.ceil(near))} min from this edge. A little ${late ? "later" : "earlier"} and the lagna's sub lord is ${late ? sub.after : sub.before}. Check the time before reading results.`) : ""} />
       <Body {...{ client, hi, t: data, dasha: data.dasha, at }} />
       <div className="wb-split wb-gap">
-        <section className="wb-card"><header><h2>{hi ? "जन्म के शासक ग्रह" : "Ruling planets of the birth"}</h2></header><RulingTable r={data.ruling} hi={hi} /></section>
+        <section className="wb-card"><header><h2><Word>{hi ? "जन्म के शासक ग्रह" : "Ruling planets of the birth"}</Word></h2></header><RulingTable r={data.ruling} hi={hi} /></section>
         <section className="wb-card"><header><h2>{hi ? "केपी दशा" : "KP dasha"}</h2></header>
           <Table head={hi ? ["महादशा", "कब से", "कब तक"] : ["Mahadasha", "From", "To"]} on={data.dasha.find((p) => p.start_time <= at && at < p.end_time)?.start_time} rows={data.dasha.map((p) => ({ key: p.start_time, cells: [<G key="g" g={p.lord} hi={hi} />, fmtDate(p.start_time, hi), fmtDate(p.end_time, hi)] }))} />
           <p className="wb-hint in">{hi ? "कृष्णमूर्ति अयनांश के चंद्र से। दूसरे अयनांश वाली दशा से तारीख़ें अलग रहती हैं।" : "From the Moon in the Krishnamurti ayanamsa, so the dates differ from the dasha of another ayanamsa."}</p></section>
@@ -82,7 +82,7 @@ function Body({ client, hi, t, dasha, at, title }: { client: ToolProps["client"]
   const shown = (dasha ?? []).filter((m) => m.end_time > at).flatMap((m) => (m.antardashas ?? []).filter((a) => a.end_time > at && four.includes(a.lord)).map((a) => ({ m, a, both: q.givers.includes(m.lord) }))).slice(0, 6);
   const both = t.ruling.rows.map((r) => r.planet).filter((g, i, all) => all.indexOf(g) === i && q.givers.includes(g));
   const lords = (p: KpPoint) => p.lords.slice(0, deep ? 7 : 4).map((g, i) => <span key={i} className={i === 2 ? "wb-g" : "ink"}>{i === 2 && <Dot g={g} />}{gname(g, hi)}</span>);
-  const levels = LEVEL6.slice(0, deep ? 7 : 4).map((l) => say(l, hi));
+  const levels = LEVEL6.slice(0, deep ? 7 : 4).map((l, i) => (i === 1 || i === 2 ? <Term key={i} id={i === 1 ? "starlord" : "sublord"}>{say(l, hi)}</Term> : say(l, hi)));
   return (
     <>
       <div className="wb-split wb-kp">
@@ -91,7 +91,7 @@ function Body({ client, hi, t, dasha, at, title }: { client: ToolProps["client"]
           <p className="wb-hint in" aria-live="polite">{reach ? (hi ? `${gname(pick, hi)} इन भावों का कार्येश है: ${reach.join(", ")}` : `${pick} signifies houses ${reach.join(", ")}`) : hi ? `रंगे हुए भाव ${say(TOPIC[topic], hi)} देते हैं: ${q.give.join(", ")}` : `The coloured houses give ${TOPIC[topic].en.toLowerCase()}: ${q.give.join(", ")}`}</p>
         </ChartCard>
         <section className="wb-card wb-topics">
-          <header><h2>{hi ? "किस बात का वादा है" : "What the chart promises"}</h2><p className="wb-key legend">{(["good", "mid", "bad"] as const).map((k) => <span key={k}><i className={`mark ${k}`} aria-hidden="true" />{k === "good" ? (hi ? "वादा है" : "Promised") : k === "mid" ? (hi ? "मिला-जुला" : "Mixed") : hi ? "वादा नहीं" : "Not promised"}</span>)}</p></header>
+          <header><h2><Word>{hi ? "किस बात का वादा है" : "What the chart promises"}</Word></h2><p className="wb-key legend">{(["good", "mid", "bad"] as const).map((k) => <span key={k}><i className={`mark ${k}`} aria-hidden="true" />{k === "good" ? (hi ? "वादा है" : "Promised") : k === "mid" ? (hi ? "मिला-जुला" : "Mixed") : hi ? "वादा नहीं" : "Not promised"}</span>)}</p></header>
           <div className="wb-chips">{t.topics.map((x) => { const w = verdict(x); return <button key={x.id} type="button" aria-pressed={x.id === topic} onClick={() => { setTopic(x.id); setPick(null); }}><i className={`mark ${w.k}`} aria-hidden="true" />{say(TOPIC[x.id], hi)}<span className="wb-sr">, {say(w, hi)}</span></button>; })}</div>
           <div className="told">
             <h3>{say(TOPIC[topic], hi)} <Tag k={v.k}>{say(v, hi)}</Tag></h3>
@@ -109,7 +109,7 @@ function Body({ client, hi, t, dasha, at, title }: { client: ToolProps["client"]
         <section className="wb-card"><Table head={[hi ? "भाव" : "Cusp", hi ? "राशि और अंश" : "Sign and degree", ...levels]} rows={t.cusps.map((c, i) => ({ key: String(i), cells: [<b key="n">{i + 1}</b>, <>{sname(c.sign_index, hi)} <span>{dms(c.degrees)}</span></>, ...lords(c)] }))} on={String(q.cusp - 1)} /></section>
         <section className="wb-card"><Table head={[hi ? "ग्रह" : "Graha", hi ? "भाव" : "House", hi ? "राशि और अंश" : "Sign and degree", ...levels]} on={pick} press={(g) => setPick(pick === g ? null : (g as Graha))} rows={GRAHAS.map((g) => { const p = t.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, p.house, <>{sname(p.sign_index, hi)} <span>{dms(p.degrees)}</span>{p.retrograde && g !== "Rahu" && g !== "Ketu" && <> <Tag>{hi ? "वक्री" : "Retro"}</Tag></>}</>, ...lords(p)] }; })} /></section>
       </div>
-      <h2 className="wb-sub">{hi ? "कार्येश, चार स्तर में" : "Significators at four levels"}</h2>
+      <h2 className="wb-sub"><Word>{hi ? "कार्येश, चार स्तर में" : "Significators at four levels"}</Word></h2>
       <div className="wb-split even">
         <section className="wb-card"><Table className="wrap" head={[hi ? "भाव" : "House", ...LEVELS.map((l) => say(l, hi))]} rows={t.houses.map((h, i) => ({ key: String(i), cells: [<b key="n">{i + 1}</b>, ...h.map((l) => l.map((g) => gname(g, hi)).join(", ") || "–")] }))} /></section>
         <section className="wb-card"><Table className="wrap" head={[hi ? "ग्रह" : "Graha", ...(hi ? ["नक्षत्र स्वामी जहाँ बैठा", "ख़ुद जहाँ बैठा", "नक्षत्र स्वामी के भाव", "ख़ुद के भाव"] : ["Where its star lord sits", "Where it sits", "Houses of its star lord", "Its own houses"])]} rows={GRAHAS.map((g) => ({ key: g, cells: [<G key="g" g={g} hi={hi} />, ...t.planets[g].signifies.map((l) => l.join(", ") || "–")] }))} />
@@ -170,7 +170,7 @@ function Numbered({ client, hi, tabs, clock, moment }: Part & { clock: React.Rea
         {error && <Failed error={error} hi={hi} />}
         <div className="wb-told"><b>{hi ? "अंक" : "Number"} {r.number}</b><span><small>{hi ? "लग्न" : "Lagna"}</small>{sname(r.sign_index, hi)} {dms(r.start - r.sign_index * 30)}</span><span><small>{hi ? "नक्षत्र स्वामी" : "Star lord"}</small>{gname(r.star, hi)}</span><span><small>{hi ? "उप स्वामी" : "Sub lord"}</small>{gname(r.sub, hi)}</span><span><small>{hi ? "समय" : "Moment"}</small>{fmtTime(`${moment.dob}T${moment.tob}`, hi)}</span></div>
         <Body key={r.number} {...{ client, hi, t: data }} at={`${moment.dob}T${moment.tob}`} title={hi ? `प्रश्न चक्र, अंक ${r.number}` : `Horary wheel, number ${r.number}`} />
-        <div className="wb-gap wb-card"><header><h2>{hi ? "इस घड़ी के शासक ग्रह" : "Ruling planets of the moment"}</h2></header><RulingTable r={data.ruling} hi={hi} /></div>
+        <div className="wb-gap wb-card"><header><h2><Word>{hi ? "इस घड़ी के शासक ग्रह" : "Ruling planets of the moment"}</Word></h2></header><RulingTable r={data.ruling} hi={hi} /></div>
       </>}
     </section>
   );
