@@ -15,15 +15,16 @@ export function saveCsv(name: string, rows: Cell[][]) {
   save(`${name}.csv`, new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
 }
 
-/** The chart exactly as drawn, 1600 px wide, with its title under it. Drawn shape by shape, so the page's own fonts are used. */
+/** The drawing exactly as it stands on the page (without a frame), 1600 px wide, with its title under it. Drawn shape by shape, so the page's own fonts are used. */
 export async function savePng(svg: SVGSVGElement, name: string, title: string, sub: string) {
   await document.fonts.ready;
-  const W = 1600, pad = 80, k = (W - 2 * pad) / 404, H = W + 170;
+  const W = 1600, pad = 80, { x: left, y: top, width, height } = svg.querySelector(".wb-frame") ? { x: -2, y: -2, width: 404, height: 404 } : svg.viewBox.baseVal;
+  const k = (W - 2 * pad) / width, H = Math.round(height * k) + 2 * pad + 170;
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext("2d")!;
   c.fillStyle = "#fffdf7"; c.fillRect(0, 0, W, H);
-  c.save(); c.translate(pad, pad); c.scale(k, k); c.translate(2, 2);
+  c.save(); c.translate(pad, pad); c.scale(k, k); c.translate(-left, -top);
   for (const el of svg.querySelectorAll<SVGGraphicsElement>("polygon, rect, path, circle, text")) {
     const css = getComputedStyle(el);
     if (el.closest(".wb-frame") || css.display === "none" || css.visibility === "hidden") continue;
@@ -46,8 +47,8 @@ export async function savePng(svg: SVGSVGElement, name: string, title: string, s
     if (el instanceof SVGPolygonElement) { [...el.points].forEach((p, i) => (i ? shape.lineTo(p.x, p.y) : shape.moveTo(p.x, p.y))); shape.closePath(); }
     if (el instanceof SVGRectElement) shape.roundRect(n("x"), n("y"), n("width"), n("height"), n("rx"));
     if (el instanceof SVGCircleElement) shape.arc(n("cx"), n("cy"), n("r"), 0, 7);
-    if (css.fill !== "none") { c.globalAlpha = Number(css.fillOpacity || 1); c.fillStyle = css.fill.startsWith("url") ? "#fffdf7" : css.fill; c.fill(shape); c.globalAlpha = 1; }
-    if (css.stroke !== "none") { c.lineWidth = parseFloat(css.strokeWidth) || 1; c.strokeStyle = css.stroke; c.stroke(shape); }
+    if (css.fill !== "none") { c.globalAlpha = Number(css.fillOpacity || 1) * Number(css.opacity || 1); c.fillStyle = css.fill.startsWith("url") ? "#fffdf7" : css.fill; c.fill(shape); c.globalAlpha = 1; }
+    if (css.stroke !== "none") { c.lineWidth = parseFloat(css.strokeWidth) || 1; c.strokeStyle = css.stroke; c.globalAlpha = Number(css.opacity || 1); c.stroke(shape); c.globalAlpha = 1; }
   }
   c.restore();
   const body = getComputedStyle(svg).fontFamily;

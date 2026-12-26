@@ -8,9 +8,10 @@ import Ashtak from "./Ashtak";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
 import { DashaFull, DashaPanel, useDasha } from "./Dasha";
-import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client } from "./data";
-import { ask, call, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
+import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
+import { AGAIN, ask, call, ChosenContext, forget, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
+import Events from "./Events";
 import Gochar from "./Gochar";
 import Jaimini from "./Jaimini";
 import Kp from "./Kp";
@@ -24,6 +25,10 @@ import Pay, { daysLeft, untilText } from "./Pay";
 import Prashna from "./Prashna";
 import Report from "./Report";
 import SadeSati from "./SadeSati";
+import Sbc from "./Sbc";
+import Settings from "./Settings";
+import Special from "./Special";
+import Sudarshana from "./Sudarshana";
 import { Csv, Failed, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
@@ -39,7 +44,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [loaded, setLoaded] = useState<{ id: string; data: ChartData } | null>(null);
   const [error, setError] = useState("");
   const [tool, setTool] = useState("main");
-  const [style, setStyle] = useState<Style>("north");
+  const [options, setOptions] = useState<DeskOptions>(start.options);
   const [second, setSecond] = useState("D9");
   const [pick, setPick] = useState<Pick>(null);
   const [drawer, setDrawer] = useState<"" | "list" | "new">("");
@@ -63,6 +68,23 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
     setMine((l) => (id ? l.filter((c) => c.id !== id) : []));
   };
 
+  // changes go out one after the other, each with everything chosen so far
+  const chosen = useRef(start.options), saving = useRef<Promise<unknown>>(Promise.resolve());
+  const choose = (p: Partial<DeskOptions>): Promise<void> => {
+    const looks = Object.keys(p).every((k) => k === "chart"), next = { ...chosen.current, ...p };
+    chosen.current = next;
+    if (looks) setOptions(next);
+    const job = saving.current.then(async () => {
+      try { await ask("PUT", "options", next); }
+      catch (e) { if (!looks && chosen.current === next) chosen.current = options; throw e; }
+      setOptions(chosen.current);
+      if (!looks) { forget(); window.dispatchEvent(new Event(AGAIN)); }
+    });
+    saving.current = job.catch(() => {});
+    return job;
+  };
+  const style: Style = options.chart, setStyle = (chart: Style) => { choose({ chart }).catch(() => { /* the style still holds until the page closes */ }); };
+
   const { id, dob, tob, lat, lon, tz } = client;
   useEffect(() => {
     if (!pass.active) return;
@@ -81,7 +103,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const account = <Account user={start.user} hi={hi} leave={leave} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
 
   return (
-    <div className="wb" lang={lang}>
+    <ChosenContext value={{ options, choose }}><div className="wb" lang={lang}>
       <nav className="wb-rail" aria-label={hi ? "टूल" : "Tools"}>
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
         {TOOL_GROUPS.map((g) => (
@@ -99,6 +121,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           </button>
           <button type="button" className="wb-new" onClick={() => setDrawer("new")}>{hi ? "नई कुंडली" : "New chart"}</button>
           <button type="button" className="wb-pdf" aria-current={tool === "report" ? "page" : undefined} onClick={() => go("report")}>{hi ? "PDF रिपोर्ट" : "PDF report"}</button>
+          <button type="button" className="wb-exit set" aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}</button>
           <button type="button" className="wb-lang" onClick={() => setLang(hi ? "en" : "hi")}>{hi ? "English" : "हिंदी"}</button>
           <Link href="/" className="wb-exit">{hi ? "वेबसाइट" : "Website"}</Link>
         </header>
@@ -130,6 +153,11 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "jaimini" && <Jaimini {...same} />}
             {tool === "milan" && <Milan {...same} chart={chart} clients={clients} />}
             {tool === "varsh" && <Varsh {...same} />}
+            {tool === "special" && <Special {...same} />}
+            {tool === "events" && <Events {...same} chart={chart} save={examples ? null : (events) => change(client.id, { events })} />}
+            {tool === "sudarshana" && <Sudarshana {...same} />}
+            {tool === "sbc" && <Sbc {...same} />}
+            {tool === "settings" && <Settings {...same} chart={chart} />}
             {tool === "report" && <Report {...same} chart={chart} me={me} setMe={setMe} advise={examples ? null : (advice) => change(client.id, { advice })} />}
           </div>}
         </main>
@@ -142,7 +170,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 
       {drawer && <Drawer mode={drawer} setMode={setDrawer} clients={clients} examples={examples} limit={start.limits.clients} cid={client.id} hi={hi}
         pick={(c) => { setCid(c); setDrawer(""); }} add={add} change={change} remove={remove} account={account} />}
-    </div>
+    </div></ChosenContext>
   );
 }
 

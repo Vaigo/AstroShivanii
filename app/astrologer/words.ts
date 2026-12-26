@@ -1,10 +1,10 @@
 /** Words of the almanac, the yogas' strength and the other dashas, by the number the server sends. */
-import { KARANA_HI, YOGA_HI, type Graha, type Two } from "./data";
+import { KARANA_HI, YOGA_HI, type DeskOptions, type Graha, type Two } from "./data";
 
 const two = (hi: string, en: string): Two[] => { const e = en.split(" "); return hi.split(" ").map((h, i) => ({ hi: h.replace(/_/g, " "), en: e[i].replace(/_/g, " ") })); };
 
 export const NAKSHATRA = two("अश्विनी भरणी कृत्तिका रोहिणी मृगशिरा आर्द्रा पुनर्वसु पुष्य आश्लेषा मघा पूर्वा_फाल्गुनी उत्तरा_फाल्गुनी हस्त चित्रा स्वाति विशाखा अनुराधा ज्येष्ठा मूल पूर्वाषाढ़ा उत्तराषाढ़ा श्रवण धनिष्ठा शतभिषा पूर्वा_भाद्रपद उत्तरा_भाद्रपद रेवती",
-  "Ashwini Bharani Krittika Rohini Mrigashira Ardra Punarvasu Pushya Ashlesha Magha Purva_Phalguni Uttara_Phalguni Hasta Chitra Swati Vishakha Anuradha Jyeshtha Mula Purva_Ashadha Uttara_Ashadha Shravana Dhanishta Shatabhisha Purva_Bhadrapada Uttara_Bhadrapada Revati");
+  "Ashwini Bharani Krittika Rohini Mrigashira Ardra Punarvasu Pushya Ashlesha Magha Purva_Phalguni Uttara_Phalguni Hasta Chitra Swati Vishakha Anuradha Jyeshtha Mula Purva_Ashadha Uttara_Ashadha Shravana Dhanishtha Shatabhisha Purva_Bhadrapada Uttara_Bhadrapada Revati");
 const TITHI15 = two("प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी", "Pratipada Dwitiya Tritiya Chaturthi Panchami Shashthi Saptami Ashtami Navami Dashami Ekadashi Dwadashi Trayodashi Chaturdashi");
 export const PAKSHA = (i: number): Two => (i < 15 ? { hi: "शुक्ल", en: "Shukla" } : { hi: "कृष्ण", en: "Krishna" });
 export const tithi = (i: number): Two => (i === 14 ? { hi: "पूर्णिमा", en: "Purnima" } : i === 29 ? { hi: "अमावस्या", en: "Amavasya" } : TITHI15[i % 15]);
@@ -78,3 +78,74 @@ export const RULER: Record<string, Two> = {
   moon_sign: { hi: "चंद्र का राशि स्वामी", en: "Moon sign lord" }, moon_star: { hi: "चंद्र का नक्षत्र स्वामी", en: "Moon star lord" }, moon_sub: { hi: "चंद्र का उप स्वामी", en: "Moon sub lord" },
 };
 export const LEVEL6: Two[] = [{ hi: "राशि", en: "Sign" }, { hi: "नक्षत्र", en: "Star" }, { hi: "उप", en: "Sub" }, { hi: "उप-उप", en: "Sub-sub" }, { hi: "सूक्ष्म", en: "Sookshma" }, { hi: "प्राण", en: "Prana" }, { hi: "देह", en: "Deha" }];
+
+/* ── special degrees ── */
+export const SAHAM: Record<string, Two & { why: Two }> = Object.fromEntries(([
+  ["Punya", "पुण्य", "भाग्य, शुभ काम", "Fortune, merit"], ["Vidya", "विद्या", "पढ़ाई", "Learning"], ["Yasha", "यश", "नाम, प्रसिद्धि", "Name, fame"], ["Mitra", "मित्र", "दोस्त", "Friends"],
+  ["Mahatmya", "माहात्म्य", "बड़प्पन, सम्मान", "Greatness, honour"], ["Aasha", "आशा", "इच्छाएँ", "Wishes"], ["Samartha", "सामर्थ्य", "क्षमता", "Ability"], ["Bhratri", "भ्रातृ", "भाई-बहन", "Siblings"],
+  ["Gaurava", "गौरव", "आदर", "Respect"], ["Pitri", "पितृ", "पिता", "Father"], ["Rajya", "राज्य", "पद, अधिकार", "Position, authority"], ["Matri", "मातृ", "माता", "Mother"],
+  ["Putra", "पुत्र", "संतान", "Children"], ["Jeeva", "जीव", "जीवन शक्ति", "Vitality"], ["Karma", "कर्म", "काम, करियर", "Work, career"], ["Roga", "रोग", "सेहत का ध्यान", "Care for health"],
+  ["Kali", "कलि", "झगड़ा, कलह", "Quarrels"], ["Shastra", "शास्त्र", "गहरा ज्ञान", "Scholarship"], ["Bandhu", "बंधु", "रिश्तेदार", "Relatives"], ["Mrityu", "मृत्यु", "कठिन बदलाव", "Hard changes"],
+  ["Paradesha", "परदेश", "विदेश, दूर की यात्रा", "Foreign lands"], ["Artha", "अर्थ", "धन", "Money"], ["Paradara", "परदारा", "रिश्तों में सावधानी", "Care in relationships"], ["Vanika", "वणिक", "व्यापार", "Trade"],
+  ["Karyasiddhi", "कार्यसिद्धि", "काम पूरा होना", "Success of a task"], ["Vivaha", "विवाह", "शादी", "Marriage"], ["Santapa", "संताप", "मन का दुख", "Sorrow"], ["Shraddha", "श्रद्धा", "आस्था, लगन", "Faith"],
+  ["Preeti", "प्रीति", "प्रेम, स्नेह", "Affection"], ["Jadya", "जाड्य", "सुस्ती, देरी", "Dullness, delay"], ["Vyapara", "व्यापार", "कारोबार", "Business"], ["Shatru", "शत्रु", "विरोधी", "Rivals"],
+  ["Jalapatana", "जलपतन", "पानी से सावधानी", "Care near water"], ["Bandhana", "बंधन", "रुकावट, पाबंदी", "Restraint"], ["Apamrityu", "अपमृत्यु", "दुर्घटना से सावधानी", "Care against accidents"], ["Labha", "लाभ", "कमाई", "Gains"],
+] as const).map(([id, hi, whyHi, whyEn]) => [id, { hi, en: id, why: { hi: whyHi, en: whyEn } }]));
+export const COUNTED: Record<string, Two & { why: Two }> = {
+  janma: { hi: "जन्म", en: "Janma", why: { hi: "शरीर, पूरा जीवन", en: "Body, the whole life" } }, jaati: { hi: "जाति", en: "Jaati", why: { hi: "कुल, अपने लोग", en: "Family, one's people" } },
+  naidhana: { hi: "नैधन", en: "Naidhana", why: { hi: "कष्ट, रुकावट", en: "Hardship, obstacles" } }, karma: { hi: "कर्म", en: "Karma", why: { hi: "काम, पद", en: "Work, position" } },
+  desha: { hi: "देश", en: "Desha", why: { hi: "रहने की जगह", en: "Place of living" } }, sanghatika: { hi: "सांघातिक", en: "Sanghatika", why: { hi: "साथी, समूह", en: "Companions, groups" } },
+  samudayika: { hi: "सामुदायिक", en: "Samudayika", why: { hi: "घर-परिवार का सुख", en: "Welfare of the household" } }, adhana: { hi: "आधान", en: "Adhana", why: { hi: "परिवार, वंश", en: "Family line" } },
+  vainashika: { hi: "वैनाशिक", en: "Vainashika", why: { hi: "हानि से सावधानी", en: "Care against loss" } }, manasa: { hi: "मानस", en: "Manasa", why: { hi: "मन की शांति", en: "Peace of mind" } },
+  abhisheka: { hi: "अभिषेक", en: "Abhisheka", why: { hi: "पद, अधिकार", en: "Rank, authority" } },
+};
+/** The 28 stars: Abhijit stands between Uttara Ashadha and Shravana. */
+export const STAR28: Two[] = [...NAKSHATRA.slice(0, 21), { hi: "अभिजित", en: "Abhijit" }, ...NAKSHATRA.slice(21)];
+/** A star of 27 in the count of 28. */
+export const to28 = (n: number) => (n > 20 ? n + 1 : n);
+export const SPHUTA: Record<string, Two> = {
+  beeja: { hi: "बीज", en: "Beeja" }, kshetra: { hi: "क्षेत्र", en: "Kshetra" }, tithi: { hi: "तिथि", en: "Tithi" }, yoga: { hi: "योग", en: "Yoga" }, rahu_tithi: { hi: "राहु तिथि", en: "Rahu tithi" },
+  tri: { hi: "त्रिस्फुट", en: "Trisphuta" }, chatu: { hi: "चतुःस्फुट", en: "Chatusphuta" }, pancha: { hi: "पंचस्फुट", en: "Panchasphuta" }, prana: { hi: "प्राण", en: "Prana" }, deha: { hi: "देह", en: "Deha" },
+  mrityu: { hi: "मृत्यु", en: "Mrityu" }, sukshma_tri: { hi: "सूक्ष्म त्रिस्फुट", en: "Sukshma trisphuta" },
+};
+
+/* ── life events: what is looked at for each ── */
+export const EVENT: Record<string, Two & { houses: number[]; varga: string }> = {
+  marriage: { hi: "विवाह", en: "Marriage", houses: [2, 7, 11], varga: "D9" }, engagement: { hi: "सगाई", en: "Engagement", houses: [2, 7, 11], varga: "D9" }, separation: { hi: "अलगाव", en: "Separation", houses: [6, 8, 12], varga: "D9" },
+  child: { hi: "संतान", en: "Child", houses: [2, 5, 11], varga: "D7" }, study: { hi: "पढ़ाई, परीक्षा", en: "Study, exam", houses: [4, 5, 9], varga: "D24" }, job: { hi: "नौकरी लगी", en: "New job", houses: [2, 6, 10, 11], varga: "D10" },
+  promotion: { hi: "तरक़्क़ी", en: "Promotion", houses: [2, 10, 11], varga: "D10" }, job_loss: { hi: "नौकरी छूटी", en: "Job lost", houses: [5, 8, 12], varga: "D10" }, business: { hi: "व्यापार शुरू", en: "Business begun", houses: [7, 10, 11], varga: "D10" },
+  house: { hi: "घर, ज़मीन", en: "Home, land", houses: [4, 11, 12], varga: "D4" }, vehicle: { hi: "वाहन", en: "Vehicle", houses: [4, 11], varga: "D16" }, travel: { hi: "विदेश, लंबी यात्रा", en: "Abroad, long travel", houses: [3, 9, 12], varga: "D4" },
+  illness: { hi: "बीमारी", en: "Illness", houses: [6, 8, 12], varga: "D30" }, accident: { hi: "दुर्घटना, ऑपरेशन", en: "Accident, surgery", houses: [6, 8, 12], varga: "D30" }, father: { hi: "पिता की घटना", en: "About the father", houses: [9, 10], varga: "D12" },
+  mother: { hi: "माता की घटना", en: "About the mother", houses: [4, 9], varga: "D12" }, sibling: { hi: "भाई-बहन की घटना", en: "About a sibling", houses: [3, 11], varga: "D3" }, money_gain: { hi: "धन लाभ", en: "Money gained", houses: [2, 9, 11], varga: "D2" },
+  money_loss: { hi: "धन हानि", en: "Money lost", houses: [6, 8, 12], varga: "D2" }, court: { hi: "मुक़दमा", en: "Court case", houses: [6, 7, 12], varga: "D30" }, spiritual: { hi: "दीक्षा, साधना", en: "Initiation, sadhana", houses: [5, 9, 12], varga: "D20" }, other: { hi: "कुछ और", en: "Something else", houses: [], varga: "D9" },
+};
+
+/* ── Sarvatobhadra ── */
+const S28 = "अश्वि भर कृत्ति रोहि मृग आर्द्रा पुन पुष्य श्लेषा मघा पू.फा उ.फा हस्त चित्रा स्वाति विशा अनु ज्येष्ठा मूल पू.षा उ.षा अभि श्रव धनि शत पू.भा उ.भा रेव".split(" ");
+const S28_EN = "Asw Bha Kri Roh Mri Ard Pun Pus Asl Mag PPh UPh Has Chi Swa Vis Anu Jye Mul PAs UAs Abh Shr Dha Sha PBh UBh Rev".split(" ");
+export const STAR28_SHORT: Two[] = S28.map((hi, i) => ({ hi, en: S28_EN[i] }));
+export const TITHI_GROUP: Two[] = [{ hi: "नंदा", en: "Nanda" }, { hi: "भद्रा", en: "Bhadra" }, { hi: "जया", en: "Jaya" }, { hi: "रिक्ता", en: "Rikta" }, { hi: "पूर्णा", en: "Purna" }];
+/** Letters that are not on the square stand with a star instead (its number of 28), or are read as a letter that is. */
+const LETTER_STAR: Record<string, number> = { घ: 5, ङ: 5, छ: 5, ष: 12, ण: 12, ठ: 12, ध: 19, फ: 19, ढ: 19, थ: 26, झ: 26, ञ: 26 };
+const LETTER_AS: Record<string, string> = { ब: "व", श: "स", ऑ: "ओ", ऍ: "ए", ड़: "ड", ढ़: "ढ" };
+export const NAME_LETTERS = "अ आ इ ई उ ऊ ऋ ए ऐ ओ औ क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ");
+/** Where a letter stands: the name of its cell on the server's grid. */
+export const letterCell = (l: string) => { const x = LETTER_AS[l] ?? l; return LETTER_STAR[x] !== undefined ? `*${LETTER_STAR[x]}` : x; };
+const LATIN: Array<[string, string]> = [["chh", "छ"], ["ch", "च"], ["sh", "श"], ["kh", "ख"], ["gh", "घ"], ["jh", "झ"], ["th", "थ"], ["dh", "ध"], ["ph", "फ"], ["bh", "भ"], ["aa", "आ"], ["ai", "ऐ"], ["au", "औ"], ["ee", "ई"], ["oo", "ऊ"], ["ri", "ऋ"],
+  ["a", "अ"], ["b", "ब"], ["c", "क"], ["d", "द"], ["e", "ए"], ["f", "फ"], ["g", "ग"], ["h", "ह"], ["i", "इ"], ["j", "ज"], ["k", "क"], ["l", "ल"], ["m", "म"], ["n", "न"], ["o", "ओ"], ["p", "प"], ["q", "क"], ["r", "र"], ["s", "स"], ["t", "त"], ["u", "उ"], ["v", "व"], ["w", "व"], ["x", "ज"], ["y", "य"], ["z", "ज"]];
+/** The first letter of a name, a guess where the name is in English letters. */
+export function nameLetter(name: string): string {
+  const n = name.trim().replace(/^(श्रीमती|श्री|डॉ\.?|कुमारी|पं\.?|smt\.?|shri|mrs?\.?|ms\.?|dr\.?|pt\.?)\s+/i, ""), c = n[0] ?? "";
+  if (/[ऀ-ॿ]/.test(c)) { const x = LETTER_AS[c] ?? c; return NAME_LETTERS.includes(c) ? c : NAME_LETTERS.includes(x) ? x : "अ"; }
+  const low = n.toLowerCase();
+  return LATIN.find(([k]) => low.startsWith(k) && !(k === "ri" && !/^ri[sdt]/.test(low)))?.[1] ?? "अ";
+}
+
+/* ── settings ── */
+export const AYANAMSA: Record<string, Two> = {
+  lahiri: { hi: "लाहिड़ी (चित्रा पक्ष)", en: "Lahiri (Chitra paksha)" }, true_citra: { hi: "सत्य चित्रा", en: "True Chitra" }, true_pushya: { hi: "सत्य पुष्य", en: "True Pushya" },
+  krishnamurti: { hi: "कृष्णमूर्ति", en: "Krishnamurti" }, raman: { hi: "रमन", en: "Raman" }, yukteshwar: { hi: "युक्तेश्वर", en: "Yukteshwar" }, suryasiddhanta: { hi: "सूर्य सिद्धांत", en: "Surya Siddhanta" },
+  true_revati: { hi: "सत्य रेवती", en: "True Revati" }, fagan_bradley: { hi: "फेगन-ब्रैडली", en: "Fagan-Bradley" }, custom: { hi: "अपना मान", en: "My own value" },
+};
+/** The short name for the masthead and the report: "लाहिड़ी". */
+export const ayanamsaName = (o: DeskOptions, hi: boolean) => (AYANAMSA[o.ayanamsa] ?? AYANAMSA.lahiri)[hi ? "hi" : "en"].replace(/ \(.*/, "");

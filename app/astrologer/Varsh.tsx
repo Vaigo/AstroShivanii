@@ -3,10 +3,10 @@ import { useState } from "react";
 import { birthOf, fmtDate, fmtMonth, fmtTime, GRAHA, GRAHAS, type Graha, HERE_TZ, nowAt, type VarshData } from "./data";
 import Chart from "./Chart";
 import { SEVEN } from "./Bal";
-import { ChartCard, Csv, Dot, G, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { Sahams } from "./Special";
+import { SAHAM } from "./words";
+import { ChartCard, Csv, Dot, G, gname, PageHead, say, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
-const SAHAM: Record<string, string> = { Punya: "पुण्य", Vidya: "विद्या", Yasha: "यश", Mitra: "मित्र", Mahatmya: "माहात्म्य", Aasha: "आशा", Saahas: "साहस", Bhrathru: "भ्रातृ", Gaurava: "गौरव", Pitru: "पितृ", Rajya: "राज्य", Matru: "मातृ", Putra: "पुत्र", Jeeva: "जीव", Karma: "कर्म", Roga: "रोग", Kali: "कलि", Mrityu: "मृत्यु", Vivaha: "विवाह", Dhan: "धन" };
-export const sahamName = (n: string, hi: boolean) => { const k = n.replace(" Saham", ""); return hi ? (SAHAM[k] ?? k) : k; };
 const LABEL: Record<string, [string, string, "good" | "mid" | "bad" | ""]> = { very_strong: ["अति बली", "Very strong", "good"], strong: ["बली", "Strong", "good"], ordinary: ["मध्यम", "Ordinary", "mid"], weak: ["निर्बल", "Weak", "bad"] };
 
 export default function Varsh({ client, hi, style, setStyle }: ToolProps) {
@@ -25,7 +25,7 @@ export default function Varsh({ client, hi, style, setStyle }: ToolProps) {
       <PageHead title={hi ? "वर्षफल" : "Varshphal"} sub={hi ? `ताजिक वर्ष कुंडली, ${fmtTime(d.at, hi)} से (${d.day_chart ? "दिन" : "रात"} का वर्ष प्रवेश)` : `Tajika year chart from ${fmtTime(d.at, hi)} (a ${d.day_chart ? "day" : "night"} return)`}>
         <span className="wb-step big"><button type="button" aria-label={hi ? "पिछला साल" : "Last year"} disabled={year <= birthYear} onClick={() => step(-1)}>‹</button><b>{d.year}–{String(d.year + 1).slice(2)} <small>{hi ? `आयु ${d.age}` : `age ${d.age}`}</small></b><button type="button" aria-label={hi ? "अगला साल" : "Next year"} onClick={() => step(1)}>›</button></span>
         <StyleSwitch {...{ hi, style, setStyle }} />
-        <Csv hi={hi} name={`${client.name} ${hi ? "वर्षफल" : "varshphal"} ${d.year}`} rows={() => [hi ? ["ग्रह", "राशि", "भाव", "पंचवर्गीय बल", "द्वादशवर्गीय बल", "हर्ष बल"] : ["Graha", "Sign", "House", "Pancha-vargeeya", "Dwadasha-vargeeya", "Harsha"], ...GRAHAS.map((g) => [gname(g, hi), `${sname(d.planets[g].sign_index, hi)} ${d.planets[g].dms}`, d.planets[g].house, d.bala[g]?.pancha.total, d.bala[g]?.dwadasha, d.bala[g]?.harsha.total]), [], hi ? ["मुद्दा दशा", "कब से", "कब तक"] : ["Mudda dasha", "From", "To"], ...d.mudda.map((p) => [gname(p.planet, hi), p.start_date, p.end_date]), [], hi ? ["सहम", "राशि", "भाव"] : ["Saham", "Sign", "House"], ...d.sahams.map((s) => [sahamName(s.name, hi), `${sname(s.sign_index, hi)} ${s.dms}`, s.house])]} />
+        <Csv hi={hi} name={`${client.name} ${hi ? "वर्षफल" : "varshphal"} ${d.year}`} rows={() => [hi ? ["ग्रह", "राशि", "भाव", "पंचवर्गीय बल", "द्वादशवर्गीय बल", "हर्ष बल"] : ["Graha", "Sign", "House", "Pancha-vargeeya", "Dwadasha-vargeeya", "Harsha"], ...GRAHAS.map((g) => [gname(g, hi), `${sname(d.planets[g].sign_index, hi)} ${d.planets[g].dms}`, d.planets[g].house, d.bala[g]?.pancha.total, d.bala[g]?.dwadasha, d.bala[g]?.harsha.total]), [], hi ? ["मुद्दा दशा", "कब से", "कब तक"] : ["Mudda dasha", "From", "To"], ...d.mudda.map((p) => [gname(p.planet, hi), p.start_date, p.end_date]), [], hi ? ["सहम", "राशि", "भाव"] : ["Saham", "Sign", "House"], ...d.sahams.map((s) => [say(SAHAM[s.id], hi), `${sname(s.sign_index, hi)} ${s.dms}`, s.house])]} />
       </PageHead>
       <div className="wb-trio">
         <div className="wb-card"><small>{hi ? "वर्षेश" : "Year lord"}</small><b><Dot g={yl.planet} />{gname(yl.planet, hi)}</b><span>{hi ? `${yl.role_hi}, भाव ${yl.house}, बल ${yl.bala.toFixed(2)} / 20` : `${yl.role}, house ${yl.house}, strength ${yl.bala.toFixed(2)} / 20`}</span></div>
@@ -48,8 +48,9 @@ export default function Varsh({ client, hi, style, setStyle }: ToolProps) {
       <div className="wb-months">
         <div className="wb-mlist">{d.months.map((x, i) => <button key={x.at} type="button" aria-pressed={i === month} onClick={() => setMonth(i)}><b>{i + 1}</b><span>{fmtMonth(x.at, hi)}</span><small>{hi ? "लग्न" : "Lagna"} {sname(x.lagna, hi)}</small></button>)}</div>
         <div className="wb-card wb-pad"><h2>{hi ? `माह ${month + 1}, ${fmtTime(m.at, hi)} से` : `Month ${month + 1}, from ${fmtTime(m.at, hi)}`}</h2><Chart lagna={m.lagna} signs={m.planets} style={style} hi={hi} label={hi ? "मासिक कुंडली" : "Month chart"} /></div>
-        <section className="wb-card"><header><h2>{hi ? "20 सहम" : "20 sahams"}</h2></header><div className="wb-sahams">{d.sahams.map((s) => <p key={s.name}><b>{sahamName(s.name, hi)}</b><span>{sname(s.sign_index, hi)} {s.dms.split("'")[0]}&prime;, {hi ? `भाव ${s.house}` : `h ${s.house}`}</span></p>)}</div></section>
       </div>
+      <h2 className="wb-sub">{hi ? `साल के ${d.sahams.length} सहम` : `The year's ${d.sahams.length} sahams`}</h2>
+      <Sahams list={d.sahams} hi={hi} />
     </section>
   );
 }

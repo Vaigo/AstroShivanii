@@ -58,13 +58,57 @@ const MIDDLE: Record<number, Pt> = { ...KENDRA_AT, 2: [100, 37], 12: [300, 37], 
 /** South Indian squares: Pisces top left, then clockwise. */
 const SOUTH: Pt[] = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0]];
 
+/** East Indian: Aries on top, then against the clock; the four corner squares are cut in two. */
+const A = 400 / 3, B = 800 / 3;
+const EAST: Pt[][] = [
+  [[A, 0], [B, 0], [B, A], [A, A]], [[0, 0], [A, 0], [A, A]], [[0, 0], [A, A], [0, A]], [[0, A], [A, A], [A, B], [0, B]], [[0, B], [A, B], [0, 400]], [[A, B], [A, 400], [0, 400]],
+  [[A, B], [B, B], [B, 400], [A, 400]], [[B, B], [400, 400], [B, 400]], [[B, B], [400, B], [400, 400]], [[B, A], [400, A], [400, B], [B, B]], [[B, A], [400, 0], [400, A]], [[B, 0], [400, 0], [B, A]],
+];
+const EAST_NO: Pt[] = [[B - 11, A - 12], [A - 10, A - 24], [A - 27, A - 11], [A - 11, B - 12], [A - 27, B + 12], [A - 10, B + 27], [B - 11, 388], [B + 10, B + 27], [B + 27, B + 12], [389, B - 12], [B + 27, A - 11], [B + 10, A - 24]];
+const mid = (pts: Pt[]): Pt => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+/** Places for n names in a sign of the East Indian chart, or null when they do not fit at this size. */
+function eastSpots(sign: number, n: number, step: number, wide: number): Pt[] | null {
+  const pts = EAST[sign], ys = pts.map((p) => p[1]), top = Math.min(...ys), bottom = Math.max(...ys);
+  if (sign % 3 === 0) {
+    const cols = Math.floor(127 / wide), rows = Math.ceil(n / cols), [cx, cy] = mid(pts);
+    if (rows * step > 122) return null;
+    return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols), mine = Math.min(cols, n - r * cols); return [cx + ((i % cols) - (mine - 1) / 2) * wide, cy - (rows > 3 ? 4 : 0) + (r - (rows - 1) / 2) * step]; });
+  }
+  // a triangle: rows from its wide edge towards the tip, where the sign's number stands
+  const wideTop = [1, 4, 8, 11].includes(sign), out: Pt[] = [], half = step * 0.4;
+  /** Where the slanting side is at a height. */
+  const slant = (y: number) => (sign < 3 || sign === 7 || sign === 8 ? y : 400 - y);
+  for (let r = 0; out.length < n; r++) {
+    const y = wideTop ? top + 3 + (r + 0.5) * step : bottom - 3 - (r + 0.5) * step, edge = slant(wideTop ? y + half : y - half);
+    let [x1, x2] = [1, 5, 8, 10].includes(sign) ? [edge, sign < 6 ? A : 400] : [sign < 6 ? 0 : B, edge];
+    // a row beside the sign's number starts after it
+    const [nx, ny] = EAST_NO[sign];
+    if (Math.abs(y - ny) < step * 0.5 + 6) { if (nx > (x1 + x2) / 2) x2 = Math.min(x2, nx - 9); else x1 = Math.max(x1, nx + 9); }
+    const take = Math.min(n - out.length, Math.floor((x2 - x1 - 4) / wide));
+    if (take < 1 || r > 5) return null;
+    const cx = (x1 + x2) / 2;
+    for (let k = 0; k < take; k++) out.push([cx + (k - (take - 1) / 2) * wide, y]);
+  }
+  return out;
+}
+
+/* ── the ring outside a chart: the grahas of another moment, each beside the house it is crossing ── */
+const T = 50;
+/** By house in the north, by sign (plus one) in the east: three cells to a side. */
+const THIRDS: Record<number, [number, number, boolean]> = { 2: [A / 2, -T / 2, true], 1: [200, -T / 2, true], 12: [400 - A / 2, -T / 2, true], 6: [A / 2, 400 + T / 2, true], 7: [200, 400 + T / 2, true], 8: [400 - A / 2, 400 + T / 2, true], 3: [-T / 2, A / 2, false], 4: [-T / 2, 200, false], 5: [-T / 2, 400 - A / 2, false], 11: [400 + T / 2, A / 2, false], 10: [400 + T / 2, 200, false], 9: [400 + T / 2, 400 - A / 2, false] };
+const cuts = (at: number[]) => at.map((x) => `M${x} ${-T}V0M${x} 400V${400 + T}`).join("");
+function ringSpots(x: number, y: number, flat: boolean, n: number, long: number): Array<[number, number, number]> {
+  const lines = n * 32 > long ? 2 : 1, each = Math.ceil(n / lines), size = lines === 2 ? 17 : 22, gap = Math.min(size * 1.6, (long - 6) / each);
+  return Array.from({ length: n }, (_, i) => { const line = Math.floor(i / each), mine = Math.min(each, n - line * each), a = ((i % each) - (mine - 1) / 2) * gap, b = (line - (lines - 1) / 2) * 22; return flat ? [x + a, y + b, size] : [x + b * 1.1, y + a * 0.9, size]; });
+}
+
 interface Props {
   lagna: number;
   signs: Record<Graha, number>;
   /** Degrees and retrograde marks: only the birth chart has them. */
   degrees?: Partial<Record<Graha | "Lagna", number>>;
   retro?: Partial<Record<Graha, boolean>>;
-  style: "north" | "south";
+  style: "north" | "south" | "east";
   hi: boolean;
   pick?: Pick;
   onPick?: (p: Pick) => void;
@@ -81,9 +125,12 @@ interface Props {
   tapHouses?: boolean;
   /** Houses to light up, when the screen has its own reason (rasi drishti). */
   lit?: number[];
+  /** Another moment's grahas around the chart. */
+  ring?: { signs: Record<Graha, number>; retro?: Partial<Record<Graha, boolean>>; pick?: Graha | null; onPick?: (g: Graha | null) => void };
 }
 
-export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, onPick, showDrishti, label, small, marks, heat, frame, tapHouses, lit }: Props) {
+export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, onPick, showDrishti, label, small: tiny, marks, heat, frame, tapHouses, lit, ring }: Props) {
+  const small = tiny || !!ring;
   const houses = showDrishti || tapHouses;
   const houseOf = (g: Graha) => ((signs[g] - lagna + 12) % 12) + 1;
   const chosen = pick && "graha" in pick ? pick.graha : null;
@@ -133,7 +180,8 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
   const corner = "M0 0h26M0 0v26M7 7h12M7 7v12M7 7l9 9";
 
   return (
-    <svg className="wb-chart" viewBox={frame ? "-17 -17 434 434" : "-2 -2 404 404"} role="img" aria-label={label}>
+    <svg className={`wb-chart${ring ? " ringed" : ""}`} viewBox={ring ? `${-T - 2} ${-T - 2} ${404 + 2 * T} ${404 + 2 * T}` : frame ? "-17 -17 434 434" : "-2 -2 404 404"} role="img" aria-label={label}>
+      {ring && <Around ring={ring} lagna={lagna} style={style} hi={hi} />}
       {frame && <g className="wb-frame"><rect x={-9} y={-9} width={418} height={418} rx={2} />{[[-15, -15, 1, 1], [415, -15, -1, 1], [415, 415, -1, -1], [-15, 415, 1, -1]].map(([x, y, a, b]) => <path key={`${x}${y}`} d={corner} transform={`translate(${x} ${y}) scale(${a} ${b})`} />)}</g>}
       {style === "north" ? (
         <>
@@ -142,6 +190,17 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
           {Object.entries(SIGN_AT).map(([h, [x, y]]) => <text key={h} className="wb-signno" x={x} y={y + 5} textAnchor="middle" fontSize={small ? 19 : 15}>{((lagna + +h - 1) % 12) + 1}</text>)}
           {heat && Object.entries(MIDDLE).map(([h, at]) => value(+h, at))}
           {!heat && [...names].map(([h, list]) => { const k = fit(h, list.length), at = northSpots(h, list.length, baseStep * k, baseWide * k); return list.map((t, i) => token(t, at[i] ?? at[at.length - 1], k)); })}
+        </>
+      ) : style === "east" ? (
+        <>
+          {EAST.map((pts, s) => { const h = ((s - lagna + 12) % 12) + 1; return <polygon key={s} className={cls(h)} points={pts.map((p) => p.join(",")).join(" ")} style={fill(h)} onClick={tapHouse(h)} />; })}
+          <g className="wb-lines"><rect x={0} y={0} width={400} height={400} /><path d={`M${A} 0V400M${B} 0V400M0 ${A}H400M0 ${B}H400M0 0L${A} ${A}M400 0L${B} ${A}M0 400L${A} ${B}M400 400L${B} ${B}`} /></g>
+          {EAST_NO.map(([x, y], s) => <text key={s} className="wb-signno" x={x} y={y + 5} textAnchor="middle" fontSize={small ? 17 : 14}>{s + 1}</text>)}
+          {heat && EAST.map((pts, s) => value(((s - lagna + 12) % 12) + 1, mid(pts)))}
+          {!heat && [...names].map(([h, list]) => {
+            const s = (lagna + h - 1) % 12, k = [1, 0.9, 0.8, 0.7, 0.62, 0.55].find((q) => eastSpots(s, list.length, baseStep * q, baseWide * q)) ?? 0.46, at = eastSpots(s, list.length, baseStep * k, baseWide * k);
+            return at && list.map((t, i) => token(t, at[i], k));
+          })}
         </>
       ) : (
         <>
@@ -161,5 +220,33 @@ export default function Chart({ lagna, signs, degrees, retro, style, hi, pick, o
         </>
       )}
     </svg>
+  );
+}
+
+function Around({ ring, lagna, style, hi }: { ring: NonNullable<Props["ring"]>; lagna: number; style: Props["style"]; hi: boolean }) {
+  const south = style === "south";
+  const cell = (s: number): [number, number, boolean, number] => {
+    if (!south) return [...THIRDS[style === "north" ? ((s - lagna + 12) % 12) + 1 : s + 1], A];
+    const [c, r] = SOUTH[s];
+    return r === 0 || r === 3 ? [c * 100 + 50, r ? 400 + T / 2 : -T / 2, true, 100] : [c ? 400 + T / 2 : -T / 2, r * 100 + 50, false, 100];
+  };
+  return (
+    <g>
+      <rect className="wb-band" x={-T} y={-T} width={400 + 2 * T} height={400 + 2 * T} rx={3} />
+      <rect className="wb-house" width={400} height={400} />
+      <path className="wb-bandcut" d={south ? `${cuts([100, 200, 300])}M${-T} 200H0M400 200H${400 + T}M${-T} 100H0M400 100H${400 + T}M${-T} 300H0M400 300H${400 + T}` : `${cuts([A, B])}M${-T} ${A}H0M400 ${A}H${400 + T}M${-T} ${B}H0M400 ${B}H${400 + T}M${-T} ${-T}L0 0M${400 + T} ${-T}L400 0M${-T} ${400 + T}L0 400M${400 + T} ${400 + T}L400 400`} />
+      {SIGNS.map((_, s) => {
+        const list = GRAHAS.filter((g) => ring.signs[g] === s), [x, y, flat, long] = cell(s);
+        return ringSpots(x, y, flat, list.length, long).map(([gx, gy, size], i) => {
+          const g = list[i], on = ring.pick === g;
+          return (
+            <g key={g} className={`wb-tok${on ? " on" : ""}${ring.onPick ? " tap" : ""}`} onClick={ring.onPick && (() => ring.onPick!(on ? null : g))}>
+              <rect className="hit" x={gx - 15} y={gy - 13} width={30} height={26} rx={5} />
+              <text x={gx} y={gy + size * 0.33} textAnchor="middle" fontSize={size} style={on ? undefined : { fill: GRAHA[g].ink }}>{hi ? GRAHA[g].shortHi : GRAHA[g].shortEn}{ring.retro?.[g] && g !== "Rahu" && g !== "Ketu" && <tspan className="wb-vakri" fontSize={size * 0.6} dy={-size * 0.3}>{hi ? "व" : "R"}</tspan>}</text>
+            </g>
+          );
+        });
+      })}
+    </g>
   );
 }

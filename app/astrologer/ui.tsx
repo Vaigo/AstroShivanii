@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Chart from "./Chart";
 import { saveCsv, savePng, type Cell } from "./download";
 import { pickMessageLang } from "@/lib/hindi-labels";
-import { GRAHA, SIGNS, type Client, type Graha, type Two } from "./data";
+import { GRAHA, SIGNS, type Client, type DeskOptions, type Graha, type Two } from "./data";
 import { AGAIN, call, useAgain, type SaveState } from "./desk";
 
-export type Style = "north" | "south";
+export type Style = DeskOptions["chart"];
 export interface ToolProps { client: Client; hi: boolean; style: Style; setStyle: (s: Style) => void }
 
 export const Dot = ({ g }: { g: Graha }) => <i className="wb-dot" style={{ background: GRAHA[g].color }} aria-hidden="true" />;
@@ -55,7 +55,7 @@ export function Switch<T extends string>({ value, set, options, label }: { value
   return <div className="wb-switch" role="group" aria-label={label}>{options.map(([v, t]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => set(v)}>{t}</button>)}</div>;
 }
 export const StyleSwitch = ({ hi, style, setStyle }: { hi: boolean; style: Style; setStyle: (s: Style) => void }) =>
-  <Switch value={style} set={setStyle} label={hi ? "कुंडली की शैली" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"]]} />;
+  <Switch value={style} set={setStyle} label={hi ? "कुंडली की शैली" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"], ["east", hi ? "पूर्व" : "East"]]} />;
 
 export const Csv = ({ hi, name, rows }: { hi: boolean; name: string; rows: () => Cell[][] }) =>
   <button type="button" className="wb-get" onClick={() => saveCsv(name, rows())}>{hi ? "एक्सेल में लें" : "Save for Excel"}</button>;

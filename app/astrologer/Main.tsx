@@ -8,7 +8,8 @@ import {
   type ChartData, type Client, type GocharData, type GocharEvent, type Graha, type Period, type PlanetRow, type SadeSatiData,
 } from "./data";
 import { spellName, spellOn } from "./SadeSati";
-import { useAutosave } from "./desk";
+import { useAutosave, useChosen } from "./desk";
+import { ayanamsaName } from "./words";
 import { ChartCard, Csv, Dot, G, gname, Saved, say, sname, StyleSwitch, Switch, Table, Tag, useTool, type Style } from "./ui";
 
 export function statusOf(p: PlanetRow, hi: boolean): Array<{ t: string; k: "good" | "bad" | "" }> {
@@ -26,12 +27,12 @@ export const signsOf = (chart: ChartData) => Object.fromEntries(GRAHAS.map((g) =
 export const degreesOf = (chart: ChartData) => ({ Lagna: chart.lagna.degrees, ...Object.fromEntries(GRAHAS.map((g) => [g, chart.planets[g].degrees])) });
 export const retroOf = (chart: ChartData) => Object.fromEntries(GRAHAS.map((g) => [g, chart.planets[g].retrograde]));
 /** Birth day in words, for the masthead and the report. */
-export function panchangFacts(chart: ChartData, hi: boolean): Array<[string, string]> {
+export function panchangFacts(chart: ChartData, hi: boolean, ayanamsa: string): Array<[string, string]> {
   const p = chart.panchang;
   return hi ? [
     ["मास", `${p.masa.name_hi} ${p.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"}`], ["तिथि", p.tithi.name_hi], ["वार", VARA_HI[p.vara.name] ?? p.vara.name], ["योग", YOGA_HI[p.yoga.name] ?? p.yoga.name], ["करण", KARANA_HI[p.karana.name] ?? p.karana.name],
-    ["सूर्योदय", p.sun_rise], ["सूर्यास्त", p.sun_set], ["अयनांश", `लाहिड़ी ${chart.ayanamsa.toFixed(2)}°`],
-  ] : [["Masa", `${p.masa.name} ${p.tithi.paksha}`], ["Tithi", p.tithi.name], ["Day", p.vara.name], ["Yoga", p.yoga.name], ["Karana", p.karana.name], ["Sunrise", p.sun_rise], ["Sunset", p.sun_set], ["Ayanamsa", `Lahiri ${chart.ayanamsa.toFixed(2)}°`]];
+    ["सूर्योदय", p.sun_rise], ["सूर्यास्त", p.sun_set], ["अयनांश", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`],
+  ] : [["Masa", `${p.masa.name} ${p.tithi.paksha}`], ["Tithi", p.tithi.name], ["Day", p.vara.name], ["Yoga", p.yoga.name], ["Karana", p.karana.name], ["Sunrise", p.sun_rise], ["Sunset", p.sun_set], ["Ayanamsa", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`]];
 }
 
 const ORD = ["", "पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"];
@@ -49,7 +50,7 @@ interface Props {
   pick: Pick; setPick: (p: Pick) => void; note: ((t: string) => Promise<unknown>) | null; dasha: React.ReactNode; go: (tool: string) => void; openMaha: (p: Period) => void; maha?: Period;
 }
 export default function Main({ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, note, dasha, go, openMaha, maha }: Props) {
-  const lag = chart.lagna, moon = chart.planets.Moon;
+  const lag = chart.lagna, moon = chart.planets.Moon, { options } = useChosen();
   const signs = useMemo(() => signsOf(chart), [chart]), degrees = useMemo(() => degreesOf(chart), [chart]), retro = useMemo(() => retroOf(chart), [chart]);
   const varga = VARGAS.find((v) => v.id === second), view = VIEWS.find((v) => v.id === second), other = secondChart(chart, second);
   const three: Array<[string, string, string]> = [
@@ -61,7 +62,7 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
       <section className="wb-mast">
         <div className="wb-who"><h1>{client.name}</h1><p>{fmtDate(client.dob, hi)}, {client.tob}<br />{client.place}</p></div>
         <dl className="wb-three">{three.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}</dd><small>{s}</small></div>)}</dl>
-        <dl className="wb-facts">{panchangFacts(chart, hi).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl className="wb-facts">{panchangFacts(chart, hi, ayanamsaName(options, hi)).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <LifeLine chart={chart} dob={client.dob} hi={hi} at={nowAt(chart.tz)} isNow chosen={maha} open={openMaha} />
       </section>
       <ChartCard className="first" title={hi ? "लग्न कुंडली" : "Birth chart"} extra={<StyleSwitch {...{ hi, style, setStyle }} />} client={client} lagna={lag.sign_index} signs={signs} degrees={degrees} retro={retro} style={style} hi={hi} pick={pick} onPick={setPick} showDrishti frame label={hi ? "लग्न कुंडली" : "Birth chart"} />
@@ -71,7 +72,7 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
           <optgroup label={hi ? "वर्ग" : "Vargas"}>{VARGAS.filter((v) => v.id !== "D1").map((v) => <option key={v.id} value={v.id}>{v.id.replace("D", "D-")} {say(v, hi)}, {hi ? v.forHi : v.forEn}</option>)}</optgroup>
         </select>} />
       <Told chart={chart} pick={pick} hi={hi} clear={() => setPick(null)} />
-      <Grahas chart={chart} client={client} hi={hi} pick={pick} setPick={setPick} />
+      <Grahas chart={chart} client={client} hi={hi} pick={pick} setPick={setPick} go={go} />
       <div className="wb-side">
         <Today client={client} chart={chart} hi={hi} go={go} />
         {dasha}
@@ -136,8 +137,8 @@ function Told({ chart, pick, hi, clear }: { chart: ChartData; pick: Pick; hi: bo
   );
 }
 
-function Grahas({ chart, client, hi, pick, setPick }: { chart: ChartData; client: Client; hi: boolean; pick: Pick; setPick: (p: Pick) => void }) {
-  const [tab, setTab] = useState<"graha" | "state" | "points" | "friends">("graha");
+function Grahas({ chart, client, hi, pick, setPick, go }: { chart: ChartData; client: Client; hi: boolean; pick: Pick; setPick: (p: Pick) => void; go: (t: string) => void }) {
+  const [tab, setTab] = useState<"graha" | "state" | "points" | "bhava" | "friends">("graha");
   const lag = chart.lagna, on = pick && "graha" in pick ? pick.graha : null;
   const press = (k: string) => k !== "Lagna" && setPick(on === k ? null : { graha: k as Graha });
   const nak = (n: { name: string; name_hi: string; pada: number }) => <>{hi ? n.name_hi : n.name} <span>{n.pada}</span></>;
@@ -149,13 +150,15 @@ function Grahas({ chart, client, hi, pick, setPick }: { chart: ChartData; client
     ...chart.points.map((p) => [hi ? p.hi : p.en, sname(p.sign_index, hi), p.dms, hi ? p.nakshatra.name_hi : p.nakshatra.name, p.nakshatra.pada, gname(p.nakshatra.lord, hi), p.house])];
   return (
     <section className="wb-card wb-grahas">
-      <header><Switch value={tab} set={setTab} label={hi ? "सारणी" : "Table"} options={[["graha", hi ? "ग्रह" : "Grahas"], ["state", hi ? "अवस्था" : "Avasthas"], ["points", hi ? "विशेष लग्न, उपग्रह" : "Special points"], ["friends", hi ? "मैत्री" : "Friendship"]]} /><Csv hi={hi} name={`${client.name} ${hi ? "ग्रह" : "grahas"}`} rows={csv} /></header>
+      <header><Switch value={tab} set={setTab} label={hi ? "सारणी" : "Table"} options={[["graha", hi ? "ग्रह" : "Grahas"], ["state", hi ? "अवस्था" : "Avasthas"], ["points", hi ? "विशेष लग्न, उपग्रह" : "Special points"], ["bhava", hi ? "भाव" : "Bhavas"], ["friends", hi ? "मैत्री" : "Friendship"]]} /><Csv hi={hi} name={`${client.name} ${hi ? "ग्रह" : "grahas"}`} rows={csv} /></header>
       {tab === "graha" && <Table className="nine" on={on} press={press} head={hi ? ["ग्रह", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", "भाव", "नवांश", "स्थिति"] : ["Graha", "Sign and degree", "Nakshatra", "Star lord", "House", "Navamsha", "State"]} rows={[
         { key: "Lagna", cells: [<span key="l" className="wb-g"><i className="wb-dot lag" />{hi ? "लग्न" : "Lagna"}</span>, <>{sname(lag.sign_index, hi)} <span>{lag.dms}</span></>, nak(lag.nakshatra), gname(lag.nakshatra.lord, hi), 1, sname(navNote.lagna, hi), ""] },
         ...GRAHAS.map((g) => { const p = chart.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, <>{sname(p.sign_index, hi)} <span>{p.dms}</span></>, nak(p.nakshatra), gname(p.nakshatra.lord, hi), p.house, sname(navNote.planets[g], hi), statusOf(p, hi).map((s) => <Tag key={s.t} k={s.k}>{s.t}</Tag>)] }; }),
       ]} />}
       {tab === "state" && <Table on={on} press={press} head={hi ? ["ग्रह", "आयु से", "चेतना", "भाव दशा", "शयन आदि", "चलित भाव", "एक दिन की चाल", "शर"] : ["Graha", "By age", "Alertness", "Mood", "Activity", "Chalit", "Speed a day", "Latitude"]} rows={GRAHAS.map((g) => { const p = chart.planets[g], a = p.avastha; return { key: g, cells: [<G key="g" g={g} hi={hi} />, word(a.age), word(a.alertness), word(a.mood), word(a.activity), p.chalit === p.house ? p.chalit : <Tag key="c" k="mid">{p.chalit}</Tag>, `${p.speed.toFixed(3)}°`, `${p.latitude.toFixed(2)}°`] }; })} />}
       {tab === "points" && <Table head={hi ? ["बिंदु", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", "भाव"] : ["Point", "Sign and degree", "Nakshatra", "Star lord", "House"]} rows={chart.points.map((p) => ({ key: p.id, cells: [<><b>{hi ? p.hi : p.en}</b> <span>{p.kind === "upagraha" ? (hi ? "उपग्रह" : "upagraha") : ""}</span></>, <>{sname(p.sign_index, hi)} <span>{p.dms}</span></>, nak(p.nakshatra), gname(p.nakshatra.lord, hi), p.house] }))} />}
+      {tab === "bhava" && <><Table head={hi ? ["भाव", "आरंभ", "मध्य", "अंत", "चलित में ग्रह"] : ["Bhava", "Begins", "Middle", "Ends", "Grahas in the chalit"]} rows={chart.bhavas.rows.map((b, i) => { const at = (x: { sign_index: number; dms: string }) => <>{sname(x.sign_index, hi)} <span>{x.dms}</span></>; return { key: String(i), cells: [i + 1, at(b.start), at(b.middle), at(b.end), GRAHAS.filter((g) => chart.planets[g].chalit === i + 1).map((g) => <span key={g} className="wb-g in"><Dot g={g} />{gname(g, hi)}</span>)] }; })} />
+        <p className="wb-hint in">{({ equal: hi ? "समान भाव: लग्न का अंश पहले भाव के बीच में, हर भाव 30° का।" : "Equal houses: the lagna's degree in the middle of the first, each 30° wide.", sripati: hi ? "श्रीपति पद्धति: लग्न और दशम के बीच के हिस्से तीन-तीन में बाँटकर।" : "Sripati: the arcs between the lagna and the mid-heaven cut in three.", placidus: hi ? "प्लेसिडस: भाव अपने आरंभ से शुरू होता है।" : "Placidus: each bhava begins at its cusp." })[chart.bhavas.system]} <button type="button" className="wb-link" onClick={() => go("settings")}>{hi ? "पद्धति बदलें" : "Change the system"}</button></p></>}
       {tab === "friends" && <><Table className="friends" head={["", ...GRAHAS.map((g) => <G key={g} g={g} hi={hi} />)]} rows={GRAHAS.filter((g) => chart.friendship[g]).map((g) => ({ key: g, cells: [<G key="g" g={g} hi={hi} />, ...GRAHAS.map((x) => { const f = chart.friendship[g]?.[x]; return f ? <i key={x} className={`wb-rel ${f.compound}`}>{say(RELATION[f.compound], hi)}</i> : <span key={x}>–</span>; })] }))} /><p className="wb-hint in">{hi ? "पंचधा मैत्री: बाईं ओर का ग्रह ऊपर वाले को कैसे देखता है।" : "Fivefold friendship: how the graha on the left regards the one above."}</p></>}
     </section>
   );

@@ -1,15 +1,15 @@
 "use client";
 /** The account behind the desk: questions to the server, the saved clients, and text that saves itself. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { getSiteToken, SiteApiError } from "@/lib/api/site";
-import type { Client } from "./data";
+import type { Client, DeskOptions } from "./data";
 
 export interface Profile { name: string; line: string }
 /** What the account has paid for. `until`: seconds, null = nothing paid yet. `price`: the next month's. */
 export interface Pass { free: boolean; active: boolean; until: number | null; paid_months: number; price: number; intro_left: number; intro_price: number; full_price: number }
 export interface DeskStart {
   user: { name: string; email: string }; clients: Client[]; profile: Profile | null; pass: Pass;
-  limits: { clients: number; calls_per_day: number; calls_today: number };
+  options: DeskOptions; limits: { clients: number; calls_per_day: number; calls_today: number };
 }
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -50,6 +50,11 @@ export function call<T>(path: string, body: unknown): Promise<T> {
   return hit;
 }
 export const forget = () => asked.clear();
+
+/** The chosen settings, and `choose` to change some of them: saved at once, then every open tool asks again. */
+export interface Chosen { options: DeskOptions; choose: (p: Partial<DeskOptions>) => Promise<void> }
+export const ChosenContext = createContext<Chosen | null>(null);
+export const useChosen = () => useContext(ChosenContext)!;
 
 /** Counts the "ask again" events, so that an effect with it in its list runs again. */
 export function useAgain(): number {

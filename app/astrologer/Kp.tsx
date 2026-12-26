@@ -54,7 +54,7 @@ function Birth({ client, hi, tabs }: Part) {
         <section className="wb-card"><header><h2>{hi ? "जन्म के शासक ग्रह" : "Ruling planets of the birth"}</h2></header><RulingTable r={data.ruling} hi={hi} /></section>
         <section className="wb-card"><header><h2>{hi ? "केपी दशा" : "KP dasha"}</h2></header>
           <Table head={hi ? ["महादशा", "कब से", "कब तक"] : ["Mahadasha", "From", "To"]} on={data.dasha.find((p) => p.start_time <= at && at < p.end_time)?.start_time} rows={data.dasha.map((p) => ({ key: p.start_time, cells: [<G key="g" g={p.lord} hi={hi} />, fmtDate(p.start_time, hi), fmtDate(p.end_time, hi)] }))} />
-          <p className="wb-hint in">{hi ? "कृष्णमूर्ति अयनांश के चंद्र से। लाहिड़ी वाली दशा से कुछ हफ़्तों का फ़र्क़ रहता है।" : "From the Moon in the Krishnamurti ayanamsa: some weeks away from the Lahiri dasha."}</p></section>
+          <p className="wb-hint in">{hi ? "कृष्णमूर्ति अयनांश के चंद्र से। दूसरे अयनांश वाली दशा से तारीख़ें अलग रहती हैं।" : "From the Moon in the Krishnamurti ayanamsa, so the dates differ from the dasha of another ayanamsa."}</p></section>
       </div>
     </section>
   );

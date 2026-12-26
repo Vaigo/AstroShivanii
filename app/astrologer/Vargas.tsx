@@ -2,7 +2,9 @@
 import { useState } from "react";
 import Chart from "./Chart";
 import { GRAHAS, RELATION, VARGAS, type ChartData, type Graha } from "./data";
-import { Csv, Dot, G, gname, PageHead, say, sname, StyleSwitch, Switch, Table, type ToolProps } from "./ui";
+import { useChosen } from "./desk";
+import { Choose, VARGA_METHODS } from "./Settings";
+import { Csv, Dot, G, gname, PageHead, say, sname, StyleSwitch, Table, type ToolProps } from "./ui";
 
 const GROUPS: Array<[string, string, string]> = [["6", "षड्वर्ग", "Shadvarga"], ["7", "सप्तवर्ग", "Saptavarga"], ["10", "दशवर्ग", "Dashavarga"], ["16", "षोडशवर्ग", "Shodashavarga"]];
 const AMSA: Record<string, Record<number, string>> = { // names for the count of good vargas
@@ -12,13 +14,13 @@ const AMSA_EN: Record<number, string> = { 2: "Parijata", 3: "Uttama", 4: "Gopura
 
 export default function Vargas({ client, chart, hi, style, setStyle, open }: ToolProps & { chart: ChartData; open: (v: string) => void }) {
   const [g, setG] = useState<Graha | null>(null);
-  const [hora, setHora] = useState<"D2" | "D2U">("D2");
+  const { options } = useChosen();
   const main = VARGAS.filter((v) => !v.extra), nav = chart.vargas;
   const grid = (list: typeof VARGAS) => (
     <div className="wb-grid">
       {list.map((v) => {
-        const c = nav[v.id === "D2" ? hora : v.id];
-        const body = <><span><b>{say(v, hi)}</b><small>{v.id.replace("D", "D-")} · {hi ? v.forHi : v.forEn}</small></span><Chart lagna={c.lagna} signs={c.planets} style={style} hi={hi} pick={g ? { graha: g } : null} label={say(v, hi)} small /></>;
+        const c = nav[v.id], method = VARGA_METHODS.find((m) => m.k === v.id.toLowerCase()), how = method?.of.find(([k]) => k !== "parashara" && k === options[method.k]);
+        const body = <><span><b>{say(v, hi)}</b><small>{v.id.replace("D", "D-")} · {hi ? v.forHi : v.forEn}{how && <> · <em>{hi ? how[1] : how[2]}</em></>}</small></span><Chart lagna={c.lagna} signs={c.planets} style={style} hi={hi} pick={g ? { graha: g } : null} label={say(v, hi)} small /></>;
         return v.id === "D1" ? <div key={v.id} className="wb-mini">{body}</div> : <button key={v.id} type="button" className="wb-mini" onClick={() => open(v.id)}>{body}</button>;
       })}
     </div>
@@ -26,10 +28,13 @@ export default function Vargas({ client, chart, hi, style, setStyle, open }: Too
   return (
     <section>
       <PageHead title={hi ? "वर्ग कुंडलियाँ" : "Vargas"} sub={hi ? "किसी कुंडली को दबाएँ, वह लग्न कुंडली के साथ बड़ी खुलेगी।" : "Press a chart to open it beside the birth chart."}>
-        <Switch value={hora} set={setHora} label={hi ? "होरा" : "Hora"} options={[["D2", hi ? "पाराशर होरा" : "Parashara hora"], ["D2U", hi ? "उमा-शंभु होरा" : "Uma-Shambhu hora"]]} />
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "वर्ग" : "vargas"}`} rows={() => [["", hi ? "लग्न" : "Lagna", ...GRAHAS.map((x) => gname(x, hi))], ...VARGAS.map((v) => [`${v.id.replace("D", "D-")} ${say(v, hi)}`, sname(nav[v.id].lagna, hi), ...GRAHAS.map((x) => sname(nav[v.id].planets[x], hi))]), [], ...GROUPS.map(([k, h, e]) => [`${hi ? "विंशोपक" : "Vimshopaka"} ${hi ? h : e}`, "", ...GRAHAS.map((x) => chart.vimshopaka[x].scores[k])])]} />
       </PageHead>
+      <details className="wb-card wb-more wb-methods"><summary>{hi ? "वर्ग बनाने की पद्धति बदलें" : "Change how the vargas are drawn"}</summary>
+        <div>{VARGA_METHODS.map((r) => <label key={r.k}><b>{hi ? r.hi : r.en}</b><Choose row={r} hi={hi} /></label>)}</div>
+        <p className="wb-hint in">{hi ? "यह चुनाव आपके खाते में सेव रहता है और हर टूल में चलता है।" : "The choice is saved with your account and used by every tool."}</p>
+      </details>
       <div className="wb-chips" role="group" aria-label={hi ? "ग्रह को हर वर्ग में देखें" : "Follow a graha through every varga"}>
         <span>{hi ? "ग्रह को हर वर्ग में देखें:" : "Follow a graha:"}</span>
         {GRAHAS.map((x) => <button key={x} type="button" aria-pressed={g === x} onClick={() => setG(g === x ? null : x)}><Dot g={x} />{gname(x, hi)}</button>)}

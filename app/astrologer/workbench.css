@@ -21,7 +21,7 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb-brand b { display: block; font: 400 23px/1.3 var(--font-devanagari); color: var(--gold-bright); }
 .wb-brand small { font-size: 13px; color: var(--muted-light); }
 .wb-rail h2 { font-size: 13px; font-weight: 600; color: var(--muted-light); padding: 12px 10px 3px; }
-.wb-rail div button { display: block; width: 100%; padding: 6px 10px; border-radius: 6px; font-size: 15px; }
+.wb-rail div button { display: block; width: 100%; padding: 4px 10px; border-radius: 6px; font-size: 15px; }
 .wb-rail div button:hover { background: rgba(231, 195, 106, .12); }
 .wb-rail div button.on { background: var(--gold-bright); color: var(--maroon-deep); font-weight: 700; }
 
@@ -230,7 +230,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-table { width: 100%; border-collapse: collapse; }
 .wb-table th { text-align: left; font-size: 14px; font-weight: 600; color: var(--muted); padding: 7px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .wb-table td { padding: 6px 12px; border-bottom: 1px solid var(--line-soft); }
-.wb-table:not(.wrap) td { white-space: nowrap; }
+.wb-table:not(.wrap) td { white-space: nowrap; } .wb-table.lastwraps:not(.wrap) td:last-child { white-space: normal; min-width: 190px; } .wb-table.lastwraps td:last-child .wb-tag { margin: 1px 5px 1px 0; }
 .wb-table tr:last-child td { border-bottom: 0; }
 .wb-table :is(th, td):first-child { padding-left: 16px; }
 .wb-table td span { color: var(--muted); }
@@ -323,7 +323,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-koots td:nth-child(4) { width: 26%; }
 .wb-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; } .wb-trio > div { padding: 10px 18px 12px; display: grid; } .wb-trio b { font: 400 25px/1.4 var(--font-devanagari); color: var(--maroon-deep); } .wb-trio span { color: var(--ink-light); font-size: 14px; }
 .wb .wb-inh { padding: 8px 16px 2px; }
-.wb-months { display: grid; grid-template-columns: 290px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; } .wb-months .wb-chart { width: min(100%, 400px); display: block; margin: 10px auto 0; }
+.wb-months { display: grid; grid-template-columns: 290px minmax(0, 560px); gap: 12px; align-items: start; } .wb-months .wb-chart { width: min(100%, 400px); display: block; margin: 10px auto 0; }
 .wb-mlist { display: grid; gap: 3px; } .wb-mlist button { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; padding: 6px 12px; background: var(--sheet); border-radius: 6px; } .wb-mlist button[aria-pressed="true"] { background: var(--pick); } .wb-mlist small { font-size: 14px; color: var(--muted); }
 .wb-sahams { columns: 2; padding: 0 16px 14px; column-gap: 24px; } .wb-sahams p { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line-soft); break-inside: avoid; font-size: 14px; } .wb-sahams span { color: var(--muted); }
 .wb-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -352,7 +352,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-topics .wb-chips { padding: 0 14px 12px; } .wb-chips.in { padding: 0 14px 10px; } .wb .wb-chips .mark { width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; flex: none; background: #d3a21c; } .wb .wb-chips .mark.good { background: #5c9a5f; } .wb .wb-chips .mark.bad { background: #c9694f; }
 .wb-topics .told { border-top: 1px solid var(--line-soft); padding: 12px 0 6px; } .wb-topics .told > :is(h3, p) { padding: 0 16px; margin-bottom: 8px; } .wb-topics h3 { font: 400 24px/1.35 var(--font-devanagari); color: var(--maroon-deep); display: flex; align-items: center; gap: 10px; } .wb-topics h3 .wb-tag { font-family: var(--font-body); font-size: 14px; } .wb-topics p small { color: var(--muted); font-size: 14px; margin-right: 8px; } .wb-topics p .wb-g { margin-right: 12px; }
 .wb-subwin p { flex-basis: 100%; font-size: 14px; color: var(--ink-light); } .wb-subwin.warn { background: #faecce; border-left: 6px solid #c98b2b; } .wb-subwin.warn p { color: #6b3a00; font-weight: 600; }
-.wb-pagehead.wb-gap { margin: 20px 0 10px; } .wb-pagehead.wb-gap .wb-sub { margin: 0; }
+.wb-pagehead.wb-gap { margin: 20px 0 10px; } :is(.wb-gap, .wb-split) + .wb-pagehead { margin-top: 24px; } .wb-pagehead.wb-gap .wb-sub { margin: 0; }
 .wb-numrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; } .wb-numrow > label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--maroon-deep); margin-bottom: 12px; } .wb-numrow label input { width: 112px; padding: 5px 12px; font-size: 24px; font-weight: 700; text-align: center; border: 2px solid var(--maroon); border-radius: 8px; background: #fff; }
 .wb .wb-city { border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 5px 11px; } .wb-city:hover { background: var(--see); } .wb-city i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--maroon); margin-left: 10px; text-decoration: underline; text-underline-offset: 3px; }
 .wb-cityfind { display: flex; align-items: end; gap: 8px; } .wb-cityfind .form-group { margin: 0; width: 290px; } .wb-cityfind .form-label { font-size: 14px; }
@@ -384,6 +384,24 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-lk .wb-chips { padding-top: 14px; } .wb .wb-lk .wb-chips button { padding: 5px 10px; } .wb-lk .wb-chips small { margin-left: 7px; font-size: 14px; opacity: .75; } .wb-lk .read { font-size: 17px; line-height: 1.65; } .wb-lk h4 { font: 700 16px/1.4 var(--font-body); padding: 4px 16px 0; color: var(--maroon-deep); } .wb-topics h3 { flex-wrap: wrap; } .wb-lk .wb-born { font-weight: 600; color: #6b4a00; }
 .wb-cycle .seg.on { background: var(--pick); } .wb-cycle { margin-top: 30px; }
 
+/* the transit ring, the settings, special degrees, events, Sudarshana, Sarvatobhadra */
+.wb-band { fill: #fbf1d8; stroke: #8f3a3f; stroke-width: 1.6; } .wb-bandcut { fill: none; stroke: #d2b06c; stroke-width: 1; } .wb-tok .hit { fill: transparent; } .wb-tok.on .hit { fill: var(--maroon); } .wb-charts .wb-chart.ringed { width: min(100% - 16px, 500px); }
+.wb-rail .set, .wb-top .set { text-decoration: none; } .wb-top .set { margin-left: auto; } .wb-top .set + .wb-lang { margin-left: 0; } .wb-top .set[aria-current] { background: var(--see); border-radius: 6px; }
+.wb-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; } .wb .wb-presets button { padding: 11px 16px 13px; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; } .wb .wb-presets button:hover { border-color: var(--maroon); } .wb .wb-presets button[aria-pressed="true"] { background: var(--pick); border-color: var(--maroon); } .wb-presets b { display: block; font: 400 20px/1.4 var(--font-devanagari); color: var(--maroon-deep); } .wb-presets span { font-size: 14px; color: var(--ink-light); } .wb-presets p { grid-column: 1 / -1; color: #6b4a00; font-weight: 600; }
+.wb-split.wb-options { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); } .wb-effect { position: sticky; top: 0; }
+.wb-option { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 290px); gap: 4px 20px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line-soft); } .wb-option small { display: block; color: var(--muted); font-size: 14px; } .wb-option.mine { box-shadow: inset 4px 0 0 var(--saffron); }
+:is(.wb-option, .wb-methods, .wb-letter) :is(select, input) { width: 100%; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 6px 8px; font-weight: 600; min-width: 0; } .wb-option .own { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); } .wb-option .own input { display: block; color: var(--ink); }
+.wb-dl.in { margin: 0; padding: 0 16px 14px; } .wb-dl.in div { border-top: 1px solid var(--line-soft); padding: 6px 0; }
+.wb-methods { margin-bottom: 14px; } .wb-methods > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; padding: 4px 16px 14px; } .wb-methods label b { display: block; margin-bottom: 4px; } .wb-mini em { font-style: normal; font-weight: 600; color: #6b4a00; }
+.wb-sahams.wb-card { columns: 3; padding: 8px 16px 10px; } .wb-sahams b small, .wb-sahams span small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); } .wb-sahams p > span { text-align: right; white-space: nowrap; }
+.wb-eventform .grow { flex: 1 1 220px; } .wb-eventform .grow input { width: 100%; } .wb-g.tight { margin-right: 6px; } .wb-g.tight .wb-dot { width: 8px; height: 8px; margin-right: 3px; }
+.wb-split.wb-event { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); } .wb-entry { padding: 0 16px 14px; } .wb-entry p { margin-top: 10px; } .wb-pad.top { padding-top: 0; } .wb-pad.top p + p { margin-top: 10px; }
+.wb-times td .wb-rel, .wb-times td { font-size: 14px; } .wb-rel.other { background: #f8e6b8; color: #4f3600; } .cellrun small { display: block; font-size: 13px; color: var(--muted); } .cellrun small.up { color: #245a2c; font-weight: 700; } .wb-main .wb-table.wb-times :is(td, th) { padding-inline: 7px; }
+.wb-charts .wb-chart.wb-rings { width: min(100% - 16px, 560px); } .wb-rings .wb-house { stroke: #e2cd9c; stroke-width: .8; } .wb-name { font-weight: 700; pointer-events: none; } .wb-hole { fill: var(--maroon-deep); font-weight: 700; } .wb-hole.small { font-weight: 500; fill: var(--muted); } .wb-picked { fill: none; stroke: var(--maroon); stroke-width: 3; pointer-events: none; }
+.wb-mlist.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12px 12px; } .wb-mlist.grid button { background: #fbf4e1; }
+.wb-charts .wb-chart.wb-square { width: min(100% - 16px, 620px); } .wb-square .cell { fill: #fffef9; stroke: #d2b06c; stroke-width: 1; } .wb-square .cell.star { fill: #fbf1d8; } .wb-square .cell.sign { fill: #f1f3e4; } .wb-square .cell.tithi { fill: #eef0f5; } .wb-square .cell.line { fill: #fbecc8; } .wb-square .cell.struck { fill: #f3cdb9; } .wb-square .cell.here { fill: var(--pick); } .wb-square text { fill: var(--ink); } .wb-square text.star { font-weight: 600; fill: var(--maroon-deep); } .wb-square text.letter { font-weight: 600; }
+.wb-square .ring { fill: none; stroke: #245a2c; stroke-width: 3; } .wb-square .ray { fill: none; stroke-width: 5; opacity: .35; stroke-linecap: round; } .wb-square .edge { fill: none; stroke: #8f3a3f; stroke-width: 2.4; } .wb-square :is(.ring, .ray, .edge, text.star, text.letter, text.sign, text.tithi) { pointer-events: none; } .wb-key > i.mine { border: 3px solid #245a2c; background: #fff; } .wb-key > i.struck { background: #f3cdb9; } .wb-letter { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; } .wb-letter select { width: 70px; color: var(--ink); } .wb-main .own input:invalid { border-color: #b3261e; background: #fdf0ee; }
+
 /* ── the printed kundli: A4 at 96 dpi ── */
 .wb-setup { max-width: 794px; margin: 0 auto 20px; display: grid; gap: 12px; }
 .wb-pages { display: grid; justify-content: center; gap: 20px; }
@@ -414,7 +432,8 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
   .wb-split.wb-moment { grid-template-columns: minmax(0, 1fr); }
   .wb-split.wide-right, .wb-split { grid-template-columns: minmax(0, 1fr); } .wb-split.narrow-left { grid-template-columns: 250px minmax(0, 1fr); }
   .wb-split.even { grid-template-columns: minmax(0, 1fr); } .wb-split.wb-yogas { grid-template-columns: 310px minmax(0, 1fr); } .wb-stack.wb-yogaone { grid-template-columns: minmax(0, 1fr); } .wb-dashas .wb-life button { padding-inline: 0; text-align: center; } .wb-dashas .wb-life b.mid > span { display: none; } .wb-dashas .wb-life b.mid > i { display: inline; } .wb-cols.three .wb-row em { display: none; } .wb-cols.three .wb-when { white-space: nowrap; } .wb .wb-cols.three .wb-row { padding-inline: 8px; } .wb-table.monthrows .notes { flex-wrap: nowrap; } .wb-four { grid-template-columns: 1fr 1fr; } 
-  .wb-months { grid-template-columns: 1fr 1fr; } .wb-mast { grid-template-columns: minmax(0, 1fr); } .wb-three div:first-child { padding-left: 0; border-left: 0; }
+  .wb-split:is(.wb-options, .wb-event) { grid-template-columns: minmax(0, 1fr); } .wb-effect { position: static; } .wb-effect .wb-chart, .wb-event .wb-chart { max-width: 460px; } .wb-sahams.wb-card { columns: 2; } .wb-methods > div { grid-template-columns: 1fr 1fr; }
+  .wb-mast { grid-template-columns: minmax(0, 1fr); } .wb-three div:first-child { padding-left: 0; border-left: 0; }
 }
 @media screen and (max-width: 900px) {
   .wb .wb-pdf { display: none; }
@@ -435,8 +454,8 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
   .wb-pages { justify-content: start; zoom: .455; } .wb :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; } .wb-main .wb-table td button { min-height: 34px; } .wb-life .seg { padding-inline: 4px; }
   .wb-scroll { background: linear-gradient(to left, var(--sheet) 40%, transparent) right / 40px 100% no-repeat local, linear-gradient(to left, rgba(80, 26, 34, .2), transparent) right / 14px 100% no-repeat scroll; }
   .wb-table.lk9 :is(td, th):nth-child(4) { display: none; } .wb-main .wb-table.phases td:first-child { white-space: normal; min-width: 104px; } .wb-page { border-width: 2px; }
-  .wb-sahams { columns: 1; }
-  .wb-main .wb-table:not(.points) :is(td, th) { padding-inline: 8px; } .wb-main .wb-table :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--sheet); padding-left: 12px; } .wb-main .wb-table tr.tap:hover td:first-child { background: #fdf6e3; } .wb-main .wb-table tr.on td:first-child { background: var(--pick); }
+  .wb-sahams.wb-card { columns: 1; } .wb-presets, .wb-option, .wb-methods > div { grid-template-columns: minmax(0, 1fr); } .wb-option { padding: 10px 14px; } .wb-eventform > label, .wb-eventform > label > :is(select, input) { width: 100%; } .wb-mlist.grid { grid-template-columns: minmax(0, 1fr); } .wb-letter { flex-wrap: wrap; }
+  .wb-main .wb-table:not(.points) :is(td, th) { padding-inline: 8px; } .wb-main .wb-table :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--sheet); padding-left: 12px; } .wb-main .wb-table tr.tap:not(.on):hover td:first-child { background: #fdf6e3; } .wb-main .wb-table tr.on td:first-child { background: var(--pick); }
   .wb-table.nine :is(td, th):nth-child(4) { display: none; } .wb-table.nine td:nth-child(-n+3) span:not(.wb-g) { display: block; font-size: 13px; } .wb-main .wb-table.nine :is(td, th) { padding-inline: 5px; font-size: 14px; } .wb-main .wb-table.nine :is(td, th):first-child { padding-left: 12px; } .wb-table.nine .wb-tag { display: block; width: fit-content; margin: 1px 0; padding: 1px 5px; } .wb-table.nine th { white-space: normal; line-height: 1.3; vertical-align: bottom; }
   .wb-koots :is(td, th):nth-child(4) { display: none; } .wb-koots td:first-child span { display: block; font-size: 13px; }
   .wb-dashas .wb-life button { padding: 6px 0; text-align: center; } .wb-dashas .wb-life button small, .wb-life b.few > :is(span, i) { display: none; }
@@ -502,3 +521,6 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-pay .tu-paywall { border-radius: 10px; } .wb-pay .tu-paywall .btn { width: 100%; } .wb-payerr { color: #ffd7c9; font-size: 14px; line-height: 1.6; margin-top: 12px; } .wb-payerr a { color: var(--gold-bright); text-decoration: underline; }
 .wb-pay > p { grid-column: 1 / -1; }
 @media (max-width: 760px) { .wb-pay { grid-template-columns: 1fr; margin-top: 4px; } }
+@media screen and (max-width: 379px) { .wb-charts > header:has(.wb-switch) { flex-wrap: wrap; height: auto; padding-block: 10px; } .wb-charts > header:has(.wb-switch) h2 { flex-basis: 100%; } }
+@media screen and (max-width: 419px) { .wb-three dd { font-size: 18px; white-space: normal; line-height: 1.25; } .wb-three div { min-width: 0; } }
+@media screen and (max-width: 359px) { .wb-chain button small { font-size: 12px; letter-spacing: -.3px; } .wb .wb-card:not(.wb-charts) > header h2 { white-space: normal; } }

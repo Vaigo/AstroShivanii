@@ -10,11 +10,11 @@ import {
 } from "./data";
 import { degreesOf, panchangFacts, retroOf, signsOf, statusOf } from "./Main";
 import { PHASE, spellName } from "./SadeSati";
-import { ask, useAutosave, type Profile } from "./desk";
+import { ask, useAutosave, useChosen, type Profile } from "./desk";
 import { bitName } from "./OtherDasha";
 import { dms } from "./Kp";
 import Wheel from "./Wheel";
-import { LEVEL6 } from "./words";
+import { ayanamsaName, LEVEL6 } from "./words";
 import { makersOf, POWER, powerOf } from "./Yoga";
 import { Dot, Failed, G, gname, PageHead, Saved, say, sname, StyleSwitch, Table, useTool, type ToolProps } from "./ui";
 
@@ -22,6 +22,7 @@ const PAGES = [["main", "मुख्य कुंडली", "Main chart"], ["v
 type PageId = (typeof PAGES)[number][0];
 
 export default function Report({ client, chart, hi, style, setStyle, me, setMe, advise }: ToolProps & { chart: ChartData; me: Profile; setMe: (m: Profile) => void; advise: ((t: string) => Promise<unknown>) | null }) {
+  const { options } = useChosen(), ayanamsa = ayanamsaName(options, hi);
   const [off, setOff] = useState<PageId[]>(["yogini", "jaimini", "kp"]);
   const [advice, setAdvice] = useState(client.advice ?? "");
   const mine = useAutosave<Profile>((m) => ask("PUT", "profile", m)), words = useAutosave<string>((t) => advise?.(t) ?? Promise.resolve());
@@ -39,7 +40,7 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
       <header><div><b>{me.name}</b><span>{me.line}</span></div><div><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob}, {client.place.split(",")[0]}</span></div></header>
       <h2>{title}</h2>
       <div className="body">{body}</div>
-      <footer><span>{hi ? "लाहिड़ी अयनांश" : "Lahiri ayanamsa"}, {fmtDate(today, hi)}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
+      <footer><span>{hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
     </article>
   );
   const signs = signsOf(chart), L = chart.lagna, moon = chart.planets.Moon;
@@ -66,7 +67,7 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
           <dl className="three">{[[hi ? "लग्न" : "Lagna", `${sname(L.sign_index, hi)} ${L.dms}`], [hi ? "चंद्र राशि" : "Moon sign", sname(moon.sign_index, hi)], [hi ? "नक्षत्र" : "Nakshatra", `${hi ? moon.nakshatra.name_hi : moon.nakshatra.name}, ${hi ? "पद" : "pada"} ${moon.nakshatra.pada}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="pair">{figure(hi ? "लग्न कुंडली" : "Birth chart", <Chart lagna={L.sign_index} signs={signs} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} hi={hi} frame label="D1" />)}{figure(hi ? "नवांश" : "Navamsha", <Chart lagna={chart.vargas.D9.lagna} signs={chart.vargas.D9.planets} style={style} hi={hi} frame label="D9" />)}</div>
           <Table head={hi ? ["ग्रह", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", "भाव", "नवांश", "स्थिति"] : ["Graha", "Sign, degree", "Nakshatra", "Star lord", "House", "Navamsha", "State"]} rows={GRAHAS.map((g) => { const p = chart.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, `${sname(p.sign_index, hi)} ${p.dms}`, `${hi ? p.nakshatra.name_hi : p.nakshatra.name} ${p.nakshatra.pada}`, gname(p.nakshatra.lord, hi), p.house, sname(chart.vargas.D9.planets[g], hi), statusOf(p, hi).map((s) => s.t).join(", ")] }; })} />
-          <dl className="facts">{panchangFacts(chart, hi).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl className="facts">{panchangFacts(chart, hi, ayanamsa).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </>)}
         {page("varga", hi ? "वर्ग कुंडलियाँ" : "Vargas", <div className="twelve">{figure(hi ? "चंद्र कुंडली" : "Moon chart", <Chart lagna={moon.sign_index} signs={signs} style={style} hi={hi} small label="Moon" />, hi ? "मन" : "Mind")}{["D2", "D3", "D4", "D7", "D10", "D12", "D16", "D20", "D24", "D30", "D60"].map((id) => { const v = VARGAS.find((x) => x.id === id)!; return figure(`${say(v, hi)} ${id.replace("D", "D-")}`, <Chart lagna={chart.vargas[id].lagna} signs={chart.vargas[id].planets} style={style} hi={hi} small label={id} />, hi ? v.forHi : v.forEn); })}</div>)}
         {page("dasha", hi ? "विंशोत्तरी महादशा और अंतर्दशा" : "Vimshottari mahadasha and antardasha", <>

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Pick } from "./Chart";
 import {
-  birthOf, fmtDate, fmtTime, GRAHAS, HERE_TZ, mod12, MURTI_WORD, nowAt, TARA_WORD,
+  birthOf, DRISHTI, fmtDate, fmtTime, GRAHAS, HERE_TZ, mod12, MURTI_WORD, nowAt, TARA_WORD,
   type ChartData, type Giver, type GocharData, type GocharEvent, type Graha,
 } from "./data";
 import { ChartCard, Csv, Dot, G, gname, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
@@ -18,6 +18,19 @@ function shift(at: string, n: number, unit: string): string {
     t.setUTCDate(Math.min(day, new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate()));
   }
   return t.toISOString().slice(0, 16);
+}
+/** The moment looked at, with steps of a day to a year. */
+export function Moment({ at, setAt, tz, hi, children }: { at: string; setAt: (at: string) => void; tz: number; hi: boolean; children?: React.ReactNode }) {
+  return (
+    <div className="wb-clock">
+      <input type="datetime-local" value={at} min="1800-01-02T00:00" max="2396-12-31T23:59" onChange={(e) => e.target.value.length === 16 && setAt(e.target.value)} aria-label={hi ? "कौन सा समय" : "Which moment"} />
+      {STEPS.map(([n, u, h, e]) => (
+        <span key={h} className="wb-step"><button type="button" aria-label={hi ? `एक ${h} पीछे` : `Back a ${e}`} onClick={() => setAt(shift(at, -n, u))}>‹</button><b>{hi ? h : e}</b><button type="button" aria-label={hi ? `एक ${h} आगे` : `Forward a ${e}`} onClick={() => setAt(shift(at, n, u))}>›</button></span>
+      ))}
+      <button type="button" className="wb-link" onClick={() => setAt(nowAt(tz))}>{hi ? "अभी" : "Now"}</button>
+      {children}
+    </div>
+  );
 }
 export const giver = (l: Giver, hi: boolean) => (l === "Ascendant" ? (hi ? "लग्न" : "Lagna") : gname(l, hi));
 
@@ -52,16 +65,11 @@ export default function Gochar({ client, chart, hi, style, setStyle }: ToolProps
             r.good ? (r.vedha_by.length ? (hi ? "वेध" : "Vedha") : hi ? "शुभ" : "Good") : hi ? "अशुभ" : "Not good", r.murti ? say(MURTI_WORD[r.murti], hi) : "", say(TARA_WORD[r.tara], hi), r.bav === undefined ? `SAV ${r.sav}` : `${r.bav} / ${r.sav}`, r.kakshya ? giver(r.kakshya.lord, hi) : "", r.leaves ? fmtTime(r.leaves, hi) : ""];
         })]} />
       </PageHead>
-      <div className="wb-clock">
-        <input type="datetime-local" value={at} min="1800-01-02T00:00" max="2396-12-31T23:59" onChange={(e) => e.target.value.length === 16 && setAt(e.target.value)} aria-label={hi ? "गोचर का समय" : "Transit time"} />
-        {STEPS.map(([n, u, h, e]) => (
-          <span key={h} className="wb-step"><button type="button" aria-label={hi ? `एक ${h} पीछे` : `Back a ${e}`} onClick={() => setAt(shift(at, -n, u))}>‹</button><b>{hi ? h : e}</b><button type="button" aria-label={hi ? `एक ${h} आगे` : `Forward a ${e}`} onClick={() => setAt(shift(at, n, u))}>›</button></span>
-        ))}
-        <button type="button" className="wb-link" onClick={() => setAt(nowAt(tz))}>{hi ? "अभी" : "Now"}</button>
+      <Moment {...{ at, setAt, tz, hi }}>
         <Switch value={from} set={setFrom} label={hi ? "कहाँ से गिनें" : "Count from"} options={[["lagna", hi ? "लग्न से" : "From lagna"], ["moon", hi ? "चंद्र से" : "From Moon"]]} />
-      </div>
+      </Moment>
       <div className="wb-pair">
-        <ChartCard title={hi ? "जन्म" : "Birth"} client={client} hi={hi} lagna={base} signs={natal} style={style} pick={g ? { house: mod12(signs[g] - base) + 1 } : null} onPick={setPick} tapHouses label={hi ? "जन्म कुंडली" : "Birth chart"} />
+        <ChartCard title={hi ? "जन्म, घेरे में गोचर" : "Birth, sky around it"} client={client} hi={hi} lagna={base} signs={natal} style={style} pick={g ? { house: mod12(signs[g] - base) + 1 } : null} onPick={setPick} tapHouses lit={g ? DRISHTI[g].map((n) => mod12(signs[g] - base + n - 1) + 1) : []} ring={{ signs, retro, pick: g, onPick: (x) => setPick(x ? { graha: x } : null) }} label={hi ? "जन्म कुंडली, बाहर गोचर के ग्रह" : "Birth chart with the transiting grahas around it"} />
         <ChartCard title={`${hi ? "गोचर" : "Sky"}, ${fmtTime(at, hi)}`} client={client} hi={hi} lagna={base} signs={signs} degrees={degrees} retro={retro} style={style} pick={pick} onPick={setPick} showDrishti label={hi ? "गोचर कुंडली" : "Transit chart"} />
       </div>
       {g ? (

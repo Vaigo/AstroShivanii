@@ -76,15 +76,19 @@ export interface Tool { id: ToolId; hi: string; en: string; whatHi: string; what
 export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
   { hi: "कुंडली", en: "Chart", tools: [
     { id: "main", hi: "मुख्य कुंडली", en: "Main chart", whatHi: "लग्न कुंडली, नवांश, ग्रह, विशेष लग्न, मैत्री और आज की स्थिति", whatEn: "Birth chart, navamsha, grahas, special lagnas, friendships and how things stand today" },
-    { id: "varga", hi: "वर्ग कुंडलियाँ", en: "Vargas", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, हर ग्रह की स्थिति और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, each graha across them, and Vimshopaka strength" },
+    { id: "varga", hi: "वर्ग कुंडलियाँ", en: "Vargas", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, छह वर्ग कई पद्धतियों से, हर ग्रह की स्थिति और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, six of them by several methods, each graha across them, and Vimshopaka strength" },
     { id: "yoga", hi: "योग", en: "Yogas", whatHi: "128 शास्त्रीय योगों में से कौन बने, किस ग्रह से, कितने बली और कब फल देंगे", whatEn: "Which of 128 classical yogas are formed, by which grahas, how strong, and when they give results" },
+    { id: "special", hi: "विशेष अंश और तारे", en: "Special degrees", whatHi: "इष्ट काल, भयात-भभोग, मृत्यु भाग, पुष्कर, गंडांत, योगी-अवयोगी, नौ तारा, स्फुट और जन्म के 36 सहम", whatEn: "Ishta kaal, mrityu bhaga, pushkara, gandanta, yogi and avayogi, the nine taras, sphutas and the 36 sahams of the birth" },
   ] },
   { hi: "समय", en: "Timing", tools: [
     { id: "dasha", hi: "विंशोत्तरी दशा", en: "Vimshottari dasha", whatHi: "महादशा से प्राण दशा तक, किसी भी तारीख़ की", whatEn: "From mahadasha to prana, for any date" },
     { id: "gochar", hi: "गोचर", en: "Transits", whatHi: "जन्म कुंडली पर आज या किसी भी दिन के ग्रह, और आगे के राशि बदलाव", whatEn: "Today's or any day's grahas over the birth chart, and the next sign changes" },
     { id: "sadesati", hi: "साढ़े साती और ढैया", en: "Sade Sati", whatHi: "पूरे जीवन की साढ़े साती और ढैया, तीनों चरणों की तारीख़ों के साथ", whatEn: "Every Sade Sati and Dhaiya of the life, with the dates of each phase" },
     { id: "otherdasha", hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा और शर्त वाली आठ दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa and the eight conditional dashas, side by side with Vimshottari" },
-    { id: "varsh", hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली: मुंथा, वर्षेश, तीनों बल, सहम, मुद्दा दशा और मासिक कुंडलियाँ", whatEn: "Any year's Tajika chart: muntha, year lord, three strengths, sahams, Mudda dasha and monthly charts" },
+    { id: "events", hi: "घटनाएँ और समय जाँच", en: "Events and birth time", whatHi: "जीवन की घटनाएँ लिखें, उस दिन की सब दशाएँ और गोचर साथ देखें, दशा प्रवेश कुंडली खोलें और जन्म समय जाँचें", whatEn: "Write down life events, see every dasha and transit of that day together, open the dasha pravesh chart and check the birth time" },
+    { id: "sudarshana", hi: "सुदर्शन चक्र", en: "Sudarshana chakra", whatHi: "लग्न, चंद्र और सूर्य की कुंडली एक चक्र में, हर साल और हर महीने के भाव के साथ", whatEn: "The charts from the lagna, the Moon and the Sun in one wheel, with the house of every year and month" },
+    { id: "sbc", hi: "सर्वतोभद्र चक्र", en: "Sarvatobhadra", whatHi: "81 खानों का चक्र: किसी भी दिन कौन सा ग्रह जन्म के तारे, नाम के अक्षर, राशि, तिथि और वार को वेध रहा है", whatEn: "The square of 81: which graha strikes the birth star, the name's letter, the sign, tithi and weekday on any day" },
+    { id: "varsh", hi: "वर्षफल", en: "Varshphal", whatHi: "किसी भी साल की ताजिक कुंडली: मुंथा, वर्षेश, तीनों बल, 36 सहम, मुद्दा दशा और मासिक कुंडलियाँ", whatEn: "Any year's Tajika chart: muntha, year lord, three strengths, 36 sahams, Mudda dasha and monthly charts" },
   ] },
   { hi: "बल", en: "Strength", tools: [
     { id: "shadbala", hi: "षड्बल और भाव बल", en: "Shadbala", whatHi: "हर ग्रह और भाव का बल, हर हिस्से के हिसाब के साथ", whatEn: "The strength of each graha and house, part by part" },
@@ -101,6 +105,7 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; tools: Tool[] }> = [
     { id: "muhurta", hi: "मुहूर्त", en: "Muhurta", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों की तारीख़ें, उस दिन का सही लग्न, और किसी भी समय की पूरी जाँच", whatEn: "Dates for marriage, a new home, a vehicle and other work, the right lagna of the day, and a full check of any moment" },
     { id: "panchang", hi: "पंचांग", en: "Panchang", whatHi: "किसी भी शहर का पूरा दिन एक पट्टी में, और पूरे महीने का पंचांग ग्रहों के साथ", whatEn: "The whole day of any city in one strip, and the whole month with the grahas" },
     { id: "prashna", hi: "प्रश्न कुंडली", en: "Prashna", whatHi: "सवाल की घड़ी की कुंडली 12 विषयों पर: इत्थशाल और बाक़ी ताजिक योग, चंद्र का रास्ता और जवाब की वजह", whatEn: "The chart of the moment a question is asked, on 12 subjects: ithasala and the other Tajika yogas, the Moon's path and the reason for the answer" },
+    { id: "settings", hi: "सेटिंग", en: "Settings", whatHi: "अपनी पद्धति चुनें: अयनांश, राहु-केतु, सूर्योदय, दशा का साल, भाव चलित, जैमिनी के नियम, वर्ग की पद्धति और कुंडली की शैली", whatEn: "Choose your own method: ayanamsa, nodes, sunrise, dasha year, bhava chalit, Jaimini rules, varga methods and chart style" },
   ] },
 ];
 export const TOOLS: Tool[] = TOOL_GROUPS.flatMap((g) => g.tools);
@@ -145,9 +150,22 @@ export interface ChartData {
     sun_rise: string; sun_set: string;
   };
   karakas: Partial<Record<Graha, Two>>;
+  /** Bhava chalit by the chosen system (or equal, near the poles). */
+  bhavas: { system: DeskOptions["chalit"]; rows: Array<Record<"start" | "middle" | "end", { sign_index: number; dms: string }>> };
 }
 
-export interface Client { id: string; name: string; dob: string; tob: string; place: string; lat: number; lon: number; tz: number; timezone?: string | null; note: string; advice?: string }
+/** What the astrologer has chosen for the whole desk. */
+export interface DeskOptions {
+  ayanamsa: string; ayanamsa_value: number | null; node: "true" | "mean"; positions: "apparent" | "true"; sunrise: "drik" | "hindu" | "disc_center";
+  dasha_year: string; ashtakavarga: "parashara" | "varahamihira"; chalit: "equal" | "sripati" | "placidus";
+  karakas: 8 | 7; arudha_lord: string; arudha_exception: boolean; chara_lord: string; chara_cycle: "repeat" | "complement12"; chara_exalted: boolean; chara_first: "next_sign" | "own_sign";
+  d2: string; d3: string; d9: string; d10: string; d30: string; d60: string; chart: "north" | "south" | "east";
+}
+
+/** Something that happened in the client's life: `kind` is a key of EVENT (words.ts). */
+export interface LifeEvent { date: string; kind: string; note: string }
+
+export interface Client { id: string; name: string; dob: string; tob: string; place: string; lat: number; lon: number; tz: number; timezone?: string | null; note: string; advice?: string; events?: LifeEvent[] }
 
 /** Shown until the astrologer saves someone, and never saved: two made-up births and two public ones every astrologer knows. */
 export const SAMPLE_CLIENTS: Client[] = [
@@ -206,10 +224,11 @@ export interface VarshData {
   muntha: { sign_index: number; house: number; house_from_birth_lagna: number; lord: Graha };
   year_lord: Bearer & { by_aspect: boolean }; bearers: Bearer[];
   bala: Record<string, { pancha: { kshetra: number; uchcha: number; hadda: number; drekkana: number; navamsha: number; total: number; label: string }; dwadasha: number; harsha: { place: number; sign: number; gender: number; time: number; total: number } }>;
-  sahams: Array<Spot & { name: string; house: number }>;
+  sahams: SahamRow[];
   mudda: Array<{ planet: Graha; start_date: string; end_date: string; duration_days: number }>;
   months: Array<{ at: string; lagna: number; planets: Record<Graha, number> }>;
 }
+export type SahamRow = Spot & { id: string; house: number };
 export interface Bearer { role: string; role_hi: string; planet: Graha; house: number; aspects: boolean; bala: number }
 
 /* ── yogas, the other dashas, KP, panchang ── */
@@ -290,6 +309,41 @@ export interface PrashnaData {
   own_people?: boolean; place?: string; direction?: number; direction_by?: "moon" | "lagna";
 }
 
+/* ── special degrees, life events, Sudarshana, Sarvatobhadra ── */
+export type Body = Graha | "Lagna" | "Mandi" | "Gulika";
+export interface SpecialRow extends Spot {
+  house: number; pushkara_navamsha: boolean; pushkara_bhaga: boolean; /** degrees from the junction */ gandanta: number | null; gandmool: boolean;
+  mrityu?: { degree: number; gap: number; inside: boolean }; retrograde?: boolean; combust?: boolean; marana?: boolean;
+}
+export interface CountedStar { id: string; count: number; star28: number; star27: number | null }
+export interface SpecialData {
+  ghatis: number; passed: number; whole: number; rows: Record<Body, SpecialRow>; marana_houses: Record<Graha, number>;
+  wars: Array<{ pair: [Graha, Graha]; gap: number; ahead: Graha; north: Graha }>;
+  yogi: { point: Spot; yogi: Graha; sahayogi: Graha; avayogi_point: Spot; avayogi: Graha };
+  far: Record<"Lagna" | "Moon", { navamsha_64: number; drekkana_22: number }>;
+  stars: { moon: number; lagna: number; natal: Record<Graha, number>; now: Record<Graha, number>; taras: string[]; counted: Record<"moon" | "lagna", CountedStar[]> };
+  sphutas: Record<string, Spot & { navamsha: number }>; day: boolean; sahams: SahamRow[];
+}
+export interface Run { lord?: Graha; sign?: number; sign_index?: number; start: string; end: string }
+export interface EventRow {
+  date: string; before_birth: boolean; age?: number; vimshottari?: Array<Run & { lord: Graha }>; others?: Record<string, Run[]>; sudarshana?: { year_house: number; month_house: number } | null;
+  sky?: Record<Graha, { sign_index: number; from_lagna: number; from_moon: number; retrograde: boolean }>; both_from_lagna?: number[]; both_from_moon?: number[];
+}
+export interface EventsData { lagna: number; moon: number; events: EventRow[] }
+interface Turn { minutes: number; sign: number }
+export interface TimeCheckData {
+  edges: Array<{ varga: number; sign: number; before: Turn | null; after: Turn | null }>;
+  rows: Array<{ shift: number; at: string; lagna: Spot; vargas: Record<string, number>; kunda: boolean; dashas: Graha[][] }>;
+  kunda: Spot & { agrees: boolean; birth_star: number; near: Array<{ from: number; to: number }> };
+}
+export interface SudarshanaData { lagna: number; signs: Record<Graha, number>; months: string[] }
+export type Cell = [number, number];
+export interface SbcGraha extends Spot { retrograde: boolean; star: number; cell: Cell; lines: Record<"across" | "ahead" | "behind", Cell[]>; strikes: Array<"across" | "ahead" | "behind">; latta: number | null; aspects: number[] }
+export interface SbcData {
+  at: string; grid: string[][]; stars: string[]; natal: Record<Graha, number>; planets: Record<Graha, SbcGraha>;
+  birth: { cells: Record<"star" | "sign" | "tithi" | "weekday", Cell>; star: number; tithi: number; weekday: number; moon: Spot };
+}
+
 export const birthOf = (c: Client) => ({ dob: c.dob, tob: c.tob, lat: c.lat, lon: c.lon, tz: c.tz });
 /** The nine sub-periods of a period: an antardasha list comes with the chart, deeper ones are asked for once. */
 export function subPeriods(p: Period, tz: number): Promise<Period[]> {
@@ -312,6 +366,8 @@ export const fmtTime = (iso: string, hi: boolean) => `${fmtDate(iso, hi)}, ${iso
 export const fmtMonth = (iso: string, hi: boolean) => `${(hi ? MONTHS_HI : MONTHS_EN)[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
 /** The astrologer's own clock (transits are read on it, whatever the birth place was). */
 export const HERE_TZ = () => -new Date().getTimezoneOffset() / 60;
+/** Longitude inside its sign as 12°34′. */
+export const degMin = (lon: number) => { const m = Math.floor((((lon % 30) + 30) % 30) * 60 + 1e-6); return `${Math.floor(m / 60)}°${String(m % 60).padStart(2, "0")}′`; };
 export const mod12 = (n: number) => ((n % 12) + 12) % 12;
 
 /* ── words shared by several tools ── */
