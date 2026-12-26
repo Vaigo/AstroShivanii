@@ -28,8 +28,8 @@ export function DeskButton() {
 }
 
 const LINE = {
-  hi: ["लग्न कुंडली और नवांश", "23 वर्ग कुंडलियाँ", "128 शास्त्रीय योग", "विंशोत्तरी से योगिनी तक 14 दशाएँ", "गोचर और साढ़े साती", "षड्बल और अष्टकवर्ग", "जैमिनी", "केपी और प्रश्न अंक", "वर्षफल", "कुंडली मिलान", "पूरे महीने का पंचांग", "आपके नाम से PDF रिपोर्ट"],
-  en: ["Birth chart and navamsha", "23 divisional charts", "128 classical yogas", "14 dashas, Vimshottari to Yogini", "Transits and Sade Sati", "Shadbala and Ashtakavarga", "Jaimini", "KP and horary numbers", "Varshphal", "Matching", "Panchang for the whole month", "PDF reports under your own name"],
+  hi: ["लग्न कुंडली और नवांश", "23 वर्ग कुंडलियाँ", "128 शास्त्रीय योग", "विंशोत्तरी से योगिनी तक 14 दशाएँ", "गोचर और साढ़े साती", "षड्बल और अष्टकवर्ग", "जैमिनी", "केपी और प्रश्न अंक", "वर्षफल", "लाल किताब", "मुहूर्त, लग्न शुद्धि के साथ", "प्रश्न कुंडली", "कुंडली मिलान", "पूरे महीने का पंचांग", "आपके नाम से PDF रिपोर्ट"],
+  en: ["Birth chart and navamsha", "23 divisional charts", "128 classical yogas", "14 dashas, Vimshottari to Yogini", "Transits and Sade Sati", "Shadbala and Ashtakavarga", "Jaimini", "KP and horary numbers", "Varshphal", "Lal Kitab", "Muhurta with the lagna checked", "Prashna", "Matching", "Panchang for the whole month", "PDF reports under your own name"],
 };
 
 /** A band that runs across the page: what the desk holds. It stops under the pointer and for people who asked for less

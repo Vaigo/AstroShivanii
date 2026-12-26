@@ -42,7 +42,7 @@ export default function Varsh({ client, hi, style, setStyle }: ToolProps) {
         </section>
       </div>
       <h2 className="wb-sub">{hi ? "मुद्दा दशा" : "Mudda dasha"}</h2>
-      <div className="wb-life">{d.mudda.map((p) => { const w = ((Date.parse(p.end_date) - Date.parse(p.start_date)) / span) * 100; return <div key={p.start_date} className="seg" style={{ width: `${w}%`, borderTopColor: GRAHA[p.planet].color }} title={`${gname(p.planet, hi)} ${fmtDate(p.start_date, hi)} – ${fmtDate(p.end_date, hi)}`}><b>{w < 7 ? (hi ? GRAHA[p.planet].shortHi : GRAHA[p.planet].shortEn) : gname(p.planet, hi)}</b>{w >= 5 && <small>{fmtDate(p.start_date, hi).split(" ").slice(0, 2).join(" ")}</small>}</div>; })}
+      <div className="wb-life">{d.mudda.map((p) => { const w = ((Date.parse(p.end_date) - Date.parse(p.start_date)) / span) * 100; return <div key={p.start_date} className="seg" style={{ width: `${w}%`, borderTopColor: GRAHA[p.planet].color }} title={`${gname(p.planet, hi)} ${fmtDate(p.start_date, hi)} – ${fmtDate(p.end_date, hi)}`}><b className={w < 7 ? "short" : ""}><span>{gname(p.planet, hi)}</span><i>{hi ? GRAHA[p.planet].shortHi : GRAHA[p.planet].shortEn}</i></b>{w >= 5 && <small>{fmtDate(p.start_date, hi).split(" ").slice(0, 2).join(" ")}</small>}</div>; })}
         {nowX > 0 && nowX < 100 && <i className="wb-needle" style={{ left: `${nowX}%` }}><span>{hi ? "आज" : "today"}</span></i>}</div>
       <h2 className="wb-sub">{hi ? "मासिक कुंडलियाँ" : "Monthly charts"}</h2>
       <div className="wb-months">

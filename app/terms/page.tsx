@@ -12,7 +12,7 @@ export default function TermsPage() {
       <div className="container" style={{ maxWidth: "760px" }}>
         <h1 style={{ marginBottom: "2rem" }}>Terms of Service</h1>
         <div style={{ color: "var(--ink-light)", lineHeight: 1.8, fontSize: "0.95rem" }}>
-          <p style={{ marginBottom: "1rem" }}><strong>Last updated:</strong> June 2025</p>
+          <p style={{ marginBottom: "1rem" }}><strong>Last updated:</strong> December 2026</p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Nature of service</h2>
           <p style={{ marginBottom: "1rem" }}>
             Astrology readings provided by Astrologer Shivanii are for informational and guidance purposes only.
@@ -23,6 +23,20 @@ export default function TermsPage() {
           <p style={{ marginBottom: "1rem" }}>
             Astrology is a form of guidance, not a guarantee. Predictions and interpretations reflect
             astrological principles and Shivanii&apos;s personal experience and should not be treated as fact.
+          </p>
+          <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Astrologer&apos;s desk</h2>
+          <p style={{ marginBottom: "1rem" }}>
+            The desk is paid month by month. An account&apos;s first 3 months cost ₹15 each; every later month costs ₹36. Each
+            month is a separate payment that you make yourself, and nothing is charged automatically. A month paid early
+            starts when the running one ends. The desk helps with calculations: what you tell your clients is your own
+            judgement and responsibility. When a month ends, your saved charts stay in your account.
+          </p>
+          <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>ज्योतिष डेस्क (हिंदी में)</h2>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            डेस्क का भुगतान महीने के हिसाब से है। किसी खाते के पहले 3 महीने ₹15 महीना, उसके बाद हर महीना ₹36। हर महीने का भुगतान
+            आप ख़ुद करते हैं, अपने आप कोई पैसा नहीं कटता। पहले से जोड़ा गया महीना चल रहे महीने के बाद शुरू होता है। डेस्क गणना में मदद
+            करती है; क्लाइंट को दी गई सलाह आपकी अपनी समझ और ज़िम्मेदारी है। महीना पूरा होने पर भी सेव की हुई कुंडलियाँ आपके खाते में
+            रहती हैं। भुगतान वापस नहीं होता।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Refund policy</h2>
           <p style={{ marginBottom: "1rem" }}>

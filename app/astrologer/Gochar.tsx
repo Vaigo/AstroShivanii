@@ -114,7 +114,7 @@ function YearAhead({ data, from, hi, house, client }: { data: GocharData; from: 
           return (
             <div key={g} className="wb-strip"><b><Dot g={g} />{gname(g, hi)}</b>
               <div>
-                {parts.map((p) => <span key={p.at} className={GOOD[g]?.includes(p.from_moon) ? "good" : ""} style={{ left: `${p.a}%`, width: `${p.b - p.a}%` }} title={`${sname(p.sign_index, hi)}, ${fmtDate(p.at, hi)}`}>{p.b - p.a > 3 && <em>{house(p)}</em>}{p.b - p.a > 8 && sname(p.sign_index, hi)}</span>)}
+                {parts.map((p) => <span key={p.at} className={GOOD[g]?.includes(p.from_moon) ? "good" : ""} style={{ left: `${p.a}%`, width: `${p.b - p.a}%` }} title={`${sname(p.sign_index, hi)}, ${fmtDate(p.at, hi)}`}><q>{p.b - p.a > 3 && <em>{house(p)}</em>}{p.b - p.a > 8 && sname(p.sign_index, hi)}</q></span>)}
                 {back.map(([a, b]) => <u key={a} style={{ left: `${a}%`, width: `${b - a}%` }} />)}
               </div>
             </div>

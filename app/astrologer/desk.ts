@@ -5,14 +5,16 @@ import { getSiteToken, SiteApiError } from "@/lib/api/site";
 import type { Client } from "./data";
 
 export interface Profile { name: string; line: string }
+/** What the account has paid for. `until`: seconds, null = nothing paid yet. `price`: the next month's. */
+export interface Pass { free: boolean; active: boolean; until: number | null; paid_months: number; price: number; intro_left: number; intro_price: number; full_price: number }
 export interface DeskStart {
-  user: { name: string; email: string }; clients: Client[]; profile: Profile | null;
+  user: { name: string; email: string }; clients: Client[]; profile: Profile | null; pass: Pass;
   limits: { clients: number; calls_per_day: number; calls_today: number };
 }
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
-/** Window events: the login ran out; ask again what failed; save what is still unsaved. */
-export const SIGNED_OUT = "wb-signed-out", AGAIN = "wb-again", FLUSH = "wb-flush";
+/** Window events: the login ran out; the paid month ran out; ask again what failed; save what is still unsaved. */
+export const SIGNED_OUT = "wb-signed-out", UNPAID = "wb-unpaid", AGAIN = "wb-again", FLUSH = "wb-flush";
 
 export async function ask<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -28,6 +30,7 @@ export async function ask<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
   const json = await res.json().catch(() => null);
   if (!res.ok || !json) {
     if (res.status === 401) window.dispatchEvent(new Event(SIGNED_OUT));
+    if (res.status === 402) window.dispatchEvent(new Event(UNPAID));
     throw new SiteApiError(json?.error?.code ?? "ERROR", json?.error?.message ?? "Something went wrong. Try again | कुछ गड़बड़ हुई। फिर कोशिश करें");
   }
   return json.data as T;

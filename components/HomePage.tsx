@@ -112,7 +112,8 @@ export default function HomePage() {
               <p
                 className="devanagari"
                 style={{
-                  fontSize: "1.5rem",
+                  fontSize: "clamp(1.1rem, 5.6vw, 1.5rem)",
+                  whiteSpace: "nowrap",
                   color: "var(--gold-deep)",
                   letterSpacing: "0.1em",
                   marginBottom: "1rem",
@@ -181,7 +182,7 @@ export default function HomePage() {
                 {t("hero.trustLine")} &nbsp;·&nbsp; Vedic Astrology · Hindi & English
               </p>
               <p className="devanagari" style={{ fontSize: "0.82rem", color: "var(--maroon)", fontWeight: 600, marginTop: "0.6rem" }}>
-                ✓ बिना रजिस्ट्रेशन &nbsp; ✓ बिना OTP &nbsp; ✓ आपकी जानकारी 100% गुप्त
+                {["✓ बिना रजिस्ट्रेशन", "✓ बिना OTP", "✓ आपकी जानकारी 100% गुप्त"].map((x) => <span key={x} style={{ display: "inline-block", margin: "0 0.35rem" }}>{x}</span>)}
               </p>
             </div>
           </PatrikaFrame>

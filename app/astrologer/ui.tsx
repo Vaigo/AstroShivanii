@@ -14,6 +14,8 @@ export const Dot = ({ g }: { g: Graha }) => <i className="wb-dot" style={{ backg
 export const gname = (g: Graha, hi: boolean) => (hi ? GRAHA[g].hi : GRAHA[g].en);
 export const sname = (s: number, hi: boolean) => (hi ? SIGNS[s].hi : SIGNS[s].en);
 export const say = (t: Two, hi: boolean) => (hi ? t.hi : t.en);
+/** "सूर्य, मंगल और शनि" */
+export const names = (list: Graha[], hi: boolean) => list.map((g) => gname(g, hi)).join(", ").replace(/, ([^,]*)$/, hi ? " और $1" : " and $1");
 export const G = ({ g, hi }: { g: Graha; hi: boolean }) => <span className="wb-g"><Dot g={g} />{gname(g, hi)}</span>;
 
 /** Asks the server for a tool's numbers; `null` body = nothing to ask yet. Old numbers stay until the new ones come. */

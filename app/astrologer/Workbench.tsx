@@ -8,24 +8,26 @@ import Ashtak from "./Ashtak";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
 import { DashaFull, DashaPanel, useDasha } from "./Dasha";
-import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type Tool } from "./data";
-import { ask, call, useAgain, type DeskStart, type Profile } from "./desk";
+import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client } from "./data";
+import { ask, call, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Gochar from "./Gochar";
 import Jaimini from "./Jaimini";
 import Kp from "./Kp";
+import LalKitab from "./LalKitab";
 import Main from "./Main";
 import Milan from "./Milan";
+import Muhurta from "./Muhurta";
 import OtherDasha from "./OtherDasha";
 import Panchang from "./Panchang";
+import Pay, { daysLeft, untilText } from "./Pay";
+import Prashna from "./Prashna";
 import Report from "./Report";
 import SadeSati from "./SadeSati";
 import { Csv, Failed, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
 import Yoga from "./Yoga";
-
-const STEP = [{ hi: "चल रहा है", en: "Working" }, { hi: "अगला", en: "Next" }, { hi: "उसके बाद", en: "After that" }];
 
 export default function Workbench({ start, leave }: { start: DeskStart; leave: () => void }) {
   const { lang, setLang } = useI18n();
@@ -41,7 +43,10 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [second, setSecond] = useState("D9");
   const [pick, setPick] = useState<Pick>(null);
   const [drawer, setDrawer] = useState<"" | "list" | "new">("");
+  const [pass, setPass] = useState(start.pass);
+  const [ending] = useState(() => (pass.free || !pass.active || !pass.until ? 99 : daysLeft(pass.until)));
   const again = useAgain();
+  useEffect(() => { const f = () => setPass((p) => ({ ...p, active: false })); window.addEventListener(UNPAID, f); return () => window.removeEventListener(UNPAID, f); }, []);
   const client = clients.find((c) => c.id === cid) ?? clients[0];
 
   const change = async (id: string, p: Partial<Client>) => {
@@ -60,18 +65,20 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 
   const { id, dob, tob, lat, lon, tz } = client;
   useEffect(() => {
+    if (!pass.active) return;
     let live = true;
     call<ChartData>("chart", birthOf({ dob, tob, lat, lon, tz } as Client))
       .then((data) => { if (live) { setLoaded({ id, data }); setError(""); setPick(null); } })
       .catch((e: Error) => live && setError(e.message));
     return () => { live = false; };
-  }, [id, dob, tob, lat, lon, tz, again]);
-  const chart = loaded?.id === client.id ? loaded.data : null;
+  }, [id, dob, tob, lat, lon, tz, again, pass.active]);
+  const paying = !pass.active || tool === "pay";
+  const chart = !paying && loaded?.id === client.id ? loaded.data : null;
   const dasha = useDasha(chart);
   const main = useRef<HTMLDivElement>(null);
   const go = (t: string) => { setTool(t); main.current?.scrollTo(0, 0); };
   const same = { client, hi, style, setStyle };
-  const current = TOOLS.find((t) => t.id === tool);
+  const account = <Account user={start.user} hi={hi} leave={leave} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
 
   return (
     <div className="wb" lang={lang}>
@@ -79,10 +86,10 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
         {TOOL_GROUPS.map((g) => (
           <div key={g.en}><h2>{hi ? g.hi : g.en}</h2>
-            {g.tools.map((t) => <button key={t.id} type="button" className={`${tool === t.id ? "on" : ""}${t.step ? " later" : ""}`} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
+            {g.tools.map((t) => <button key={t.id} type="button" className={tool === t.id ? "on" : ""} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
           </div>
         ))}
-        <Account user={start.user} hi={hi} leave={leave} />
+        {account}
       </nav>
 
       <div className="wb-body">
@@ -97,9 +104,11 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         </header>
 
         <main className="wb-main" ref={main}>
-          {error && <Failed error={error} hi={hi} />}
-          {!chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
-          {tool === "all" && <AllTools hi={hi} go={go} />}
+          {paying && <Pay key={pass.paid_months} pass={pass} hi={hi} saved={mine.length} onPaid={(p) => { setPass(p); setError(""); go("main"); }} />}
+          {!paying && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
+          {!paying && error && <Failed error={error} hi={hi} />}
+          {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
+          {!paying && tool === "all" && <AllTools hi={hi} go={go} />}
           {chart && tool === "main" && (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, go }} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
@@ -110,6 +119,9 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "yoga" && <Yoga {...same} chart={chart} />}
             {tool === "otherdasha" && <OtherDasha {...same} chart={chart} />}
             {tool === "kp" && <Kp {...same} />}
+            {tool === "lalkitab" && <LalKitab {...same} />}
+            {tool === "muhurta" && <Muhurta {...same} clients={clients} />}
+            {tool === "prashna" && <Prashna {...same} />}
             {tool === "panchang" && <Panchang {...same} chart={chart} />}
             {tool === "gochar" && <Gochar {...same} chart={chart} />}
             {tool === "sadesati" && <SadeSati {...same} />}
@@ -120,7 +132,6 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "varsh" && <Varsh {...same} />}
             {tool === "report" && <Report {...same} chart={chart} me={me} setMe={setMe} advise={examples ? null : (advice) => change(client.id, { advice })} />}
           </div>}
-          {current && current.step > 0 && <Later t={current} hi={hi} back={() => go("main")} />}
         </main>
 
         <nav className="wb-tabs" aria-label={hi ? "मुख्य टूल" : "Main tools"}>
@@ -130,7 +141,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
       </div>
 
       {drawer && <Drawer mode={drawer} setMode={setDrawer} clients={clients} examples={examples} limit={start.limits.clients} cid={client.id} hi={hi}
-        pick={(c) => { setCid(c); setDrawer(""); }} add={add} change={change} remove={remove} account={<Account user={start.user} hi={hi} leave={leave} />} />}
+        pick={(c) => { setCid(c); setDrawer(""); }} add={add} change={change} remove={remove} account={account} />}
     </div>
   );
 }
@@ -138,28 +149,20 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 function AllTools({ hi, go }: { hi: boolean; go: (t: string) => void }) {
   return (
     <section>
-      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1><p>{hi ? "जो अभी चल रहे हैं, उन्हें खोलकर देखें। बाक़ी में दबाकर पढ़ें कि वहाँ क्या मिलेगा।" : "Open the ones that work now. Press the others to read what they will show."}</p></div></header>
+      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div></header>
       {TOOL_GROUPS.map((g) => (
         <div key={g.en} className="wb-toolgroup"><h2>{hi ? g.hi : g.en}</h2>
-          <div>{g.tools.map((t) => <button key={t.id} type="button" className={`s${t.step}`} onClick={() => go(t.id)}><b>{hi ? t.hi : t.en}</b><i>{hi ? STEP[t.step].hi : STEP[t.step].en}</i><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
+          <div>{g.tools.map((t) => <button key={t.id} type="button" onClick={() => go(t.id)}><b>{hi ? t.hi : t.en}</b><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
         </div>
       ))}
     </section>
   );
 }
 
-function Later({ t, hi, back }: { t: Tool; hi: boolean; back: () => void }) {
-  return (
-    <section className="wb-later">
-      <h1>{hi ? t.hi : t.en}</h1><p>{hi ? t.whatHi : t.whatEn}</p>
-      <p><i className="wb-tag">{hi ? STEP[t.step].hi : STEP[t.step].en}</i> {hi ? "इस नमूने में यह अभी नहीं बना है।" : "Not built in this prototype yet."}</p>
-      <button type="button" className="wb-new" onClick={back}>{hi ? "मुख्य कुंडली पर लौटें" : "Back to the main chart"}</button>
-    </section>
-  );
-}
-
-function Account({ user, hi, leave }: { user: DeskStart["user"]; hi: boolean; leave: () => void }) {
-  return <p className="wb-account"><b>{user.name || user.email}</b>{user.name && <span>{user.email}</span>}<button type="button" onClick={leave}>{hi ? "लॉगआउट" : "Log out"}</button></p>;
+function Account({ user, hi, leave, pass, add }: { user: DeskStart["user"]; hi: boolean; leave: () => void; pass: DeskStart["pass"]; add: () => void }) {
+  return <p className="wb-account"><b>{user.name || user.email}</b>{user.name && <span>{user.email}</span>}
+    {!pass.free && pass.active && <><span>{hi ? `डेस्क ${untilText(pass.until!, hi)} तक` : `Desk until ${untilText(pass.until!, hi)}`}</span><button type="button" onClick={add}>{hi ? "अगला महीना जोड़ें" : "Add a month"}</button></>}
+    <button type="button" onClick={leave}>{hi ? "लॉगआउट" : "Log out"}</button></p>;
 }
 
 interface DrawerProps {

@@ -5,11 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import LoginForm from "@/components/LoginForm";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import { clearSession, getSiteToken, type SiteApiError, type SiteUser } from "@/lib/api/site";
+import { waLink } from "@/lib/config";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { useI18n } from "@/lib/i18n";
 import Chart from "./Chart";
 import { TOOLS } from "./data";
 import { AGAIN, ask, forget, settle, SIGNED_OUT, type DeskStart } from "./desk";
+import { PriceLine } from "./Pay";
 import Workbench from "./Workbench";
 
 /** Mahatma Gandhi's chart (2 October 1869, 07:12, Porbandar), as the desk itself draws it. */
@@ -27,10 +29,17 @@ export default function Door() {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
   const [expired, setExpired] = useState(false);
+  const [soon, setSoon] = useState(false);   // the desk is not open to everybody yet
 
+  useEffect(() => { ask<{ open_to_all: boolean }>("GET", "door").then((d) => setSoon(!d.open_to_all)).catch(() => {}); }, []);
   const open = useCallback(async () => {
     setOpening(true); setError("");
-    try { setStart(await ask<DeskStart>("GET", "desk")); } catch (e) {
+    try {
+      const d = await ask<DeskStart>("GET", "desk");
+      // a month paid while the page was closed is found now
+      if (!d.pass.active) d.pass = (await ask<Pick<DeskStart, "pass">>("GET", "desk/pass")).pass;
+      setStart(d);
+    } catch (e) {
       const { code, message } = e as SiteApiError;
       if (code === "LOGIN_REQUIRED" || code === "USER_NOT_FOUND") clearSession(); else setError(message);
     }
@@ -69,6 +78,8 @@ export default function Door() {
         </header>
         <div className="wb-doorway">
           <PatrikaFrame>
+            <PriceLine hi={hi} />
+            {soon && <p className="wb-soon">{hi ? "शिवानी जी अभी डेस्क को परख रही हैं। जल्द ही यह सबके लिए खुलेगी। " : "Shivanii is trying out the desk now. It opens to everyone soon. "}<a href={waLink("नमस्ते, ज्योतिष डेस्क खुलने पर मुझे बताएँ।")} target="_blank" rel="noopener noreferrer">{hi ? "खुलने पर WhatsApp पर ख़बर पाएँ" : "Get a WhatsApp message when it opens"}</a></p>}
             {error ? <><p className="form-error" role="alert">{pickMessageLang(error, hi)}</p>
               <p className="wb-dooracts"><button type="button" className="btn btn-secondary btn-sm" onClick={() => void open()}>{hi ? "फिर कोशिश करें" : "Try again"}</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => { clearSession(); setError(""); }}>{hi ? "लॉगआउट" : "Log out"}</button></p></>
               : opening ? <p className="wb-opening">{hi ? "डेस्क खुल रही है" : "Opening the desk"}</p>
@@ -78,7 +89,7 @@ export default function Door() {
           <figure><Chart lagna={SAMPLE.lagna} signs={SAMPLE.signs} degrees={SAMPLE.degrees} retro={SAMPLE.retro} style="north" hi={hi} frame showDrishti label={hi ? "महात्मा गांधी की लग्न कुंडली" : "Mahatma Gandhi's birth chart"} />
             <figcaption>{hi ? "महात्मा गांधी, 2 अक्टूबर 1869, 07:12, पोरबंदर" : "Mahatma Gandhi, 2 October 1869, 07:12, Porbandar"}</figcaption></figure>
         </div>
-        <dl>{TOOLS.filter((t) => t.step === 0).map((t) => <div key={t.id}><dt>{hi ? t.hi : t.en}</dt><dd>{hi ? t.whatHi : t.whatEn}</dd></div>)}</dl>
+        <dl>{TOOLS.map((t) => <div key={t.id}><dt>{hi ? t.hi : t.en}</dt><dd>{hi ? t.whatHi : t.whatEn}</dd></div>)}</dl>
       </div>
     </section>
   );

@@ -57,7 +57,8 @@ export default function PrivacyPage() {
           <p style={{ marginBottom: "1rem" }}>
             You can delete one client or all of them at any time. They are gone from your account at once, and from our backup
             copies within 90 days. We also count how many calculations an account makes each day, to keep the desk working
-            for everyone, and delete these counts after 90 days. To have your whole account deleted, write to us.
+            for everyone, and delete these counts after 90 days. When you pay for a month, we keep the order: its amount and date,
+            your email address and phone number. To have your whole account deleted, write to us.
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Payments</h2>
           <p style={{ marginBottom: "1rem" }}>
@@ -92,7 +93,7 @@ export default function PrivacyPage() {
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
             आप किसी एक क्लाइंट को या सभी को कभी भी हटा सकते हैं। वे आपके खाते से उसी समय हट जाते हैं, और हमारी बैकअप कॉपियों से 90
             दिन के भीतर। डेस्क सबके लिए ठीक चलती रहे, इसलिए हम यह भी गिनते हैं कि एक खाते से दिन में कितनी गणनाएँ हुईं; यह गिनती
-            90 दिन बाद मिट जाती है। पूरा खाता हटवाना हो तो हमें लिखें।
+            90 दिन बाद मिट जाती है। महीने का भुगतान करने पर हम उसका रिकॉर्ड रखते हैं: रकम, तारीख़, आपका ईमेल और फ़ोन नंबर। पूरा खाता हटवाना हो तो हमें लिखें।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>

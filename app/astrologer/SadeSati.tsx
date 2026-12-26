@@ -41,12 +41,12 @@ export default function SadeSati({ client, hi }: ToolProps) {
           {x(today) > 0 && x(today) < 100 && <u style={{ left: `${x(today)}%` }}><span>{hi ? "आज" : "today"}</span></u>}
         </div>
         <div className="wb-ages">{Array.from({ length: 11 }, (_, i) => <span key={i} style={{ left: `${i * 10}%` }}>{i * 10}</span>)}</div>
-        <p className="wb-key"><i className="p1" />{hi ? "पहला चरण" : "first"}<i className="p2" />{hi ? "दूसरा चरण" : "middle"}<i className="p3" />{hi ? "तीसरा चरण" : "last"}<i className="dh" />{hi ? "ढैया" : "Dhaiya"}<span>{hi ? "नीचे के अंक आयु हैं। किसी पट्टी को दबाएँ।" : "Numbers are ages. Press a strip."}</span></p>
+        <p className="wb-key legend">{([["p1", "पहला चरण", "first"], ["p2", "दूसरा चरण", "middle"], ["p3", "तीसरा चरण", "last"], ["dh", "ढैया", "Dhaiya"]] as const).map(([k, h, e]) => <span key={k}><i className={k} aria-hidden="true" />{hi ? h : e}</span>)}<span className="far">{hi ? "नीचे के अंक आयु हैं। किसी पट्टी को दबाएँ।" : "Numbers are ages. Press a strip."}</span></p>
       </div>
       <div className="wb-split">
         <div className="wb-card">
           <header><h2>{spellName(shown, hi)} <small>{fmtDate(shown.start, hi)} – {fmtDate(shown.end, hi)}, {hi ? "आयु" : "age"} {age(shown.start)}–{age(shown.end)}</small></h2></header>
-          <Table head={hi ? ["चरण", "शनि की राशि", "कब से", "कब तक", "लग्न से भाव", "शनि के बिंदु"] : ["Phase", "Saturn's sign", "From", "To", "House", "Saturn's points"]} on={part?.start ?? null} rows={shown.parts.map((p) => ({ key: p.start, cells: [
+          <Table className="phases" head={hi ? ["चरण", "शनि की राशि", "कब से", "कब तक", "लग्न से भाव", "शनि के बिंदु"] : ["Phase", "Saturn's sign", "From", "To", "House", "Saturn's points"]} on={part?.start ?? null} rows={shown.parts.map((p) => ({ key: p.start, cells: [
             PHASE[p.phase][hi ? 0 : 1], sname(p.sign_index, hi), p.start === shown.start && shown.from_birth ? (hi ? "जन्म से" : "birth") : fmtDate(p.start, hi), fmtDate(p.end, hi), p.house, <><b className={p.bav >= 4 ? "up" : p.bav <= 2 ? "down" : ""}>{p.bav}</b> <span>/ {p.sav}</span></>,
           ] }))} />
           <p className="wb-hint in">{hi ? "एक ही चरण दो बार दिखे तो शनि वक्री होकर लौटा था। बिंदु 4 या ज़्यादा हों तो यह समय हल्का माना जाता है।" : "A phase shown twice means Saturn came back by retrograde motion. Four points or more are read as a lighter time."}</p>

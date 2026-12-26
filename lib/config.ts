@@ -9,4 +9,4 @@ export function waLink(text: string): string {
 
 /** The astrologer's desk is open to everyone: the homepage shows its button and banner, and Google may list /astrologer/.
  *  Turn it together with SITE_DESK on the API, which is what really lets people in. */
-export const DESK_OPEN = false;
+export const DESK_OPEN = true;

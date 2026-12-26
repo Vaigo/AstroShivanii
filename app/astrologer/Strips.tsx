@@ -1,9 +1,9 @@
 "use client";
 /** A stretch of time as rows of coloured pieces with one needle, and the astrologer's own city. */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 
-export interface Piece { from: string; to: string; text: React.ReactNode; tone?: "good" | "bad" | "mid" | ""; title: string; out?: boolean }
+export interface Piece { from: string; to: string; text: React.ReactNode; tone?: "good" | "bad" | "mid" | ""; title: string; out?: boolean; press?: () => void }
 const ms = (iso: string) => Date.parse(`${iso.slice(0, 16)}Z`);
 
 export function Strips({ from, to, ticks, rows, at, atText, className }: {
@@ -11,12 +11,20 @@ export function Strips({ from, to, ticks, rows, at, atText, className }: {
 }) {
   const t0 = ms(from), span = ms(to) - t0, x = (iso: string) => Math.max(0, Math.min(100, ((ms(iso) - t0) / span) * 100));
   const needle = at && ms(at) >= t0 && ms(at) <= t0 + span ? x(at) : null;
+  const box = useRef<HTMLDivElement>(null);
+  // on a phone the strips are wider than the screen: bring the needle into sight
+  useEffect(() => {
+    const el = box.current, line = el?.querySelector("s");
+    if (!el || !line || el.scrollWidth <= el.clientWidth) return;
+    const left = line.getBoundingClientRect().left - el.getBoundingClientRect().left;
+    if (left < 100 || left > el.clientWidth - 24) el.scrollLeft += left - el.clientWidth * 0.6;
+  }, [needle]);
   return (
-    <div className={`wb-card wb-strips needled ${className ?? ""}`}>
+    <div ref={box} className={`wb-card wb-strips needled ${className ?? ""}`}>
       <div className="wb-strip months"><b /><div>{ticks.map((m) => x(m.at) < 97 && <span key={m.at} style={{ left: `${x(m.at)}%` }}>{m.text}</span>)}</div></div>
       {rows.map((r) => (
         <div key={r.key} className="wb-strip"><b>{r.name}</b>
-          <div>{r.pieces.map((p) => { const a = x(p.from), w = x(p.to) - a; return w > 0.05 && <span key={p.from + p.title} className={`${p.tone ?? ""}${p.out ? " out" : ""}`} style={{ left: `${a}%`, width: `${w}%` }} title={p.title}>{p.text}</span>; })}
+          <div>{r.pieces.map((p) => { const a = x(p.from), w = x(p.to) - a; return w > 0.05 && <span key={p.from + p.title} className={`${p.tone ?? ""}${p.out ? " out" : ""}${p.press ? " tap" : ""}`} onClick={p.press} style={{ left: `${a}%`, width: `${w}%` }} title={p.title}><q>{p.text}</q></span>; })}
             {needle !== null && <s style={{ left: `${needle}%` }} />}</div>
         </div>
       ))}

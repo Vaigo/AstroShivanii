@@ -6,7 +6,7 @@ import { Csv, Dot, G, gname, PageHead, say, sname, Switch, Table, Tag, useTool, 
 import { ayana, CHO, DAY_YOGA, DAY_YOGA27, dishaShool, karana, MARK, MASA, moonLives, MUHURTA_HI, NAKSHATRA, PAKSHA, ritu, SAMVATSARA, tithi, VARA, VARA_LORD, WINDOW } from "./words";
 
 const STEPS: Array<["d" | "m", number, string, string]> = [["d", 1, "दिन", "day"], ["d", 7, "सप्ताह", "week"], ["m", 1, "माह", "month"]];
-function move(day: string, unit: "d" | "m", n: number) {
+export function move(day: string, unit: "d" | "m", n: number) {
   const t = new Date(`${day}T00:00Z`);
   if (unit === "d") t.setUTCDate(t.getUTCDate() + n);
   else { const d = t.getUTCDate(); t.setUTCDate(1); t.setUTCMonth(t.getUTCMonth() + n); t.setUTCDate(Math.min(d, new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate())); }
@@ -15,16 +15,16 @@ function move(day: string, unit: "d" | "m", n: number) {
 }
 const later = (iso: string, hours: number) => new Date(Date.parse(`${iso.slice(0, 16)}Z`) + hours * 3600_000).toISOString().slice(0, 16);
 type Kind = "tithi" | "nakshatra" | "yoga" | "karana" | "moon_sign";
-const LIMB: Record<Kind, Two & { of: (i: number) => Two }> = {
+export const LIMB: Record<Kind, Two & { of: (i: number) => Two }> = {
   tithi: { hi: "तिथि", en: "Tithi", of: (i) => (i === 14 || i === 29 ? tithi(i) : { hi: `${PAKSHA(i).hi} ${tithi(i).hi}`, en: `${PAKSHA(i).en} ${tithi(i).en}` }) }, nakshatra: { hi: "नक्षत्र", en: "Nakshatra", of: (i) => NAKSHATRA[i] },
   yoga: { hi: "योग", en: "Yoga", of: (i) => DAY_YOGA27[i] }, karana: { hi: "करण", en: "Karana", of: karana }, moon_sign: { hi: "चंद्र राशि", en: "Moon sign", of: (i) => ({ hi: sname(i, true), en: sname(i, false) }) },
 };
 const KINDS = Object.keys(LIMB) as Kind[];
 /** The hour, with its date when the clock has passed midnight. */
-const hour = (iso: string, day: string, hi: boolean) => (iso.slice(0, 10) === day ? iso.slice(11, 16) : `${iso.slice(11, 16)}, ${fmtDate(iso, hi).split(" ").slice(0, 2).join(" ")}`);
+export const hour = (iso: string, day: string, hi: boolean) => (iso.slice(0, 10) === day ? iso.slice(11, 16) : `${iso.slice(11, 16)}, ${fmtDate(iso, hi).split(" ").slice(0, 2).join(" ")}`);
 /** A stretch, the date written once. */
-const range = (s: Stretch, day: string, hi: boolean) => (s.start.slice(0, 10) !== day && s.start.slice(0, 10) === s.end.slice(0, 10) ? `${s.start.slice(11, 16)} – ${hour(s.end, day, hi)}` : `${hour(s.start, day, hi)} – ${hour(s.end, day, hi)}`);
-const longDate = (iso: string, hi: boolean, how: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00Z`).toLocaleDateString(hi ? "hi-IN-u-nu-latn" : "en-IN", { timeZone: "UTC", year: "numeric", month: "long", ...how });
+export const range = (s: Stretch, day: string, hi: boolean) => (s.start.slice(0, 10) !== day && s.start.slice(0, 10) === s.end.slice(0, 10) ? `${s.start.slice(11, 16)} – ${hour(s.end, day, hi)}` : `${hour(s.start, day, hi)} – ${hour(s.end, day, hi)}`);
+export const longDate = (iso: string, hi: boolean, how: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00Z`).toLocaleDateString(hi ? "hi-IN-u-nu-latn" : "en-IN", { timeZone: "UTC", year: "numeric", month: "long", ...how });
 const monthName = (r: DayRow, hi: boolean) => { const m = say(MASA[r.masa], hi); return r.adhika ? (hi ? `अधिक ${m} (पुरुषोत्तम मास)` : `Adhika ${m} (Purushottama)`) : m; };
 
 export default function Panchang({ client, chart, hi }: ToolProps & { chart: ChartData }) {
