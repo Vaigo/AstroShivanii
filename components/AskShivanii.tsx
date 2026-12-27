@@ -12,7 +12,7 @@ export default function AskShivanii({ hi, en, topic, hindiOnly }: { hi: string; 
   return (
     <aside className={`ask-card${isHi ? " devanagari" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/shivanii-profile-120.webp" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={84} height={84} loading="lazy" />
+      <img src="/shivanii-profile-240.webp" srcSet="/shivanii-profile-120.webp 120w, /shivanii-profile-240.webp 240w, /shivanii-profile-360.webp 360w" sizes="84px" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={84} height={84} loading="lazy" />
       <div>
         <h2>{isHi ? hi : en ?? hi}</h2>
         <p>

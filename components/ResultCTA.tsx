@@ -48,7 +48,7 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
 
       <div className="soft-cta" style={{ marginTop: "1rem" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/shivanii-profile-120.webp" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={72} height={72} loading="lazy" className="soft-cta-face" />
+        <img src="/shivanii-profile-240.webp" srcSet="/shivanii-profile-120.webp 120w, /shivanii-profile-240.webp 240w" sizes="72px" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={72} height={72} loading="lazy" className="soft-cta-face" />
         <p>{isHi ? hook.hi : hook.en}</p>
         <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
           <a
