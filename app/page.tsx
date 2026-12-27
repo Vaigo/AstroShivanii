@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import HomePage from "@/components/HomePage";
 
 export const metadata: Metadata = {
-  title: "Astrologer Shivanii — Personal Vedic Astrology Readings",
+  title: "Astrologer Shivanii — ज्योतिषी शिवानी से ऑनलाइन परामर्श, ₹499 से",
   description:
-    "Personal Vedic astrology readings by Astrologer Shivanii. Kundli, marriage matching, Prashna, annual forecast and more. Hindi & English. Flat transparent pricing.",
+    "शादी, नौकरी, पैसा या घर का सवाल ज्योतिषी शिवानी से पूछें। वे ख़ुद कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं। पहले 10 मिनट की बात मुफ़्त।",
   openGraph: {
-    title: "Astrologer Shivanii — Personal Vedic Astrology Readings",
+    title: "Astrologer Shivanii — ज्योतिषी शिवानी से ऑनलाइन परामर्श, ₹499 से",
     description:
-      "Every reading personal. Read by Shivanii herself. Kundli, Guna Milan, Prashna, Varshphal and more. Hindi-first. Flat pricing.",
+      "शादी, नौकरी, पैसा या घर का सवाल ज्योतिषी शिवानी से पूछें। वे ख़ुद कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं। पहले 10 मिनट की बात मुफ़्त।",
     url: "/",
     // Next.js does NOT deep-merge `openGraph` with the layout's — a page-level
     // block replaces it wholesale, so `images` must be repeated here or the

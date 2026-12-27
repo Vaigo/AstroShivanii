@@ -46,7 +46,7 @@ export default function FaqList() {
             {isHi ? "WhatsApp पर पूछें" : "Ask on WhatsApp"}
           </Link>
           <Link href="/book" className="btn btn-ghost">
-            {isHi ? "पाठन बुक करें" : "Book a Reading"}
+            {isHi ? "परामर्श बुक करें" : "Book a Reading"}
           </Link>
         </div>
       </div>

@@ -330,6 +330,8 @@ a:hover { color: var(--saffron); }
 /* ─── Section layout helpers ────────────────────────────────────────────────── */
 .section { padding: 4rem 1.5rem; }
 .container { max-width: 1140px; margin: 0 auto; width: 100%; }
+/* a block standing outside any .section gets its side margin here */
+@media (max-width: 900px) { main > .container { padding-left: 1rem; padding-right: 1rem; } }
 .section-heading { text-align: center; margin-bottom: 0.5rem; }
 .section-heading-hi {
   font-family: var(--font-devanagari);
@@ -513,6 +515,7 @@ a:hover { color: var(--saffron); }
   text-align: center;
   border: 1px solid var(--gold);
 }
+.soft-cta-face { display: block; margin: 0 auto 0.7rem; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
 .soft-cta p { font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 1rem; line-height: 1.4; }
 /* Anything inside the dark CTA must stay readable: ghost buttons go gold,
    secondary text goes pale gold — never maroon-on-maroon. */
@@ -1003,6 +1006,7 @@ a:hover { color: var(--saffron); }
   max-width: 680px;
   text-align: left;
 }
+.tool-explainer p + p { margin-top: 0.6rem; }
 
 /* ─── Shared: highlighted term inside explanation prose ────────────────────── */
 .hl {
@@ -1414,34 +1418,6 @@ a:hover { color: var(--saffron); }
   opacity: 0.8;
 }
 
-/* ─── FOMO Hero Badge ────────────────────────────────────────────────────────── */
-.fomo-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(81, 19, 32, 0.92);
-  border: 1.5px solid var(--gold);
-  border-radius: 99px;
-  padding: 0.4rem 1.1rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--gold-bright);
-  margin-bottom: 1.25rem;
-  animation: goldPulse 2.5s ease-in-out infinite;
-  letter-spacing: 0.02em;
-}
-.fomo-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--saffron);
-  animation: livePulse 1.9s ease-in-out infinite;
-}
-@keyframes livePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.45; transform: scale(0.7); }
-}
-
 /* ─── Price Comparison ──────────────────────────────────────────────────────── */
 .price-compare {
   display: grid;
@@ -1520,28 +1496,6 @@ a:hover { color: var(--saffron); }
   border-top: 1px solid rgba(201, 154, 58, 0.2);
   padding-top: 0.75rem;
   margin-top: 0.25rem;
-}
-
-/* ─── Scarcity / FOMO box ───────────────────────────────────────────────────── */
-.scarcity-box {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  background: linear-gradient(135deg, rgba(81, 19, 32, 0.08), rgba(201, 154, 58, 0.08));
-  border: 1.5px solid var(--gold);
-  border-radius: 2px;
-  padding: 1rem 1.5rem;
-  font-size: 0.88rem;
-  color: var(--ink-light);
-  flex-wrap: wrap;
-}
-.scarcity-pulse {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--saffron);
-  flex-shrink: 0;
-  animation: livePulse 1.6s ease-in-out infinite;
 }
 
 /* ─── Tagline pill ──────────────────────────────────────────────────────────── */
@@ -2861,6 +2815,8 @@ a:hover { color: var(--saffron); }
 .mu-card-date { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--maroon-deep); }
 .mu-card-day { font-size: 0.85rem; color: var(--ink-light); margin-bottom: 0.35rem; }
 .mu-card-time { font-size: 0.82rem; line-height: 1.5; color: var(--ink-light); }
+/* "this year's dates are over": the first thing to read on such a page */
+.mu-over { max-width: 640px; margin: 0 auto 1.5rem; padding: 0.8rem 1rem; border-left: 4px solid var(--maroon); background: rgba(81, 19, 32, 0.05); line-height: 1.8; color: var(--ink); }
 .ebook-promo { display: flex; align-items: center; gap: 1rem; max-width: 640px; margin: 1.5rem auto; padding: 0.8rem 1rem; border: 1px solid var(--gold); border-radius: 12px; background: rgba(255, 248, 228, 0.65); color: inherit; text-decoration: none; }
 .ebook-promo img { border-radius: 4px; flex: none; }
 .ebook-promo > span { flex: 1; line-height: 1.55; font-size: 0.95rem; }
@@ -2868,6 +2824,46 @@ a:hover { color: var(--saffron); }
 .ebook-promo strong { font-size: 1.08rem; color: var(--maroon); }
 .ebook-promo b { color: var(--maroon); font-size: 1.3rem; }
 .ebook-promo:hover, .ebook-promo:focus-visible { background: rgba(255, 243, 210, 0.95); }
+
+/* The month pages (app/muhurta/[slug]/[month]): the calendar, the city choice, links to other months */
+.mu-latin, .section-heading-hi { text-wrap: balance; }
+.mu-latin { text-align: center; color: var(--muted); font-size: 0.95rem; margin: -0.4rem 0 0.8rem; }
+.mu-city > label { display: block; text-align: center; margin: 0 0 0.9rem; font-weight: 600; color: var(--maroon); }
+.mu-city select { font: inherit; color: var(--ink); background: #fffaf0; border: 1.5px solid var(--gold); border-radius: 6px; padding: 0.45rem 0.6rem; min-height: 44px; }
+.mu-city-days { text-align: center; margin: 0 0 0.8rem; }
+.mu-note, .mu-legend { font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0; line-height: 1.7; }
+.mu-legend { text-align: center; }
+.mu-cal { width: 100%; max-width: 460px; margin: 0 auto 1.4rem; border-collapse: separate; border-spacing: 4px; table-layout: fixed; text-align: center; }
+.mu-cal caption { font-family: var(--font-display); font-weight: 700; color: var(--maroon-deep); padding-bottom: 0.3rem; }
+.mu-cal th { font-size: 0.8rem; font-weight: 600; color: var(--muted); padding: 0.2rem 0; }
+.mu-cal abbr { text-decoration: none; }
+.mu-cal td { height: 2.7rem; border-radius: 6px; font-size: 1rem; color: var(--ink-light); }
+.mu-cal .mu-cal-good { background: linear-gradient(180deg, rgba(201, 154, 58, 0.42), rgba(201, 154, 58, 0.24)); border: 1.5px solid var(--gold); color: var(--maroon-deep); font-size: 1.1rem; }
+.mu-star { color: var(--gold-bright); }
+.mu-cal .mu-star { font-size: 0.7rem; vertical-align: super; color: var(--maroon); }
+.mu-cal .mu-cal-closed { background: rgba(81, 19, 32, 0.05); color: #8d7f73; }
+.mu-key-good, .mu-key-closed { padding: 0.05rem 0.45rem; border-radius: 4px; color: var(--maroon-deep); }
+.mu-key-good { background: rgba(201, 154, 58, 0.35); border: 1px solid var(--gold); }
+.mu-key-closed { background: rgba(81, 19, 32, 0.07); color: var(--ink-light); }
+.mu-months { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1rem 0 1.6rem; }
+.mu-months a { display: inline-block; padding: 0.45rem 0.9rem; border: 1px solid var(--gold); border-radius: 999px; background: rgba(255, 250, 240, 0.7); text-decoration: none; }
+.mu-months a:hover, .mu-months a:focus-visible { background: rgba(201, 154, 58, 0.2); }
+.mu-more { margin: 0.6rem 0 0; font-size: 0.95rem; }
+.mu-links { list-style: none; padding: 0; margin: 0 0 1.5rem; line-height: 2.1; }
+.mu-links small { color: var(--muted); }
+.wa-share { display: table; margin: 1rem auto; padding: 0.6rem 1.2rem; border-radius: 8px; background: #136b3a; color: #fff; font-weight: 600; text-decoration: none; }
+.wa-share:hover, .wa-share:focus-visible { background: #0e5730; color: #fff; }
+
+/* Shivanii's card on the pages people reach from Google (components/AskShivanii.tsx) */
+.ask-card { display: flex; align-items: center; gap: 1.2rem; max-width: 720px; margin: 2rem auto; padding: 1.2rem 1.4rem; border: 2px solid var(--gold); border-radius: 8px; background: rgba(255, 250, 240, 0.92); }
+.ask-card img { flex: none; width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
+.ask-card h2 { font-size: 1.15rem; line-height: 1.5; margin: 0 0 0.3rem; color: var(--maroon-deep); }
+.ask-card p { margin: 0 0 0.8rem; line-height: 1.7; }
+.ask-card-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+@media (max-width: 600px) {
+  .ask-card { flex-direction: column; text-align: center; padding: 1.1rem 1rem; }
+  .ask-card-buttons { justify-content: center; }
+}
 
 .mu-personal {
   border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(201, 154, 58, 0.14), rgba(201, 154, 58, 0.05));
@@ -2878,14 +2874,36 @@ a:hover { color: var(--saffron); }
   .mu-card-date { font-size: 1.05rem; }
 }
 
-/* The astrologer's desk on the homepage: a button in the hero and a running band near the end (components/DeskPromo.tsx) */
-.desk-button { display: inline-flex; align-items: center; gap: 0.9rem; margin: 0 auto 1.4rem; padding: 0.7rem 1.5rem 0.7rem 1rem; border-radius: 10px; border: 1.5px solid var(--gold); background: linear-gradient(120deg, var(--maroon-deep), var(--maroon)); color: var(--gold-bright); text-align: left; text-decoration: none; box-shadow: 0 0 0 4px rgba(201, 154, 58, 0.18), 0 6px 18px rgba(81, 19, 32, 0.25); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.desk-button:hover, .desk-button:focus-visible { transform: translateY(-2px); color: var(--gold-bright); box-shadow: 0 0 0 5px rgba(201, 154, 58, 0.32), 0 10px 24px rgba(81, 19, 32, 0.35); }
-.desk-button svg { flex: none; }
-.desk-button small, .desk-button strong { display: block; line-height: 1.45; }
-.desk-button small { font-size: 0.88rem; color: #f3e3c2; }
-.desk-button strong { font-size: 1.15rem; }
-.desk-button b { font-size: 1.3rem; margin-left: 0.4rem; }
+/* The dated tables of the muhurta pages (.mu-table) and the Rahu Kaal pages (.rk-table) */
+.mu-table, .rk-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+:is(.mu-table, .rk-table) :is(th, td) { padding: 0.5rem 0.45rem; text-align: left; vertical-align: top; }
+:is(.mu-table, .rk-table) thead tr { border-bottom: 2px solid var(--gold); }
+:is(.mu-table, .rk-table) tbody tr { border-bottom: 1px solid rgba(201, 154, 58, 0.25); }
+:is(.mu-table, .rk-table) td:first-child, .mu-slot, .rk-table td { white-space: nowrap; }
+:is(.mu-table, .rk-table) small { font-size: 0.8rem; color: var(--muted); }
+
+/* Phones: nothing is cut off at the right edge. A long button breaks into two lines, a wide table folds or
+   tightens. (A cut table does not widen the page, so a check of the page's own width does not see it.) */
+@media (max-width: 600px) {
+  .btn { white-space: normal; text-wrap: balance; text-align: center; }
+  .btn-lg { padding-left: 1.2rem; padding-right: 1.2rem; min-width: min(100%, 15.25rem); }
+  .comparison-table { min-width: 0; }
+  .comparison-table th:first-child { width: 30% !important; } /* 40% on wider screens, set on the cell */
+  .comparison-table th, .comparison-table td { padding: 0.65rem 0.55rem; font-size: 0.82rem; }
+}
+@media (max-width: 480px) {
+  .planes-table th, .planes-table td { padding: 0.5rem 0.3rem; }
+  .rk-table { font-size: 0.8rem; }
+  .rk-table th, .rk-table td { padding-left: 0.25rem; padding-right: 0.25rem; }
+  .rk-table td { white-space: normal; }
+  .mu-table th:last-child { display: none; }
+  .mu-table tr:not([hidden]) { display: grid; grid-template-columns: 6.4rem 1fr; }
+  .mu-table td:first-child { grid-row: span 2; }
+  .mu-table td:last-child { grid-column: 2; padding-top: 0; }
+  .mu-slot { white-space: normal; }
+}
+
+/* The astrologer's desk on the homepage: a running band (components/DeskPromo.tsx) */
 .desk-banner { display: flex; align-items: center; gap: 1.25rem; padding: 0.95rem 1.5rem; background: var(--maroon-deep); color: #f6e8cc; border-block: 2px solid var(--gold); text-decoration: none; overflow: hidden; }
 .desk-banner:hover, .desk-banner:focus-visible { color: #fff3d6; }
 .desk-banner > strong { flex: none; color: var(--gold-bright); font-size: 1.05rem; }
@@ -2900,12 +2918,6 @@ a:hover { color: var(--saffron); }
 @media (max-width: 700px) {
   .desk-banner { flex-wrap: wrap; justify-content: space-between; gap: 0.7rem 1rem; padding: 0.9rem 1rem; }
   .desk-window { order: 3; flex: 1 0 100%; }
-  .desk-button { gap: 0.6rem; padding: 0.65rem 0.7rem; }
-  .desk-button svg { width: 29px; height: 29px; }
-  .desk-button b { display: none; }
-  .desk-button small, .desk-button strong { white-space: nowrap; }
-  .desk-button strong { font-size: 0.97rem; }
-  .desk-button .devanagari strong { font-size: 1.12rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .desk-track { animation: none !important; width: auto; }

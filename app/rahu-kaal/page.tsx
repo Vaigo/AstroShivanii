@@ -74,7 +74,7 @@ export default async function Page() {
     <section className="section">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Free Tools", href: "/tools" }, { name: "Rahu Kaal" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Free Tools", href: "/tools" }, { name: "Rahu Kaal", nameHi: "राहु काल" }]} />
         <h1 className="section-heading">आज का राहु काल — Rahu Kaal Today</h1>
         <p className="section-heading-hi devanagari">तिथि-वार सटीक समय · आपके शहर के सूर्योदय से खगोलीय गणना</p>
 

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AskShivanii from "@/components/AskShivanii";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RashifalRashiLive from "@/components/RashifalRashiLive";
 import { bakedRashifal } from "@/lib/baked";
 import { datedTail, fitDescription, rashifalFacts, strongestDomain } from "@/lib/daily-data";
 import { fmtHi } from "@/lib/hi-date";
 import { RASHIS, getRashi } from "@/lib/rashis";
+import { RASHI_HINDI } from "@/lib/rashis-hi";
 
 export function generateStaticParams() {
   return RASHIS.map((r) => ({ rashi: r.slug }));
@@ -64,7 +66,7 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
     },
     {
       q: `${r.name_hi} राशि का स्वामी कौन है और शुभ दिन कौन-सा है?`,
-      a: `${r.name_hi} के स्वामी ${r.lord_hi} (${r.lord}) हैं। परम्परा में इस राशि का शुभ दिन ${r.lucky_day} और शुभ रंग ${r.lucky_colors.join(", ")} माने जाते हैं। तत्व ${r.element_hi} है — स्वभाव की पूरी जानकारी नीचे राशि-प्रोफ़ाइल में है।`,
+      a: `${r.name_hi} के स्वामी ${r.lord_hi} (${r.lord}) हैं। परम्परा में इस राशि का शुभ दिन ${RASHI_HINDI[r.slug].day} और शुभ रंग ${RASHI_HINDI[r.slug].colors.join(", ")} माने जाते हैं। तत्व ${r.element_hi} है — स्वभाव की पूरी जानकारी नीचे राशि-प्रोफ़ाइल में है।`,
     },
   ];
 
@@ -85,7 +87,7 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
         <Breadcrumbs
           crumbs={[
             { name: "Home", href: "/" },
-            { name: "Rashifal", href: "/rashifal" },
+            { name: "Rashifal", nameHi: "आज का राशिफल", href: "/rashifal" },
             { name: r.name_hi },
           ]}
         />
@@ -107,16 +109,18 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
           पूरे साल का फल: <Link href={`/rashifal-2027/${r.slug}/`}>{r.name_hi} राशिफल 2027 (PDF, ₹28)</Link>
         </p>
 
+        <AskShivanii hindiOnly hi="राशिफल सबके लिए एक जैसा होता है। अपनी कुंडली की बात पूछनी है?" topic={`${r.name_hi} राशिफल`} />
+
         <article className="guide-article" style={{ marginTop: "2.5rem" }}>
           <h2 className="guide-h2 devanagari">{r.name_hi} राशि — स्वभाव और प्रोफ़ाइल</h2>
           <p className="guide-p devanagari">{r.traits_hi}</p>
           <p className="guide-p devanagari">
             स्वामी: <strong>{r.lord_hi}</strong> · तत्व: <strong>{r.element_hi}</strong> · स्वभाव:{" "}
             <strong>{r.quality_hi}</strong> · प्रतीक: <strong>{r.symbol_hi}</strong> · शुभ दिन:{" "}
-            <strong>{r.lucky_day}</strong>
+            <strong>{RASHI_HINDI[r.slug].day}</strong>
           </p>
           <p className="guide-p devanagari">
-            पूरी राशि-प्रोफ़ाइल (करियर, प्रेम, स्वास्थ्य, नक्षत्र-चरण): <Link href={`/rashi/${r.slug}/`}>{r.name_hi} राशि गाइड →</Link>
+            पूरी राशि-प्रोफ़ाइल (करियर, प्रेम, नक्षत्र-चरण): <Link href={`/rashi/${r.slug}/`}>{r.name_hi} राशि गाइड →</Link>
           </p>
 
           <h2 className="guide-h2 devanagari">आम सवाल</h2>

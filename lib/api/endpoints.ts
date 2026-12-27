@@ -1,4 +1,5 @@
 import { post } from "./client";
+import type { FinderDate } from "@/lib/muhurta-days";
 import type {
   BirthRequest,
   MilanRequest,
@@ -102,6 +103,13 @@ export function fetchMuhurta(
   date: string, lat: number, lon: number, tz: number
 ): Promise<MuhurtaResult> {
   return post("/v1/panchang/muhurta", panchangBody(date, lat, lon, tz));
+}
+
+/** The good dates for a work (at most 60 days), with that place's own hours. */
+export function fetchMuhurtaDays(
+  purpose: string, from_date: string, to_date: string, lat: number, lon: number, tz: number
+): Promise<{ auspicious_times?: FinderDate[] }> {
+  return post("/v1/muhurta/find", { from_date, to_date, purpose, lat, lon, tz });
 }
 
 /** Full choghadiya day report: 16 periods (8 day + 8 night) + Abhijit. */

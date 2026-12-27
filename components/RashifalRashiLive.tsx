@@ -181,6 +181,7 @@ export default function RashifalRashiLive({ rashiIndex, rashiEn, rashiHi, initia
               </tbody>
             </table>
           </div>
+          <p className="scroll-hint">← अधिक देखने के लिए स्वाइप करें →</p>
         </div>
       )}
     </div>

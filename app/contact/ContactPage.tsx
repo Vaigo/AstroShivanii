@@ -7,7 +7,7 @@ import Divider from "@/components/Divider";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 
-import { WHATSAPP_NUMBER, CONTACT_EMAIL } from "@/lib/config";
+import { CONTACT_EMAIL, waLink } from "@/lib/config";
 
 const EMAIL: string = CONTACT_EMAIL;
 
@@ -41,14 +41,12 @@ export default function ContactPage() {
   const isHi = lang === "hi";
   const [copied, setCopied] = useState(false);
 
-  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    isHi ? "नमस्ते! मुझे एक रीडिंग बुक करनी है।" : "Namaste! I'd like to book a reading."
-  )}`;
+  const waUrl = waLink(isHi ? "नमस्ते शिवानी जी! मुझे परामर्श के बारे में पूछना है।" : "Namaste Shivanii ji! I have a question about a reading.");
   // A mailto: link needs a desktop email app; many Windows PCs have none
   // (Windows Mail was retired in 2024), so the click seems to do nothing.
   // Gmail's web composer and a copy button work everywhere.
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}&su=${encodeURIComponent(
-    isHi ? "रीडिंग के बारे में पूछताछ" : "Reading inquiry"
+    isHi ? "परामर्श के बारे में पूछताछ" : "Reading inquiry"
   )}`;
 
   async function handleCopy() {
@@ -65,6 +63,20 @@ export default function ContactPage() {
         <p className="section-heading-hi devanagari">{t("contact.headingHi")}</p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+          {/* Discovery call */}
+          <PatrikaFrame style={{ textAlign: "center" }}>
+            <div className="contact-icon"><Icon name="phone" size={26} /></div>
+            <h3 style={{ marginBottom: "0.5rem" }}>{isHi ? "पहले 10 मिनट मुफ़्त बात करें" : "Talk free for the first 10 minutes"}</h3>
+            <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
+              {isHi
+                ? "शिवानी जी को अपनी बात बताइए। वे साफ़ बताएंगी कि कौन-सा परामर्श ठीक रहेगा, या परामर्श की ज़रूरत है भी या नहीं।"
+                : "Tell Shivanii what is on your mind. She says plainly which reading fits, or whether you need one at all."}
+            </p>
+            <a href={waLink(isHi ? "नमस्ते शिवानी जी! मुझे पहले 10 मिनट की मुफ़्त बात करनी है।" : "Namaste Shivanii ji! I would like the free 10-minute talk first.")} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+              {isHi ? "WhatsApp पर समय तय करें" : "Schedule via WhatsApp"}
+            </a>
+          </PatrikaFrame>
+
           {/* WhatsApp */}
           <PatrikaFrame style={{ textAlign: "center" }}>
             <div className="contact-icon"><Icon name="message" size={26} /></div>
@@ -74,7 +86,7 @@ export default function ContactPage() {
                 ? "शिवानी जी तक पहुँचने का सबसे तेज़ तरीका। हिंदी या अंग्रेज़ी में संदेश भेजें।"
                 : "Fastest way to reach Shivanii. Message in Hindi or English."}
             </p>
-            <a href={waUrl} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+            <a href={waUrl} className="btn btn-secondary" target="_blank" rel="noopener noreferrer">
               {isHi ? "WhatsApp चैट खोलें" : "Open WhatsApp Chat"}
             </a>
           </PatrikaFrame>
@@ -112,20 +124,6 @@ export default function ContactPage() {
             </PatrikaFrame>
           )}
 
-          {/* Discovery call */}
-          <PatrikaFrame style={{ textAlign: "center" }}>
-            <div className="contact-icon"><Icon name="phone" size={26} /></div>
-            <h3 style={{ marginBottom: "0.5rem" }}>{isHi ? "निःशुल्क 10-मिनट परिचय कॉल" : "Free 10-min Discovery Call"}</h3>
-            <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
-              {isHi
-                ? "समझ नहीं आ रहा कौन-सी रीडिंग आपके लिए सही है? शिवानी जी के साथ 10 मिनट की निःशुल्क परिचय कॉल बुक करें। कोई बाध्यता नहीं।"
-                : "Not sure which reading is right for you? Book a free 10-minute introductory call with Shivanii. No commitment required."}
-            </p>
-            {/* TODO: replace with actual booking link */}
-            <a href={waUrl} className="btn btn-ghost" target="_blank" rel="noopener noreferrer">
-              {isHi ? "WhatsApp पर समय तय करें" : "Schedule via WhatsApp"}
-            </a>
-          </PatrikaFrame>
         </div>
 
         <Divider />
@@ -135,7 +133,7 @@ export default function ContactPage() {
             {isHi ? "सीधे बुक करना चाहते हैं?" : "Ready to book directly?"}
           </p>
           <Link href="/book" className="btn btn-primary">
-            {isHi ? "रीडिंग बुक करें" : "Book a Reading"}
+            {isHi ? "परामर्श बुक करें" : "Book a Reading"}
           </Link>
         </div>
       </div>

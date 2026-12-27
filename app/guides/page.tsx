@@ -3,11 +3,12 @@ import Link from "next/link";
 import { GUIDES } from "@/lib/guides";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Icon from "@/components/Icon";
+import Lang from "@/components/Lang";
 
 export const metadata: Metadata = {
-  title: "Vedic Astrology Guides — Kundli, Guna Milan, Sade Sati & More",
+  title: "ज्योतिष सीखें: कुंडली, गुण मिलान, साढ़े साती — Guides in Hindi",
   description:
-    "Plain-language guides to Vedic astrology: what a Kundli shows, how 36-guna matching works, the truth about Sade Sati and Mangal dosha, numerology basics, and more.",
+    "सरल हिंदी में: कुंडली क्या बताती है, 36 गुण कैसे गिने जाते हैं, साढ़े साती और मंगल दोष का सच, और अंक ज्योतिष की शुरुआत। Plain guides to Vedic astrology.",
   alternates: { canonical: "/guides/" },
 };
 
@@ -17,11 +18,13 @@ export default function GuidesPage() {
       <div className="container" style={{ maxWidth: "900px" }}>
         <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Guides" }]} />
 
-        <h1 className="section-heading">Vedic Astrology Guides</h1>
-        <p className="section-heading-hi devanagari">सरल भाषा में ज्योतिष</p>
+        <h1 className="section-heading"><Lang hi="सरल भाषा में ज्योतिष" en="Vedic Astrology Guides" /></h1>
+        <p className="section-heading-hi devanagari"><Lang hi="बिना डर, बिना शब्दजाल" en="सरल भाषा में ज्योतिष" /></p>
         <p style={{ textAlign: "center", color: "var(--muted)", margin: "0 auto 2.5rem", maxWidth: "620px", fontSize: "0.95rem" }}>
-          Honest, jargon-free explanations — what the classics actually say, what apps get wrong,
-          and no fear-selling anywhere.
+          <Lang
+            hi="पुराने ग्रंथ सच में क्या कहते हैं, ऐप कहां ग़लत बताते हैं, और कहीं भी डर दिखाकर बेचना नहीं।"
+            en="Honest, jargon-free explanations — what the classics actually say, what apps get wrong, and no fear-selling anywhere."
+          />
         </p>
 
         <div className="guide-grid">
@@ -31,10 +34,10 @@ export default function GuidesPage() {
                 <Icon name={g.icon} size={20} />
               </div>
               <div>
-                <h2 className="guide-card-title">{g.title}</h2>
+                <h2 className="guide-card-title"><Lang hi={g.titleHi} en={g.title} /></h2>
                 <p className="guide-card-desc">{g.description}</p>
                 <span className="guide-card-meta">
-                  {g.readMins} min read · <span className="devanagari">{g.titleHi}</span>
+                  <Lang hi={`${g.readMins} मिनट में पढ़ें`} en={<>{g.readMins} min read · <span className="devanagari">{g.titleHi}</span></>} />
                 </span>
               </div>
             </Link>
@@ -43,9 +46,9 @@ export default function GuidesPage() {
 
         <div className="faq-cta">
           <p style={{ color: "var(--muted)", marginBottom: "1rem", fontSize: "0.95rem" }}>
-            Prefer answers about your own chart?
+            <Lang hi="अपनी कुंडली के बारे में जानना है?" en="Prefer answers about your own chart?" />
           </p>
-          <Link href="/book" className="btn btn-primary">Book a Personal Reading</Link>
+          <Link href="/book" className="btn btn-primary"><Lang hi="व्यक्तिगत परामर्श बुक करें" en="Book a Personal Reading" /></Link>
         </div>
       </div>
     </section>

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import BookPage from "./BookPage";
 
 export const metadata: Metadata = {
-  title: "Book a Personal Vedic Astrology Reading",
+  title: "परामर्श बुक करें: ज्योतिषी शिवानी — Book a Reading",
   description:
-    "Book a personal Vedic astrology reading with Astrologer Shivanii. Secure online payment. Readings delivered within 48 hours.",
+    "ज्योतिषी शिवानी से परामर्श बुक करें: एक सवाल का जवाब 24 घंटे में, बाकी लिखित परामर्श 48 घंटे में, WhatsApp पर। सुरक्षित ऑनलाइन भुगतान।",
 };
 
 export default function Page() {

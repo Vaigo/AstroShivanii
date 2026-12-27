@@ -74,7 +74,7 @@ export default function BaalKundliTool() {
             <p className="devanagari">
               अपने <span className="hl">बच्चे</span> की जन्म-कुंडली बनाएं — <span className="hl">नामकरण के लिए
               शुभ अक्षर</span>, लग्न, ग्रह-स्थिति और वर्तमान दशा देखें, बिल्कुल निःशुल्क। स्वभाव, स्वास्थ्य व
-              शिक्षा की गहराई से व्याख्या नीचे व्यक्तिगत पाठन के रूप में उपलब्ध है।{" "}
+              शिक्षा की गहराई से व्याख्या नीचे व्यक्तिगत परामर्श के रूप में उपलब्ध है।{" "}
               <Link href="/guides/what-is-baal-kundli" style={{ color: "var(--maroon)", fontWeight: 600 }}>
                 बाल कुंडली क्या है? →
               </Link>
@@ -188,7 +188,7 @@ export default function BaalKundliTool() {
                   hi: "यह आपके बच्चे की कुंडली का \"क्या\" है। स्वभाव, स्वास्थ्य व शिक्षा में इसका वास्तविक अर्थ एक व्यक्तिगत संवाद है।",
                 },
                 waText: `Namaste Shivanii ji! I made my child${childFirstName ? ` (${childFirstName})` : ""}'s Baal Kundli on your website — ${result.ascendant.sign} lagna, Moon in ${result.moon_nakshatra?.name} nakshatra. I would like a full personal reading for my child.`,
-                reading: { href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" },
+                reading: { href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" },
               }}
             />
           </div>

@@ -5,14 +5,13 @@ export interface Reading {
   icon: IconName;
   priceINR: number;
   durationMin?: number;
-  popular?: boolean;
   /** Razorpay order amount in paise */
   amountPaise: number;
 }
 
 export const READINGS: Reading[] = [
   { slug: "ask-one-question",    icon: "question",  priceINR: 499,  amountPaise: 49900 },
-  { slug: "birth-chart",         icon: "scroll",    priceINR: 999,  amountPaise: 99900,  popular: true },
+  { slug: "birth-chart",         icon: "scroll",    priceINR: 999,  amountPaise: 99900 },
   { slug: "marriage-matching",   icon: "rings",     priceINR: 1299, amountPaise: 129900 },
   { slug: "career-money",        icon: "briefcase", priceINR: 1199, amountPaise: 119900 },
   { slug: "live-consultation",   icon: "phone",     priceINR: 1999, amountPaise: 199900, durationMin: 30 },
@@ -29,7 +28,7 @@ export function getReading(slug: string): Reading | undefined {
 export function readingName(slug: string, lang: "en" | "hi"): string {
   const names: Record<string, { en: string; hi: string }> = {
     "ask-one-question":   { en: "Ask Shivanii Directly", hi: "शिवानी जी से सीधे पूछें" },
-    "birth-chart":        { en: "Birth Chart Reading",   hi: "कुंडली विश्लेषण" },
+    "birth-chart":        { en: "Full Kundli Report",    hi: "कुंडली की पूरी रिपोर्ट" },
     "marriage-matching":  { en: "Marriage Matching",     hi: "गुण मिलान" },
     "career-money":       { en: "Career & Money",        hi: "करियर और धन" },
     "live-consultation":  { en: "Live Consultation",     hi: "लाइव परामर्श" },
@@ -48,8 +47,8 @@ export function readingDesc(slug: string, lang: "en" | "hi"): string {
       hi: "यह सीधे शिवानी जी से पूछना है — कोई टूल नहीं, कोई बना-बनाया जवाब नहीं। अपना एक सवाल लिखिए (नौकरी, रिश्ता, संपत्ति, स्वास्थ्य…) — वे स्वयं उसकी कुंडली बनाकर, खुद पढ़कर, WhatsApp पर आपको साफ़ और सीधा जवाब भेजती हैं — अपने ईमानदार विश्वास स्तर के साथ।",
     },
     "birth-chart": {
-      en: "The complete story of your birth chart, told in plain language: your nature, your strengths, your career direction, your relationships, and which phase of life you are in right now. Shivanii's most popular reading.",
-      hi: "आपकी जन्म कुंडली की पूरी कहानी, सरल भाषा में: आपका स्वभाव, आपकी शक्तियां, करियर की दिशा, रिश्ते, और अभी जीवन का कौन सा दौर चल रहा है। शिवानी का सबसे लोकप्रिय पाठन।",
+      en: "A detailed PDF report of your birth chart, in Hindi: your nature, your strengths, your career direction, your relationships, and which phase of life you are in right now. Shivanii checks every report before it reaches you.",
+      hi: "आपकी जन्म कुंडली की विस्तृत PDF रिपोर्ट, सरल हिंदी में: आपका स्वभाव, आपकी शक्तियां, करियर की दिशा, रिश्ते, और अभी जीवन का कौन-सा दौर चल रहा है। हर रिपोर्ट शिवानी जी की जांच के बाद ही मिलती है।",
     },
     "marriage-matching": {
       en: "A complete compatibility check of two charts: the traditional 36-point score, the Mangal dosha check, and Shivanii's honest opinion — what is strong in this match, what needs care, and whether any dosha actually applies.",
@@ -77,7 +76,7 @@ export function readingDesc(slug: string, lang: "en" | "hi"): string {
     },
     "bhrigu-nadi-deep": {
       en: "A deep reading of your whole life using the ancient Bhrigu Nadi method — which works even if you don't know your birth time. Career arc, marriage period, family themes, decade by decade.",
-      hi: "प्राचीन भृगु नाड़ी पद्धति से आपके पूरे जीवन का गहन पाठन — जो जन्म समय पता न होने पर भी काम करती है। करियर, विवाह काल, पारिवारिक विषय, दशक-दर-दशक।",
+      hi: "प्राचीन भृगु नाड़ी पद्धति से आपके पूरे जीवन पर गहन परामर्श — यह पद्धति जन्म समय पता न होने पर भी काम करती है। करियर, विवाह काल, पारिवारिक विषय, दशक-दर-दशक।",
     },
   };
   return descs[slug]?.[lang] ?? "";
@@ -94,7 +93,7 @@ export function readingBestFor(slug: string, lang: "en" | "hi"): string {
     "annual-forecast":    { en: "Planning the year — career moves, wedding dates, big purchases", hi: "वर्ष की योजना — करियर, विवाह तिथि, बड़ी खरीद" },
     "lal-kitab-remedies": { en: "Practical remedies without expensive rituals",            hi: "महंगे अनुष्ठानों के बिना व्यावहारिक उपाय" },
     "kp-precision":       { en: "Precise 'when will it happen?' timing questions",         hi: "'कब होगा?' — सटीक समय वाले प्रश्न" },
-    "bhrigu-nadi-deep":   { en: "A deep life reading — especially if birth time is unknown", hi: "गहन जीवन पाठन — विशेषकर जब जन्म समय अज्ञात हो" },
+    "bhrigu-nadi-deep":   { en: "A deep life reading — especially if birth time is unknown", hi: "पूरे जीवन पर गहन परामर्श — ख़ासकर जब जन्म समय पता न हो" },
   };
   return items[slug]?.[lang] ?? "";
 }

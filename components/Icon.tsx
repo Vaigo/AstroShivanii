@@ -40,7 +40,9 @@ export type IconName =
   | "beads"
   | "temple"
   | "kundli"
-  | "bars";
+  | "bars"
+  | "instagram"
+  | "youtube";
 
 const PATHS: Record<IconName, ReactNode> = {
   kundli: (
@@ -50,6 +52,19 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   bars: <path d="M5 21v-7M12 21V9M19 21V3" />,
+  instagram: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M17.2 6.8h.01" />
+    </>
+  ),
+  youtube: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="4" />
+      <path d="M10 9l5 3-5 3z" />
+    </>
+  ),
   planet: (
     <>
       <circle cx="12" cy="12" r="5" />

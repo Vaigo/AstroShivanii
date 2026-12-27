@@ -13,12 +13,18 @@
  * `year`] (or the full Jan 1 – Dec 31 span for a future year). This is what
  * keeps a "2026" page and a "2027" page from ever showing the same rows:
  * their date windows never overlap. Added 2026-09-05 (8 more "-2027" pages,
- * ahead of the October search-demand shift) — when 2026 fully lapses,
- * rename/redirect the "-2026" slugs forward a year, the same convention
- * already planned for /festivals (see LAUNCH.md §3S).
+ * ahead of the October search-demand shift).
+ *
+ * How a year ends: from mid-December (kharmas) the page of the running year often
+ * has no date left. It then says so and shows the next year's first dates (`isOver`).
+ * From the first build of the new year it sends visitors and Google on to the next
+ * year's page (`movedTo`) and leaves the sitemap and every list (`livePages`).
+ * Before each October, add the pages of the year after.
  */
 import { BAKE_DATE, STRICT, bakeOr, buildPost } from "@/lib/build-api";
-import { MONTHS_HI } from "@/lib/hi-date";
+import { MONTHS_HI, addDaysIso } from "@/lib/hi-date";
+import { daysHi, openDates, type ClosedSpan, type FinderDate } from "@/lib/muhurta-days";
+import { KHARMAS_SPANS } from "@/lib/panchang-words";
 
 export interface MuhurtaPageDef {
   slug: string;
@@ -44,7 +50,7 @@ export const MUHURTA_PAGES: MuhurtaPageDef[] = [
     faqs: [
       {
         q: "वाहन खरीदने के लिए कौन से नक्षत्र शुभ माने जाते हैं?",
-        a: "परम्परा में चर संज्ञक और लघु नक्षत्र — जैसे अश्विनी, पुष्य, हस्त, चित्रा, स्वाति, श्रवण, धनिष्ठा, रेवती — वाहन के लिए शुभ माने जाते हैं। नीचे की हर तारीख इसी नक्षत्र-जांच से निकली है।",
+        a: "परम्परा में अश्विनी, रोहिणी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, स्वाति, श्रवण और धनिष्ठा वाहन के लिए शुभ माने जाते हैं। इस सूची की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
       },
       {
         q: "क्या डिलीवरी राहु काल में ले सकते हैं?",
@@ -68,11 +74,11 @@ export const MUHURTA_PAGES: MuhurtaPageDef[] = [
     faqs: [
       {
         q: "गृह प्रवेश के लिए कौन से महीने सर्वोत्तम माने जाते हैं?",
-        a: "माघ, फाल्गुन, वैशाख और ज्येष्ठ परम्परागत रूप से सर्वोत्तम माने जाते हैं; चातुर्मास (देवशयनी से देवउठनी एकादशी) प्रायः टाला जाता है। नीचे की सूची में हर महीने की जांची हुई तारीखें हैं।",
+        a: "माघ, फाल्गुन, वैशाख और ज्येष्ठ परम्परागत रूप से सर्वोत्तम माने जाते हैं; चातुर्मास (देवशयनी से देवउठनी एकादशी) प्रायः टाला जाता है। ऊपर की सूची में हर महीने की जांची हुई तारीखें हैं।",
       },
       {
         q: "गृह प्रवेश के दिन क्या करना चाहिए?",
-        a: "शुभ समय (नीचे दिए चौघड़िया) में कलश और मंगल-प्रतीकों के साथ प्रवेश, गणेश पूजन, नवग्रह शांति और वास्तु पूजन की परम्परा है। पहली रात घर में रहना शुभ माना जाता है।",
+        a: "शुभ समय (सूची में दिए चौघड़िया) में कलश और मंगल-प्रतीकों के साथ प्रवेश, गणेश पूजन, नवग्रह शांति और वास्तु पूजन की परम्परा है। पहली रात घर में रहना शुभ माना जाता है।",
       },
       {
         q: "क्या ये तारीखें मेरे परिवार की कुंडली से भी मेल खाएंगी?",
@@ -120,7 +126,7 @@ export const MUHURTA_PAGES: MuhurtaPageDef[] = [
       },
       {
         q: "क्या बयाना (token) भी शुभ दिन पर देना चाहिए?",
-        a: "परम्परा में हां — पहला लेन-देन ही आरंभ माना जाता है। बयाना, एग्रीमेंट और रजिस्ट्री — जो भी पहला ठोस कदम हो, उसे नीचे दिए शुभ दिनों के शुभ समय में करना उत्तम है।",
+        a: "परम्परा में हां — पहला लेन-देन ही आरंभ माना जाता है। बयाना, एग्रीमेंट और रजिस्ट्री — जो भी पहला ठोस कदम हो, उसे सूची के शुभ दिनों के शुभ समय में करना उत्तम है।",
       },
       {
         q: "क्या ये तारीखें मेरी कुंडली से जांची गई हैं?",
@@ -140,7 +146,7 @@ export const MUHURTA_PAGES: MuhurtaPageDef[] = [
     faqs: [
       {
         q: "व्यापार आरंभ के लिए कौन से नक्षत्र शुभ हैं?",
-        a: "अश्विनी, रोहिणी, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, श्रवण, रेवती जैसे नक्षत्र व्यापार के लिए श्रेष्ठ माने जाते हैं — पुष्य को विशेष स्थान प्राप्त है। नीचे की तारीखें इसी जांच से हैं।",
+        a: "रोहिणी, मृगशिरा, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, उत्तराषाढ़ा, श्रवण, धनिष्ठा और रेवती व्यापार के लिए शुभ माने जाते हैं, और पुष्य को ख़ास जगह दी जाती है। इस सूची की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
       },
       {
         q: "उद्घाटन किस समय करें?",
@@ -164,11 +170,11 @@ export const MUHURTA_PAGES: MuhurtaPageDef[] = [
     faqs: [
       {
         q: "नामकरण कब किया जाता है?",
-        a: "परम्परा में जन्म के 11वें या 12वें दिन, अन्यथा किसी भी शुभ दिन। नीचे की सूची से अपनी सुविधा का शुभ दिन चुनें — उस दिन के शुभ समय साथ दिए हैं।",
+        a: "परम्परा में जन्म के 11वें या 12वें दिन, अन्यथा किसी भी शुभ दिन। ऊपर की सूची से अपनी सुविधा का शुभ दिन चुनें — उस दिन के शुभ समय साथ दिए हैं।",
       },
       {
         q: "नाम का पहला अक्षर कैसे चुनें?",
-        a: "शिशु के जन्म-नक्षत्र के चरण से शुभ अक्षर निकलता है। हमारा निःशुल्क शुभ-अक्षर टूल जन्म-विवरण से सटीक अक्षर बताता है — नीचे लिंक दिया है।",
+        a: "शिशु के जन्म-नक्षत्र के चरण से शुभ अक्षर निकलता है। हमारी मुफ़्त बाल कुंडली जन्म-विवरण से नाम का अक्षर बताती है — लिंक इसी पेज पर नीचे है।",
       },
       {
         q: "क्या ये तारीखें सभी शिशुओं के लिए एक जैसी हैं?",
@@ -191,7 +197,7 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "यात्रा के लिए कौन-से नक्षत्र शुभ माने जाते हैं?",
-        a: "चर संज्ञक नक्षत्र — स्वाति, पुनर्वसु, श्रवण, धनिष्ठा, शतभिषा — यात्रा के लिए श्रेष्ठ माने जाते हैं; साथ में अश्विनी, मृगशिरा, पुष्य, हस्त, अनुराधा, रेवती भी शुभ। नीचे की हर तारीख इसी जांच से निकली है।",
+        a: "अश्विनी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, स्वाति, श्रवण, धनिष्ठा और रेवती यात्रा के लिए शुभ माने जाते हैं। इस सूची की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
       },
       {
         q: "क्या दिशा-शूल भी देखना चाहिए?",
@@ -215,7 +221,7 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "विद्यारंभ के लिए कौन-से नक्षत्र श्रेष्ठ हैं?",
-        a: "बुध और गुरु से जुड़े नक्षत्र — अश्विनी, पुनर्वसु, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, श्रवण, रेवती — विद्यारंभ के लिए श्रेष्ठ माने जाते हैं। बसंत पंचमी परम्परा में सर्वोत्तम दिन है, पर पूरे वर्ष शुभ दिन मिलते हैं — सूची नीचे है।",
+        a: "अश्विनी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, श्रवण और रेवती विद्यारंभ के लिए शुभ माने जाते हैं। बसंत पंचमी परम्परा में सर्वोत्तम दिन है, पर पूरे वर्ष शुभ दिन मिलते हैं — सूची ऊपर है।",
       },
       {
         q: "विद्यारंभ किस उम्र और किस समय करें?",
@@ -248,7 +254,7 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "वाहन खरीदने के लिए कौन से नक्षत्र शुभ माने जाते हैं?",
-        a: "परम्परा में चर संज्ञक और लघु नक्षत्र — जैसे अश्विनी, पुष्य, हस्त, चित्रा, स्वाति, श्रवण, धनिष्ठा, रेवती — वाहन के लिए शुभ माने जाते हैं। 2027 की हर तारीख इसी नक्षत्र-जांच से निकली है।",
+        a: "परम्परा में अश्विनी, रोहिणी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, स्वाति, श्रवण और धनिष्ठा वाहन के लिए शुभ माने जाते हैं। 2027 की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
       },
       {
         q: "क्या डिलीवरी राहु काल में ले सकते हैं?",
@@ -272,11 +278,11 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "गृह प्रवेश के लिए कौन से महीने सर्वोत्तम माने जाते हैं?",
-        a: "माघ, फाल्गुन, वैशाख और ज्येष्ठ परम्परागत रूप से सर्वोत्तम माने जाते हैं; चातुर्मास (देवशयनी से देवउठनी एकादशी) प्रायः टाला जाता है। नीचे 2027 के हर महीने की जांची हुई तारीखें हैं।",
+        a: "माघ, फाल्गुन, वैशाख और ज्येष्ठ परम्परागत रूप से सर्वोत्तम माने जाते हैं; चातुर्मास (देवशयनी से देवउठनी एकादशी) प्रायः टाला जाता है। ऊपर 2027 के हर महीने की जांची हुई तारीखें हैं।",
       },
       {
         q: "गृह प्रवेश के दिन क्या करना चाहिए?",
-        a: "शुभ समय (नीचे दिए चौघड़िया) में कलश और मंगल-प्रतीकों के साथ प्रवेश, गणेश पूजन, नवग्रह शांति और वास्तु पूजन की परम्परा है। पहली रात घर में रहना शुभ माना जाता है।",
+        a: "शुभ समय (सूची में दिए चौघड़िया) में कलश और मंगल-प्रतीकों के साथ प्रवेश, गणेश पूजन, नवग्रह शांति और वास्तु पूजन की परम्परा है। पहली रात घर में रहना शुभ माना जाता है।",
       },
       {
         q: "क्या ये तारीखें मेरे परिवार की कुंडली से भी मेल खाएंगी?",
@@ -324,7 +330,7 @@ MUHURTA_PAGES.push(
       },
       {
         q: "क्या बयाना (token) भी शुभ दिन पर देना चाहिए?",
-        a: "परम्परा में हां — पहला लेन-देन ही आरंभ माना जाता है। बयाना, एग्रीमेंट और रजिस्ट्री — जो भी पहला ठोस कदम हो, उसे नीचे दिए शुभ दिनों के शुभ समय में करना उत्तम है।",
+        a: "परम्परा में हां — पहला लेन-देन ही आरंभ माना जाता है। बयाना, एग्रीमेंट और रजिस्ट्री — जो भी पहला ठोस कदम हो, उसे सूची के शुभ दिनों के शुभ समय में करना उत्तम है।",
       },
       {
         q: "क्या ये तारीखें मेरी कुंडली से जांची गई हैं?",
@@ -344,7 +350,7 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "व्यापार आरंभ के लिए कौन से नक्षत्र शुभ हैं?",
-        a: "अश्विनी, रोहिणी, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, श्रवण, रेवती जैसे नक्षत्र व्यापार के लिए श्रेष्ठ माने जाते हैं — पुष्य को विशेष स्थान प्राप्त है। नीचे 2027 की तारीखें इसी जांच से हैं।",
+        a: "रोहिणी, मृगशिरा, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, उत्तराषाढ़ा, श्रवण, धनिष्ठा और रेवती व्यापार के लिए शुभ माने जाते हैं, और पुष्य को ख़ास जगह दी जाती है। 2027 की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
       },
       {
         q: "उद्घाटन किस समय करें?",
@@ -368,11 +374,11 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "नामकरण कब किया जाता है?",
-        a: "परम्परा में जन्म के 11वें या 12वें दिन, अन्यथा किसी भी शुभ दिन। नीचे की सूची से अपनी सुविधा का शुभ दिन चुनें — उस दिन के शुभ समय साथ दिए हैं।",
+        a: "परम्परा में जन्म के 11वें या 12वें दिन, अन्यथा किसी भी शुभ दिन। ऊपर की सूची से अपनी सुविधा का शुभ दिन चुनें — उस दिन के शुभ समय साथ दिए हैं।",
       },
       {
         q: "नाम का पहला अक्षर कैसे चुनें?",
-        a: "शिशु के जन्म-नक्षत्र के चरण से शुभ अक्षर निकलता है। हमारा निःशुल्क शुभ-अक्षर टूल जन्म-विवरण से सटीक अक्षर बताता है — नीचे लिंक दिया है।",
+        a: "शिशु के जन्म-नक्षत्र के चरण से शुभ अक्षर निकलता है। हमारी मुफ़्त बाल कुंडली जन्म-विवरण से नाम का अक्षर बताती है — लिंक इसी पेज पर नीचे है।",
       },
       {
         q: "क्या ये तारीखें सभी शिशुओं के लिए एक जैसी हैं?",
@@ -392,7 +398,7 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "यात्रा के लिए कौन-से नक्षत्र शुभ माने जाते हैं?",
-        a: "चर संज्ञक नक्षत्र — स्वाति, पुनर्वसु, श्रवण, धनिष्ठा, शतभिषा — यात्रा के लिए श्रेष्ठ माने जाते हैं; साथ में अश्विनी, मृगशिरा, पुष्य, हस्त, अनुराधा, रेवती भी शुभ। नीचे 2027 की हर तारीख इसी जांच से निकली है।",
+        a: "अश्विनी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, स्वाति, श्रवण, धनिष्ठा और रेवती यात्रा के लिए शुभ माने जाते हैं। 2027 की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
       },
       {
         q: "क्या दिशा-शूल भी देखना चाहिए?",
@@ -416,7 +422,7 @@ MUHURTA_PAGES.push(
     faqs: [
       {
         q: "विद्यारंभ के लिए कौन-से नक्षत्र श्रेष्ठ हैं?",
-        a: "बुध और गुरु से जुड़े नक्षत्र — अश्विनी, पुनर्वसु, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, श्रवण, रेवती — विद्यारंभ के लिए श्रेष्ठ माने जाते हैं। बसंत पंचमी परम्परा में सर्वोत्तम दिन है, पर 2027 में भी पूरे वर्ष शुभ दिन मिलते हैं — सूची नीचे है।",
+        a: "अश्विनी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, चित्रा, स्वाति, अनुराधा, श्रवण और रेवती विद्यारंभ के लिए शुभ माने जाते हैं। बसंत पंचमी परम्परा में सर्वोत्तम दिन है, पर 2027 में भी पूरे वर्ष शुभ दिन मिलते हैं — सूची ऊपर है।",
       },
       {
         q: "विद्यारंभ किस उम्र और किस समय करें?",
@@ -432,6 +438,90 @@ MUHURTA_PAGES.push(
 
 export function muhurtaPageBySlug(slug: string): MuhurtaPageDef | undefined {
   return MUHURTA_PAGES.find((p) => p.slug === slug);
+}
+
+const BAKE_YEAR = Number(BAKE_DATE.slice(0, 4));
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** The same purpose, one year later. */
+export function nextYearPageOf(def: MuhurtaPageDef): MuhurtaPageDef | undefined {
+  return MUHURTA_PAGES.find((p) => p.purpose === def.purpose && p.year === def.year + 1);
+}
+
+/** Where a page of a finished year sends its visitors: the next year's page. */
+export function movedTo(def: MuhurtaPageDef): MuhurtaPageDef | undefined {
+  return def.year < BAKE_YEAR ? nextYearPageOf(def) : undefined;
+}
+
+/** The pages worth linking to: a finished year's page only sends its visitors on. */
+export const livePages = MUHURTA_PAGES.filter((p) => !movedTo(p));
+
+// ── One page per month ────────────────────────────────────────────────────────
+// Search Console (Nov 2026): a third of the muhurta searches it names ask for one month ("gadi lene ka shubh
+// muhurat december 2026"), and the year page answers them from place 8 to 10. The works people ask for that way get
+// a page for the running month and the five after it. A finished month's page sends its visitors on to the year's.
+const MONTH_PURPOSES = new Set(["vehicle_purchase", "property_purchase", "business"]);
+const MONTHS_AHEAD = 6;
+const FIRST_MONTH_PAGE_YEAR = 2027;
+
+export interface MonthPage {
+  def: MuhurtaPageDef;
+  month: number; // 1-12
+  slug: string; // "january"
+  key: string; // "2027-01"
+  over: boolean;
+}
+
+const BAKE_MONTH = BAKE_YEAR * 12 + Number(BAKE_DATE.slice(5, 7)) - 1;
+
+export const monthPages: MonthPage[] = MUHURTA_PAGES.filter((p) => MONTH_PURPOSES.has(p.purpose) && p.year >= FIRST_MONTH_PAGE_YEAR).flatMap((def) =>
+  Array.from({ length: 12 }, (_, m) => ({
+    def,
+    month: m + 1,
+    slug: MONTHS_EN[m].toLowerCase(),
+    key: `${def.year}-${String(m + 1).padStart(2, "0")}`,
+    over: def.year * 12 + m < BAKE_MONTH,
+  })).filter((p) => p.def.year * 12 + p.month - 1 < BAKE_MONTH + MONTHS_AHEAD),
+);
+
+export const liveMonthPages = monthPages.filter((p) => !p.over);
+
+export function monthPageHref(p: MonthPage): string {
+  return `/muhurta/${p.def.slug}/${p.slug}/`;
+}
+
+/** The month's own words. The searches that name a month are typed in Latin letters ("gadi lene ka shubh muhurat
+ *  november 2026"), so the title opens with that phrase and the heading says it in Hindi. */
+export const MONTH_COPY: Record<string, { heading: string; work: string; short: string; latin: string; title: string }> = {
+  vehicle_purchase: {
+    heading: "गाड़ी या बाइक लेने का शुभ मुहूर्त", work: "गाड़ी या बाइक लेने", short: "गाड़ी-बाइक",
+    latin: "Gadi, Bike Lene Ka Shubh Muhurat", title: "गाड़ी-बाइक लेने के शुभ दिन",
+  },
+  property_purchase: {
+    heading: "प्लॉट, ज़मीन या मकान ख़रीदने का शुभ मुहूर्त", work: "प्लॉट, ज़मीन या मकान ख़रीदने", short: "ज़मीन-मकान",
+    latin: "Plot Kharidne Ka Shubh Muhurat", title: "ज़मीन, मकान, रजिस्ट्री के शुभ दिन",
+  },
+  business: {
+    heading: "दुकान या नया काम शुरू करने का शुभ मुहूर्त", work: "दुकान या नया काम शुरू करने", short: "दुकान-व्यापार",
+    latin: "Dukan Kholne Ka Shubh Muhurat", title: "दुकान, ऑफ़िस, नए काम के शुभ दिन",
+  },
+};
+
+/** "फ़रवरी 2027" */
+export const monthNameHi = (p: MonthPage) => `${MONTHS_HI[p.month - 1]} ${p.def.year}`;
+/** "February 2027" */
+export const monthNameEn = (p: MonthPage) => `${MONTHS_EN[p.month - 1]} ${p.def.year}`;
+
+export function monthTitle(p: MonthPage): string {
+  const c = MONTH_COPY[p.def.purpose];
+  return `${c.latin} ${monthNameEn(p)} — ${c.title}`;
+}
+
+export function monthDescription(p: MonthPage, dates: { date: string }[]): string {
+  const c = MONTH_COPY[p.def.purpose];
+  return dates.length > 0
+    ? `${monthNameHi(p)} में ${c.work} के शुभ दिन: ${daysHi(dates)}। हर दिन का सही समय, राहु काल हटाकर।`
+    : `${monthNameHi(p)} में ${c.work} की कोई शुभ तारीख नहीं बची। अगली शुभ तारीखें और हर दिन का सही समय यहां देखें।`;
 }
 
 // ── Search wording ────────────────────────────────────────────────────────────
@@ -450,14 +540,7 @@ export const PURPOSE_COPY: Record<string, { hi: string; roman: string; en: strin
   education: { hi: "विद्यारंभ का शुभ मुहूर्त", roman: "Vidyarambh Muhurat", en: "education start muhurat" },
 };
 
-/** Wedding and housewarming lists still contain dates inside Chaturmas / Kharmas, which these pages' own FAQ
- *  says are avoided (open question for Shivanii, LAUNCH.md P3-S17). Until the finder screens them, those
- *  two page types make no "these are the shubh days of <months>" claim in the description and do not
- *  highlight upcoming dates at the top. */
-export const SEASONAL_CAUTION = new Set(["marriage", "griha_pravesh"]);
-
 export { MONTHS_HI };
-const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const monthOf = (d: string) => Number(d.split("-")[1]) - 1;
 
@@ -485,14 +568,17 @@ export function muhurtaTitle(def: MuhurtaPageDef): string {
 }
 
 /** Meta description built from the dates this page really lists (so it names the right months), ending in
- *  the Latin month names. Falls back to the hand-written English one if the finder returned nothing. */
-export function muhurtaDescription(def: MuhurtaPageDef, dates: { date: string }[]): string {
+ *  the Latin month names. `next` = the next year's dates the page shows once its own are over. Falls back to
+ *  the hand-written English one if the finder returned nothing. */
+export function muhurtaDescription(def: MuhurtaPageDef, dates: { date: string }[], next: { date: string }[] = []): string {
   const copy = PURPOSE_COPY[def.purpose];
-  if (!copy || dates.length === 0) return def.description;
-  if (SEASONAL_CAUTION.has(def.purpose)) {
-    const what = def.purpose === "marriage" ? "शादी-विवाह" : "गृह प्रवेश";
-    return `${what} की पंचांग-जांची तारीखें ${def.year} — नक्षत्र, तिथि, चौघड़िया सहित। चातुर्मास व खरमास के दिन अलग से देखें। ${copy.roman.split(", ").pop()} ${def.year}.`;
+  if (copy && dates.length === 0 && next.length > 0) {
+    const [y, m, d] = next[0].date.split("-").map(Number);
+    const head = `${copy.hi}: ${def.year} की तारीखें पूरी हो चुकी हैं, अगली शुभ तारीख ${d} ${MONTHS_HI[m - 1]} ${y}। हर दिन का शुभ समय भी देखें।`;
+    const full = `${head} ${copy.roman.split(", ").pop()} ${MONTHS_EN[m - 1]} ${y}.`;
+    return full.length <= 158 ? full : head;
   }
+  if (!copy || dates.length === 0) return def.description;
   const head = `${copy.hi} ${def.year}: ${monthRangeHi(dates)} के शुभ दिन — नक्षत्र, तिथि, चौघड़िया सहित।`;
   const full = `${head} ${copy.roman}, ${monthRangeEn(dates)}.`;
   return full.length <= 158 ? full : `${head} ${monthRangeEn(dates)}.`;
@@ -500,15 +586,13 @@ export function muhurtaDescription(def: MuhurtaPageDef, dates: { date: string }[
 
 // ── Build-time date fetching ──────────────────────────────────────────────────
 
-export interface FinderDate {
-  date: string;
-  weekday: string;
-  nakshatra: string;
-  tithi: string;
-  paksha: string;
-  quality: string;
-  auspicious_slots: { choghadiya: string; start: string; end: string }[];
+interface YearList {
+  dates: FinderDate[];
+  closed: ClosedSpan[];
 }
+
+/** Purposes whose generic list skips kharmas, holashtak and adhik maas (backend _KHARMAS_PURPOSES). */
+export const KHARMAS_PURPOSES = new Set(["vehicle_purchase", "property_purchase", "business", "education", "marriage", "griha_pravesh"]);
 
 // Delhi — the generic reference point; the page says so and points at the
 // personal tool for city/chart-specific screening.
@@ -536,23 +620,36 @@ function chunkRange(start: Date, end: Date): [string, string][] {
   return chunks;
 }
 
-const datesCache = new Map<string, Promise<FinderDate[]>>();
+const listCache = new Map<string, Promise<YearList>>();
+/** Lists the build could not fetch, whole or in part: an empty one then means "not known", not "none left". */
+const failedLists = new Set<string>();
+
+/** True when the finder really answered that no date of this page's year is left. */
+export function isOver(def: MuhurtaPageDef, dates: FinderDate[]): boolean {
+  return dates.length === 0 && !failedLists.has(`${def.purpose}:${def.year}`);
+}
 
 /** One fetch per (purpose, year) per build process: generateMetadata (title/description name the real
  *  months) and the page body both need the dates, and the finder is a POST that Next does not dedupe. */
-export function fetchMuhurtaDates(purpose: string, year: number): Promise<FinderDate[]> {
+export function fetchMuhurtaYear(purpose: string, year: number): Promise<YearList> {
   const key = `${purpose}:${year}`;
-  let p = datesCache.get(key);
+  let p = listCache.get(key);
   if (!p) {
     // under the build's deadline and strict mode (lib/build-api.ts): a nightly build whose list would be
     // missing months fails instead of deploying a shorter list
-    p = bakeOr(`muhurta ${purpose} ${year}`, () => fetchMuhurtaDatesUncached(purpose, year), [] as FinderDate[]).then((r) => {
-      if (r.length === 0) datesCache.delete(key); // a failed fetch must not stick for the life of a dev server
-      return r;
+    failedLists.delete(key);
+    p = bakeOr(`muhurta ${purpose} ${year}`, () => fetchMuhurtaYearUncached(purpose, year), null).then((r) => {
+      if (r === null) failedLists.add(key);
+      if (failedLists.has(key)) listCache.delete(key); // a failed fetch must not stick for the life of a dev server
+      return r ?? { dates: [], closed: [] };
     });
-    datesCache.set(key, p);
+    listCache.set(key, p);
   }
   return p;
+}
+
+export async function fetchMuhurtaDates(purpose: string, year: number): Promise<FinderDate[]> {
+  return (await fetchMuhurtaYear(purpose, year)).dates;
 }
 
 /** Scan ONE calendar year for auspicious dates — [max(today, Jan 1 of
@@ -565,7 +662,7 @@ export function fetchMuhurtaDates(purpose: string, year: number): Promise<Finder
  *  lapsed, or if the API is unreachable — the page then renders its
  *  explainer with an honest "list temporarily unavailable" note rather than
  *  failing the whole build. */
-async function fetchMuhurtaDatesUncached(purpose: string, year: number): Promise<FinderDate[]> {
+async function fetchMuhurtaYearUncached(purpose: string, year: number): Promise<YearList> {
   const [ty, tm, td] = BAKE_DATE.split("-").map(Number);
   const today = new Date(ty, tm - 1, td); // India's date for this build, as a local calendar date
   const jan1 = new Date(year, 0, 1);
@@ -573,19 +670,28 @@ async function fetchMuhurtaDatesUncached(purpose: string, year: number): Promise
   // today itself counts: the list is built just after midnight IST, and the page's "upcoming dates" block
   // and table must include the day it is being read on (the browser hides a row only once its day is past)
   const start = today > jan1 ? today : jan1;
-  if (start > dec31) return [];
+  if (start > dec31) return { dates: [], closed: [] };
   const all: FinderDate[] = [];
+  const blocked: ClosedSpan[] = [];
   for (const [from_date, to_date] of chunkRange(start, dec31)) {
     try {
       // test-mode (sample-chart) answers are refused by buildPost: they must never ship as real dates
-      const data = await buildPost<{ auspicious_times?: FinderDate[] }>("/v1/muhurta/find", { from_date, to_date, purpose, ...REF });
+      const data = await buildPost<{ auspicious_times?: FinderDate[]; blocked_periods?: ClosedSpan[] }>("/v1/muhurta/find", { from_date, to_date, purpose, ...REF });
       all.push(...(data.auspicious_times ?? []));
+      for (const { kind, from, to } of data.blocked_periods ?? []) {
+        const last = blocked.at(-1);
+        if (last?.kind === kind && addDaysIso(last.to, 1) === from) last.to = to; // one stretch, cut by the 60-day windows
+        else blocked.push({ kind, from, to });
+      }
     } catch (e) {
       // the nightly (strict) build must not publish a list with a month missing; any other build keeps the
       // chunks that did succeed, and says so
       if (STRICT) throw e;
+      failedLists.add(`${purpose}:${year}`);
       console.warn(`[bake] muhurta ${purpose} ${from_date}..${to_date}: ${e instanceof Error ? e.message : String(e)} (chunk skipped)`);
     }
   }
-  return all;
+  const kharmas = KHARMAS_PURPOSES.has(purpose) ? KHARMAS_SPANS.map((k) => ({ kind: "kharmas", ...k })) : [];
+  const closed = [...kharmas, ...blocked.filter((b) => !kharmas.some((k) => k.from <= b.from && b.to <= k.to))];
+  return { dates: openDates(all, closed), closed };
 }

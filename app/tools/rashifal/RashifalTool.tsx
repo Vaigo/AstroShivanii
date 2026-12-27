@@ -268,7 +268,7 @@ export default function RashifalTool() {
                 hi: "राशिफल आपकी राशि के सभी लोगों के लिए है। आपकी अपनी कुंडली — दशा, गोचर, भाव — आपकी कहानी कहती है।",
               }}
               waText={`Namaste Shivanii ji! I read today's ${result.rashi_en} rashifal on your website. I would like a personal reading of my own chart.`}
-              reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+              reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
             />
           </PatrikaFrame>
           </div>
@@ -336,7 +336,7 @@ export default function RashifalTool() {
                 hi: "साप्ताहिक राशिफल आपकी राशि के सभी लोगों के लिए है। आपकी अपनी कुंडली आपकी कहानी कहती है।",
               }}
               waText={`Namaste Shivanii ji! I read this week's ${weeklyResult.rashi_en} rashifal on your website. I would like a personal reading of my own chart.`}
-              reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+              reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
             />
           </PatrikaFrame>
           </div>

@@ -10,7 +10,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com"
 export const metadata: Metadata = {
   title: "अंक ज्योतिष संगतता सूट ₹299 — Love & Career",
   description:
-    "A 4-in-1 numerology report from your Mulank and Bhagyank — love style, career fit, business partnerships, and marriage compatibility, in one instant report.",
+    "मूलांक और भाग्यांक से एक ही रिपोर्ट में चार बातें: प्यार, करियर, व्यापार में साझेदारी और विवाह का मेल। Numerology compatibility report for love, career and marriage.",
   alternates: { canonical: "/tools/numerology-suite/" },
 };
 
@@ -64,7 +64,7 @@ const FAQS: FaqItem[] = [
       en: "Are numerology findings firm predictions?",
     },
     a: {
-      hi: "नहीं — अंक ज्योतिष आपके स्वभाव और रुझान की दिशा दिखाता है, कोई गारंटीशुदा भविष्यवाणी नहीं। यह रिपोर्ट अंकों पर आधारित मार्गदर्शन है; गहरे व्यक्तिगत विश्लेषण के लिए इसे आपकी वास्तविक जन्म कुंडली के साथ जोड़कर देखना सबसे अच्छा रहता है, जो Shivanii व्यक्तिगत पाठन में करती हैं।",
+      hi: "नहीं — अंक ज्योतिष आपके स्वभाव और रुझान की दिशा दिखाता है, कोई गारंटीशुदा भविष्यवाणी नहीं। यह रिपोर्ट अंकों पर आधारित मार्गदर्शन है; गहरे व्यक्तिगत विश्लेषण के लिए इसे आपकी वास्तविक जन्म कुंडली के साथ जोड़कर देखना सबसे अच्छा रहता है, जो शिवानी जी व्यक्तिगत परामर्श में करती हैं।",
       en: "No — numerology shows the direction of your nature and inclinations, not a guaranteed prediction. This report is number-based guidance; for a deeper personal analysis it is best read together with your actual birth chart, which Shivanii does in a personal reading.",
     },
   },
@@ -86,7 +86,7 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px", paddingTop: "1rem" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Free Tools", nameHi: "निःशुल्क टूल्स", href: "/tools" }, { name: "Numerology Suite", nameHi: "अंक ज्योतिष सूट" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Tools", nameHi: "टूल्स", href: "/tools" }, { name: "Numerology Suite", nameHi: "अंक ज्योतिष सूट" }]} />
       </div>
       <NumerologySuiteTool />
       <div className="container" style={{ maxWidth: "760px", margin: "-2rem auto 0", padding: "0 1rem 2.5rem" }}>

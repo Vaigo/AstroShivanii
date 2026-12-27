@@ -210,10 +210,10 @@ export default function AccountPage() {
           bookings.length === 0 ? (
             <PatrikaFrame style={{ textAlign: "center" }}>
               <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", marginBottom: "1rem" }}>
-                {isHi ? "अभी तक कोई पाठन बुक नहीं किया।" : "No readings booked yet."}
+                {isHi ? "अभी तक कोई परामर्श बुक नहीं किया।" : "No readings booked yet."}
               </p>
               <Link href="/book" className="btn btn-primary btn-sm">
-                {isHi ? "पाठन बुक करें" : "Book a Reading"}
+                {isHi ? "परामर्श बुक करें" : "Book a Reading"}
               </Link>
             </PatrikaFrame>
           ) : (

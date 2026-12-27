@@ -198,7 +198,7 @@ export default function PersonalYearTool() {
                 ]}
                 hook={{
                   en: `Your Personal Year ${result.personal_year} sets the theme — a full reading maps it onto your actual planetary periods (dasha).`,
-                  hi: `आपका वर्षांक ${result.personal_year} विषय तय करता है — पूर्ण पाठन इसे आपकी वास्तविक दशा से जोड़ता है।`,
+                  hi: `आपका वर्षांक ${result.personal_year} साल का विषय तय करता है — पूरा परामर्श इसे आपकी असली दशा से जोड़ता है।`,
                 }}
                 waText={`Namaste Shivanii ji! My Personal Year Number for ${result.current_year} is ${result.personal_year} (${pickLang(result.theme, false)}). I'd like to know how this year looks for me in detail.`}
                 reading={{ href: "/readings/annual-forecast", labelEn: "Book Annual Forecast ₹1,499", labelHi: "वार्षिक भविष्यफल बुक करें ₹1,499" }}

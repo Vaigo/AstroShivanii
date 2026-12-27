@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { waLink } from "@/lib/config";
 import Reveal from "./Reveal";
 
 const TIERS = [
@@ -58,7 +57,7 @@ const TIERS = [
       items: [
         "महीनों की प्रतीक्षा",
         "डर-आधारित भविष्यवाणी",
-        "पाठन के बाद संपर्क नहीं",
+        "परामर्श के बाद संपर्क नहीं",
         "पद्धति में कोई पारदर्शिता नहीं",
       ],
       verdict: "प्रतिष्ठित — लेकिन अधिकांश की पहुंच से बाहर",
@@ -147,34 +146,6 @@ export default function PriceAnchor() {
             );
           })}
         </div>
-
-        {/* FOMO scarcity notice */}
-        <Reveal delay={120}>
-          <div className="scarcity-box">
-            <span className="scarcity-pulse" aria-hidden="true" />
-            <div>
-              <strong>
-                {isHi
-                  ? "शिवानी जी प्रत्येक सप्ताह केवल 8 व्यक्तिगत पाठन स्वीकार करती हैं।"
-                  : "Shivanii accepts only 8 personal readings per week."}
-              </strong>
-              <span style={{ marginLeft: "0.5rem" }}>
-                {isHi
-                  ? "एक बार स्लॉट भर जाने पर, अगली उपलब्धता 2–3 सप्ताह दूर हो सकती है।"
-                  : "Once full, the next available slot may be 2–3 weeks away."}
-              </span>
-            </div>
-            <a
-              href={waLink("Namaste Shivanii ji! Are reading slots available this week?")}
-              className="btn btn-secondary btn-sm"
-              style={{ flexShrink: 0 }}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {isHi ? "उपलब्धता जांचें →" : "Check Availability →"}
-            </a>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

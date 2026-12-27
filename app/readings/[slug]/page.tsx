@@ -14,19 +14,26 @@ export async function generateStaticParams() {
   return READINGS.map((r) => ({ slug: r.slug }));
 }
 
+/** What a person who needs this reading types into Google, with the price. Our own names for the readings ("शिवानी जी से
+ *  सीधे पूछें") are searched by nobody; they stay on the page. */
+const SEARCH_TITLE: Record<string, (price: string) => string> = {
+  "ask-one-question": (p) => `ज्योतिषी से सवाल पूछें ${p} — 24 घंटे में WhatsApp पर जवाब`,
+  "birth-chart": (p) => `कुंडली की पूरी रिपोर्ट, हिंदी PDF ${p} — Kundli Report`,
+  "marriage-matching": (p) => `कुंडली मिलान ज्योतिषी से ${p} — Marriage Matching`,
+  "career-money": (p) => `नौकरी और धन का परामर्श ${p} — Career Astrology`,
+  "live-consultation": (p) => `ज्योतिषी से फ़ोन पर बात, 30 मिनट ${p} — Live Consultation`,
+  "annual-forecast": (p) => `वर्षफल, आने वाला साल महीने-दर-महीने ${p} — Varshphal`,
+  "lal-kitab-remedies": (p) => `लाल किताब के उपाय आपकी कुंडली से ${p} — Lal Kitab Upay`,
+  "kp-precision": (p) => `कब होगा? केपी ज्योतिष से समय ${p} — KP Astrology`,
+  "bhrigu-nadi-deep": (p) => `भृगु नाड़ी ज्योतिष परामर्श ${p} — Bhrigu Nadi Reading`,
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const reading = READINGS.find((r) => r.slug === slug);
   if (!reading) return {};
-  const name = readingName(slug, "en");
-  const desc = readingDesc(slug, "en");
-  const shortDesc = truncateDescription(desc);
-  // The Hindi service name leads (what people search), then the English name and the flat price. The site
-  // suffix adds 11 characters, so a long name drops the English half rather than being cut by Google.
-  const price = `₹${reading.priceINR.toLocaleString("en-IN")}`;
-  const hiName = readingName(slug, "hi");
-  const full = `${hiName} — ${name} (${price})`;
-  const title = full.length <= 50 ? full : `${hiName} (${price})`;
+  const shortDesc = truncateDescription(readingDesc(slug, "hi"));
+  const title = SEARCH_TITLE[slug]?.(`₹${reading.priceINR.toLocaleString("en-IN")}`) ?? readingName(slug, "hi");
   return {
     title,
     description: shortDesc,

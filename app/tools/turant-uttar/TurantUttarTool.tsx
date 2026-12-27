@@ -80,7 +80,7 @@ function TurantUttarHeader() {
           <p className="devanagari">
             आपका <span className="hl">प्रश्न</span> चुनें — हम आपकी कुंडली से{" "}
             <span className="hl">वास्तविक गणना</span> करते हैं और तुरंत एक संक्षिप्त उत्तर देते हैं।
-            गहन विश्लेषण चाहिए? शिवानी जी से पूर्ण पाठन बुक करें।
+            गहन विश्लेषण चाहिए? शिवानी जी से परामर्श बुक करें।
           </p>
         ) : (
           <p>
@@ -824,10 +824,10 @@ function TurantUttarInner() {
                 hideTurantUttar
                 hook={{
                   en: "This quick-take reads two chart factors. A full Prashna reading examines your whole chart, divisional charts, and every relevant dasha layer.",
-                  hi: "यह त्वरित उत्तर दो कारकों पर आधारित है। पूर्ण प्रश्न-पाठन आपकी पूरी कुंडली, वर्ग-कुंडली और सभी दशा-स्तरों की गहन जांच करता है।",
+                  hi: "यह त्वरित उत्तर दो कारकों पर आधारित है। शिवानी जी से सीधे पूछने पर वे आपकी पूरी कुंडली, वर्ग-कुंडली और सभी दशा-स्तर ख़ुद देखती हैं।",
                 }}
                 waText={`Namaste Shivanii ji! I got a quick-take answer on your website about "${questionText}". I'd like a full Prashna reading for a deeper answer.`}
-                reading={{ href: "/readings/ask-one-question", labelEn: "Full Prashna Reading ₹499", labelHi: "पूर्ण प्रश्न-पाठन ₹499" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Full Prashna Reading ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

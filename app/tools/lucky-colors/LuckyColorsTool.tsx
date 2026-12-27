@@ -288,10 +288,10 @@ export default function LuckyColorsTool() {
                 ]}
                 hook={{
                   en: "Colors are one layer — a full reading matches them to your actual planetary strengths.",
-                  hi: "रंग केवल एक परत हैं — पूर्ण पाठन इन्हें आपके वास्तविक ग्रह-बल से जोड़ता है।",
+                  hi: "रंग केवल एक परत हैं — पूरा परामर्श इन्हें आपके ग्रहों के असली बल से जोड़ता है।",
                 }}
                 waText={`Namaste Shivanii ji! I checked my Lucky Colors on your website — Lagna ${result.lagna}, auspicious colors: ${result.auspicious_colors.join(", ")}. I'd like to know more.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

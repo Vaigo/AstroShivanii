@@ -126,7 +126,7 @@ export default function KundliTool() {
                   hi: `यह आपकी कुंडली का "क्या" है। "आपके जीवन के लिए इसका अर्थ" — ${PLANET_HI[result.current_dasha?.mahadasha?.lord] ?? result.current_dasha?.mahadasha?.lord} महादशा समेत — एक व्यक्तिगत संवाद है।`,
                 },
                 waText: `Namaste Shivanii ji! I calculated my kundli on your website — ${result.ascendant.sign} lagna, Moon in ${result.moon_nakshatra?.name} nakshatra, currently ${result.current_dasha?.mahadasha?.lord} Mahadasha. I would like a full personal reading.`,
-                reading: { href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" },
+                reading: { href: "/readings/birth-chart", labelEn: "Full Kundli Report (PDF) ₹999", labelHi: "कुंडली की पूरी रिपोर्ट (PDF) ₹999" },
               }}
             />
           </div>

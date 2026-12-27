@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { waLink, PHONE_NUMBER, CONTACT_EMAIL } from "@/lib/config";
+import { waLink, PHONE_NUMBER, CONTACT_EMAIL, SOCIAL } from "@/lib/config";
 import Icon from "./Icon";
 
 /* Badge only on genuinely recent launches — remove when they stop being new. */
@@ -26,7 +26,7 @@ export default function Footer() {
           <p>
             <strong className="footer-brand-lead devanagari">सत्यं शिवं सुन्दरम्।</strong>{" "}
             {isHi
-              ? "हिंदी और अंग्रेज़ी में व्यक्तिगत वैदिक ज्योतिष पाठन — सच्चा, पारदर्शी, बिना डर बेचे।"
+              ? "हिंदी और अंग्रेज़ी में व्यक्तिगत वैदिक ज्योतिष परामर्श — सच्चा, पारदर्शी, बिना डराए।"
               : "Personal Vedic astrology readings in Hindi & English — genuine, transparent, no fear-selling."}
           </p>
           <Link href="/about" className="footer-why">
@@ -48,18 +48,23 @@ export default function Footer() {
             <a href={`mailto:${CONTACT_EMAIL}`} className="footer-social" aria-label={isHi ? "ईमेल" : "Email"} title={CONTACT_EMAIL}>
               <Icon name="mail" size={15} />
             </a>
+            {SOCIAL.map((s) => (
+              <a key={s.name} href={s.url} target="_blank" rel="me noopener noreferrer" className="footer-social" aria-label={s.name} title={s.name}>
+                <Icon name={s.icon} size={15} />
+              </a>
+            ))}
           </div>
         </div>
 
         <nav className="footer-links" aria-label="Readings">
-          <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "पाठन सेवाएं" : "Readings"}</h4>
+          <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "परामर्श सेवाएं" : "Readings"}</h4>
           <ul>
-            <li><Link href="/readings/birth-chart">Birth Chart Reading</Link></li>
-            <li><Link href="/readings/marriage-matching">Marriage Matching</Link></li>
-            <li><Link href="/readings/annual-forecast">Annual Forecast</Link></li>
-            <li><Link href="/readings/ask-one-question">Ask Shivanii Directly</Link></li>
-            <li><Link href="/readings/live-consultation">Live Consultation</Link></li>
-            <li><Link href="/readings">All Readings →</Link></li>
+            <li><Link href="/readings/birth-chart">{isHi ? "कुंडली की पूरी रिपोर्ट" : "Full Kundli Report"}</Link></li>
+            <li><Link href="/readings/marriage-matching">{isHi ? "विवाह मिलान" : "Marriage Matching"}</Link></li>
+            <li><Link href="/readings/annual-forecast">{isHi ? "वर्षफल" : "Annual Forecast"}</Link></li>
+            <li><Link href="/readings/ask-one-question">{isHi ? "शिवानी जी से सीधे पूछें" : "Ask Shivanii Directly"}</Link></li>
+            <li><Link href="/readings/live-consultation">{isHi ? "लाइव परामर्श" : "Live Consultation"}</Link></li>
+            <li><Link href="/readings">{isHi ? "सभी परामर्श →" : "All Readings →"}</Link></li>
           </ul>
         </nav>
 
@@ -72,25 +77,25 @@ export default function Footer() {
             <li><Link href="/rashifal-2027">राशिफल 2027 PDF — <span style={{ whiteSpace: "nowrap" }}>₹28 <NewBadge isHi={isHi} /></span></Link></li>
             <li><Link href="/tools/shubh-muhurta">शुभ मुहूर्त — <span style={{ whiteSpace: "nowrap" }}>₹51 <NewBadge isHi={isHi} /></span></Link></li>
             <li><Link href="/tools/turant-uttar">तुरंत उत्तर — ₹149</Link></li>
-            <li><Link href="/tools/numerology-suite">Numerology Suite — ₹299</Link></li>
-            <li><Link href="/tools/palmistry">Palmistry (हस्त रेखा) — <span style={{ whiteSpace: "nowrap" }}>₹299 <NewBadge isHi={isHi} /></span></Link></li>
-            <li><Link href="/tools/name-correction">Name Correction — ₹501</Link></li>
-            <li><Link href="/tools/varshphal-yearly">Yearly Horoscope — ₹1,499</Link></li>
+            <li><Link href="/tools/numerology-suite">{isHi ? "अंक ज्योतिष सूट — ₹299" : "Numerology Suite — ₹299"}</Link></li>
+            <li><Link href="/tools/palmistry">{isHi ? "हस्त रेखा" : "Palmistry (हस्त रेखा)"} — <span style={{ whiteSpace: "nowrap" }}>₹299 <NewBadge isHi={isHi} /></span></Link></li>
+            <li><Link href="/tools/name-correction">{isHi ? "नाम सुधार — ₹501" : "Name Correction — ₹501"}</Link></li>
+            <li><Link href="/tools/varshphal-yearly">{isHi ? "वार्षिक भविष्यफल — ₹1,499" : "Yearly Horoscope — ₹1,499"}</Link></li>
           </ul>
         </nav>
 
         <nav className="footer-links" aria-label="Free tools">
           <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "निःशुल्क टूल्स" : "Free Tools"}</h4>
           <ul>
-            <li><Link href="/tools/kundli">Kundli / Birth Chart</Link></li>
-            <li><Link href="/tools/matching">Marriage Matching</Link></li>
-            <li><Link href="/tools/kaal-sarp-dosha">Kaal Sarp Dosha</Link></li>
-            <li><Link href="/tools/sade-sati">Sade Sati Check</Link></li>
-            <li><Link href="/tools/panchang">Today&apos;s Panchang</Link></li>
-            <li><Link href="/tools/rashifal">Daily Rashifal</Link></li>
-            <li><Link href="/tools/numerology">Numerology</Link></li>
-            <li><Link href="/tools/tarot">Tarot Reading</Link></li>
-            <li><Link href="/tools">All Free Tools →</Link></li>
+            <li><Link href="/tools/kundli">{isHi ? "कुंडली / जन्म चार्ट" : "Kundli / Birth Chart"}</Link></li>
+            <li><Link href="/tools/matching">{isHi ? "विवाह मिलान" : "Marriage Matching"}</Link></li>
+            <li><Link href="/tools/kaal-sarp-dosha">{isHi ? "काल सर्प दोष" : "Kaal Sarp Dosha"}</Link></li>
+            <li><Link href="/tools/sade-sati">{isHi ? "साढ़े साती जांच" : "Sade Sati Check"}</Link></li>
+            <li><Link href="/tools/panchang">{isHi ? "आज का पंचांग" : "Today's Panchang"}</Link></li>
+            <li><Link href="/tools/rashifal">{isHi ? "दैनिक राशिफल" : "Daily Rashifal"}</Link></li>
+            <li><Link href="/tools/numerology">{isHi ? "अंक ज्योतिष" : "Numerology"}</Link></li>
+            <li><Link href="/tools/tarot">{isHi ? "टैरो" : "Tarot Reading"}</Link></li>
+            <li><Link href="/tools">{isHi ? "सभी मुफ़्त टूल्स →" : "All Free Tools →"}</Link></li>
           </ul>
         </nav>
 
@@ -103,21 +108,20 @@ export default function Footer() {
             <li><Link href="/rahu-kaal" className="devanagari">आज का राहु काल</Link></li>
             <li><Link href="/choghadiya" className="devanagari">आज का चौघड़िया</Link></li>
             <li><Link href="/rashifal" className="devanagari">आज का राशिफल</Link></li>
-            <li><Link href="/muhurta" className="devanagari">शुभ मुहूर्त 2026-27</Link></li>
-            <li><Link href="/festivals/diwali-2026" className="devanagari">दिवाली 2026 कब है</Link></li>
-            <li><Link href="/festivals-2026" className="devanagari">व्रत-त्यौहार 2026</Link></li>
+            <li><Link href="/muhurta" className="devanagari">शुभ मुहूर्त 2027</Link></li>
+            <li><Link href="/festivals-2027" className="devanagari">व्रत-त्योहार 2027</Link></li>
           </ul>
         </nav>
 
         <nav className="footer-links" aria-label="Guides">
           <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "सीखें" : "Learn"}</h4>
           <ul>
-            <li><Link href="/guides/what-is-kundli">What is a Kundli?</Link></li>
-            <li><Link href="/guides/kundli-matching-guna-milan">Kundli Matching Explained</Link></li>
-            <li><Link href="/guides/sade-sati-meaning">Sade Sati Meaning</Link></li>
-            <li><Link href="/nakshatra">27 Nakshatras</Link></li>
-            <li><Link href="/rashi">12 Rashis</Link></li>
-            <li><Link href="/guides">All Guides →</Link></li>
+            <li><Link href="/guides/what-is-kundli">{isHi ? "कुंडली क्या है?" : "What is a Kundli?"}</Link></li>
+            <li><Link href="/guides/kundli-matching-guna-milan">{isHi ? "गुण मिलान समझिए" : "Kundli Matching Explained"}</Link></li>
+            <li><Link href="/guides/sade-sati-meaning">{isHi ? "साढ़े साती का सच" : "Sade Sati Meaning"}</Link></li>
+            <li><Link href="/nakshatra">{isHi ? "27 नक्षत्र" : "27 Nakshatras"}</Link></li>
+            <li><Link href="/rashi">{isHi ? "12 राशियां" : "12 Rashis"}</Link></li>
+            <li><Link href="/guides">{isHi ? "सभी गाइड →" : "All Guides →"}</Link></li>
           </ul>
         </nav>
 
@@ -125,9 +129,9 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <nav className="footer-info-row" aria-label="Information">
-          <Link href="/about">About Shivanii</Link>
-          <Link href="/faq">FAQ</Link>
-          <Link href="/contact">Contact</Link>
+          <Link href="/about">{isHi ? "शिवानी जी के बारे में" : "About Shivanii"}</Link>
+          <Link href="/faq">{isHi ? "आम सवाल" : "FAQ"}</Link>
+          <Link href="/contact">{isHi ? "संपर्क" : "Contact"}</Link>
           <Link href="/privacy">{t("footer.privacy")}</Link>
           <Link href="/terms">{t("footer.terms")}</Link>
         </nav>

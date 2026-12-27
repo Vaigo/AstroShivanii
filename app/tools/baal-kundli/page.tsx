@@ -9,7 +9,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com"
 export const metadata: Metadata = {
   title: "बाल कुंडली — Free Baby Kundli, Naming Syllable",
   description:
-    "Create your child's free birth chart — auspicious naming syllable (नामाक्षर), ascendant, planetary positions, and current dasha, calculated from real Vedic astrology. Personal guidance on temperament, health, and education is available separately.",
+    "बच्चे की जन्म कुंडली मुफ़्त: नाम का पहला अक्षर, लग्न, ग्रहों की स्थिति और चल रही दशा। Free baby kundli with the naming syllable (namakshar).",
   alternates: { canonical: "/tools/baal-kundli/" },
 };
 

@@ -213,10 +213,10 @@ export default function KarmicDebtTool() {
                 ]}
                 hook={{
                   en: "Numbers show the pattern — a full reading connects it to what's actually happening in your life.",
-                  hi: "अंक पैटर्न दिखाते हैं — पूर्ण पाठन इसे आपके जीवन की वास्तविक स्थिति से जोड़ता है।",
+                  hi: "अंक पैटर्न दिखाते हैं — पूरा परामर्श इन्हें आपके जीवन की असली स्थिति से जोड़ता है।",
                 }}
                 waText={`Namaste Shivanii ji! I checked Karmic Debt & Missing Numbers on your website. Has karmic debt: ${result.karmic.has_karmic_debt}, missing numbers: ${result.missing.missing_numbers.join(", ") || "none"}. I'd like to know more.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

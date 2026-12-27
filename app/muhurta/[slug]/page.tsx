@@ -1,23 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
+import AskShivanii from "@/components/AskShivanii";
 import EbookPromo from "@/components/EbookPromo";
 import { EBOOK_PRICE } from "@/lib/rashifal2027";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import MuhurtaCity from "@/components/MuhurtaCity";
+import { MuhurtaCards, MuhurtaTable } from "@/components/MuhurtaList";
 import MuhurtaPastHider from "@/components/MuhurtaPastHider";
+import ShareOnWhatsApp from "@/components/ShareOnWhatsApp";
 import {
+  KHARMAS_PURPOSES,
   MUHURTA_PAGES,
   MONTHS_HI,
   muhurtaPageBySlug,
   muhurtaTitle,
   muhurtaDescription,
-  SEASONAL_CAUTION,
+  isOver,
+  livePages,
+  movedTo,
+  nextYearPageOf,
   PURPOSE_COPY,
   fetchMuhurtaDates,
-  type FinderDate,
+  fetchMuhurtaYear,
+  liveMonthPages,
+  monthNameHi,
+  monthPageHref,
 } from "@/lib/muhurta-pages";
 import { BAKE_DATE } from "@/lib/build-api";
-import { KHARMAS_SPANS, choghadiyaHi, nakshatraHi, timeRangeHi, tithiHi } from "@/lib/panchang-words";
+import { addDaysIso, fmtHi, weekdayHi } from "@/lib/hi-date";
+import { firstWindow, type FinderDate } from "@/lib/muhurta-days";
+import { KHARMAS_SPANS, timeRangeHi } from "@/lib/panchang-words";
 
 export function generateStaticParams() {
   return MUHURTA_PAGES.map((p) => ({ slug: p.slug }));
@@ -25,64 +39,61 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const def = muhurtaPageBySlug(slug);
-  if (!def) return {};
+  const asked = muhurtaPageBySlug(slug);
+  if (!asked) return {};
+  const def = movedTo(asked) ?? asked;
   // the dates are fetched once per build (cached in lib/muhurta-pages.ts), so the description can name the
   // months the list really covers instead of a generic English line
   const dates = await fetchMuhurtaDates(def.purpose, def.year);
+  const next = isOver(def, dates) && nextYearPageOf(def) ? await fetchMuhurtaDates(def.purpose, def.year + 1) : [];
   return {
     title: muhurtaTitle(def),
-    description: muhurtaDescription(def, dates),
+    description: muhurtaDescription(def, dates, next),
     alternates: { canonical: `/muhurta/${def.slug}/` },
   };
 }
-
-const WEEKDAY_HI: Record<string, string> = {
-  Sunday: "रविवार", Monday: "सोमवार", Tuesday: "मंगलवार", Wednesday: "बुधवार",
-  Thursday: "गुरुवार", Friday: "शुक्रवार", Saturday: "शनिवार",
-};
 
 function monthKey(date: string): string {
   const [y, m] = date.split("-").map(Number);
   return `${MONTHS_HI[m - 1]} ${y}`;
 }
 
-function fmtDay(date: string, withYear = false): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${d} ${MONTHS_HI[m - 1]}${withYear ? ` ${y}` : ""}`;
-}
-
-/** Purposes whose generic list skips kharmas, holashtak and adhik maas (backend _KHARMAS_PURPOSES). */
-const KHARMAS_PURPOSES = new Set(["vehicle_purchase", "property_purchase", "business", "education"]);
+/** Purposes that skip Chaturmas too (backend _CHATURMAS_PURPOSES). */
+const CHATURMAS_PURPOSES = new Set(["marriage", "griha_pravesh"]);
 /** What the purpose is, in a few everyday words, for the "why some days are missing" note. */
 const WORK_HI: Record<string, string> = {
   vehicle_purchase: "गाड़ी-बाइक लेने", property_purchase: "ज़मीन-मकान लेने", business: "नया काम शुरू करने",
-  education: "पढ़ाई शुरू करने",
+  education: "पढ़ाई शुरू करने", marriage: "शादी-विवाह", griha_pravesh: "गृह प्रवेश",
 };
 
 /** "16 दिसंबर 2026 से 14 जनवरी 2027" */
 function spanHi(from: string, to: string): string {
-  return `${fmtDay(from, true)} से ${fmtDay(to, true)}`;
-}
-
-/** The best time of a day, in plain words: the first good window ("सुबह 7:05 से 8:23"). */
-function bestTime(d: FinderDate): string {
-  const s = d.auspicious_slots[0];
-  return s ? timeRangeHi(s.start, s.end) : "—";
+  return `${fmtHi(from)} से ${fmtHi(to)}`;
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const def = muhurtaPageBySlug(slug);
   if (!def) notFound();
-
-  const dates = await fetchMuhurtaDates(def.purpose, def.year);
-  const byMonth = new Map<string, FinderDate[]>();
-  for (const d of dates) {
-    const k = monthKey(d.date);
-    if (!byMonth.has(k)) byMonth.set(k, []);
-    byMonth.get(k)!.push(d);
+  // A finished year's page sends its visitors, and Google, on to the new year's page. In a static export
+  // permanentRedirect() writes nothing that works without JavaScript, so the page carries the refresh itself
+  // (React puts the tag in <head>; Google takes an instant refresh for a permanent redirect).
+  const moved = movedTo(def);
+  if (moved) {
+    return (
+      <section className="section">
+        <meta httpEquiv="refresh" content={`0;url=/muhurta/${moved.slug}/`} />
+        <div className="container" style={{ maxWidth: "860px", textAlign: "center" }}>
+          <h1 className="section-heading">{moved.hiTitle}</h1>
+          <p className="guide-p devanagari">
+            <Link href={`/muhurta/${moved.slug}/`}>{moved.year} की शुभ तारीखें यहां देखें →</Link>
+          </p>
+        </div>
+      </section>
+    );
   }
+
+  const { dates, closed } = await fetchMuhurtaYear(def.purpose, def.year);
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -97,67 +108,75 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   // When the list was computed (printed as "last computed", never as "today"), and the first few dates in it
   const computedOn = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
   const computedLabel = `${computedOn.getDate()} ${MONTHS_HI[computedOn.getMonth()]} ${computedOn.getFullYear()}`;
-  // The "next shubh days" block runs on into next year (late in the year a 2026 page may have one date left);
-  // the month tables below stay on this page's own year.
-  const nextYearPage = MUHURTA_PAGES.find((p) => p.purpose === def.purpose && p.year === def.year + 1);
-  const nextYearDates = nextYearPage ? await fetchMuhurtaDates(def.purpose, def.year + 1) : [];
+  // The "next shubh days" block runs on into next year (late in the year a 2026 page may have one date left).
+  // The month tables below stay on this page's own year; once none of its dates is left they show the next
+  // year's first two months instead, and the page says so.
+  const nextYearPage = nextYearPageOf(def);
+  const nextYear = nextYearPage ? await fetchMuhurtaYear(def.purpose, def.year + 1) : null;
+  const nextYearDates = nextYear?.dates ?? [];
   const upcoming = [...dates, ...nextYearDates].slice(0, 10);
+  const over = isOver(def, dates) && nextYearDates.length > 0;
+  const byMonth = new Map<string, FinderDate[]>();
+  for (const d of over ? nextYearDates : dates) {
+    const k = monthKey(d.date);
+    if (!byMonth.has(k) && over && byMonth.size === 2) break;
+    if (!byMonth.has(k)) byMonth.set(k, []);
+    byMonth.get(k)!.push(d);
+  }
   const today = BAKE_DATE;
   const kharmas = KHARMAS_PURPOSES.has(def.purpose)
     ? KHARMAS_SPANS.filter((k) => k.to >= today && k.from.slice(0, 4) <= String(def.year + 1)).slice(0, 2)
     : [];
+  const sameTopic = livePages.filter((p) => p.purpose === def.purpose && p.slug !== def.slug);
+  const kharmasNow = kharmas.find((k) => k.from <= today && today <= k.to);
   const copy = PURPOSE_COPY[def.purpose];
+  const months = liveMonthPages.filter((p) => p.def.purpose === def.purpose);
+  const monthPage = (rows: FinderDate[]) => months.find((p) => rows[0].date.startsWith(p.key));
 
   return (
     <section className="section">
       <MuhurtaPastHider />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: `Muhurat ${def.year}`, href: "/muhurta" }, { name: def.hiTitle }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: `Muhurat ${def.year}`, nameHi: "शुभ मुहूर्त", href: "/muhurta" }, { name: def.hiTitle }]} />
         <h1 className="section-heading">{def.hiTitle}</h1>
         <p className="section-heading-hi devanagari">{def.hiHook}</p>
 
-        {/* Wedding and housewarming lists still include Chaturmas/Kharmas dates (see SEASONAL_CAUTION): no
-            "upcoming shubh days" highlight on those two page types until the finder screens them. */}
-        {upcoming.length > 0 && !SEASONAL_CAUTION.has(def.purpose) && (
+        {over && (
+          <p className="mu-over devanagari">
+            <strong>{def.year} की शुभ तारीखें पूरी हो चुकी हैं।</strong>{" "}
+            {kharmasNow && <>{spanHi(kharmasNow.from, kharmasNow.to)} तक खरमास है, और खरमास में {WORK_HI[def.purpose]} के लिए मुहूर्त नहीं निकाला जाता। </>}
+            अगली शुभ तारीख <strong>{weekdayHi(nextYearDates[0].date)}, {fmtHi(nextYearDates[0].date)}</strong> है।
+          </p>
+        )}
+
+        {upcoming.length > 0 && (
           <div className="devanagari" style={{ margin: "0 0 1.5rem" }}>
             <h2 className="guide-h2" style={{ textAlign: "center", marginBottom: "0.75rem" }}>अगली शुभ तारीखें</h2>
-            {/* 10 are rendered; the page hider keeps the first 6 that are not in the past (data-mu-keep) */}
-            <div data-mu-group data-mu-keep="6" className="mu-cards">
-              {upcoming.map((d) => (
-                <div key={d.date} data-mu-date={d.date} className="mu-card">
-                  <div className="mu-card-date">
-                    {fmtDay(d.date, d.date.slice(0, 4) !== String(def.year))}
-                    {d.quality === "Excellent" && <span title="उत्तम" style={{ color: "var(--gold-bright)" }}> ★</span>}
-                  </div>
-                  <div className="mu-card-day">{WEEKDAY_HI[d.weekday] ?? d.weekday}</div>
-                  <div className="mu-card-time">सबसे अच्छा समय: <strong>{bestTime(d)}</strong></div>
-                </div>
-              ))}
-            </div>
-            <p style={{ margin: "0.6rem 0 0", fontSize: "0.9rem", textAlign: "center" }}>
-              पूरी सूची:{" "}
-              {[...byMonth.entries()].map(([month, rows]) => (
-                <span key={month} className="mu-mo" data-mu-month={`m-${rows[0].date.slice(0, 7)}`}>
-                  <a href={`#m-${rows[0].date.slice(0, 7)}`} style={{ display: "inline-block", padding: "0.3rem 0.2rem" }}>{month}</a>
-                </span>
-              ))}
-              {nextYearPage && (
-                <>
-                  {" · "}
-                  <Link href={`/muhurta/${nextYearPage.slug}/`}>{nextYearPage.year} की पूरी सूची</Link>
-                </>
-              )}
+            {/* 10 are rendered; the page hider keeps the first 6 that are not in the past */}
+            <MuhurtaCity purpose={def.purpose} from={upcoming[0].date} to={addDaysIso(upcoming[0].date, 59)} closed={[...closed, ...(nextYear?.closed ?? [])]}>
+              <MuhurtaCards dates={upcoming} purpose={def.purpose} year={def.year} keep={6} />
+            </MuhurtaCity>
+            <p className="mu-note" style={{ textAlign: "center" }}>
+              ★ = उत्तम दिन (उस दिन शुभ समय ज़्यादा हैं)। समय उस शहर के हैं जो ऊपर चुना है। सूची हर रात नए सिरे से बनती है (पिछली बार: {computedLabel})।
             </p>
-            <p style={{ margin: "0.3rem 0 0", fontSize: "0.75rem", color: "var(--muted)", textAlign: "center" }}>
-              ★ = उत्तम दिन (उस दिन शुभ समय ज़्यादा हैं)। समय दिल्ली के हिसाब से हैं, आपके शहर में 5–20 मिनट का फ़र्क हो सकता है। सूची हर रात नए सिरे से बनती है
-              (पिछली बार: {computedLabel})।
+            <ShareOnWhatsApp
+              heading={copy ? copy.hi : def.hiTitle}
+              dates={upcoming.map((d) => { const w = firstWindow(d, def.purpose); return { date: d.date, time: w ? timeRangeHi(w.start, w.end) : "" }; })}
+              path={`/muhurta/${def.slug}/`}
+            />
+            <p className="mu-months">
+              {months.map((p) => <Link key={p.key} href={monthPageHref(p)}>{monthNameHi(p)}</Link>)}
+              {!over && [...byMonth.entries()].filter(([, rows]) => !monthPage(rows)).map(([month, rows]) => (
+                <span key={month} data-mu-month={`m-${rows[0].date.slice(0, 7)}`}><a href={`#m-${rows[0].date.slice(0, 7)}`}>{month}</a></span>
+              ))}
+              {nextYearPage && <Link href={`/muhurta/${nextYearPage.slug}/`}>{nextYearPage.year} की पूरी सूची</Link>}
             </p>
           </div>
         )}
 
         <div className="mu-personal devanagari">
-          <h2 style={{ fontSize: "1.15rem", margin: "0 0 0.4rem" }}>आपके लिए कौन-सी तारीख सबसे शुभ है?</h2>
+          <h2 style={{ fontSize: "1.15rem", margin: "0 0 0.4rem" }}>आपके लिए कौन सी तारीख सबसे शुभ है?</h2>
           <p style={{ margin: "0 0 0.8rem", lineHeight: 1.7 }}>
             ऊपर की तारीखें सबके लिए एक जैसी हैं। पर हर व्यक्ति का जन्म-नक्षत्र अलग होता है, इसलिए जो दिन एक के लिए
             शुभ है, वही दूसरे के लिए नहीं भी हो सकता। अपनी जन्म-तिथि डालें: <strong>आपकी सबसे शुभ तारीख मुफ़्त</strong>{" "}
@@ -168,19 +187,31 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </Link>
         </div>
 
-        {dates.length > 0 && !SEASONAL_CAUTION.has(def.purpose) && (
+        {byMonth.size > 0 && (
           <div className="tool-explainer devanagari" style={{ marginBottom: "1.5rem" }}>
             <h2 className="guide-h2" style={{ fontSize: "1.05rem" }}>ये तारीखें कैसे चुनी गईं, और कुछ दिन क्यों नहीं हैं</h2>
             <p>
               हर दिन का नक्षत्र (चंद्रमा किस तारे के पास है) और तिथि देखकर, इस काम के लिए पुरानी परम्परा में बताए नियमों
-              से ये दिन चुने गए हैं। हर दिन का &quot;सबसे अच्छा समय&quot; उस दिन का अमृत, शुभ, लाभ या चर चौघड़िया है।
+              से ये दिन चुने गए हैं। हर दिन का शुभ समय उस दिन का अमृत, शुभ, लाभ या चर चौघड़िया है, जिसमें से राहु काल, यमगंड और
+              गुलिक का समय हटा दिया गया है।
+            </p>
+            <p>
+              नीचे की सूची के समय दिल्ली के सूर्योदय से निकले हैं। दूसरे शहरों में फ़र्क होता है: पटना और कोलकाता में यही समय आधे से एक घंटा पहले आता है,
+              मुंबई में आधे घंटे तक बाद में। ऊपर अपना शहर चुनकर सही समय देखें।
             </p>
             {kharmas.length > 0 && (
               <p>
                 <strong>खरमास</strong> ({kharmas.map((k) => spanHi(k.from, k.to)).join(", और ")}) में {WORK_HI[def.purpose] ?? "नया काम शुरू करने"} जैसे
-                नए काम शुरू नहीं किए जाते, इसलिए इन दिनों की कोई तारीख सूची में नहीं है। होलाष्टक और अधिक मास भी इसी कारण
-                छोड़े गए हैं। कुछ कैलेंडर खरमास के दिन भी शुभ बताते हैं; अगर आपका परिवार खरमास नहीं मानता, तो अपने पंडित जी से
-                पूछ लें।
+                शुभ काम नहीं किए जाते, इसलिए इन दिनों की कोई तारीख सूची में नहीं है। होलाष्टक और अधिक मास भी इसी कारण
+                छोड़े गए हैं।
+                {!CHATURMAS_PURPOSES.has(def.purpose) &&
+                  " कुछ कैलेंडर खरमास के दिन भी शुभ बताते हैं; अगर आपका परिवार खरमास नहीं मानता, तो अपने पंडित जी से पूछ लें।"}
+              </p>
+            )}
+            {CHATURMAS_PURPOSES.has(def.purpose) && (
+              <p>
+                <strong>चातुर्मास</strong> (देवशयनी से देवउठनी एकादशी) में भी {WORK_HI[def.purpose]} नहीं किया जाता, इसलिए उन महीनों की
+                तारीखें भी सूची में नहीं हैं।
               </p>
             )}
             <p>
@@ -190,51 +221,31 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </div>
         )}
 
-        {dates.length === 0 ? (
+        {byMonth.size === 0 ? (
           <p className="guide-p devanagari" style={{ textAlign: "center" }}>
             सूची अभी अस्थायी रूप से उपलब्ध नहीं है — कृपया कुछ देर बाद देखें, या{" "}
             <Link href="/tools/shubh-muhurta/">शुभ मुहूर्त टूल</Link> से अपनी तारीखें निकालें।
           </p>
         ) : (
-          [...byMonth.entries()].map(([month, rows]) => (
-            <div key={month} id={`m-${rows[0].date.slice(0, 7)}`} data-mu-group style={{ marginBottom: "1.8rem", scrollMarginTop: "1rem" }}>
+          [...byMonth.entries()].map(([month, rows], i) => (
+            <Fragment key={month}>
+            <div id={`m-${rows[0].date.slice(0, 7)}`} data-mu-group style={{ marginBottom: "1.8rem", scrollMarginTop: "1rem" }}>
               <h2 className="guide-h2 devanagari">{month} में {copy ? copy.hi : def.hiTitle.replace(/\s*\d{4}$/, "")}</h2>
-              <div style={{ overflowX: "auto" }}>
-                <table className="devanagari" style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
-                  <thead>
-                    <tr style={{ borderBottom: "2px solid var(--gold)" }}>
-                      <th style={{ textAlign: "left", padding: "0.45rem" }}>तारीख</th>
-                      <th style={{ textAlign: "left", padding: "0.45rem" }}>सबसे अच्छा समय</th>
-                      <th style={{ textAlign: "left", padding: "0.45rem" }}>नक्षत्र · तिथि</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((d) => (
-                      <tr key={d.date} data-mu-date={d.date} style={{ borderBottom: "1px solid rgba(201,154,58,0.25)", verticalAlign: "top" }}>
-                        <td style={{ padding: "0.45rem", whiteSpace: "nowrap" }}>
-                          <strong>{fmtDay(d.date)}</strong>
-                          {d.quality === "Excellent" && <span title="उत्तम" style={{ color: "var(--gold-bright)" }}> ★</span>}
-                          <br />
-                          <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{WEEKDAY_HI[d.weekday] ?? d.weekday}</span>
-                        </td>
-                        <td style={{ padding: "0.45rem" }}>
-                          {d.auspicious_slots.length === 0 ? "—" : d.auspicious_slots.map((sl) => (
-                            <div key={sl.start} style={{ whiteSpace: "nowrap" }}>
-                              {timeRangeHi(sl.start, sl.end)}{" "}
-                              <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>({choghadiyaHi(sl.choghadiya)})</span>
-                            </div>
-                          ))}
-                        </td>
-                        <td style={{ padding: "0.45rem", fontSize: "0.85rem" }}>
-                          {nakshatraHi(d.nakshatra)} · {tithiHi(d.tithi, d.paksha)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <MuhurtaTable rows={rows} />
+              {monthPage(rows) && (
+                <p className="mu-more devanagari"><Link href={monthPageHref(monthPage(rows)!)}>{month} का कैलेंडर और अपने शहर का समय देखें&nbsp;→</Link></p>
+              )}
             </div>
+            {i === Math.min(1, byMonth.size - 1) && (
+              <AskShivanii hindiOnly hi="तारीख के साथ कोई और बात भी पूछनी है?" topic={def.hiTitle} />
+            )}
+            </Fragment>
           ))
+        )}
+        {over && nextYearPage && (
+          <p style={{ textAlign: "center", margin: "0 0 1.8rem" }}>
+            <Link href={`/muhurta/${nextYearPage.slug}/`} className="btn btn-secondary devanagari">{nextYearPage.year} की सभी तारीखें देखें →</Link>
+          </p>
         )}
 
         <EbookPromo price={EBOOK_PRICE} />
@@ -253,19 +264,23 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ))}
           </div>
 
-          <h2 className="guide-h2 devanagari">इसी विषय के अन्य वर्ष</h2>
-          <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
-            {MUHURTA_PAGES.filter((p) => p.purpose === def.purpose && p.slug !== def.slug).map((p, i) => (
-              <span key={p.slug}>
-                {i > 0 && " · "}
-                <Link href={`/muhurta/${p.slug}/`}>{p.hiTitle}</Link>
-              </span>
-            ))}
-          </p>
+          {sameTopic.length > 0 && (
+            <>
+              <h2 className="guide-h2 devanagari">इसी विषय के अन्य वर्ष</h2>
+              <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
+                {sameTopic.map((p, i) => (
+                  <span key={p.slug}>
+                    {i > 0 && " · "}
+                    <Link href={`/muhurta/${p.slug}/`}>{p.hiTitle}</Link>
+                  </span>
+                ))}
+              </p>
+            </>
+          )}
 
           <h2 className="guide-h2 devanagari">अन्य मुहूर्त</h2>
           <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
-            {MUHURTA_PAGES.filter((p) => p.purpose !== def.purpose).map((p, i) => (
+            {livePages.filter((p) => p.purpose !== def.purpose).map((p, i) => (
               <span key={p.slug}>
                 {i > 0 && " · "}
                 <Link href={`/muhurta/${p.slug}/`}>{p.hiTitle}</Link>

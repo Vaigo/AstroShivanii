@@ -10,7 +10,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com"
 export const metadata: Metadata = {
   title: "तुरंत उत्तर — Instant Answer ₹149",
   description:
-    "Ask one focused question — love, marriage, career, finance, health, children, or foreign travel — and get a real chart-based quick-take answer in minutes, ₹149.",
+    "प्यार, शादी, नौकरी, पैसा, सेहत, संतान या विदेश: एक सवाल चुनें और आपकी कुंडली से निकला छोटा जवाब कुछ मिनट में पाएं। ₹149। Instant astrology answer from your birth chart.",
   alternates: { canonical: "/tools/turant-uttar/" },
 };
 
@@ -60,11 +60,11 @@ const FAQS: FaqItem[] = [
   },
   {
     q: {
-      hi: "तुरंत उत्तर और शिवानी जी के पूर्ण प्रश्न-पाठन में क्या अंतर है?",
+      hi: "तुरंत उत्तर और “शिवानी जी से सीधे पूछें” में क्या अंतर है?",
       en: "How is Turant Uttar different from Shivanii's full question reading?",
     },
     a: {
-      hi: "तुरंत उत्तर एक त्वरित झलक है जो मुख्यतः दो कारकों — प्रश्न से जुड़े भाव और वर्तमान महादशा — पर आधारित है, इसलिए यह कोई गारंटीशुदा भविष्यवाणी नहीं बल्कि आपकी कुंडली की ईमानदार त्वरित व्याख्या है। यदि आपको गहन विश्लेषण चाहिए — पूरी कुंडली, वर्ग-कुंडलियां और सभी दशा-स्तर — तो शिवानी जी का पूर्ण प्रश्न-पाठन (₹499) बुक करें।",
+      hi: "तुरंत उत्तर एक त्वरित झलक है जो मुख्यतः दो कारकों — प्रश्न से जुड़े भाव और वर्तमान महादशा — पर आधारित है, इसलिए यह कोई गारंटीशुदा भविष्यवाणी नहीं बल्कि आपकी कुंडली की ईमानदार त्वरित व्याख्या है। यदि आपको गहन विश्लेषण चाहिए — पूरी कुंडली, वर्ग-कुंडलियां और सभी दशा-स्तर — तो “शिवानी जी से सीधे पूछें” (₹499) बुक करें।",
       en: "Turant Uttar is a quick look based mainly on two factors — the house linked to your question and your current mahadasha — so it is not a guaranteed prediction but an honest quick interpretation of your Kundli. If you need an in-depth analysis — the full chart, the divisional charts and every dasha level — book Shivanii's full question reading (₹499).",
     },
   },
@@ -86,7 +86,7 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px", paddingTop: "1rem" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Free Tools", nameHi: "निःशुल्क टूल्स", href: "/tools" }, { name: "Turant Uttar", nameHi: "तुरंत उत्तर" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Tools", nameHi: "टूल्स", href: "/tools" }, { name: "Turant Uttar", nameHi: "तुरंत उत्तर" }]} />
       </div>
       <TurantUttarTool />
       <div className="container" style={{ maxWidth: "860px", padding: "0 1rem 2.5rem" }}>

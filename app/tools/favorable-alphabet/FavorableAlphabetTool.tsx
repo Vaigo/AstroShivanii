@@ -171,10 +171,10 @@ export default function FavorableAlphabetTool() {
                 ]}
                 hook={{
                   en: "Letters are one layer of numerology — a full reading checks whether your name actually supports your birth chart.",
-                  hi: "अक्षर अंक ज्योतिष की एक परत हैं — पूर्ण पाठन जांचता है कि आपका नाम आपकी कुंडली का साथ देता है या नहीं।",
+                  hi: "अक्षर अंक ज्योतिष की एक परत हैं — पूरे परामर्श में देखा जाता है कि आपका नाम आपकी कुंडली का साथ देता है या नहीं।",
                 }}
                 waText={`Namaste Shivanii ji! My Cornerstone letter is ${result.cornerstone.letter} and Capstone is ${result.capstone.letter}. I'd like to know if my name truly supports my chart.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

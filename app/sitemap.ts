@@ -6,7 +6,7 @@ import { NAKSHATRAS } from "@/lib/nakshatras";
 import { RASHIS } from "@/lib/rashis";
 import { RASHIFAL_2027 } from "@/lib/rashifal2027";
 import { SEO_CITIES } from "@/lib/seo-cities";
-import { MUHURTA_PAGES } from "@/lib/muhurta-pages";
+import { liveMonthPages, livePages, monthPageHref } from "@/lib/muhurta-pages";
 import { FESTIVAL_PAGES } from "@/lib/festival-pages";
 import { BAKE_DATE } from "@/lib/baked";
 
@@ -35,6 +35,7 @@ const STATIC_ROUTES = [
   "/terms",
   "/nakshatra",
   "/rashi",
+  "/festivals-2027",
   "/festivals-2026",
   "/rahu-kaal",
   "/muhurta",
@@ -101,7 +102,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url("/rashifal-2027", 0.9, "weekly"),
     ...(DESK_OPEN ? [url("/astrologer", 0.7, "monthly")] : []),
     ...RASHIFAL_2027.map((b) => url(`/rashifal-2027/${b.slug}`, 0.9, "monthly")),
-    ...MUHURTA_PAGES.map((p) => url(`/muhurta/${p.slug}`, 0.9, "weekly", true)),
+    ...livePages.map((p) => url(`/muhurta/${p.slug}`, 0.9, "weekly", true)),
+    ...liveMonthPages.map((p) => url(monthPageHref(p).slice(0, -1), 0.9, "weekly", true)),
     ...FESTIVAL_PAGES.map((f) => url(`/festivals/${f.slug}`, 0.9, "weekly")),
   ];
 }

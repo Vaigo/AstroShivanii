@@ -4,9 +4,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { RASHIS } from "@/lib/rashis";
 
 export const metadata: Metadata = {
-  title: "12 राशियाँ (Rashis) — स्वामी, तत्व, स्वभाव, करियर | All Moon Signs",
+  title: "12 राशियां: नाम, स्वामी, तत्व, स्वभाव — 12 Rashi in Hindi",
   description:
-    "All 12 Vedic rashis (moon signs) — Mesh to Meen — with ruling planet, element, nakshatras, honest personality, career, love and health guidance.",
+    "मेष से मीन तक सभी 12 राशियां: स्वामी ग्रह, तत्व, नक्षत्र, स्वभाव, करियर और प्रेम। All 12 Vedic moon signs with lord, element and nature.",
   alternates: { canonical: "/rashi/" },
 };
 

@@ -14,12 +14,12 @@ const DIFF_CARDS: Array<{
   {
     icon: "user",
     en: { title: "A Real, Named Astrologer", desc: "Every reading carries Shivanii's name and years of dedicated practice behind it. You know exactly who read your chart — and she answers for it." },
-    hi: { title: "एक वास्तविक, नामित ज्योतिषी", desc: "हर पाठन के पीछे शिवानी जी का नाम और वर्षों का समर्पित अभ्यास है। आप जानती हैं कि आपकी कुंडली किसने पढ़ी — और वे उसकी ज़िम्मेदारी लेती हैं।" },
+    hi: { title: "एक वास्तविक, नामित ज्योतिषी", desc: "हर परामर्श के पीछे शिवानी जी का नाम और वर्षों का समर्पित अभ्यास है। आपको पता होता है कि आपकी कुंडली किसने पढ़ी — और वे उसकी ज़िम्मेदारी लेती हैं।" },
   },
   {
     icon: "diya",
     en: { title: "Hindi First. Always.", desc: "Readings, support, and remedies explained in natural Hindi — not awkward translations. NRI clients welcomed in English too." },
-    hi: { title: "हिंदी सबसे पहले। हमेशा।", desc: "पाठन, सहायता और उपाय — सब स्वाभाविक हिंदी में। NRI ग्राहकों के लिए अंग्रेज़ी में भी।" },
+    hi: { title: "हिंदी सबसे पहले। हमेशा।", desc: "परामर्श, सहायता और उपाय — सब सहज हिंदी में। NRI ग्राहकों के लिए अंग्रेज़ी में भी।" },
   },
   {
     icon: "eye",
@@ -35,7 +35,7 @@ const DIFF_CARDS: Array<{
 
 const COMPARE_ROWS = [
   {
-    feature: { en: "Reading done by a real astrologer", hi: "वास्तविक ज्योतिषी द्वारा पाठन" },
+    feature: { en: "Reading done by a real astrologer", hi: "असली ज्योतिषी से परामर्श" },
     shivanii: { en: "Shivanii personally", hi: "शिवानी जी व्यक्तिगत रूप से", yes: true },
     others: { en: "Anonymous / random staff", hi: "गुमनाम / कोई भी स्टाफ़", yes: false },
   },
@@ -61,7 +61,7 @@ const COMPARE_ROWS = [
   },
   {
     feature: { en: "No subscription required", hi: "कोई सब्सक्रिप्शन नहीं" },
-    shivanii: { en: "Pay per reading only", hi: "केवल पाठन के लिए भुगतान", yes: true },
+    shivanii: { en: "Pay per reading only", hi: "केवल परामर्श का भुगतान", yes: true },
     others: { en: "Often monthly fee plans", hi: "अक्सर मासिक शुल्क योजनाएं", yes: false },
   },
 ];
@@ -82,7 +82,7 @@ export default function WhyShivanii({ freeToolsCount }: WhyShivaniiProps) {
   const STATS = [
     { end: freeToolsCount, en: "Free Tools — try before you pay", hi: "निःशुल्क टूल्स — पहले परखें" },
     { end: 100, suffix: "%", en: "Personal — by Shivanii", hi: "व्यक्तिगत — शिवानी द्वारा" },
-    { end: 499, prefix: "₹", en: "Readings Start At", hi: "पाठन की शुरुआत" },
+    { end: 499, prefix: "₹", en: "Readings Start At", hi: "परामर्श की शुरुआत" },
   ];
 
   return (
@@ -177,9 +177,6 @@ export default function WhyShivanii({ freeToolsCount }: WhyShivaniiProps) {
             </div>
           </PatrikaFrame>
         </Reveal>
-
-        {/* Scarcity note lives in PriceAnchor (next to the purchase decision) —
-            it appeared twice on the homepage, which cheapened a true claim. */}
 
         {/* ── Bottom CTA ── */}
         <Reveal delay={160}>

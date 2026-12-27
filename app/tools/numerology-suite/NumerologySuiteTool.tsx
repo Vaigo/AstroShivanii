@@ -418,10 +418,10 @@ export default function NumerologySuiteTool() {
               <ResultCTA
                 hook={{
                   en: "This report reads your numbers — a personal reading combines them with your actual birth chart.",
-                  hi: "यह रिपोर्ट आपके अंक पढ़ती है — व्यक्तिगत पाठन इन्हें आपकी वास्तविक कुंडली से जोड़ता है।",
+                  hi: "यह रिपोर्ट आपके अंक पढ़ती है — व्यक्तिगत परामर्श इन्हें आपकी असली कुंडली से जोड़ता है।",
                 }}
                 waText={`Namaste Shivanii ji! I got my Numerology Compatibility Suite report (Mulank ${result.mulank}, Bhagyank ${result.bhagyank}) on your website. I'd like a personal reading.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

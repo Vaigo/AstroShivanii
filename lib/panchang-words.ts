@@ -3,8 +3,16 @@
  * "language human friendly and easy"). The API answers in English terms (Shravana, Panchami, Amrit 07:05–08:23);
  * these turn them into everyday Hindi/English.
  */
-import { NAKSHATRAS } from "@/lib/nakshatras";
 
+const NAKSHATRA_HI: Record<string, string> = {
+  Ashwini: "अश्विनी", Bharani: "भरणी", Krittika: "कृत्तिका", Rohini: "रोहिणी", Mrigashira: "मृगशिरा",
+  Ardra: "आर्द्रा", Punarvasu: "पुनर्वसु", Pushya: "पुष्य", Ashlesha: "आश्लेषा", Magha: "मघा",
+  "Purva Phalguni": "पूर्व फाल्गुनी", "Uttara Phalguni": "उत्तर फाल्गुनी", Hasta: "हस्त", Chitra: "चित्रा",
+  Swati: "स्वाति", Vishakha: "विशाखा", Anuradha: "अनुराधा", Jyeshtha: "ज्येष्ठा", Mula: "मूल",
+  "Purva Ashadha": "पूर्वाषाढ़ा", "Uttara Ashadha": "उत्तराषाढ़ा", Shravana: "श्रवण", Dhanishtha: "धनिष्ठा",
+  Shatabhisha: "शतभिषा", "Purva Bhadrapada": "पूर्व भाद्रपद", "Uttara Bhadrapada": "उत्तर भाद्रपद",
+  Revati: "रेवती",
+};
 const TITHI_HI: Record<string, string> = {
   Pratipada: "प्रतिपदा", Dwitiya: "द्वितीया", Tritiya: "तृतीया", Chaturthi: "चतुर्थी", Panchami: "पंचमी",
   Shashthi: "षष्ठी", Saptami: "सप्तमी", Ashtami: "अष्टमी", Navami: "नवमी", Dashami: "दशमी",
@@ -16,8 +24,7 @@ const CHOGHADIYA_HI: Record<string, string> = { Amrit: "अमृत", Shubh: "�
 
 /** "Shravana" -> "श्रवण" (the English name back when it is unknown). */
 export function nakshatraHi(name: string): string {
-  const n = name.trim().toLowerCase();
-  return NAKSHATRAS.find((x) => x.name.toLowerCase() === n || x.slug === n.replace(/\s+/g, "-"))?.name_hi ?? name;
+  return NAKSHATRA_HI[name.trim()] ?? name;
 }
 
 /** "Panchami", "Shukla" -> "शुक्ल पंचमी". */

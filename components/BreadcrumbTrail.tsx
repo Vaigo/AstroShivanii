@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import type { Crumb } from "./Breadcrumbs";
 
-/** The visible breadcrumb trail. A crumb with `nameHi` shows it in Hindi mode;
- *  crumbs without one show `name` in both languages. */
+/** The words that open most trails, so that each page need not repeat them. */
+const HI: Record<string, string> = { Home: "होम", "Free Tools": "निःशुल्क टूल्स", Guides: "गाइड", Readings: "परामर्श" };
+
+/** The visible breadcrumb trail. In Hindi mode a crumb shows its `nameHi`, or the word above;
+ *  any other crumb shows `name` in both languages. */
 export default function BreadcrumbTrail({ crumbs }: { crumbs: Crumb[] }) {
   const { lang } = useI18n();
-  const label = (c: Crumb) => (lang === "hi" && c.nameHi ? c.nameHi : c.name);
+  const label = (c: Crumb) => (lang === "hi" ? c.nameHi ?? HI[c.name] ?? c.name : c.name);
 
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">

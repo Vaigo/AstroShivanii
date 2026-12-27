@@ -149,7 +149,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Patience is genuinely needed right now — this phase won't last forever.", hi: "अभी धैर्य की सबसे अधिक ज़रूरत है — पर यह दौर हमेशा नहीं रहेगा।" },
       answer: { en: "Both Venus and your 7th lord are under pressure, and the current period is challenging too. This can be the hardest stretch of the year for relationships — but difficult doesn't mean over. It's a time for learning and strengthening.", hi: "शुक्र और सप्तमेश दोनों दबाव में हैं, और वर्तमान दशा भी चुनौतीपूर्ण है। यह रिश्तों के लिए वर्ष का सबसे कठिन दौर हो सकता है — लेकिन कठिन का अर्थ अंत नहीं। यह सीखने और मज़बूत होने का समय है।" },
-      remedy: { en: "Offer water to Venus and the Moon regularly. Rather than a permanent decision during this phase, a detailed reading from Shivanii would serve you better.", hi: "नियमित रूप से शुक्र और चंद्र को जल अर्पित करें। इस दौर में कोई स्थायी निर्णय लेने के बजाय शिवानी जी से विस्तृत पाठन कराना बेहतर होगा।" },
+      remedy: { en: "Offer water to Venus and the Moon regularly. Rather than a permanent decision during this phase, a detailed reading from Shivanii would serve you better.", hi: "नियमित रूप से शुक्र और चंद्र को जल अर्पित करें। इस दौर में कोई स्थायी निर्णय लेने के बजाय शिवानी जी से विस्तृत परामर्श लेना बेहतर होगा।" },
     },
   },
 
@@ -170,7 +170,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Right now, giving yourself time matters more than an answer.", hi: "अभी उत्तर से ज़्यादा, स्वयं को समय देना ज़रूरी है।" },
       answer: { en: "The chart doesn't show a clear direction right now — neither toward reunion nor a definite end. That uncertainty is hard, but better than forcing an answer before it's clear.", hi: "चार्ट में इस समय स्पष्ट दिशा नहीं दिख रही — न पुनर्मिलन की, न पूर्ण अंत की। यह अनिश्चितता कठिन है, पर जबरन उत्तर खोजने से बेहतर है थोड़ा और समय।" },
-      remedy: { en: "Regular meditation and offering water to the Moon support mental steadiness. A detailed Prashna reading would give you a far more precise answer than a quick take can.", hi: "नियमित ध्यान और चंद्रमा को जल अर्पण मानसिक स्थिरता में सहायक। स्पष्टता के लिए एक विस्तृत प्रश्न-पाठन (Prashna) अधिक सटीक उत्तर देगा।" },
+      remedy: { en: "Regular meditation and offering water to the Moon support mental steadiness. A detailed Prashna reading would give you a far more precise answer than a quick take can.", hi: "नियमित ध्यान और चंद्रमा को जल अर्पण मानसिक स्थिरता में सहायक। स्पष्टता के लिए शिवानी जी से विस्तृत परामर्श अधिक सटीक उत्तर देगा।" },
     },
   },
 
@@ -191,7 +191,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Patience is genuinely needed right now — this isn't a permanent state.", hi: "अभी धैर्य की आवश्यकता है — पर यह स्थायी स्थिति नहीं।" },
       answer: { en: "Both your 7th lord and the current dasha are unsupportive right now — indicating a notable delay, especially through this period. A clearer improvement is likely once the dasha shifts.", hi: "सप्तमेश और वर्तमान दशा दोनों ही अभी सहयोगी नहीं हैं। यह विवाह में उल्लेखनीय विलंब का संकेत है, विशेषकर वर्तमान दशा के दौरान। दशा परिवर्तन के साथ स्थिति में स्पष्ट सुधार की संभावना है।" },
-      remedy: { en: "Observe a regular Friday fast and offer milk/water to Venus. A detailed personal reading would help pin down the actual favorable window ahead based on your dasha sequence.", hi: "नियमित रूप से शुक्रवार का व्रत और शुक्र को जल-दूध अर्पण करें। इस अवधि में किसी विस्तृत व्यक्तिगत पाठन से दशा-अनुसार सही समय जानना अधिक सहायक होगा।" },
+      remedy: { en: "Observe a regular Friday fast and offer milk/water to Venus. A detailed personal reading would help pin down the actual favorable window ahead based on your dasha sequence.", hi: "नियमित रूप से शुक्रवार का व्रत और शुक्र को जल-दूध अर्पण करें। इस अवधि में विस्तृत व्यक्तिगत परामर्श से दशा-अनुसार सही समय जानना अधिक सहायक होगा।" },
     },
   },
 
@@ -212,7 +212,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Patience and stability matter most in your career right now.", hi: "अभी करियर में धैर्य और स्थिरता सबसे ज़रूरी है।" },
       answer: { en: "Both your 10th lord and current dasha are unfavorable — likely a period of stagnation, best not met with big leaps (quitting, starting a new venture). Hold off on major decisions until the picture clears.", hi: "दशमेश और वर्तमान दशा दोनों प्रतिकूल हैं — यह करियर में ठहराव या बड़े बदलाव से बचने का समय हो सकता है। बड़े निर्णय (नौकरी छोड़ना, नया व्यापार) टालना बेहतर रहेगा जब तक स्थिति स्पष्ट न हो।" },
-      remedy: { en: "Offer oil at a Shani temple on Saturdays and preserve relationships with seniors. A detailed reading would help map the right strategy against your specific dasha sequence.", hi: "शनिवार को शनि मंदिर में तेल अर्पित करें और वरिष्ठों के साथ संबंध सहेजें। इस दौर में विस्तृत पाठन दशा के अनुसार सही रणनीति बताने में सहायक होगा।" },
+      remedy: { en: "Offer oil at a Shani temple on Saturdays and preserve relationships with seniors. A detailed reading would help map the right strategy against your specific dasha sequence.", hi: "शनिवार को शनि मंदिर में तेल अर्पित करें और वरिष्ठों के साथ संबंध सहेजें। इस दौर में विस्तृत परामर्श दशा के अनुसार सही रणनीति बताने में सहायक होगा।" },
     },
   },
 
@@ -254,7 +254,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Real caution is needed in financial matters right now.", hi: "अभी वित्तीय मामलों में बहुत सतर्क रहने की ज़रूरत है।" },
       answer: { en: "Both your 11th lord and current dasha are unfavorable — a period of possible financial strain or delayed payments. Don't make big financial calls without real thought, especially lending or borrowing.", hi: "एकादशेश और वर्तमान दशा दोनों प्रतिकूल हैं — यह संभावित आर्थिक दबाव या देरी से भुगतान का समय हो सकता है। कोई बड़ा वित्तीय निर्णय बिना सोचे-समझे न लें, विशेषकर उधार देना/लेना।" },
-      remedy: { en: "Worship Jupiter and Lakshmi daily, and avoid unnecessary expenses. A detailed reading would help pin down exactly when this pressure eases.", hi: "प्रतिदिन गुरु व लक्ष्मी जी की आराधना करें, अनावश्यक खर्च टालें। इस अवधि में विस्तृत पाठन से सटीक समय-सीमा जानना उपयोगी होगा।" },
+      remedy: { en: "Worship Jupiter and Lakshmi daily, and avoid unnecessary expenses. A detailed reading would help pin down exactly when this pressure eases.", hi: "प्रतिदिन गुरु व लक्ष्मी जी की आराधना करें, अनावश्यक खर्च टालें। इस अवधि में विस्तृत परामर्श से सटीक समय-सीमा जानना उपयोगी होगा।" },
     },
   },
 
@@ -296,7 +296,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Patience is genuinely needed — this isn't a permanent state.", hi: "अभी धैर्य रखना ज़रूरी है — पर यह स्थायी स्थिति नहीं।" },
       answer: { en: "Both your 5th lord and current dasha are unfavorable — indicating a notable delay. This is an astrological signal, not a medical diagnosis — please continue consulting your doctor.", hi: "पंचमेश और वर्तमान दशा दोनों प्रतिकूल हैं — यह उल्लेखनीय विलंब का संकेत है। यह ज्योतिषीय संकेत है, चिकित्सीय निदान नहीं — कृपया चिकित्सक से परामर्श जारी रखें।" },
-      remedy: { en: "Chant the Santan Gopal mantra regularly and observe Thursday fasts. A detailed reading would help map the likely timeline ahead.", hi: "नियमित रूप से संतान गोपाल मंत्र का जाप करें और गुरुवार व्रत रखें। विस्तृत पाठन से सही समय-सीमा जानना सहायक होगा।" },
+      remedy: { en: "Chant the Santan Gopal mantra regularly and observe Thursday fasts. A detailed reading would help map the likely timeline ahead.", hi: "नियमित रूप से संतान गोपाल मंत्र का जाप करें और गुरुवार व्रत रखें। विस्तृत परामर्श से सही समय-सीमा जानना सहायक होगा।" },
     },
   },
 
@@ -317,7 +317,7 @@ export const CONTENT: Record<CategoryKey, Record<Tier, TierContent>> = {
     4: {
       teaser: { en: "Patience around foreign plans is genuinely warranted right now.", hi: "अभी विदेश-यात्रा को लेकर धैर्य रखना बेहतर रहेगा।" },
       answer: { en: "Both your 12th lord and current dasha are unfavorable — indicating notable delay in foreign plans. Better to hold off on major decisions (quitting a job, selling assets) until the picture clears.", hi: "द्वादशेश और वर्तमान दशा दोनों प्रतिकूल हैं — यह विदेश-योजनाओं में उल्लेखनीय विलंब का संकेत है। बड़े निर्णय (नौकरी छोड़ना, संपत्ति बेचना) टालना बेहतर रहेगा जब तक स्थिति स्पष्ट न हो।" },
-      remedy: { en: "Recite Hanuman Chalisa regularly and continue Saturn-related remedies. A detailed reading would help pin down the actual timeline.", hi: "नियमित हनुमान चालीसा पाठ करें और शनि से संबंधित उपाय जारी रखें। विस्तृत पाठन से सही समय-सीमा जानना सहायक रहेगा।" },
+      remedy: { en: "Recite Hanuman Chalisa regularly and continue Saturn-related remedies. A detailed reading would help pin down the actual timeline.", hi: "नियमित हनुमान चालीसा पाठ करें और शनि से संबंधित उपाय जारी रखें। विस्तृत परामर्श से सही समय-सीमा जानना सहायक रहेगा।" },
     },
   },
 };

@@ -23,18 +23,18 @@ export const FAQS: FaqItem[] = [
       hi: "क्या शिवानी सच में हर कुंडली स्वयं पढ़ती हैं?",
     },
     a: {
-      en: "Yes. Every reading is prepared by Shivanii herself — shaped around your chart and your questions, never a recycled report, with no team of ghost readers. This is also why she accepts only a limited number of personal readings each week.",
-      hi: "हाँ। हर पाठन शिवानी स्वयं तैयार करती हैं — आपकी कुंडली और आपके प्रश्नों के अनुसार, कोई दोहराई गई रिपोर्ट नहीं। इसीलिए वे हर सप्ताह सीमित संख्या में ही व्यक्तिगत पाठन स्वीकार करती हैं।",
+      en: "Yes. Every reading is prepared by Shivanii herself — shaped around your chart and your questions, never a recycled report, with no team of ghost readers.",
+      hi: "हाँ। हर परामर्श शिवानी स्वयं तैयार करती हैं — आपकी कुंडली और आपके प्रश्नों के अनुसार। कोई दोहराई गई रिपोर्ट नहीं, किसी और का लिखा जवाब नहीं।",
     },
   },
   {
     q: {
       en: "I don't know my exact birth time. Can I still get a reading?",
-      hi: "मुझे अपना सटीक जन्म समय नहीं पता। क्या फिर भी पाठन हो सकता है?",
+      hi: "मुझे अपना सटीक जन्म समय नहीं पता। क्या फिर भी परामर्श मिल सकता है?",
     },
     a: {
       en: "Yes. Without a birth time we use a sunrise chart and clearly mark which parts of the reading are reliable and which are approximate — honest about accuracy, never guessing silently. For deep readings without birth time, the Bhrigu Nadi technique works especially well.",
-      hi: "हाँ। जन्म समय के बिना हम सूर्योदय कुंडली का उपयोग करते हैं और स्पष्ट बताते हैं कि पाठन का कौन सा भाग विश्वसनीय है और कौन सा अनुमानित। बिना जन्म समय के गहन पाठन के लिए भृगु नाड़ी तकनीक विशेष उपयोगी है।",
+      hi: "हाँ। जन्म समय के बिना हम सूर्योदय कुंडली का उपयोग करते हैं और स्पष्ट बताते हैं कि परामर्श का कौन सा भाग विश्वसनीय है और कौन सा अनुमानित। बिना जन्म समय के गहन परामर्श के लिए भृगु नाड़ी तकनीक विशेष उपयोगी है।",
     },
   },
   {
@@ -44,17 +44,17 @@ export const FAQS: FaqItem[] = [
     },
     a: {
       en: "Chat platforms charge per minute (₹10–₹50/min) and connect you to whoever is online. Here you get a flat price, an experienced, named astrologer, and a personal reading — not a rushed conversation against a running meter.",
-      hi: "चैट प्लेटफ़ॉर्म प्रति मिनट (₹10–₹50/मिनट) शुल्क लेते हैं और जो भी ऑनलाइन हो उससे जोड़ देते हैं। यहाँ आपको निश्चित मूल्य, वर्षों के अनुभव वाली एक नामित ज्योतिषी और व्यक्तिगत पाठन मिलता है।",
+      hi: "चैट प्लेटफ़ॉर्म प्रति मिनट (₹10–₹50/मिनट) शुल्क लेते हैं और जो भी ऑनलाइन हो उससे जोड़ देते हैं। यहाँ आपको निश्चित मूल्य, वर्षों के अनुभव वाली एक नामित ज्योतिषी और व्यक्तिगत परामर्श मिलता है।",
     },
   },
   {
     q: {
       en: "How long does a reading take to arrive?",
-      hi: "पाठन मिलने में कितना समय लगता है?",
+      hi: "परामर्श मिलने में कितना समय लगता है?",
     },
     a: {
       en: "Written readings are delivered within 48 hours on WhatsApp or email (Ask Shivanii Directly within 24 hours). Live consultations are scheduled at a mutually convenient slot after booking.",
-      hi: "लिखित पाठन 48 घंटे के भीतर WhatsApp या ईमेल पर मिल जाता है (एक प्रश्न — 24 घंटे में)। लाइव परामर्श बुकिंग के बाद सुविधाजनक समय पर निर्धारित होता है।",
+      hi: "लिखित परामर्श 48 घंटे के भीतर WhatsApp या ईमेल पर मिल जाता है (एक प्रश्न — 24 घंटे में)। लाइव परामर्श बुकिंग के बाद सुविधाजनक समय पर निर्धारित होता है।",
     },
   },
   {
@@ -74,7 +74,7 @@ export const FAQS: FaqItem[] = [
     },
     a: {
       en: "Yes — every reading has one flat price shown upfront (₹499–₹3,999). No per-minute meters, no upsells mid-conversation, no 'special puja' pressure at the end. Payment is secure, through an online payment gateway.",
-      hi: "हाँ — हर पाठन का एक निश्चित मूल्य पहले से दिखाया जाता है (₹499–₹3,999)। कोई प्रति मिनट मीटर नहीं, कोई छिपा शुल्क नहीं, अंत में किसी 'विशेष पूजा' का दबाव नहीं।",
+      hi: "हाँ — हर परामर्श का एक निश्चित मूल्य पहले से दिखाया जाता है (₹499–₹3,999)। कोई प्रति मिनट मीटर नहीं, कोई छिपा शुल्क नहीं, अंत में किसी 'विशेष पूजा' का दबाव नहीं।",
     },
   },
   {
@@ -90,11 +90,11 @@ export const FAQS: FaqItem[] = [
   {
     q: {
       en: "Can I get my reading in Hindi?",
-      hi: "क्या मुझे पाठन हिंदी में मिल सकता है?",
+      hi: "क्या मुझे परामर्श हिंदी में मिल सकता है?",
     },
     a: {
       en: "Of course — Hindi is Shivanii's first language and readings in Hindi are her specialty. English is fully available too. Choose whichever language you think and feel in.",
-      hi: "बिलकुल — हिंदी शिवानी की मातृभाषा है और हिंदी में पाठन उनकी विशेषता है। अंग्रेज़ी भी पूर्णतः उपलब्ध है।",
+      hi: "बिलकुल — हिंदी शिवानी की मातृभाषा है और हिंदी में परामर्श उनकी विशेषता है। अंग्रेज़ी भी पूर्णतः उपलब्ध है।",
     },
   },
   {
@@ -104,17 +104,17 @@ export const FAQS: FaqItem[] = [
     },
     a: {
       en: "Your birth details are used only to prepare your reading. They are never sold, shared, or used for marketing. Card payments are handled entirely by a secure payment gateway — we never see or store card numbers.",
-      hi: "आपकी जन्म जानकारी केवल आपका पाठन तैयार करने के लिए उपयोग होती है। इसे कभी बेचा या साझा नहीं किया जाता। कार्ड भुगतान पूरी तरह एक सुरक्षित payment gateway संभालता है।",
+      hi: "आपकी जन्म जानकारी केवल आपका परामर्श तैयार करने के लिए उपयोग होती है। इसे कभी बेचा या साझा नहीं किया जाता। कार्ड भुगतान पूरी तरह एक सुरक्षित payment gateway संभालता है।",
     },
   },
   {
     q: {
       en: "What if I'm not sure which reading to book?",
-      hi: "यदि मुझे समझ नहीं आ रहा कि कौन सा पाठन बुक करूं?",
+      hi: "यदि मुझे समझ नहीं आ रहा कि कौन सा परामर्श बुक करूं?",
     },
     a: {
       en: "Start with a free 10-minute discovery call on WhatsApp. Shivanii will listen to your situation and honestly tell you which reading fits — or whether you need one at all.",
-      hi: "WhatsApp पर निःशुल्क 10 मिनट की डिस्कवरी कॉल से शुरू करें। शिवानी आपकी स्थिति सुनकर ईमानदारी से बताएंगी कि कौन सा पाठन उपयुक्त है।",
+      hi: "WhatsApp पर निःशुल्क 10 मिनट की डिस्कवरी कॉल से शुरू करें। शिवानी आपकी स्थिति सुनकर ईमानदारी से बताएंगी कि कौन सा परामर्श आपके लिए सही रहेगा।",
     },
   },
   {
@@ -134,7 +134,7 @@ export const FAQS: FaqItem[] = [
     },
     a: {
       en: "No — all payments are final and non-refundable, regardless of whether your reading has started. If a reading is delayed past its stated timeframe, message us on WhatsApp and we'll get it completed for you.",
-      hi: "नहीं — सभी भुगतान अंतिम हैं और रिफंड नहीं होता, चाहे पाठन शुरू हुआ हो या नहीं। यदि पाठन तय समय से देर हो जाए, तो WhatsApp पर संदेश करें, हम इसे पूरा करेंगे।",
+      hi: "नहीं — सभी भुगतान अंतिम हैं और रिफंड नहीं होता, चाहे परामर्श शुरू हुआ हो या नहीं। यदि परामर्श तय समय तक न मिले, तो WhatsApp पर संदेश करें, हम इसे पूरा करेंगे।",
     },
   },
 ];

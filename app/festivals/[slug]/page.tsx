@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AskShivanii from "@/components/AskShivanii";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import {
   FESTIVAL_PAGES,
   festivalPageBySlug,
   computeFestival,
+  festivalDate,
 } from "@/lib/festival-pages";
-import { MONTHS_HI } from "@/lib/hi-date";
+import { fmtHi, weekdayHi } from "@/lib/hi-date";
 
 export function generateStaticParams() {
   return FESTIVAL_PAGES.map((f) => ({ slug: f.slug }));
@@ -17,9 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const def = festivalPageBySlug(slug);
   if (!def) return {};
+  const [now, next] = await Promise.all([festivalDate(def, 2026), festivalDate(def, 2027)]);
+  const on = (d: string) => `${fmtHi(d)} (${weekdayHi(d)})`;
   return {
     title: `${def.hi} 2026 कब है — ${def.en} Date & Shubh Muhurat`,
-    description: `${def.hi} 2026: exact computed date, day and shubh muhurat (auspicious choghadiya hours + Abhijit) — astronomical calculation on the Lahiri ayanamsa, plus significance and puja vidhi.`,
+    description: `${now ? `${def.hi} ${on(now)} को` : `${def.hi} 2026 की तारीख`}। पूजा का शुभ समय, विधि और महत्व।${next ? ` अगली बार ${on(next)} को।` : ""}`,
     alternates: { canonical: `/festivals/${def.slug}/` },
   };
 }
@@ -31,11 +35,6 @@ const WEEKDAY_HI: Record<string, string> = {
 const CHOG_HI: Record<string, string> = {
   Amrit: "अमृत", Shubh: "शुभ", Labh: "लाभ", Char: "चर",
 };
-
-function fmtHi(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${d} ${MONTHS_HI[m - 1]} ${y}`;
-}
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -57,6 +56,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         ? `उस दिन के शुभ चौघड़िया (दिल्ली सूर्योदय से): ${c.shubhSlots.map((s) => `${CHOG_HI[s.name] ?? s.name} ${s.start}–${s.end}`).join(", ")}${c.abhijit ? `; अभिजीत मुहूर्त ${c.abhijit.start}–${c.abhijit.end}` : ""}। आपके शहर में कुछ मिनट का अंतर होगा — अपने शहर का सटीक चौघड़िया हमारे चौघड़िया टूल में देखें।`
         : "उस दिन के शुभ चौघड़िया हमारे चौघड़िया टूल में देखें — हर शहर के सूर्योदय से सटीक समय मिलेगा। साथ में राहु काल अवश्य टालें।",
     },
+    ...(c.next ? [{ q: `${def.hi} 2027 में कब है?`, a: `${def.hi} ${fmtHi(c.next)} (${weekdayHi(c.next)}) को है।` }] : []),
     {
       q: `${def.hi} का महत्व क्या है?`,
       a: def.intro,
@@ -100,7 +100,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <section className="section">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="container" style={{ maxWidth: "860px" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Festivals 2026", href: "/festivals-2026" }, { name: def.hi }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Festivals 2026", nameHi: "व्रत-त्योहार 2026", href: "/festivals-2026" }, { name: def.hi }]} />
         <h1 className="section-heading">{def.hi} 2026 — कब है, शुभ मुहूर्त</h1>
         <p className="section-heading-hi devanagari">{def.en} · तारीख खगोलीय गणना से, अनुमान से नहीं</p>
 
@@ -123,6 +123,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   अभिजीत मुहूर्त: <strong>{c.abhijit.start}–{c.abhijit.end}</strong>
                 </p>
               )}
+              {c.next && (
+                <p style={{ fontSize: "0.95rem", color: "var(--maroon)", margin: "0.6rem 0 0" }}>
+                  अगली बार: <strong>{fmtHi(c.next)}, {weekdayHi(c.next)}</strong>
+                </p>
+              )}
               <p style={{ fontSize: "0.75rem", color: "var(--muted)", margin: "0.6rem 0 0" }}>
                 समय दिल्ली सूर्योदय से — अपने शहर का सटीक समय <Link href="/choghadiya/">चौघड़िया टूल</Link> में देखें
               </p>
@@ -140,6 +145,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
           <h2 className="guide-h2 devanagari">पूजा विधि — क्या किया जाता है</h2>
           <p className="guide-p devanagari">{def.vidhi}</p>
+
+          <AskShivanii hindiOnly hi="पूजा के साथ घर-परिवार की कोई बात भी पूछनी है?" topic={`${def.hi} 2026`} />
 
           <h2 className="guide-h2 devanagari">आम सवाल</h2>
           <div className="faq-list">
@@ -164,7 +171,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ))}
           </p>
           <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1rem" }}>
-            पूरा कैलेंडर: <Link href="/festivals-2026/">व्रत एवं त्यौहार 2026</Link> · उस दिन का पंचांग:{" "}
+            पूरा कैलेंडर: <Link href="/festivals-2027/">व्रत-त्योहार 2027</Link>, <Link href="/festivals-2026/">2026</Link> · उस दिन का पंचांग:{" "}
             <Link href="/tools/panchang/">पंचांग टूल</Link> · राहु काल: <Link href="/rahu-kaal/">यहां देखें</Link>
           </p>
         </article>

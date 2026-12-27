@@ -226,10 +226,10 @@ export default function KaalSarpTool() {
                     : "No Kaal Sarp Dosha — but a full reading checks every other dosha too.",
                   hi: kaalSarp
                     ? "केवल उपस्थिति पूरी कहानी नहीं बताती — इसकी वास्तविक ताकत पूरी कुंडली पर निर्भर करती है।"
-                    : "काल सर्प दोष नहीं है — पर पूर्ण पाठन में अन्य सभी दोष भी जांचे जाते हैं।",
+                    : "काल सर्प दोष नहीं है — पर पूरे परामर्श में बाकी सभी दोष भी जांचे जाते हैं।",
                 }}
                 waText={`Namaste Shivanii ji! I checked Kaal Sarp Dosha on your website — result: ${kaalSarp ? `PRESENT (${kaalSarp.direction ?? ""})` : "not present"}. I want to know more.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

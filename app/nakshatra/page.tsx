@@ -4,9 +4,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { NAKSHATRAS, GANA_HI } from "@/lib/nakshatras";
 
 export const metadata: Metadata = {
-  title: "27 Nakshatras — स्वामी, देवता, गुण और विशेषताएँ | All Birth Stars",
+  title: "27 नक्षत्र: नाम, स्वामी, देवता, स्वभाव — 27 Nakshatras in Hindi",
   description:
-    "All 27 nakshatras of Vedic astrology with their ruling planet, deity, symbol, gana, name syllables and honest personality analysis — from Ashwini to Revati.",
+    "अश्विनी से रेवती तक सभी 27 नक्षत्र: स्वामी ग्रह, देवता, प्रतीक, गण, नाम के अक्षर और स्वभाव। All 27 nakshatras with lord, deity, symbol and name syllables.",
   alternates: { canonical: "/nakshatra/" },
 };
 

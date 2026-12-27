@@ -578,7 +578,7 @@ export default function NumerologyTool() {
                   </a>
                   <Link href="/book" className="btn btn-ghost btn-lg"
                     style={{ color: "var(--gold-bright)", borderColor: "var(--gold)" }}>
-                    {isHi ? "पाठन बुक करें" : "Book a Full Reading"}
+                    {isHi ? "परामर्श बुक करें" : "Book a Full Reading"}
                   </Link>
                 </div>
                 <p style={{ color: "var(--gold-pale)", fontSize: "0.78rem", marginTop: "1rem", opacity: 0.75 }}>

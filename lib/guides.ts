@@ -24,7 +24,6 @@ export interface Guide {
   faq: Array<{ q: string; a: string }>;
   /** Internal links shown at the end */
   tryTool?: { href: string; label: string };
-  bookReading?: { href: string; label: string };
 }
 
 export const GUIDES: Guide[] = [
@@ -96,7 +95,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/kundli", label: "Calculate your free Kundli now" },
-    bookReading: { href: "/readings/birth-chart", label: "Get your chart read personally by Shivanii" },
   },
   {
     slug: "kundli-matching-guna-milan",
@@ -159,7 +157,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/matching", label: "Run a free 36-guna match now" },
-    bookReading: { href: "/readings/marriage-matching", label: "Get the full match read by Shivanii" },
   },
   {
     slug: "sade-sati-meaning",
@@ -219,7 +216,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/sade-sati", label: "Check your Sade Sati status free" },
-    bookReading: { href: "/readings/birth-chart", label: "Ask Shivanii how Saturn treats your chart" },
   },
   {
     slug: "mangal-dosha-truth",
@@ -272,7 +268,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/matching", label: "Check Mangal dosha in a free match" },
-    bookReading: { href: "/readings/marriage-matching", label: "Get an honest Manglik verdict from Shivanii" },
   },
   {
     slug: "mulank-bhagyank-numerology",
@@ -320,7 +315,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/numerology", label: "Calculate your full numerology profile free" },
-    bookReading: { href: "/readings/ask-one-question", label: "Ask Shivanii what your numbers mean for you" },
   },
   {
     slug: "birth-time-missing-astrology",
@@ -381,7 +375,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/kundli", label: "Try the free Kundli — works without birth time" },
-    bookReading: { href: "/readings/bhrigu-nadi-deep", label: "Book a Bhrigu Nadi reading (no birth time needed)" },
   },
   {
     slug: "what-is-baal-kundli",
@@ -438,7 +431,6 @@ export const GUIDES: Guide[] = [
       },
     ],
     tryTool: { href: "/tools/baal-kundli", label: "Create your child's free Baal Kundli" },
-    bookReading: { href: "/readings/birth-chart", label: "Get your child's chart read personally by Shivanii" },
   },
   {
     "slug": "pitru-dosha",
@@ -536,10 +528,6 @@ export const GUIDES: Guide[] = [
     "tryTool": {
       "href": "/tools/kundli",
       "label": "अपनी कुंडली निःशुल्क देखें"
-    },
-    "bookReading": {
-      "href": "/readings/birth-chart",
-      "label": "Book a Birth Chart Reading"
     }
   },
   {
@@ -639,10 +627,6 @@ export const GUIDES: Guide[] = [
     "tryTool": {
       "href": "/tools/matching",
       "label": "निःशुल्क कुंडली मिलान करें"
-    },
-    "bookReading": {
-      "href": "/readings/marriage-matching",
-      "label": "Book Marriage Matching"
     }
   },
   {
@@ -751,10 +735,6 @@ export const GUIDES: Guide[] = [
     "tryTool": {
       "href": "/tools/kundli",
       "label": "अपनी दशा निःशुल्क देखें"
-    },
-    "bookReading": {
-      "href": "/readings/lal-kitab-remedies",
-      "label": "Book Lal Kitab Remedies"
     }
   },
   {
@@ -868,10 +848,6 @@ export const GUIDES: Guide[] = [
     "tryTool": {
       "href": "/tools/kaal-sarp-dosha",
       "label": "निःशुल्क कालसर्प जांच करें"
-    },
-    "bookReading": {
-      "href": "/readings/lal-kitab-remedies",
-      "label": "Book Lal Kitab Remedies"
     }
   },
 ];

@@ -9,7 +9,7 @@ import { PanchangGuide, PanchangIntro } from "./PanchangText";
 export const metadata: Metadata = {
   title: "आज का पंचांग (Aaj Ka Panchang) — Tithi & Rahu Kaal",
   description:
-    "Today's panchang with real astronomical calculations: tithi, vara, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Gulika Kaal, Yamaganda and Abhijit Muhurta — for any date and city. Free, no sign-up.",
+    "आपके शहर का आज का पंचांग: तिथि, नक्षत्र, योग, करण, सूर्योदय-सूर्यास्त, राहु काल, गुलिक काल और अभिजीत मुहूर्त। किसी भी तारीख का, मुफ़्त। Aaj ka panchang, any date and city.",
   alternates: { canonical: "/tools/panchang/" },
 };
 

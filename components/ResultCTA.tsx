@@ -31,7 +31,9 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
       {locked && locked.length > 0 && (
         <div className="locked-box">
           <div className="locked-title">
-            {isHi ? "पूर्ण व्यक्तिगत पाठन में और क्या मिलता है" : "What the full personal reading adds"}
+            {reading.href === "/readings/birth-chart"
+              ? (isHi ? "पूरी रिपोर्ट में और क्या मिलता है" : "What the full report adds")
+              : (isHi ? "शिवानी जी के परामर्श में और क्या मिलता है" : "What the full personal reading adds")}
           </div>
           <ul className="locked-list">
             {locked.map((item, i) => (
@@ -45,6 +47,8 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
       )}
 
       <div className="soft-cta" style={{ marginTop: "1rem" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/shivanii-profile-120.webp" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={72} height={72} loading="lazy" className="soft-cta-face" />
         <p>{isHi ? hook.hi : hook.en}</p>
         <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
           <a

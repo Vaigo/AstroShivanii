@@ -115,9 +115,17 @@ for (const route of ["rahu-kaal", "choghadiya", "rashifal"]) {
     } else if (year > nowYear && !/data-mu-date=/.test(html)) {
       unavailable.push(`muhurta/${slug} (no dates)`);
     }
+    // its month pages (muhurta/<slug>/<month>): the list, or the sentence that says there is none
+    for (const e of readdirSync(path.join(muhurtaDir, slug), { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      const m = read(`muhurta/${slug}/${e.name}`);
+      if (m && !/http-equiv="refresh"/i.test(m) && !/mu-cal-good|mu-over/.test(m)) unavailable.push(`muhurta/${slug}/${e.name}`);
+    }
   }
-  const fest = read("festivals-2026");
-  if (!fest || /कैलेंडर अद्यतन हो रहा है/.test(fest)) unavailable.push("festivals-2026");
+  for (const cal of ["festivals-2026", "festivals-2027"]) {
+    const fest = read(cal);
+    if (!fest || /कैलेंडर अद्यतन हो रहा है/.test(fest)) unavailable.push(cal);
+  }
   const festDir = path.join(OUT, "festivals");
   for (const e of existsSync(festDir) ? readdirSync(festDir, { withFileTypes: true }) : []) {
     if (e.isDirectory() && /तारीख अस्थायी रूप से उपलब्ध नहीं/.test(read(`festivals/${e.name}`) ?? "")) unavailable.push(`festivals/${e.name}`);

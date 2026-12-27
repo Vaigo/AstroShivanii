@@ -141,7 +141,7 @@ const MONTH_EN = ["January", "February", "March", "April", "May", "June", "July"
 /** Hora lords come from lib/panchang-calc in Hindi */
 const HORA_EN: Record<string, string> = { "सूर्य": "Sun", "शुक्र": "Venus", "बुध": "Mercury", "चंद्र": "Moon", "शनि": "Saturn", "गुरु": "Jupiter", "मंगल": "Mars" };
 /** Weekly weekday-vrats (every Somvar/Shanivar…) would mark almost every
- *  Monday/Saturday — same reasoning as festivals-2026/page.tsx: list the
+ *  Monday/Saturday — same reasoning as components/FestivalCalendar.tsx: list the
  *  tithi-based ones distinctly, mention weekly vrats in prose instead. */
 const WEEKLY_VRAT = /^(Somvar|Mangalvar|Budhvar|Guruvar|Shukravar|Shanivar|Ravivar)/i;
 

@@ -1,5 +1,5 @@
 import { READINGS, readingName } from "@/lib/readings";
-import { CONTACT_EMAIL, PHONE_NUMBER } from "@/lib/config";
+import { CONTACT_EMAIL, PHONE_NUMBER, SOCIAL } from "@/lib/config";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
@@ -32,8 +32,8 @@ export default function StructuredData() {
     // includes the single-i spelling people actually type into search
     alternateName: ["ज्योतिषाचार्य शिवानी", "Astro Shivanii", "Astrologer Shivanii", "Astrologer Shivani", "Shivani"],
     jobTitle: "Vedic Astrologer",
-    // same-entity pages elsewhere on the web (social profiles get added here as they are created)
-    sameAs: ["https://grahaapi.com/about"],
+    // same-entity pages elsewhere on the web
+    sameAs: ["https://grahaapi.com/about", ...SOCIAL.map((s) => s.url)],
     url: `${SITE_URL}/about/`,
     knowsLanguage: ["Hindi", "English"],
     knowsAbout: [
@@ -56,7 +56,7 @@ export default function StructuredData() {
     name: "AstroShivanii — Vedic Astrology Readings by Astrologer Shivanii",
     url: SITE_URL,
     description:
-      "Personal Vedic astrology consultations by Astrologer Shivanii. Every chart read personally — no templates. Hindi & English.",
+      "Personal Vedic astrology consultations by Astrologer Shivanii, in Hindi and English.",
     priceRange: "₹499–₹3,999",
     areaServed: "IN",
     availableLanguage: ["Hindi", "English"],

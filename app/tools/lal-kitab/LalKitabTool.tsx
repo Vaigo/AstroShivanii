@@ -319,7 +319,7 @@ export default function LalKitabTool() {
                 ]}
                 hook={{
                   en: "This shows what Lal Kitab sees in your chart — a full reading tells you which remedy to start with, and when.",
-                  hi: "यह लाल किताब की दृष्टि दिखाता है — पूर्ण पाठन बताता है कि कौन-सा उपाय पहले करें, और कब।",
+                  hi: "यह लाल किताब की दृष्टि दिखाता है — पूरे परामर्श में पता चलता है कि कौन-सा उपाय पहले करें, और कब।",
                 }}
                 waText={`Namaste Shivanii ji! I checked my Lal Kitab chart on your website — Lagna ${result.lagna.sign}, active debts: ${activeDebts.map((d) => d.name).join(", ") || "none"}. I'd like personalized remedies.`}
                 reading={{ href: "/readings/lal-kitab-remedies", labelEn: "Book Lal Kitab Remedies ₹899", labelHi: "लाल किताब उपाय बुक करें ₹899" }}

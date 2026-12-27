@@ -104,30 +104,30 @@ export default function RahuKaalLive({ cityEn, cityHi, lat, lon, tz, initial }: 
 
       {rows && rows.length > 1 && (
         <div style={{ overflowX: "auto", marginTop: "1.5rem" }}>
-          <table className="rk-table" style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem" }}>
+          <table className="rk-table">
             <thead>
-              <tr style={{ borderBottom: "2px solid var(--gold)" }}>
-                <th className="devanagari" style={{ textAlign: "left", padding: "0.5rem" }}>दिनांक</th>
-                <th className="devanagari" style={{ textAlign: "left", padding: "0.5rem" }}>वार</th>
-                <th className="devanagari" style={{ textAlign: "left", padding: "0.5rem" }}>राहु काल</th>
-                <th className="devanagari" style={{ textAlign: "left", padding: "0.5rem" }}>गुलिक काल</th>
-                <th className="devanagari" style={{ textAlign: "left", padding: "0.5rem" }}>यमगण्ड</th>
+              <tr>
+                <th className="devanagari">दिनांक</th>
+                <th className="devanagari">राहु काल</th>
+                <th className="devanagari">गुलिक काल</th>
+                <th className="devanagari">यमगण्ड</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.date} style={{ borderBottom: "1px solid rgba(201,154,58,0.25)" }}>
-                  <td className="devanagari" style={{ padding: "0.5rem", whiteSpace: "nowrap" }}>
+                <tr key={r.date}>
+                  <td className="devanagari">
                     <time dateTime={r.date}>{fmtHiShort(r.date)}</time>
+                    <br />
+                    <small>{r.weekdayHi}</small>
                   </td>
-                  <td className="devanagari" style={{ padding: "0.5rem" }}>{r.weekdayHi}</td>
-                  <td style={{ padding: "0.5rem", fontWeight: 600, color: "var(--maroon)", whiteSpace: "nowrap" }}>
+                  <td style={{ fontWeight: 600, color: "var(--maroon)" }}>
                     {r.data ? `${r.data.rahu_kaal.start}–${r.data.rahu_kaal.end}` : "—"}
                   </td>
-                  <td style={{ padding: "0.5rem", whiteSpace: "nowrap" }}>
+                  <td>
                     {r.data ? `${r.data.gulika_kaal.start}–${r.data.gulika_kaal.end}` : "—"}
                   </td>
-                  <td style={{ padding: "0.5rem", whiteSpace: "nowrap" }}>
+                  <td>
                     {r.data ? `${r.data.yamaganda.start}–${r.data.yamaganda.end}` : "—"}
                   </td>
                 </tr>

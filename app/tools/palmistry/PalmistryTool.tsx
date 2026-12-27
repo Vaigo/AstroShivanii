@@ -581,7 +581,7 @@ export default function PalmistryTool() {
                 </label>
                 <span className="form-hint" style={{ display: "block", marginBottom: "0.55rem" }}>
                   {isHi
-                    ? "दोनों हाथों की तुलना असली हस्तरेखा-विद्या की परंपरा है — एक हाथ आपके जन्मजात स्वभाव को, दूसरा आज तक के विकास को दर्शाता है। दोनों तस्वीरों के बिना पूर्ण पाठन संभव नहीं।"
+                    ? "दोनों हाथों की तुलना असली हस्तरेखा-विद्या की परंपरा है — एक हाथ आपके जन्मजात स्वभाव को, दूसरा आज तक के विकास को दर्शाता है। दोनों तस्वीरों के बिना पूरी रिपोर्ट संभव नहीं।"
                     : "Comparing both hands is real classical technique — one shows innate tendency, the other how it's developed so far. A full reading needs both photos."}
                 </span>
                 <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
@@ -620,7 +620,7 @@ export default function PalmistryTool() {
                   placeholder={isHi ? "जैसे: राहुल शर्मा" : "e.g. Rahul Sharma"}
                 />
                 <span className="form-hint">
-                  {isHi ? "पाठन में आपको नाम से संबोधित करने के लिए" : "So the reading can address you by name"}
+                  {isHi ? "ताकि रिपोर्ट में आपका नाम आए" : "So the reading can address you by name"}
                 </span>
               </div>
 
@@ -743,7 +743,7 @@ export default function PalmistryTool() {
             <PatrikaFrame className="tu-answer">
               {result.topic_insight && (
                 <div className="result-box" style={{ marginTop: 0, background: "rgba(201,154,58,0.07)" }}>
-                  <div className="result-label">{isHi ? "यह पाठन कैसे पढ़ें" : "How To Read This"}</div>
+                  <div className="result-label">{isHi ? "यह रिपोर्ट कैसे पढ़ें" : "How To Read This"}</div>
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--ink-light)", lineHeight: 1.7, margin: "0.35rem 0 0" }}>
                     {boldText(result.topic_insight)}
                   </p>
@@ -836,10 +836,10 @@ export default function PalmistryTool() {
               <ResultCTA
                 hook={{
                   en: "This reading is from photo-based measurement and AI identification — a live session with Shivanii can examine your actual hand in far more depth.",
-                  hi: "यह पाठन तस्वीर-आधारित मापन और AI पहचान पर आधारित है — शिवानी जी के साथ लाइव सत्र में आपके असली हाथ की कहीं अधिक गहराई से जांच होती है।",
+                  hi: "यह रिपोर्ट तस्वीर-आधारित मापन और AI पहचान पर आधारित है — शिवानी जी के साथ लाइव सत्र में आपके असली हाथ की कहीं अधिक गहराई से जांच होती है।",
                 }}
                 waText={`Namaste Shivanii ji! I got a palmistry reading on your website. I'd like a live reading for a deeper analysis.`}
-                reading={{ href: "/readings/ask-one-question", labelEn: "Live Consultation", labelHi: "लाइव परामर्श" }}
+                reading={{ href: "/readings/live-consultation", labelEn: "Live Consultation", labelHi: "लाइव परामर्श" }}
               />
             </PatrikaFrame>
           </div>

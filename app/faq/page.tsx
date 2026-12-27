@@ -4,9 +4,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqList from "./FaqList";
 
 export const metadata: Metadata = {
-  title: "FAQ — Bookings, Accuracy, Pricing & Privacy",
+  title: "आम सवाल: बुकिंग, दाम, सही जन्म समय, गोपनीयता — FAQ",
   description:
-    "Common questions about Shivanii's readings: bookings, accuracy without a birth time, refund policy, privacy, and why there's no fear-selling.",
+    "परामर्श से जुड़े आम सवाल: बुकिंग कैसे होती है, जन्म समय न पता हो तो क्या करें, जवाब कब मिलता है, पैसे वापसी का नियम और आपकी जानकारी की सुरक्षा।",
   alternates: { canonical: "/faq/" },
 };
 

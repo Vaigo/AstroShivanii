@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { DeskBanner, DeskButton } from "./DeskPromo";
+import { waLink } from "@/lib/config";
+import { DeskBanner } from "./DeskPromo";
 import Divider from "./Divider";
 import PatrikaFrame from "./PatrikaFrame";
 import Reveal from "./Reveal";
@@ -23,12 +24,12 @@ const READINGS: Array<{
   icon: IconName;
   price: string;
   key: string;
-  mostLoved?: boolean;
-  tag?: { en: string; hi: string };
+  tag: { en: string; hi: string };
 }> = [
   { slug: "ask-one-question",   icon: "question",  price: "₹499",   key: "prashna",
     tag: { en: "Direct to Shivanii", hi: "सीधे शिवानी से" } },
-  { slug: "birth-chart",        icon: "scroll",    price: "₹999",   key: "kundli", mostLoved: true },
+  { slug: "birth-chart",        icon: "scroll",    price: "₹999",   key: "kundli",
+    tag: { en: "Full Chart", hi: "पूरी कुंडली" } },
   { slug: "marriage-matching",  icon: "rings",     price: "₹1,299", key: "matching",
     tag: { en: "36-Point", hi: "36 गुण" } },
   { slug: "career-money",       icon: "briefcase", price: "₹1,199", key: "career",
@@ -77,112 +78,55 @@ export default function HomePage() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: "5rem 1.5rem 4rem",
+          padding: "2.5rem 1.2rem 3rem",
           textAlign: "center",
         }}
       >
         <div style={{ maxWidth: "800px", width: "100%" }}>
-          {/* FOMO badge — above the frame */}
-          <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-            <div className={`fomo-badge${isHi ? " devanagari" : ""}`}>
-              <span className="fomo-dot" />
-              {isHi
-                ? "शिवानी जी सप्ताह में केवल 8 कुंडलियां स्वयं पढ़ती हैं — इसीलिए हर पाठन व्यक्तिगत है"
-                : "Shivanii personally reads only 8 charts a week — that's why every reading is personal"}
-            </div>
-          </div>
-
-          <PatrikaFrame style={{ padding: "2.25rem 2.5rem 3rem" }}>
+          <PatrikaFrame style={{ padding: "1.6rem 1.4rem 1.8rem" }}>
             <div className="hero-stagger">
-              {/* The LCP element on phones. Pre-sized WebP (shown at 120 CSS px,
-                  92 px on phones; 1x–3x variants) fetched at high priority —
-                  React hoists a matching <link rel="preload"> into <head>. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/ganesha-120.webp" width={52} height={52} alt="श्री गणेश" className="hero-ganesha" style={{ width: "52px", marginBottom: "0.5rem" }} />
+              {/* The LCP element on phones: pre-sized WebP at high priority (React hoists its preload into <head>). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/ganesha-240.webp"
-                srcSet="/ganesha-120.webp 120w, /ganesha-240.webp 240w, /ganesha-360.webp 360w"
-                sizes="(max-width: 600px) 92px, 120px"
-                width={120}
-                height={120}
+                src="/shivanii-profile-240.webp"
+                srcSet="/shivanii-profile-120.webp 120w, /shivanii-profile-240.webp 240w, /shivanii-profile-360.webp 360w"
+                sizes="132px"
+                width={132}
+                height={132}
                 fetchPriority="high"
-                alt="श्री गणेश"
-                className="hero-ganesha"
-                onError={(e) => { e.currentTarget.style.display = "none"; }}
+                alt="Shivanii — ज्योतिषाचार्य शिवानी"
+                style={{ display: "block", width: "132px", height: "132px", margin: "0 auto 0.7rem", borderRadius: "50%", objectFit: "cover", border: "3px solid var(--gold)" }}
               />
-              <p
-                className="devanagari"
-                style={{
-                  fontSize: "clamp(1.1rem, 5.6vw, 1.5rem)",
-                  whiteSpace: "nowrap",
-                  color: "var(--gold-deep)",
-                  letterSpacing: "0.1em",
-                  marginBottom: "1rem",
-                  fontWeight: 400,
-                }}
-              >
-                {t("hero.invocation")}
-              </p>
-
-              <p
-                className="devanagari"
-                style={{
-                  fontSize: "clamp(1rem, 2.5vw, 1.3rem)",
-                  color: "var(--muted)",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {t("hero.taglineDevanagari")}
-              </p>
-
-              <h1 style={{ marginBottom: "0.6rem", fontSize: "clamp(2.2rem, 6vw, 4rem)" }}>
-                {t("hero.name")}
+              <h1 style={{ marginBottom: "0.7rem", fontSize: "clamp(1.75rem, 4.6vw, 3rem)", textWrap: "balance" }}>
+                <span style={{ display: "block", marginBottom: "0.35rem", fontSize: "1.1rem", fontWeight: 600, color: "var(--gold-deep)" }}>{t("hero.name")}</span>
+                {isHi ? "अपना सवाल पूछिए, सीधा जवाब पाइए" : "Ask your question, get a straight answer"}
               </h1>
-
-              {/* Punchy tagline replacing generic subtitle */}
-              <p
-                style={{
-                  fontSize: "clamp(1rem, 2vw, 1.15rem)",
-                  color: "var(--maroon-mid)",
-                  fontWeight: 600,
-                  marginBottom: "0.5rem",
-                }}
-              >
-                Genuine predictions — made for your chart, your questions, your life.
+              <p style={{ fontSize: "clamp(1rem, 2vw, 1.15rem)", color: "var(--ink-light)", lineHeight: 1.7, margin: "0 auto 1.2rem", maxWidth: "520px" }}>
+                {isHi
+                  ? <>नौकरी, शादी, पैसा या घर की बात हो: शिवानी जी ख़ुद आपकी कुंडली देखकर <strong>24 घंटे में WhatsApp पर</strong> जवाब देती हैं।</>
+                  : <>Job, marriage, money or home: Shivanii reads your chart herself and answers <strong>on WhatsApp within 24 hours</strong>.</>}
               </p>
-              <p
-                className="devanagari"
-                style={{
-                  fontSize: "0.95rem",
-                  color: "var(--muted)",
-                  marginBottom: "1.75rem",
-                }}
-              >
-                असली भविष्यवाणी — आपकी कुंडली, आपके प्रश्न, आपके जीवन के लिए
-              </p>
-
-              <div
-                style={{
-                  display: "flex",
-                  gap: "1rem",
-                  justifyContent: "center",
-                  flexWrap: "wrap",
-                  marginBottom: "1.5rem",
-                }}
-              >
-                <Link href="/book" className="btn btn-primary btn-lg">
-                  {t("hero.ctaPrimary")}
+              <div style={{ display: "flex", gap: "0.8rem", justifyContent: "center", flexWrap: "wrap", marginBottom: "1rem" }}>
+                <Link href="/book?reading=ask-one-question" className="btn btn-primary btn-lg">
+                  {isHi ? "अपना सवाल पूछें — ₹499" : "Ask your question — ₹499"}
                 </Link>
-                <Link href="/tools" className="btn btn-ghost btn-lg">
-                  {t("hero.ctaSecondary")}
-                </Link>
+                <a
+                  href={waLink(isHi
+                    ? "नमस्ते शिवानी जी! मैं आपकी वेबसाइट से आया/आई हूं। मुझे पहले 10 मिनट की मुफ़्त बात करनी है।"
+                    : "Namaste Shivanii ji! I found you on your website. I would like the free 10-minute talk first.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost btn-lg"
+                >
+                  {isHi ? "पहले 10 मिनट मुफ़्त बात करें" : "Talk free for 10 minutes first"}
+                </a>
               </div>
-              <DeskButton />
-
-              <p style={{ fontSize: "0.85rem", color: "var(--muted)", fontStyle: "italic" }}>
-                {t("hero.trustLine")} &nbsp;·&nbsp; Vedic Astrology · Hindi & English
-              </p>
-              <p className="devanagari" style={{ fontSize: "0.82rem", color: "var(--maroon)", fontWeight: 600, marginTop: "0.6rem" }}>
-                {["✓ बिना रजिस्ट्रेशन", "✓ बिना OTP", "✓ आपकी जानकारी 100% गुप्त"].map((x) => <span key={x} style={{ display: "inline-block", margin: "0 0.35rem" }}>{x}</span>)}
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-light)", lineHeight: 1.9 }}>
+                {isHi ? "सिर्फ़ मुफ़्त टूल चाहिए? " : "Only here for the free tools? "}
+                <Link href="/tools/kundli">{isHi ? "कुंडली" : "Kundli"}</Link> · <Link href="/muhurta">{isHi ? "शुभ मुहूर्त" : "Muhurat"}</Link> ·{" "}
+                <Link href="/rashifal">{isHi ? "राशिफल" : "Rashifal"}</Link> · <Link href="/tools">{isHi ? "सभी" : "All"}</Link>
               </p>
             </div>
           </PatrikaFrame>
@@ -429,18 +373,7 @@ export default function HomePage() {
             {READINGS.map((r, i) => (
               <Reveal key={r.slug} delay={i * 55}>
                 <div className="service-card" style={{ height: "100%" }}>
-                  {r.mostLoved ? (
-                    <span
-                      className="badge"
-                      style={{ position: "absolute", top: "1rem", right: "1rem", zIndex: 1 }}
-                    >
-                      {t("pricing.mostLoved")}
-                    </span>
-                  ) : r.tag && (
-                    <span className="service-card-eyebrow">
-                      {isHi ? r.tag.hi : r.tag.en}
-                    </span>
-                  )}
+                  <span className="service-card-eyebrow">{isHi ? r.tag.hi : r.tag.en}</span>
                   <div className="service-card-icon">
                     <Icon name={r.icon} size={24} />
                   </div>
@@ -582,8 +515,8 @@ export default function HomePage() {
                     <Icon name={g.icon} size={20} />
                   </div>
                   <div>
-                    <h3 className="guide-card-title">{g.title}</h3>
-                    <span className="guide-card-meta">{g.readMins} min read</span>
+                    <h3 className="guide-card-title">{isHi ? g.titleHi : g.title}</h3>
+                    <span className="guide-card-meta">{isHi ? `${g.readMins} मिनट में पढ़ें` : `${g.readMins} min read`}</span>
                   </div>
                 </Link>
               </Reveal>
@@ -659,7 +592,7 @@ export default function HomePage() {
             fontSize: "clamp(1.4rem, 4vw, 2.2rem)",
           }}
         >
-          {isHi ? "अपने व्यक्तिगत पाठन के लिए तैयार हैं?" : "Ready for your personal reading?"}
+          {isHi ? "शिवानी जी से परामर्श के लिए तैयार हैं?" : "Ready for your personal reading?"}
         </h2>
         <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
           <Link href="/book" className="btn btn-primary btn-lg">

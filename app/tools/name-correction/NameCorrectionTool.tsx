@@ -665,10 +665,10 @@ export default function NameCorrectionTool() {
                 ]}
                 hook={{
                   en: "Numerology gives a starting signal — a full reading cross-checks it against your actual chart before you change anything official.",
-                  hi: "अंक ज्योतिष एक शुरुआती संकेत देता है — पूर्ण पाठन इसे आपकी वास्तविक कुंडली से जोड़कर पुष्टि करता है, इससे पहले कि आप कुछ आधिकारिक बदलें।",
+                  hi: "अंक ज्योतिष एक शुरुआती संकेत देता है — कागज़ों में नाम बदलने से पहले पूरे परामर्श में इसे आपकी असली कुंडली से मिलाकर देख लें।",
                 }}
                 waText={`Namaste Shivanii ji! I got my Name Correction result on your website for "${result.original_name}" (${CATEGORY_LABEL[category].en}). Destiny: ${result.current_destiny_number}, Mulank: ${result.mulank}, Bhagyank: ${result.bhagyank}. I'd like to know more.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

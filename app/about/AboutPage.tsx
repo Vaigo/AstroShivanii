@@ -67,7 +67,7 @@ export default function AboutPage() {
               {lang === "hi" ? (
                 <>
                   <p className="devanagari" style={{ marginBottom: "0.9rem", color: "var(--ink-light)" }}>
-                    शिवानी जी की ज्योतिष-पद्धति शास्त्रीय सिद्धांतों पर आधारित है, शॉर्टकट्स पर नहीं। हर पाठन एक वास्तविक
+                    शिवानी जी की ज्योतिष-पद्धति शास्त्रीय सिद्धांतों पर आधारित है, शॉर्टकट्स पर नहीं। हर परामर्श एक वास्तविक
                     जन्म-कुंडली से शुरू होता है — सही जन्म-समय, सही अयनांश और प्रश्न के अनुसार सही वर्ग-कुंडली का पूरा ध्यान
                     रखते हुए। वे ज्योतिष को स्पष्टता का एक माध्यम मानती हैं, निर्णय नहीं — जो आपकी प्रवृत्तियों और समय को
                     समझने में मदद करे, न कि आपके अपने विवेक की जगह ले।
@@ -99,14 +99,19 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <h3 style={{ marginBottom: "0.75rem" }}>Approach & Values</h3>
+          <h3 style={{ marginBottom: "0.75rem" }}>{lang === "hi" ? "काम करने का तरीका" : "Approach & Values"}</h3>
           <div className="grid-2" style={{ marginBottom: "2rem" }}>
-            {([
+            {((lang === "hi" ? [
+              { icon: "user", title: "सिर्फ़ आपके लिए", desc: "हर कुंडली नए सिरे से, केवल आपके लिए पढ़ी जाती है। कोई कॉपी-पेस्ट नहीं, कोई पुरानी रिपोर्ट नहीं।" },
+              { icon: "eye", title: "साफ़ बात", desc: "ज्योतिष क्या बता सकता है और क्या नहीं, यह ईमानदारी से कहा जाता है, भरोसे के स्तर के साथ।" },
+              { icon: "lock", title: "आपकी जानकारी सुरक्षित", desc: "आपका जन्म-विवरण केवल आपकी कुंडली पढ़ने के लिए है। वह न बेचा जाता है, न किसी को दिया जाता है।" },
+              { icon: "diya", title: "हिंदी सबसे पहले", desc: "वैदिक ज्योतिष की कठिन बातें भी सरल हिंदी में समझाई जाती हैं।" },
+            ] : [
               { icon: "user", title: "Personal, not templated", desc: "Every chart is read fresh, for you alone. No copy-paste, no recycled reports." },
               { icon: "eye", title: "Transparent predictions", desc: "Honest about what astrology can and can't say. Confidence levels included." },
               { icon: "lock", title: "Privacy first", desc: "Your birth details are used only to read your chart and never shared or sold." },
               { icon: "diya", title: "Hindi-first", desc: "Comfortable explaining complex Vedic concepts in Hindi, the way it should be." },
-            ] as Array<{ icon: IconName; title: string; desc: string }>).map((v) => (
+            ]) as Array<{ icon: IconName; title: string; desc: string }>).map((v) => (
               <div key={v.title} style={{ padding: "1rem", background: "rgba(201,154,58,0.06)", border: "1px solid rgba(201,154,58,0.3)", borderRadius: "2px" }}>
                 <div style={{ color: "var(--maroon)", marginBottom: "0.4rem" }}>
                   <Icon name={v.icon} size={22} />
@@ -121,10 +126,10 @@ export default function AboutPage() {
 
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/book" className="btn btn-primary">
-              Book a Reading
+              {t("nav.book")}
             </Link>
             <Link href="/contact" className="btn btn-ghost">
-              WhatsApp / Contact
+              {lang === "hi" ? "WhatsApp / संपर्क" : "WhatsApp / Contact"}
             </Link>
           </div>
         </PatrikaFrame>

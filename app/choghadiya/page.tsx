@@ -78,7 +78,7 @@ export default async function Page() {
     <section className="section">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Free Tools", href: "/tools" }, { name: "Choghadiya" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Free Tools", href: "/tools" }, { name: "Choghadiya", nameHi: "चौघड़िया" }]} />
         <h1 className="section-heading">आज का चौघड़िया — Aaj Ka Choghadiya</h1>
         <p className="section-heading-hi devanagari">दिन-रात के 16 चौघड़िया · अभी कौन-सा चल रहा है · अभिजीत मुहूर्त</p>
 

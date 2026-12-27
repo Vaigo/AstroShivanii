@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AskShivanii from "@/components/AskShivanii";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Divider from "@/components/Divider";
+import Lang from "@/components/Lang";
 import { RASHIS, getRashi } from "@/lib/rashis";
+import { RASHI_HINDI, spanHi } from "@/lib/rashis-hi";
 import { truncateDescription } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
@@ -20,10 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const r = getRashi(slug);
   if (!r) return {};
+  const roman = r.slug[0].toUpperCase() + r.slug.slice(1);
   return {
-    title: `${r.name_hi} राशि (${r.name} Moon Sign) — स्वभाव व करियर`,
+    title: `${r.name_hi} राशि: स्वामी ${r.lord_hi}, स्वभाव, करियर — ${roman} (${r.name}) Rashi`,
     description: truncateDescription(
-      `${r.name_hi} (${r.name}) rashi explained: lord ${r.lord}, ${r.element} element, honest personality, career fields and love style.`
+      `${r.name_hi} राशि का स्वामी ${r.lord_hi}, तत्व ${r.element_hi}। स्वभाव, करियर, प्रेम, नक्षत्र, शुभ दिन और रंग। ${roman} rashi lord ${r.lord}, ${r.element} element.`
     ),
     alternates: { canonical: `/rashi/${r.slug}/` },
   };
@@ -36,6 +40,7 @@ export default async function RashiPage({ params }: Props) {
 
   const prev = RASHIS[(r.index + 11) % 12];
   const next = RASHIS[(r.index + 1) % 12];
+  const h = RASHI_HINDI[r.slug];
 
   const faqs = [
     {
@@ -44,11 +49,11 @@ export default async function RashiPage({ params }: Props) {
     },
     {
       q: `${r.name_hi} राशि में कौन-कौन से नक्षत्र आते हैं?`,
-      a: `${r.name_hi} में ये नक्षत्र आते हैं: ${r.nakshatra_spans.join("; ")}। आपका सटीक नक्षत्र आपके चंद्रमा के अंश से तय होता है।`,
+      a: `${r.name_hi} में ये नक्षत्र आते हैं: ${r.nakshatra_spans.map(spanHi).join("; ")}। आपका सटीक नक्षत्र आपके चंद्रमा के अंश से तय होता है।`,
     },
     {
       q: `${r.name_hi} राशि का शुभ दिन और रंग क्या है?`,
-      a: `परम्परा में ${r.name_hi} के लिए ${r.lucky_day} शुभ दिन और ${r.lucky_colors.join(", ")} शुभ रंग माने जाते हैं — ये स्वामी ${r.lord_hi} से जुड़े हैं। स्मरण रहे: व्यक्तिगत शुभ-अशुभ आपकी पूरी कुंडली से तय होता है, केवल राशि से नहीं।`,
+      a: `परम्परा में ${r.name_hi} के लिए ${h.day} शुभ दिन और ${h.colors.join(", ")} शुभ रंग माने जाते हैं — ये स्वामी ${r.lord_hi} से जुड़े हैं। स्मरण रहे: व्यक्तिगत शुभ-अशुभ आपकी पूरी कुंडली से तय होता है, केवल राशि से नहीं।`,
     },
   ];
 
@@ -82,14 +87,14 @@ export default async function RashiPage({ params }: Props) {
         <Breadcrumbs
           crumbs={[
             { name: "Home", href: "/" },
-            { name: "Rashis", href: "/rashi" },
-            { name: r.name },
+            { name: "Rashis", nameHi: "12 राशियां", href: "/rashi" },
+            { name: r.name, nameHi: r.name_hi },
           ]}
         />
 
         <article className="guide-article">
           <header style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-            <p className="guide-card-meta">Rashi {r.index + 1} of 12 · {r.symbol}</p>
+            <p className="guide-card-meta"><Lang hi={`12 में से ${r.index + 1} · ${r.symbol_hi}`} en={`Rashi ${r.index + 1} of 12 · ${r.symbol}`} /></p>
             <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.4rem)", marginBottom: "0.25rem" }}>
               <span className="devanagari">{r.name_hi} राशि</span>
             </h1>
@@ -103,38 +108,52 @@ export default async function RashiPage({ params }: Props) {
                 <tr><td><strong>तत्व / Element</strong></td><td>{r.element} <span className="devanagari">({r.element_hi})</span></td></tr>
                 <tr><td><strong>स्वभाव / Quality</strong></td><td>{r.quality} <span className="devanagari">({r.quality_hi})</span></td></tr>
                 <tr><td><strong>प्रतीक / Symbol</strong></td><td>{r.symbol} <span className="devanagari">({r.symbol_hi})</span></td></tr>
-                <tr><td><strong>शरीर-अंग / Body part</strong></td><td>{r.body_part}</td></tr>
-                <tr><td><strong>शुभ दिन / रंग</strong></td><td>{r.lucky_day} · {r.lucky_colors.join(", ")}</td></tr>
+                <tr><td><strong>शरीर-अंग / Body part</strong></td><td>{r.body_part} <span className="devanagari">({h.body})</span></td></tr>
+                <tr><td><strong>शुभ दिन / रंग</strong></td><td><Lang hi={`${h.day} · ${h.colors.join(", ")}`} en={`${r.lucky_day} · ${r.lucky_colors.join(", ")}`} /></td></tr>
               </tbody>
             </table>
           </div>
 
-          <h2 className="guide-h2">स्वभाव — Nature &amp; mind</h2>
-          <p className="guide-p">{r.traits_en}</p>
-          <p className="guide-p devanagari">{r.traits_hi}</p>
+          <h2 className="guide-h2"><Lang hi={`${r.name_hi} राशि का स्वभाव`} en="Nature & mind" /></h2>
+          <p className="guide-p"><Lang hi={r.traits_hi} en={r.traits_en} /></p>
 
-          <h2 className="guide-h2">Nakshatras in {r.name}</h2>
+          <h2 className="guide-h2"><Lang hi={`${r.name_hi} राशि के नक्षत्र`} en={`Nakshatras in ${r.name}`} /></h2>
           <p className="guide-p">
-            Your rashi tells the chapter; your <Link href="/nakshatra">nakshatra</Link> tells
-            the page. {r.name_hi} contains:
+            <Lang
+              hi={<>राशि से मोटी बात पता चलती है, <Link href="/nakshatra">नक्षत्र</Link> से बारीक। {r.name_hi} में ये नक्षत्र आते हैं:</>}
+              en={<>Your rashi tells the chapter; your <Link href="/nakshatra">nakshatra</Link> tells the page. {r.name} contains:</>}
+            />
           </p>
           <ul className="guide-list">
-            {r.nakshatra_spans.map((s) => <li key={s}>{s}</li>)}
+            {r.nakshatra_spans.map((s) => <li key={s}><Lang hi={spanHi(s)} en={s} /></li>)}
           </ul>
 
-          <h2 className="guide-h2">Career</h2>
-          <p className="guide-p">{r.career}</p>
+          <h2 className="guide-h2"><Lang hi="करियर" en="Career" /></h2>
+          <p className="guide-p"><Lang hi={h.career} en={r.career} /></p>
 
-          <h2 className="guide-h2">Love &amp; relationships</h2>
-          <p className="guide-p">{r.love}</p>
+          <h2 className="guide-h2"><Lang hi="प्रेम और रिश्ते" en="Love & relationships" /></h2>
+          <p className="guide-p"><Lang hi={h.love} en={r.love} /></p>
 
-          <h2 className="guide-h2">Health tendencies</h2>
-          <p className="guide-p">
-            {r.health} These are tendencies, not diagnoses — and a well-placed lord in your
-            personal chart changes the picture entirely.
-          </p>
+          <Lang
+            hi={<p className="guide-p">ये राशि की सामान्य बातें हैं। आपकी कुंडली में राशि-स्वामी {r.lord_hi} कहां बैठा है, उससे तस्वीर काफ़ी बदल जाती है।</p>}
+            en={(
+              <>
+                <h2 className="guide-h2">Health tendencies</h2>
+                <p className="guide-p">
+                  {r.health} These are tendencies, not diagnoses — and a well-placed lord in your
+                  personal chart changes the picture entirely.
+                </p>
+              </>
+            )}
+          />
 
-          <h2 className="guide-h2">Common questions</h2>
+          <AskShivanii
+            hi={`${r.name_hi} राशि है और अपनी कुंडली की बात पूछनी है?`}
+            en={`Is ${r.name} your Moon sign? Ask about your own chart.`}
+            topic={`${r.name_hi} राशि`}
+          />
+
+          <h2 className="guide-h2"><Lang hi="आम सवाल" en="Common questions" /></h2>
           <div className="faq-list" style={{ marginBottom: "2rem" }}>
             {faqs.map((f, i) => (
               <details key={i} className="faq-item">
@@ -158,9 +177,6 @@ export default async function RashiPage({ params }: Props) {
               <Link href={`/rashifal-2027/${r.slug}`} className="btn btn-ghost" style={{ color: "var(--gold-bright)", borderColor: "var(--gold)" }}>
                 {r.name_hi} राशिफल 2027 — ₹28
               </Link>
-              <Link href="/readings/birth-chart" className="btn btn-primary">
-                Get your chart read by Shivanii
-              </Link>
             </div>
           </div>
 
@@ -168,13 +184,13 @@ export default async function RashiPage({ params }: Props) {
 
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
             <Link href={`/rashi/${prev.slug}`} style={{ color: "var(--maroon)", fontWeight: 600, fontSize: "0.9rem" }}>
-              ← {prev.name}
+              ← <Lang hi={prev.name_hi} en={prev.name} />
             </Link>
             <Link href="/rashi" style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-              All 12 rashis
+              <Lang hi="सभी 12 राशियां" en="All 12 rashis" />
             </Link>
             <Link href={`/rashi/${next.slug}`} style={{ color: "var(--maroon)", fontWeight: 600, fontSize: "0.9rem" }}>
-              {next.name} →
+              <Lang hi={next.name_hi} en={next.name} /> →
             </Link>
           </div>
         </article>

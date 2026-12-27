@@ -10,7 +10,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com"
 export const metadata: Metadata = {
   title: "वर्षफल रिपोर्ट ₹1,499 — Varshphal Forecast",
   description:
-    "A full Varshphal (solar return) yearly forecast — career, finance, health, relationships and spiritual themes for your coming year, with your Varshesha and overall year score.",
+    "आने वाले साल का वर्षफल आपकी कुंडली से: करियर, धन, सेहत, रिश्ते और साधना, वर्षेश और साल के अंक के साथ। Yearly horoscope report (Varshphal, solar return).",
   alternates: { canonical: "/tools/varshphal-yearly/" },
 };
 
@@ -86,12 +86,12 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px", paddingTop: "1rem" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Free Tools", nameHi: "निःशुल्क टूल्स", href: "/tools" }, { name: "Varshphal Yearly Horoscope", nameHi: "वार्षिक भविष्यफल" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Tools", nameHi: "टूल्स", href: "/tools" }, { name: "Varshphal Yearly Horoscope", nameHi: "वार्षिक भविष्यफल" }]} />
       </div>
       <VarshphalYearlyTool />
       <div className="container" style={{ maxWidth: "760px", margin: "-2rem auto 0", padding: "0 1rem 2.5rem", textAlign: "center" }}>
         <p style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-          <RelatedLinks links={[{ href: "/tools/kundli", en: "Kundli / Birth Chart Calculator", hi: "कुंडली / जन्म चार्ट" }, { href: "/readings/annual-forecast", en: "Book Annual Forecast", hi: "वर्षफल पाठन बुक करें" }]} />
+          <RelatedLinks links={[{ href: "/tools/kundli", en: "Kundli / Birth Chart Calculator", hi: "कुंडली / जन्म चार्ट" }, { href: "/readings/annual-forecast", en: "Book Annual Forecast", hi: "वर्षफल परामर्श बुक करें" }]} />
         </p>
       </div>
       <div className="container" style={{ maxWidth: "860px", paddingBottom: "2.5rem" }}>

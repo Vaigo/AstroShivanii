@@ -13,6 +13,7 @@ import BirthForm from "@/components/BirthForm";
 import ConfirmationEmailNote, { deliverableEmail } from "@/components/ConfirmationEmailNote";
 import type { BirthRequest } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
+import { waLink } from "@/lib/config";
 
 const RAZORPAY_KEY = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "";
 
@@ -25,11 +26,37 @@ declare global {
   }
 }
 
+/** The page's heading. Whoever comes to ask a question sees who answers it. */
+function BookHeading({ ask }: { ask: boolean }) {
+  const { t, lang } = useI18n();
+  const isHi = lang === "hi";
+  if (!ask) {
+    return (
+      <>
+        <h1 className="section-heading">{t("book.heading")}</h1>
+        <p className="section-heading-hi devanagari">{t("book.headingHi")}</p>
+      </>
+    );
+  }
+  return (
+    <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/shivanii-profile-240.webp" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={104} height={104} className="soft-cta-face" />
+      <h1 className="section-heading" style={{ marginBottom: "0.4rem" }}>{isHi ? "अपना सवाल पूछें" : "Ask your question"}</h1>
+      <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--ink-light)", maxWidth: "27rem", margin: "0 auto", lineHeight: 1.7 }}>
+        {isHi
+          ? "ज्योतिषी शिवानी जी ख़ुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं।"
+          : "Astrologer Shivanii studies your chart herself and answers on WhatsApp within 24 hours."}
+      </p>
+    </div>
+  );
+}
+
 function BookForm() {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
   const params = useSearchParams();
-  const initialSlug = params.get("reading") ?? "birth-chart";
+  const initialSlug = params.get("reading") ?? "ask-one-question";
 
   const [slug, setSlug] = useState(initialSlug);
   const [name, setName] = useState("");
@@ -185,6 +212,8 @@ function BookForm() {
 
   if (success) {
     return (
+      <>
+      <BookHeading ask={false} />
       <PatrikaFrame style={{ textAlign: "center", padding: "3rem" }}>
         <div className="contact-icon" style={{ marginBottom: "1rem" }}>
           <Icon name="check" size={28} />
@@ -224,7 +253,7 @@ function BookForm() {
             <>
               <li>{isHi ? "आपकी बुकिंग शिवानी जी तक पहुंच गई है।" : "Your booking has reached Shivanii."}</li>
               <li>{isHi ? "वे 24 घंटे के भीतर आपके WhatsApp नंबर पर संदेश करेंगी।" : "She will message you on WhatsApp within 24 hours."}</li>
-              <li>{isHi ? "पाठन 24–48 घंटे में मिलेगा (लाइव कॉल का समय आपसी सहमति से तय होगा)।" : "Your reading arrives in 24–48 hours (live calls are scheduled together)."}</li>
+              <li>{isHi ? "परामर्श 24–48 घंटे में मिलेगा (लाइव कॉल का समय आपसी सहमति से तय होगा)।" : "Your reading arrives in 24–48 hours (live calls are scheduled together)."}</li>
             </>
           )}
         </ol>
@@ -247,10 +276,45 @@ function BookForm() {
           </button>
         </p>
       </PatrikaFrame>
+      </>
     );
   }
 
+  const notesField = (
+    <div className="form-group">
+      <label className="form-label" htmlFor="notes">
+        {isAskQuestion
+          ? (isHi ? "शिवानी जी से आपका सवाल *" : "Your question for Shivanii *")
+          : t("book.notes")}
+      </label>
+      <textarea
+        id="notes"
+        className="form-input"
+        rows={isAskQuestion ? 4 : 3}
+        maxLength={3000}
+        placeholder={isAskQuestion
+          ? (isHi
+              ? "जैसे: क्या मुझे यह नौकरी का ऑफर लेना चाहिए? / क्या यह रिश्ता आगे बढ़ाना ठीक रहेगा? — जितना खुलकर लिखेंगे, जवाब उतना सटीक मिलेगा"
+              : "e.g. Should I take this job offer? / Is this relationship right to move forward with? — the more openly you write, the more precise her answer")
+          : (isHi ? "कोई खास विषय जिस पर शिवानी जी ध्यान दें?" : "Any specific area you want Shivanii to focus on?")}
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        required={isAskQuestion}
+        style={{ resize: "vertical" }}
+      />
+      {isAskQuestion && (
+        <span className={`form-hint${isHi ? " devanagari" : ""}`}>
+          {isHi
+            ? "यह सवाल सीधे शिवानी जी के पास जाता है।"
+            : "This goes straight to Shivanii."}
+        </span>
+      )}
+    </div>
+  );
+
   return (
+    <>
+    <BookHeading ask={isAskQuestion} />
     <PatrikaFrame>
       <form onSubmit={handleSubmit}>
         {/* Reading selector */}
@@ -269,6 +333,9 @@ function BookForm() {
             ))}
           </select>
         </div>
+
+        {/* a visitor who came to ask writes the question first, the details after it */}
+        {isAskQuestion && notesField}
 
         <Divider />
 
@@ -347,35 +414,7 @@ function BookForm() {
           </div>
         )}
 
-        <div className="form-group">
-          <label className="form-label" htmlFor="notes">
-            {isAskQuestion
-              ? (isHi ? "शिवानी जी से आपका सवाल *" : "Your question for Shivanii *")
-              : t("book.notes")}
-          </label>
-          <textarea
-            id="notes"
-            className="form-input"
-            rows={isAskQuestion ? 4 : 3}
-            maxLength={3000}
-            placeholder={isAskQuestion
-              ? (isHi
-                  ? "जैसे: क्या मुझे यह नौकरी का ऑफर लेना चाहिए? / क्या यह रिश्ता आगे बढ़ाना ठीक रहेगा? — जितना खुलकर लिखेंगे, जवाब उतना सटीक मिलेगा"
-                  : "e.g. Should I take this job offer? / Is this relationship right to move forward with? — the more openly you write, the more precise her answer")
-              : (isHi ? "कोई खास विषय जिस पर शिवानी जी ध्यान दें?" : "Any specific area you want Shivanii to focus on?")}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            required={isAskQuestion}
-            style={{ resize: "vertical" }}
-          />
-          {isAskQuestion && (
-            <span className={`form-hint${isHi ? " devanagari" : ""}`}>
-              {isHi
-                ? "यह सवाल सीधे शिवानी जी के पास जाता है — वे स्वयं आपकी कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं।"
-                : "This goes straight to Shivanii — she studies your chart herself and replies on your WhatsApp within 24 hours."}
-            </span>
-          )}
-        </div>
+        {!isAskQuestion && notesField}
 
         {error && <p className="form-error" style={{ marginBottom: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
 
@@ -416,28 +455,38 @@ function BookForm() {
           </div>
         )}
 
-        <button type="submit" className="btn btn-primary" disabled={loading || (isKundliReport && !birthPlace) || (isAskQuestion && !notes.trim())} style={{ width: "100%", fontSize: "1.05rem" }}>
+        <button type="submit" className="btn btn-primary" disabled={loading || (isKundliReport && !birthPlace) || (isAskQuestion && !notes.trim())} style={{ width: "100%", fontSize: "1.05rem", padding: "0.9rem 0.75rem" }}>
           {loading ? t("book.paying") : `${t("book.pay")} — ₹${reading?.priceINR.toLocaleString("en-IN") ?? ""}`}
         </button>
 
         <p style={{ textAlign: "center", fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.75rem" }}>
           {t("book.secureNote")}
         </p>
+        {!isKundliReport && (
+          <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", fontSize: "0.92rem", marginTop: "0.9rem" }}>
+            <a
+              href={waLink(isHi
+                ? `नमस्ते शिवानी जी! मैं "${readingName(slug, "hi")}" बुक करने से पहले 10 मिनट की मुफ़्त बात करना चाहता/चाहती हूं।`
+                : `Namaste Shivanii ji! Before I book "${readingName(slug, "en")}" I would like the free 10-minute talk.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--maroon)", fontWeight: 600 }}
+            >
+              {isHi ? "पहले बात करनी है? 10 मिनट मुफ़्त, WhatsApp पर समय लें" : "Want to talk first? 10 minutes free, fix a time on WhatsApp"}
+            </a>
+          </p>
+        )}
       </form>
     </PatrikaFrame>
+    </>
   );
 }
 
 export default function BookPage() {
-  const { t } = useI18n();
-
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "700px" }}>
-        <h1 className="section-heading">{t("book.heading")}</h1>
-        <p className="section-heading-hi devanagari">{t("book.headingHi")}</p>
-
-        <Suspense fallback={<div className="spinner" />}>
+        <Suspense fallback={<><BookHeading ask /><div className="spinner" /></>}>
           <BookForm />
         </Suspense>
       </div>

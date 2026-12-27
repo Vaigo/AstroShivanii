@@ -19,8 +19,8 @@
     "trustLine": "Every reading personal. Read by Shivanii herself."
   },
   "services": {
-    "heading": "Premium Readings & Services",
-    "headingHi": "Premium पाठन और सेवाएं",
+    "heading": "Readings & Services",
+    "headingHi": "परामर्श और सेवाएं",
     "attract": "Starting ₹499 — one flat price, no hidden charges. Read personally by Shivanii, delivered on your WhatsApp.",
     "kundli": "Birth Chart Reading",
     "kundliHi": "कुंडली विश्लेषण",
@@ -90,7 +90,6 @@
     "heading": "Transparent Pricing",
     "headingHi": "स्पष्ट मूल्य",
     "subheading": "Flat rates. No surprises. No per-minute meters.",
-    "mostLoved": "Most Loved",
     "bookNow": "Book Now",
     "whatsapp": "WhatsApp to Book",
     "discovery": "Free 10-min Discovery Call"
@@ -146,7 +145,7 @@
   },
   "book": {
     "heading": "Book a Reading",
-    "headingHi": "पाठन बुक करें",
+    "headingHi": "परामर्श बुक करें",
     "selectReading": "Select Reading",
     "name": "Your Name",
     "email": "Email",

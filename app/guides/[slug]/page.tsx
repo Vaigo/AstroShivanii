@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GUIDES, getGuide } from "@/lib/guides";
+import AskShivanii from "@/components/AskShivanii";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Divider from "@/components/Divider";
 import Icon from "@/components/Icon";
+import { MONTHS_HI } from "@/lib/hi-date";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
@@ -87,7 +89,7 @@ export default async function GuidePage({ params }: Props) {
         <Breadcrumbs
           crumbs={[
             { name: "Home", href: "/" },
-            { name: "Guides", href: "/guides" },
+            { name: "Guides", nameHi: "गाइड", href: "/guides" },
             { name: guide.hi?.h1 ?? guide.title },
           ]}
         />
@@ -118,9 +120,14 @@ export default async function GuidePage({ params }: Props) {
               </>
             )}
             <p className="guide-card-meta">
-              {guide.readMins} min read · Updated{" "}
-              {new Date(guide.updated).toLocaleDateString("en-IN", { year: "numeric", month: "long" })}
-              {" · "}By Shivanii
+              {guide.hi ? (
+                <>{guide.readMins} मिनट में पढ़ें · {MONTHS_HI[Number(guide.updated.slice(5, 7)) - 1]} {guide.updated.slice(0, 4)}</>
+              ) : (
+                <>
+                  {guide.readMins} min read · Updated{" "}
+                  {new Date(guide.updated).toLocaleDateString("en-IN", { year: "numeric", month: "long" })}
+                </>
+              )}
             </p>
           </header>
 
@@ -145,7 +152,7 @@ export default async function GuidePage({ params }: Props) {
           ))}
 
           {/* Mini FAQ */}
-          <h2 className="guide-h2">Common questions</h2>
+          <h2 className="guide-h2">{guide.hi ? "आम सवाल" : "Common questions"}</h2>
           <div className="faq-list" style={{ marginBottom: "2rem" }}>
             {guide.faq.map((f, i) => (
               <details key={i} className="faq-item">
@@ -159,28 +166,22 @@ export default async function GuidePage({ params }: Props) {
           </div>
 
           {/* CTA */}
-          <div className="guide-cta">
-            <p style={{ fontFamily: "var(--font-devanagari)", color: "var(--gold)", marginBottom: "0.75rem" }}>
-              This is the theory. Your chart is the practice.
+          {guide.tryTool && (
+            <p style={{ textAlign: "center", margin: "0 0 1.5rem" }}>
+              <Link href={guide.tryTool.href} className="btn btn-secondary">{guide.tryTool.label}</Link>
             </p>
-            <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
-              {guide.tryTool && (
-                <Link href={guide.tryTool.href} className="btn btn-ghost" style={{ color: "var(--gold-bright)", borderColor: "var(--gold)" }}>
-                  {guide.tryTool.label}
-                </Link>
-              )}
-              {guide.bookReading && (
-                <Link href={guide.bookReading.href} className="btn btn-primary">
-                  {guide.bookReading.label}
-                </Link>
-              )}
-            </div>
-          </div>
+          )}
+          <AskShivanii
+            hindiOnly={Boolean(guide.hi)}
+            hi="यह तो सामान्य बात हुई। अपनी कुंडली की बात पूछनी है?"
+            en="That was the theory. Want to ask about your own chart?"
+            topic={guide.hi?.h1 ?? guide.titleHi}
+          />
 
           <Divider symbol="ॐ" />
 
           {/* Related guides */}
-          <h2 className="guide-h2" style={{ textAlign: "center" }}>Keep reading</h2>
+          <h2 className="guide-h2" style={{ textAlign: "center" }}>{guide.hi ? "और पढ़ें" : "Keep reading"}</h2>
           <div className="guide-grid" style={{ marginTop: "1rem" }}>
             {related.map((g) => (
               <Link key={g.slug} href={`/guides/${g.slug}`} className="guide-card">
@@ -188,8 +189,8 @@ export default async function GuidePage({ params }: Props) {
                   <Icon name={g.icon} size={20} />
                 </div>
                 <div>
-                  <h3 className="guide-card-title">{g.title}</h3>
-                  <span className="guide-card-meta">{g.readMins} min read</span>
+                  <h3 className="guide-card-title">{guide.hi ? g.titleHi : g.title}</h3>
+                  <span className="guide-card-meta">{guide.hi ? `${g.readMins} मिनट में पढ़ें` : `${g.readMins} min read`}</span>
                 </div>
               </Link>
             ))}

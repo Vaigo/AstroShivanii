@@ -287,11 +287,11 @@ export default function SadeSatiTool() {
                     ? "Whether Sade Sati trains you or troubles you depends on your natal Saturn's strength — that's a personal reading, not a calculator."
                     : "No Sade Sati now — but knowing how your Saturn behaves prepares you before the next one arrives.",
                   hi: result.in_sade_sati
-                    ? "साढ़े साती प्रशिक्षण देगी या परेशानी — यह आपके जन्म-शनि के बल पर निर्भर है। यह गणना नहीं, व्यक्तिगत पाठन का विषय है।"
+                    ? "साढ़े साती प्रशिक्षण देगी या परेशानी — यह आपके जन्म-शनि के बल पर निर्भर है। यह सिर्फ़ गणना से नहीं, व्यक्तिगत परामर्श से पता चलता है।"
                     : "अभी साढ़े साती नहीं — पर अपने शनि का स्वभाव जानना अगली साढ़े साती से पहले की तैयारी है।",
                 }}
                 waText={`Namaste Shivanii ji! I checked Sade Sati on your website — Moon sign ${result.natal_moon_sign}, status: ${result.in_sade_sati ? `ACTIVE (${result.current_phase} phase)` : "not active"}. I want to know how my Saturn will treat me.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Book Birth Chart Reading ₹999", labelHi: "कुंडली विश्लेषण बुक करें ₹999" }}
+                reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}
               />
             </PatrikaFrame>
           </div>

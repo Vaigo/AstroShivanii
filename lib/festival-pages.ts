@@ -2,7 +2,7 @@
  * Per-festival SEO pages (/festivals/[slug]) — "करवा चौथ 2026 कब है" class
  * queries. Dates are NOT hand-typed: at build time each slug is matched
  * against the computed festival calendar (the same /v1/panchang/festivals
- * data the /festivals-2026 page uses), and that day's auspicious choghadiya
+ * data the /festivals-<year> calendars use), and that day's auspicious choghadiya
  * slots are fetched for the "पूजा कब करें" section. The nightly deploy
  * keeps everything fresh without human edits.
  */
@@ -179,6 +179,8 @@ export interface FestivalComputed {
   /** that day's auspicious choghadiya slots (day periods only) */
   shubhSlots: { name: string; start: string; end: string; quality: string }[];
   abhijit: { start: string; end: string } | null;
+  /** the same festival in the following year */
+  next: string | null;
 }
 
 const REF = { lat: 28.6139, lon: 77.209, tz: 5.5 }; // Delhi reference, stated on page
@@ -196,55 +198,58 @@ async function apiPost(path: string, body: unknown): Promise<Record<string, unkn
   }
 }
 
-let _year: Promise<FestivalItem[]> | null = null;
+const _years = new Map<number, Promise<FestivalItem[]>>();
 
 /**
- * Every festival the API lists for 2026: twelve monthly calls, made ONCE per build process and shared by the
- * 14 /festivals/* pages and /festivals-2026 (each used to run its own twelve-call loop, ~180 slow calls a
+ * Every festival the API lists for a year: twelve monthly calls, made ONCE per build process and shared by the
+ * 14 /festivals/* pages and the year's calendar /festivals-<year> (each used to run its own twelve-call loop, ~180 slow calls a
  * build on a single-process API). A missing month throws under the nightly strict build; any other build
  * skips the month and says so.
  */
-export function festivalYear2026(): Promise<FestivalItem[]> {
-  if (!_year) {
-    _year = bakeOr(
-      "festival calendar 2026",
+export function festivalYear(year: number): Promise<FestivalItem[]> {
+  let made = _years.get(year);
+  if (!made) {
+    made = bakeOr(
+      `festival calendar ${year}`,
       async () => {
         const seen = new Set<string>();
         const all: FestivalItem[] = [];
         for (let m = 1; m <= 12; m++) {
           try {
             const data = await buildPost<{ festivals?: FestivalItem[] }>("/v1/panchang/festivals", {
-              dob: `2026-${String(m).padStart(2, "0")}-01`, tob: "12:00", ...REF,
+              dob: `${year}-${String(m).padStart(2, "0")}-01`, tob: "12:00", ...REF,
             });
             for (const f of data.festivals ?? []) {
               const key = `${f.date}|${f.name}`;
-              if (f.date?.startsWith("2026") && !seen.has(key)) {
+              if (f.date?.startsWith(String(year)) && !seen.has(key)) {
                 seen.add(key);
                 all.push(f);
               }
             }
           } catch (e) {
             if (STRICT) throw e;
-            console.warn(`[bake] festivals 2026 month ${m}: ${e instanceof Error ? e.message : String(e)} (month skipped)`);
+            console.warn(`[bake] festivals ${year} month ${m}: ${e instanceof Error ? e.message : String(e)} (month skipped)`);
           }
         }
         return all;
       },
       [] as FestivalItem[],
     );
+    _years.set(year, made);
   }
-  return _year;
+  return made;
 }
 
-async function festivalCalendar(): Promise<{ date: string; name: string }[]> {
-  return (await festivalYear2026()).map((f) => ({ date: f.date, name: f.name }));
+/** The festival's date in a year, or null when the year's list has none (or could not be fetched). */
+export async function festivalDate(def: FestivalPageDef, year: number): Promise<string | null> {
+  return (await festivalYear(year)).find((f) => f.name.includes(def.match))?.date ?? null;
 }
 
 export async function computeFestival(def: FestivalPageDef): Promise<FestivalComputed> {
-  const cal = await festivalCalendar();
-  const matches = cal.filter((f) => f.name.includes(def.match));
+  const matches = (await festivalYear(2026)).filter((f) => f.name.includes(def.match));
   const hit = matches[0];
-  if (!hit) return { date: null, weekday: null, shubhSlots: [], abhijit: null };
+  const next = await festivalDate(def, 2027);
+  if (!hit) return { date: null, weekday: null, shubhSlots: [], abhijit: null, next };
   // Guard against the Ganga-Dussehra class of bug: if one match string hits
   // festivals on different dates, the first (earliest) one wins silently and the
   // page can show the wrong day. Make that loud in the build log.
@@ -267,5 +272,6 @@ export async function computeFestival(def: FestivalPageDef): Promise<FestivalCom
       .filter((p) => p.type === "day" && (p.quality === "Excellent" || p.quality === "Good"))
       .map((p) => ({ name: p.name, start: p.start, end: p.end, quality: p.quality })),
     abhijit,
+    next,
   };
 }

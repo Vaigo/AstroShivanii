@@ -54,7 +54,7 @@ const FAQS: FaqItem[] = [
       en: "Is this Lal Kitab calculator free? What is the calculation based on?",
     },
     a: {
-      hi: "हां, यह टूल पूरी तरह मुफ्त है — ग्रह स्थिति, सक्रिय ऋण, पक्का घर, भाव-अनुसार फल और उपाय, सब बिना किसी शुल्क के। गणना वास्तविक खगोलीय स्थिति से होती है, लाहिरी अयनांश (भारत सरकार का मानक) के आधार पर — कोई अनुमानित या रटी-रटाई तालिका नहीं। यदि आप प्राथमिकता क्रम में व्यक्तिगत उपाय योजना चाहें, तो शिवानी जी का लाल किताब उपाय पाठन ₹899 में अलग से उपलब्ध है।",
+      hi: "हां, यह टूल पूरी तरह मुफ्त है — ग्रह स्थिति, सक्रिय ऋण, पक्का घर, भाव-अनुसार फल और उपाय, सब बिना किसी शुल्क के। गणना वास्तविक खगोलीय स्थिति से होती है, लाहिरी अयनांश (भारत सरकार का मानक) के आधार पर — कोई अनुमानित या रटी-रटाई तालिका नहीं। यदि आप प्राथमिकता क्रम में व्यक्तिगत उपाय योजना चाहें, तो शिवानी जी का लाल किताब उपाय परामर्श ₹899 में अलग से उपलब्ध है।",
       en: "Yes, this tool is completely free — planetary positions, active debts, pakka ghar, house-wise results and remedies, all without any charge. The calculation uses real astronomical positions with the Lahiri ayanamsa (the Indian government standard) — not an approximate or rote table. If you want a personal remedy plan in order of priority, Shivanii's Lal Kitab remedies reading is available separately for ₹899.",
     },
   },
@@ -94,7 +94,7 @@ export default function Page() {
           <ToolFaq faqs={FAQS} />
         </article>
         <p style={{ fontSize: "0.85rem", color: "var(--muted)", textAlign: "center", marginTop: "1.5rem" }}>
-          <RelatedLinks links={[{ href: "/readings/lal-kitab-remedies", en: "Book Lal Kitab Remedies", hi: "लाल किताब उपाय पाठन बुक करें" }, { href: "/tools/kundli", en: "Kundli / Birth Chart Calculator", hi: "कुंडली / जन्म चार्ट" }]} />
+          <RelatedLinks links={[{ href: "/readings/lal-kitab-remedies", en: "Book Lal Kitab Remedies", hi: "लाल किताब उपाय परामर्श बुक करें" }, { href: "/tools/kundli", en: "Kundli / Birth Chart Calculator", hi: "कुंडली / जन्म चार्ट" }]} />
         </p>
       </div>
     </>

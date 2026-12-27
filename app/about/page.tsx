@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   // ranking at all (recon 2026-09-01), so this page targets it directly.
   title: "Astrologer Shivanii (ज्योतिषाचार्य शिवानी) — About",
   description:
-    "Meet Astrologer Shivanii (Shivani) — शिवानी ज्योतिषी. A genuine Vedic astrology practitioner offering personal readings in Hindi and English. Her story, credentials, and approach.",
+    "शिवानी ज्योतिषी (Astrologer Shivani) से मिलिए: वे कुंडली कैसे पढ़ती हैं, किन बातों का ध्यान रखती हैं और बिना डराए साफ़ जवाब क्यों देती हैं। हिंदी और अंग्रेज़ी में परामर्श।",
   alternates: { canonical: "/about/" },
 };
 

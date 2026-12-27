@@ -43,7 +43,7 @@ export default function GenuineStrip() {
           </p>
           <h2 className="genuine-headline">
             {isHi
-              ? "हर कुंडली का व्यक्तिगत पाठन। हर शब्द ईमानदार।"
+              ? "हर कुंडली पर व्यक्तिगत परामर्श। हर शब्द ईमानदार।"
               : "Every chart read personally. Every word honest."}
           </h2>
           <p className="genuine-sub">

@@ -79,8 +79,8 @@ export default function TarotTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "800px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "टैरो पाठन" : "Tarot Reading"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Tarot Reading" : "टैरो पाठन"}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "टैरो कार्ड रीडिंग" : "Tarot Reading"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Tarot Reading" : "टैरो कार्ड रीडिंग"}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
           {isHi ? (
@@ -98,7 +98,7 @@ export default function TarotTool() {
           )}
           <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.5rem" }}>
             {isHi
-              ? "यह पाठन क्लासिक राइडर-वेट-स्मिथ डेक (1909) के 78 कार्डों से किया जाता है — यह अभी एकमात्र उपलब्ध डेक है।"
+              ? "यह रीडिंग क्लासिक राइडर-वेट-स्मिथ डेक (1909) के 78 कार्डों से की जाती है — यह अभी एकमात्र उपलब्ध डेक है।"
               : "This reading draws from the classic Rider-Waite-Smith deck (1909), 78 cards — the only deck currently available here."}
           </p>
         </div>
@@ -120,7 +120,7 @@ export default function TarotTool() {
               />
               <span className="form-hint">
                 {isHi
-                  ? "पारंपरिक तरीके के अनुसार, कार्ड निकालते समय यह प्रश्न मन में रखें — इससे नीचे के अर्थ आपकी स्थिति से जोड़ना आसान होगा। खाली छोड़ने पर सामान्य पाठन मिलेगा।"
+                  ? "पारंपरिक तरीके के अनुसार, कार्ड निकालते समय यह प्रश्न मन में रखें — इससे नीचे के अर्थ आपकी स्थिति से जोड़ना आसान होगा। खाली छोड़ने पर सामान्य रीडिंग मिलेगी।"
                   : "In classic tarot practice, holding this question in mind while the cards are drawn makes the meanings below easier to relate to your situation. Leave it blank for a general reading."}
               </span>
             </div>

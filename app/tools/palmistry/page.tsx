@@ -7,7 +7,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com"
 export const metadata: Metadata = {
   title: "हस्तरेखा विश्लेषण ₹299 — Palmistry from Photos",
   description:
-    "Upload photos of both your palms for a real Hast Rekha Shastra analysis — hand shape, lines, mounts and special marks, each with an honest confidence score, not a blanket guess.",
+    "दोनों हथेलियों की तस्वीर भेजें और हस्तरेखा की रिपोर्ट पाएं: हाथ का आकार, रेखाएं और पर्वत, हर बात अपने भरोसे के स्तर के साथ। Palm reading from photos, in Hindi.",
 };
 
 const appJsonLd = {
