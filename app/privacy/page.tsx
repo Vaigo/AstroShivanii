@@ -58,7 +58,9 @@ export default function PrivacyPage() {
             You can delete one client or all of them at any time. They are gone from your account at once, and from our backup
             copies within 90 days. We also count how many calculations an account makes each day, to keep the desk working
             for everyone, and delete these counts after 90 days. When you pay for a month, or to take our mark off your files, we keep the order: its amount and date,
-            your email address and phone number, and we email you a few days before the month ends. To have your whole account
+            your email address and phone number, and we email you a few days before the month ends. If you turn on auto-payment, we also
+            keep its number, whether it is on, and the date of the next payment; your bank, card and UPI details stay with the
+            payment gateway and never reach us. To have your whole account
             deleted, write to us.
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Payments</h2>
@@ -94,7 +96,7 @@ export default function PrivacyPage() {
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
             आप किसी एक क्लाइंट को या सभी को कभी भी हटा सकते हैं। वे आपके खाते से उसी समय हट जाते हैं, और हमारी बैकअप कॉपियों से 90
             दिन के भीतर। डेस्क सबके लिए ठीक चलती रहे, इसलिए हम यह भी गिनते हैं कि एक खाते से दिन में कितनी गणनाएँ हुईं; यह गिनती
-            90 दिन बाद मिट जाती है। महीने का, या फ़ाइलों से हमारा निशान हटाने का भुगतान करने पर हम उसका रिकॉर्ड रखते हैं: रकम, तारीख़, आपका ईमेल और फ़ोन नंबर, और महीना पूरा होने से कुछ दिन पहले ईमेल से याद दिलाते हैं। पूरा खाता हटवाना हो तो हमें लिखें।
+            90 दिन बाद मिट जाती है। महीने का, या फ़ाइलों से हमारा निशान हटाने का भुगतान करने पर हम उसका रिकॉर्ड रखते हैं: रकम, तारीख़, आपका ईमेल और फ़ोन नंबर, और महीना पूरा होने से कुछ दिन पहले ईमेल से याद दिलाते हैं। ऑटो-पेमेंट चालू करने पर हम उसका नंबर, वह चालू है या नहीं, और अगले भुगतान की तारीख़ भी रखते हैं; आपके बैंक, कार्ड और UPI की जानकारी पेमेंट गेटवे के पास रहती है, हम तक नहीं आती। पूरा खाता हटवाना हो तो हमें लिखें।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>

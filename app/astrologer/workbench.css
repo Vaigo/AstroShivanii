@@ -551,6 +551,12 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 /* the desk strips every button bare; the one that pays keeps the site's gold */
 .wb .tu-paywall .btn-primary { background: linear-gradient(180deg, #f4d98e 0%, #ddb04b 55%, #bb8a22 100%); color: var(--maroon-deep); border: 1px solid #a8791f; font-weight: 700; text-align: center; } .wb .tu-paywall .btn-primary:disabled { opacity: .5; } .wb-payerr { color: #ffd7c9; font-size: 14px; line-height: 1.6; margin-top: 12px; } .wb-payerr a { color: var(--gold-bright); text-decoration: underline; }
 .wb-pay > p { grid-column: 1 / -1; }
+/* the two ways to pay, and the auto-payment while it is on */
+.wb-debits { display: grid; gap: 4px; margin: 0 0 14px; } .wb-debits div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; line-height: 1.6; } .wb-debits dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wb-way { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(231, 195, 106, .3); text-align: left; } .wb-way h2 { font: 700 17px/1.5 var(--font-body); color: var(--gold-bright); margin-bottom: 8px; } .wb-way > p { font-size: 14px; line-height: 1.6; color: #e8d3bd; margin-top: 10px; }
+.wb .wb-way .btn-outline-gold { background: transparent; color: var(--gold-bright); border: 1px solid var(--gold-bright); padding: 11px 16px; font-weight: 700; text-align: center; } .wb .wb-way .btn-outline-gold:disabled { opacity: .5; }
+.wb-auto > p { font-size: 17px; line-height: 1.6; margin: 6px 0 16px; } .wb-auto .wb-debits { max-width: 420px; margin-bottom: 20px; } .wb-auto .wb-debits div { padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+.wb-stop { background: #f8e6b8; color: #4f3600; border-radius: 8px; padding: 12px 16px; line-height: 1.6; max-width: 520px; } .wb-stop p { margin-bottom: 8px; } .wb-stop .wb-link { margin-left: 14px; }
 @media (max-width: 760px) { .wb-pay { grid-template-columns: 1fr; margin-top: 4px; } }
 @media screen and (max-width: 379px) { .wb-charts > header:has(.wb-switch) { flex-wrap: wrap; height: auto; padding-block: 10px; } .wb-charts > header:has(.wb-switch) h2 { flex-basis: 100%; } }
 @media screen and (max-width: 419px) { .wb-three dd { font-size: 18px; white-space: normal; line-height: 1.25; } .wb-three div { min-width: 0; } }

@@ -26,9 +26,11 @@ export default function TermsPage() {
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Astrologer&apos;s desk</h2>
           <p style={{ marginBottom: "1rem" }}>
-            The desk is paid month by month. An account&apos;s first 3 months cost ₹15 each; every later month costs ₹36. Each
-            month is a separate payment that you make yourself, and nothing is charged automatically. A month paid early
-            starts when the running one ends. The desk helps with calculations: what you tell your clients is your own
+            The desk is paid month by month. An account&apos;s first 3 months cost ₹15 each; every later month costs ₹36. You
+            can pay for one month at a time, and then nothing is charged automatically. Where the desk offers auto-payment,
+            you can turn it on instead: you see the dates and amounts before you agree, and each month is then taken by
+            itself until you stop it. You can stop it at any time on the desk&apos;s payment page or in your UPI app; the month
+            you have paid for runs to its end. A month paid early starts when the running one ends. The desk helps with calculations: what you tell your clients is your own
             judgement and responsibility. When a month ends, your saved charts stay in your account.
           </p>
           <p style={{ marginBottom: "1rem" }}>
@@ -39,8 +41,10 @@ export default function TermsPage() {
           </p>
           <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>ज्योतिष डेस्क (हिंदी में)</h2>
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
-            डेस्क का भुगतान महीने के हिसाब से है। किसी खाते के पहले 3 महीने ₹15 महीना, उसके बाद हर महीना ₹36। हर महीने का भुगतान
-            आप ख़ुद करते हैं, अपने आप कोई पैसा नहीं कटता। पहले से जोड़ा गया महीना चल रहे महीने के बाद शुरू होता है। डेस्क गणना में मदद
+            डेस्क का भुगतान महीने के हिसाब से है। किसी खाते के पहले 3 महीने ₹15 महीना, उसके बाद हर महीना ₹36। आप एक-एक
+            महीने का भुगतान ख़ुद कर सकते हैं, तब अपने आप कोई पैसा नहीं कटता। जहाँ डेस्क पर ऑटो-पेमेंट का विकल्प हो, वहाँ उसे
+            चालू कर सकते हैं: हाँ कहने से पहले तारीख़ें और रकम दिखती हैं, और फिर हर महीने का पैसा अपने आप कटता है, जब तक आप उसे
+            बंद न करें। उसे कभी भी डेस्क के भुगतान वाले पेज से या अपने UPI ऐप से बंद कर सकते हैं; चुकाया हुआ महीना पूरा चलता है। पहले से जोड़ा गया महीना चल रहे महीने के बाद शुरू होता है। डेस्क गणना में मदद
             करती है; क्लाइंट को दी गई सलाह आपकी अपनी समझ और ज़िम्मेदारी है। महीना पूरा होने पर भी सेव की हुई कुंडलियाँ आपके खाते में
             रहती हैं।
           </p>

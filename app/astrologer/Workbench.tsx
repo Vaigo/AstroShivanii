@@ -53,8 +53,10 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [cid, setCid] = useState("");
   const [loaded, setLoaded] = useState<{ id: string; data: ChartData } | null>(null);
   const [error, setError] = useState("");
-  const [tool, setTool] = useState("main"), [aim, setAim] = useState("");
+  /** The emails about the auto-payment link to #payment, where it is stopped. */
+  const [tool, setTool] = useState(() => (window.location.hash === "#payment" && !start.pass.free ? "pay" : "main")), [aim, setAim] = useState("");
   const [easy, setEasy] = useEasy(), [asked, setAsked] = useState<Asked | null>(null), [finding, setFinding] = useState(false), [touring, setTouring] = useState(!easy.toured);
+  useEffect(() => { if (window.location.hash === "#payment") window.history.replaceState(null, "", window.location.pathname); }, []);
   const [options, setOptions] = useState<DeskOptions>(start.options);
   const [second, setSecond] = useState("D9");
   const [pick, setPick] = useState<Pick>(null);
@@ -151,8 +153,9 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         </header>
 
         <main className="wb-main" ref={main}>
-          {paying && <Pay key={pass.paid_months} pass={pass} hi={hi} saved={mine.length} onPaid={(p) => { setPass(p); setError(""); go("main"); }} />}
-          {!paying && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
+          {paying && <Pay key={pass.paid_months} pass={pass} hi={hi} saved={mine.length} onPaid={(p) => { setPass(p); setError(""); go(pass.active && p.autopay.on && !pass.autopay.on ? "pay" : "main"); }} onStop={(p) => { setPass(p); go("pay"); }} />}
+          {!paying && pass.autopay.retrying && <p className="wb-ending">{hi ? "इस महीने का भुगतान बैंक से नहीं हो पाया।" : "Your bank did not let this month's payment through."} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? "क्या करें, देखें" : "See what to do"}</button></p>}
+          {!paying && !pass.autopay.on && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
           {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
           {!paying && tool === "all" && <AllTools {...{ hi, go, tour }} find={seek} />}
@@ -229,8 +232,9 @@ function AllTools({ hi, go, find, tour }: { hi: boolean; go: (t: string) => void
 }
 
 function Account({ user, hi, leave, pass, add }: { user: DeskStart["user"]; hi: boolean; leave: () => void; pass: DeskStart["pass"]; add: () => void }) {
+  const { on, retrying, debits } = pass.autopay;
   return <p className="wb-account"><b>{user.name || user.email}</b>{user.name && <span>{user.email}</span>}
-    {!pass.free && pass.active && <><span>{hi ? `डेस्क ${untilText(pass.until!, hi)} तक` : `Desk until ${untilText(pass.until!, hi)}`}</span><button type="button" onClick={add}>{hi ? "अगला महीना जोड़ें" : "Add a month"}</button></>}
+    {!pass.free && pass.active && <><span>{retrying ? (hi ? "भुगतान की फिर कोशिश होगी" : "Payment is tried again") : on ? `${hi ? "अगला भुगतान" : "Next payment"} ${untilText(debits[0].at, hi)}, ₹${debits[0].price}` : hi ? `डेस्क ${untilText(pass.until!, hi)} तक` : `Desk until ${untilText(pass.until!, hi)}`}</span><button type="button" onClick={add}>{on ? (hi ? "ऑटो-पेमेंट" : "Auto-payment") : hi ? "अगला महीना जोड़ें" : "Add a month"}</button></>}
     <button type="button" onClick={leave}>{hi ? "लॉगआउट" : "Log out"}</button></p>;
 }
 
