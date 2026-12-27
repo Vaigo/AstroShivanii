@@ -21,9 +21,12 @@ export default function ReadingDetail({ reading }: Props) {
   const bestFor = readingBestFor(reading.slug, lang);
   const nameHi = readingName(reading.slug, "hi");
 
+  // Ask Shivanii Directly is answered within a day, the written readings within two.
+  const isAsk = reading.slug === "ask-one-question";
+
   const steps = isHi
-    ? ["बुक करें और जन्म विवरण भेजें", "शिवानी स्वयं आपकी कुंडली पढ़ती हैं", "48 घंटे में पाठन प्राप्त करें + 1 निःशुल्क फ़ॉलो-अप"]
-    : ["Book & share your birth details", "Shivanii personally reads your chart", "Receive it within 48 hours + 1 free follow-up"];
+    ? ["बुक करें और जन्म विवरण भेजें", "शिवानी स्वयं आपकी कुंडली पढ़ती हैं", isAsk ? "24 घंटे में जवाब पाएं + 1 निःशुल्क फ़ॉलो-अप" : "48 घंटे में पाठन प्राप्त करें + 1 निःशुल्क फ़ॉलो-अप"]
+    : ["Book & share your birth details", "Shivanii personally reads your chart", isAsk ? "Get her answer within 24 hours + 1 free follow-up" : "Receive it within 48 hours + 1 free follow-up"];
 
   return (
     <section className="section">
@@ -78,7 +81,11 @@ export default function ReadingDetail({ reading }: Props) {
             </h3>
             <ul style={{ paddingLeft: "1.2rem", color: "var(--ink-light)", fontSize: "0.9rem", lineHeight: 1.8 }}>
               <li>{isHi ? "शिवानी द्वारा व्यक्तिगत विश्लेषण — कोई टेम्पलेट नहीं" : "Personalised analysis by Shivanii — not a template"}</li>
-              <li>{isHi ? "लिखित पाठन 48 घंटे में (शिवानी जी से सीधे पूछें — 24 घंटे में)" : "Written reading delivered within 48 hours (24 hours for Ask Shivanii Directly)"}</li>
+              {isAsk ? (
+                <li>{isHi ? "WhatsApp पर लिखित जवाब, 24 घंटे में" : "A written answer on WhatsApp within 24 hours"}</li>
+              ) : (
+                <li>{isHi ? "लिखित पाठन 48 घंटे में (शिवानी जी से सीधे पूछें — 24 घंटे में)" : "Written reading delivered within 48 hours (24 hours for Ask Shivanii Directly)"}</li>
+              )}
               <li>{isHi ? "WhatsApp पर एक फ़ॉलो-अप प्रश्न शामिल" : "One follow-up question via WhatsApp included"}</li>
               {reading.slug === "live-consultation" && (
                 <li>{isHi ? "बुकिंग के बाद Zoom / फ़ोन कॉल लिंक" : "Zoom / phone call link sent after booking confirmation"}</li>

@@ -38,6 +38,10 @@ function BookForm() {
   const [dob, setDob] = useState("");
   const [tob, setTob] = useState("");
   const [birthPlace, setBirthPlace] = useState<BirthRequest | null>(null);
+  // Every reading but the PDF report is cast by Shivanii herself, so the city's
+  // name is enough: it travels with the notes, which reach her order email.
+  const [city, setCity] = useState("");
+  const [partner, setPartner] = useState({ dob: "", tob: "", city: "" });
   const [gender, setGender] = useState<"male" | "female" | "">("");
   const [notes, setNotes] = useState("");
   const [callSlot, setCallSlot] = useState("");
@@ -77,6 +81,18 @@ function BookForm() {
   // Ask-Shivanii-directly: the question IS the product — an order without
   // one is unfulfillable, so the notes field becomes a required question box.
   const isAskQuestion = slug === "ask-one-question";
+  // Matching needs the other person's birth details as well.
+  const isMatching = slug === "marriage-matching";
+
+  function orderNotes(): string {
+    if (isKundliReport) return notes;
+    return [
+      `[Birth place: ${city.trim()}]`,
+      isMatching ? `[Partner: ${[partner.dob, partner.tob, partner.city.trim()].filter(Boolean).join(", ")}]` : "",
+      notes.trim(),
+      isLive && callSlot.trim() ? `[Call slot: ${callSlot.trim()}]` : "",
+    ].filter(Boolean).join("\n");
+  }
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -101,7 +117,7 @@ function BookForm() {
           kind: "booking", slug, name, email, whatsapp,
           dob: isKundliReport ? (birthPlace?.dob ?? "") : dob,
           tob: isKundliReport ? (birthPlace?.tob ?? "") : tob,
-          notes: callSlot ? `${notes}\n[Call slot: ${callSlot}]` : notes,
+          notes: orderNotes(),
           ...(isKundliReport && birthPlace
             ? { lat: birthPlace.lat, lon: birthPlace.lon, tz: birthPlace.tz, gender: gender || undefined }
             : {}),
@@ -199,6 +215,11 @@ function BookForm() {
               <li>{isHi ? "तैयार होते ही शिवानी जी इसे अंतिम स्वीकृति देंगी।" : "Once ready, Shivanii gives it her final sign-off."}</li>
               <li>{isHi ? "स्वीकृति मिलते ही आपके \"मेरा खाता\" पेज पर डाउनलोड बटन दिखेगा — हम आपको ईमेल और WhatsApp पर सूचित करेंगे।" : "As soon as it's approved, a download button appears on your Account page — we'll notify you by email and on WhatsApp."}</li>
             </>
+          ) : isAskQuestion ? (
+            <>
+              <li>{isHi ? "आपका सवाल शिवानी जी तक पहुंच गया है।" : "Your question has reached Shivanii."}</li>
+              <li>{isHi ? "वे आपकी कुंडली देखकर 24 घंटे के भीतर आपके WhatsApp नंबर पर जवाब भेजेंगी।" : "She studies your chart and sends her answer to your WhatsApp within 24 hours."}</li>
+            </>
           ) : (
             <>
               <li>{isHi ? "आपकी बुकिंग शिवानी जी तक पहुंच गई है।" : "Your booking has reached Shivanii."}</li>
@@ -255,7 +276,7 @@ function BookForm() {
         <div className="form-2col">
           <div className="form-group">
             <label className="form-label" htmlFor="name">{t("book.name")}</label>
-            <input id="name" type="text" className="form-input" required value={name} onChange={(e) => setName(e.target.value)} />
+            <input id="name" type="text" className="form-input" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="email">{t("book.email")}</label>
@@ -265,7 +286,7 @@ function BookForm() {
 
         <div className="form-group">
           <label className="form-label" htmlFor="whatsapp">{t("book.whatsapp")}</label>
-          <input id="whatsapp" type="tel" className="form-input" required placeholder="+91 9XXXXXXXXX" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+          <input id="whatsapp" type="tel" className="form-input" required maxLength={20} placeholder="+91 9XXXXXXXXX" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
         </div>
 
         {/* Birth details */}
@@ -283,22 +304,46 @@ function BookForm() {
             </div>
           </>
         ) : (
-          <div className="form-2col">
-            <div className="form-group">
-              <label className="form-label" htmlFor="dob">{t("form.dob")}</label>
-              <input id="dob" type="date" className="form-input" required value={dob} onChange={(e) => setDob(e.target.value)} />
+          <>
+            <div className="form-2col">
+              <div className="form-group">
+                <label className="form-label" htmlFor="dob">{t("form.dob")}</label>
+                <input id="dob" type="date" className="form-input" required value={dob} onChange={(e) => setDob(e.target.value)} />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="tob">{t("form.tobOptional")}</label>
+                <input id="tob" type="time" className="form-input" value={tob} onChange={(e) => setTob(e.target.value)} />
+              </div>
             </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="tob">{t("form.tobOptional")}</label>
-              <input id="tob" type="time" className="form-input" value={tob} onChange={(e) => setTob(e.target.value)} />
+              <label className="form-label" htmlFor="city">{isHi ? "जन्म स्थान (शहर)" : "Place of birth (city)"}</label>
+              <input id="city" type="text" className="form-input" required maxLength={80} placeholder={isHi ? "जैसे: कानपुर, उत्तर प्रदेश" : "e.g. Kanpur, Uttar Pradesh"} value={city} onChange={(e) => setCity(e.target.value)} />
             </div>
-          </div>
+            {isMatching && (
+              <>
+                <div className="form-2col">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="partnerDob">{isHi ? "दूसरे व्यक्ति की जन्म तिथि" : "Other person's date of birth"}</label>
+                    <input id="partnerDob" type="date" className="form-input" required value={partner.dob} onChange={(e) => setPartner({ ...partner, dob: e.target.value })} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="partnerTob">{isHi ? "दूसरे व्यक्ति का जन्म समय (वैकल्पिक)" : "Other person's time of birth (optional)"}</label>
+                    <input id="partnerTob" type="time" className="form-input" value={partner.tob} onChange={(e) => setPartner({ ...partner, tob: e.target.value })} />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="partnerCity">{isHi ? "दूसरे व्यक्ति का जन्म स्थान (शहर)" : "Other person's place of birth (city)"}</label>
+                  <input id="partnerCity" type="text" className="form-input" required maxLength={80} value={partner.city} onChange={(e) => setPartner({ ...partner, city: e.target.value })} />
+                </div>
+              </>
+            )}
+          </>
         )}
 
         {isLive && (
           <div className="form-group">
             <label className="form-label" htmlFor="callSlot">{t("book.callSlot")}</label>
-            <input id="callSlot" type="text" className="form-input" placeholder="e.g. Weekday evenings 7-9 PM IST" value={callSlot} onChange={(e) => setCallSlot(e.target.value)} />
+            <input id="callSlot" type="text" className="form-input" maxLength={120} placeholder="e.g. Weekday evenings 7-9 PM IST" value={callSlot} onChange={(e) => setCallSlot(e.target.value)} />
           </div>
         )}
 
@@ -312,6 +357,7 @@ function BookForm() {
             id="notes"
             className="form-input"
             rows={isAskQuestion ? 4 : 3}
+            maxLength={3000}
             placeholder={isAskQuestion
               ? (isHi
                   ? "जैसे: क्या मुझे यह नौकरी का ऑफर लेना चाहिए? / क्या यह रिश्ता आगे बढ़ाना ठीक रहेगा? — जितना खुलकर लिखेंगे, जवाब उतना सटीक मिलेगा"
@@ -325,8 +371,8 @@ function BookForm() {
           {isAskQuestion && (
             <span className={`form-hint${isHi ? " devanagari" : ""}`}>
               {isHi
-                ? "यह सवाल सीधे शिवानी जी के पास जाता है — वे स्वयं आपकी कुंडली देखकर 24–48 घंटे में WhatsApp पर जवाब देती हैं।"
-                : "This goes straight to Shivanii — she studies your chart herself and replies on your WhatsApp within 24–48 hours."}
+                ? "यह सवाल सीधे शिवानी जी के पास जाता है — वे स्वयं आपकी कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं।"
+                : "This goes straight to Shivanii — she studies your chart herself and replies on your WhatsApp within 24 hours."}
             </span>
           )}
         </div>
@@ -359,6 +405,8 @@ function BookForm() {
                   ? (isHi ? "30 मिनट लाइव — बुकिंग के बाद समय तय होगा" : "30 min live — slot scheduled after booking")
                   : isKundliReport
                   ? (isHi ? "भुगतान के कुछ ही मिनटों में तैयार, शिवानी जी की अंतिम स्वीकृति के साथ आपके अकाउंट में" : "Ready within minutes of payment, in your account after Shivanii's final sign-off")
+                  : isAskQuestion
+                  ? (isHi ? "24 घंटे में WhatsApp पर" : "Answered on WhatsApp within 24 hours")
                   : (isHi ? "24–48 घंटे में WhatsApp/ईमेल पर" : "Delivered on WhatsApp/email in 24–48 hrs")}
               </span>
             </span>

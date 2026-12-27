@@ -458,6 +458,8 @@ export default function HomePage() {
                     <span className="reading-chip">
                       {r.slug === "live-consultation"
                         ? (isHi ? "30 मिनट लाइव" : "30 min live")
+                        : r.slug === "ask-one-question"
+                        ? (isHi ? "24 घंटे में" : "in 24 hrs")
                         : (isHi ? "24–48 घंटे में" : "in 24–48 hrs")}
                     </span>
                     <span className="reading-chip">{isHi ? "शिवानी स्वयं" : "By Shivanii herself"}</span>
