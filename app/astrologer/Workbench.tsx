@@ -290,7 +290,7 @@ function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pic
               <button type="button" className="wb-get" onClick={() => saveJhd(clients.find((c) => c.id === cid)!)}>{hi ? "यह कुंडली .jhd में सेव करें" : "Save this chart as .jhd"}</button>
               {!examples && <Csv hi={hi} name={hi ? "मेरी कुंडलियाँ" : "My charts"} rows={() => [hi ? ["नाम", "जन्म तारीख़", "समय", "स्थान", "अक्षांश", "देशांतर", "UTC से घंटे", "नोट", "सलाह"] : ["Name", "Birth date", "Time", "Place", "Latitude", "Longitude", "Hours from UTC", "Notes", "Advice"], ...clients.map((c) => [c.name, c.dob, c.tob, c.place, c.lat, c.lon, c.tz, c.note, c.advice])]} />}
             </div>
-            <p className="wb-hint">{hi ? "जगन्नाथ होरा की फ़ाइलें यहाँ सीधे खुलती हैं, एक साथ कई भी।" : "Jagannatha Hora files open here directly, many at once."}</p>
+            <p className="wb-hint">{hi ? "पहले से जगन्नाथ होरा चलाते हैं? वहाँ सेव की हुई कुंडलियाँ (.jhd फ़ाइलें) यहाँ एक साथ खोल लें, दोबारा भरनी नहीं पड़ेंगी।" : "Already use Jagannatha Hora? Open the charts you saved there (.jhd files) here all at once, with nothing to type again."}</p>
             <div className="wb-mine">
               {!examples && <p className="wb-hint">{hi ? `सेव कुंडलियाँ: ${clients.length}, ज़्यादा से ज़्यादा ${limit}। ये सिर्फ़ आपके खाते में दिखती हैं।` : `Saved charts: ${clients.length} of ${limit}. Only your account shows them.`} {asking === "all"
                 ? <button type="button" className="wb-del" disabled={busy} onClick={() => run(() => remove(null))}>{hi ? `हाँ, सभी ${clients.length} हटाएँ` : `Yes, delete all ${clients.length}`}</button>
