@@ -31,12 +31,24 @@ export default function TermsPage() {
             starts when the running one ends. The desk helps with calculations: what you tell your clients is your own
             judgement and responsibility. When a month ends, your saved charts stay in your account.
           </p>
+          <p style={{ marginBottom: "1rem" }}>
+            The reports, chart pictures and Excel files you save carry a light AstroShivanii mark. If you want them without
+            it, you can pay ₹99 once: the mark then goes off all three, and your own name, or nothing, stands in its place.
+            This payment is separate from the monthly one. It belongs to the account you paid from and stays with it for as
+            long as we run the desk, even if you stop paying by the month and come back later.
+          </p>
           <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>ज्योतिष डेस्क (हिंदी में)</h2>
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
             डेस्क का भुगतान महीने के हिसाब से है। किसी खाते के पहले 3 महीने ₹15 महीना, उसके बाद हर महीना ₹36। हर महीने का भुगतान
             आप ख़ुद करते हैं, अपने आप कोई पैसा नहीं कटता। पहले से जोड़ा गया महीना चल रहे महीने के बाद शुरू होता है। डेस्क गणना में मदद
             करती है; क्लाइंट को दी गई सलाह आपकी अपनी समझ और ज़िम्मेदारी है। महीना पूरा होने पर भी सेव की हुई कुंडलियाँ आपके खाते में
-            रहती हैं। भुगतान वापस नहीं होता।
+            रहती हैं।
+          </p>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            आप जो रिपोर्ट, कुंडली के चित्र और एक्सेल फ़ाइलें सेव करते हैं, उन पर हल्का सा AstroShivanii लिखा रहता है। इसे हटाना हो तो
+            एक बार ₹99 दे सकते हैं: तब निशान तीनों से हट जाता है, और उसकी जगह आपका अपना नाम आता है, या कुछ भी नहीं। यह भुगतान महीने
+            के भुगतान से अलग है। यह उसी खाते का है जिससे भुगतान हुआ, और जब तक हम डेस्क चलाते हैं तब तक उसके साथ रहता है, चाहे आप
+            बीच में महीना रोककर बाद में लौटें। डेस्क का कोई भी भुगतान वापस नहीं होता।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Refund policy</h2>
           <p style={{ marginBottom: "1rem" }}>

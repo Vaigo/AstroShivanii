@@ -424,8 +424,12 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 /* ── the printed kundli: A4 at 96 dpi ── */
 .wb-setup { max-width: 794px; margin: 0 auto 20px; display: grid; gap: 12px; }
 .wb-pages { display: grid; justify-content: center; gap: 20px; }
+.wb-markbox h2 { font: 700 17px/1.4 var(--font-body); color: var(--maroon-deep); } .wb-markacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .wb-markacts span { color: var(--muted); font-size: 14px; } .wb-markacts:empty { display: none; }
+.wb-markpay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 16px 24px; align-items: start; } .wb-markpay ul { list-style: none; display: grid; gap: 10px; } .wb-markpay li { padding-left: 14px; border-left: 3px solid var(--gold); line-height: 1.6; } .wb-markpay .tu-paywall { border-radius: 10px; margin: 0; } .wb-markpay .btn { width: 100%; }
+@media (max-width: 760px) { .wb-markpay { grid-template-columns: minmax(0, 1fr); } }
+@media screen { .wb-pages.trial .ours { display: none; } } @media print { .wb-pages.trial .mine { display: none; } }
 /* our name across every page: a real text, for a printer leaves out backgrounds */
-.wb-page { position: relative; } .wb-page .mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-52deg); font: 600 138px/1 var(--font-display); white-space: nowrap; color: #a8741a; opacity: .11; pointer-events: none; user-select: none; }
+.wb-page { position: relative; } .wb-page .mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-52deg); font-weight: 600; line-height: 1.2; white-space: nowrap; color: #a8741a; opacity: .11; pointer-events: none; user-select: none; }
 .wb-page { width: 794px; height: 1123px; background: #fffefa; padding: 40px 46px 34px; display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: inset 0 0 0 14px #fffefa, inset 0 0 0 15.5px #c89b3c; font-size: 14px; }
 .wb-page header { display: flex; justify-content: space-between; gap: 24px; border-bottom: 1px solid #c89b3c; padding-bottom: 8px; } .wb-page header div { min-width: 0; overflow-wrap: anywhere; } .wb-page header div:last-child { text-align: right; } .wb-page header b { display: block; font: 400 21px/1.3 var(--font-devanagari); color: var(--maroon-deep); } .wb-page header span, .wb-page footer { color: var(--muted); font-size: 13px; }
 .wb .wb-page h2 { font: 400 27px/1.3 var(--font-devanagari); text-align: center; } .wb-page h3 { font: 700 16px/1.4 var(--font-body); color: var(--maroon-deep); margin: 4px 0; }
@@ -442,9 +446,11 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 @page wbreport { size: A4; margin: 0; }
 @media print {
   body:has(.wb) { overflow: visible; background: none; }
+  /* nothing but the pages reaches the printer: whatever else stands after them (a browser extension's box too) would add an empty page */
+  body:has(.wb-pages) > :not(.content-layer) { display: none !important; }
   .wb:has(.wb-pages) { position: static; display: block; background: none; } .wb:has(.wb-pages) :is(.wb-rail, .wb-top, .wb-tabs, .wb-noprint) { display: none; }
   .wb:has(.wb-pages) :is(.wb-body, .wb-main, .wb-pages) { display: block; overflow: visible; padding: 0; height: auto; }
-  .wb-page { page: wbreport; break-after: page; border: 0; width: 210mm; height: 296.8mm; } .wb-page:last-child { break-after: auto; }
+  .wb-page { page: wbreport; break-after: page; border: 0; width: 210mm; height: 296.8mm; } .wb-page:last-child { break-after: auto; height: 296mm; }
   .wb .wb-page > header { display: flex !important; } .wb .wb-page > footer { display: grid !important; }
   .wb * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
@@ -518,7 +524,7 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-account :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; }
 .wb-rail .wb-account { margin-top: 18px; padding: 12px 10px 0; border-top: 1px solid rgba(231, 195, 106, .25); }
 .wb-rail .wb-account span { color: var(--muted-light); font-size: 13px; }
-.wb .wb-account button { padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.wb .wb-account button { padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; } .wb .wb-account button + button { margin-left: 14px; }
 .wb-mine { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .wb-mine .wb-account { margin-top: 10px; }
 .wb-mine .wb-account span { color: var(--muted); }
@@ -539,7 +545,9 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 .wb-ending { background: #f8e6b8; color: #4f3600; border-radius: 8px; padding: 8px 14px; margin-bottom: 14px; }
 .wb-pay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px 40px; max-width: 900px; margin: 20px auto; align-items: start; }
 .wb-paywords > p { font-size: 17px; line-height: 1.6; margin: 6px 0 16px; } .wb-paywords ul { list-style: none; display: grid; gap: 10px; } .wb-paywords li { padding-left: 16px; border-left: 3px solid var(--gold); line-height: 1.6; }
-.wb-pay .tu-paywall { border-radius: 10px; } .wb-pay .tu-paywall .btn { width: 100%; } .wb-payerr { color: #ffd7c9; font-size: 14px; line-height: 1.6; margin-top: 12px; } .wb-payerr a { color: var(--gold-bright); text-decoration: underline; }
+.wb-pay .tu-paywall { border-radius: 10px; } .wb-pay .tu-paywall .btn { width: 100%; } .wb .tu-paywall .form-input { background: #fff; color: var(--ink); }
+/* the desk strips every button bare; the one that pays keeps the site's gold */
+.wb .tu-paywall .btn-primary { background: linear-gradient(180deg, #f4d98e 0%, #ddb04b 55%, #bb8a22 100%); color: var(--maroon-deep); border: 1px solid #a8791f; font-weight: 700; text-align: center; } .wb .tu-paywall .btn-primary:disabled { opacity: .5; } .wb-payerr { color: #ffd7c9; font-size: 14px; line-height: 1.6; margin-top: 12px; } .wb-payerr a { color: var(--gold-bright); text-decoration: underline; }
 .wb-pay > p { grid-column: 1 / -1; }
 @media (max-width: 760px) { .wb-pay { grid-template-columns: 1fr; margin-top: 4px; } }
 @media screen and (max-width: 379px) { .wb-charts > header:has(.wb-switch) { flex-wrap: wrap; height: auto; padding-block: 10px; } .wb-charts > header:has(.wb-switch) h2 { flex-basis: 100%; } }

@@ -10,7 +10,7 @@ import Bal from "./Bal";
 import type { Pick } from "./Chart";
 import { DashaFull, DashaGlance, DashaPanel, useDasha } from "./Dasha";
 import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
-import { AGAIN, ask, call, ChosenContext, forget, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
+import { AGAIN, ask, call, ChosenContext, forget, MarkContext, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Events from "./Events";
 import Eclipse from "./Eclipse";
@@ -62,6 +62,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [turnOf, setTurnOf] = useState<{ id: string; turn: Turn }>({ id: "", turn: null });
   const [drawer, setDrawer] = useState<"" | "list" | "new">("");
   const [pass, setPass] = useState(start.pass);
+  const [mark, setMark] = useState(start.mark);
   const [ending] = useState(() => (pass.free || !pass.active || !pass.until ? 99 : daysLeft(pass.until)));
   const again = useAgain();
   useEffect(() => { const f = () => setPass((p) => ({ ...p, active: false })); window.addEventListener(UNPAID, f); return () => window.removeEventListener(UNPAID, f); }, []);
@@ -124,7 +125,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const account = <Account user={start.user} hi={hi} leave={leave} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
 
   return (
-    <ChosenContext value={{ options, choose }}><HelpContext value={{ ...easy, hi, ask: (id, at) => setAsked({ id, at }), set: setEasy }}><div className="wb" lang={lang}>
+    <ChosenContext value={{ options, choose }}><MarkContext value={mark}><HelpContext value={{ ...easy, hi, ask: (id, at) => setAsked({ id, at }), set: setEasy }}><div className="wb" lang={lang}>
       <nav className="wb-rail" aria-label={hi ? "टूल" : "Tools"}>
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
         <button type="button" className="wb-find" onClick={seek}>{hi ? "खोजें" : "Search"}<kbd aria-hidden="true">/</kbd></button>
@@ -185,7 +186,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "sudarshana" && <Sudarshana {...same} />}
             {tool === "sbc" && <Sbc {...same} />}
             {tool === "settings" && <Settings {...same} {...{ chart, tour }} />}
-            {tool === "report" && <Report {...same} chart={chart} me={me} setMe={setMe} advise={examples ? null : (advice) => change(client.id, { advice })} />}
+            {tool === "report" && <Report {...same} chart={chart} {...{ me, setMe, setMark }} advise={examples ? null : (advice) => change(client.id, { advice })} />}
           </div>}
         </main>
 
@@ -206,7 +207,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
       }} />}
       {asked && <WordCard key={asked.id} {...{ asked, client, chart, tool, go, hi }} turned={!!turn && tool === "main"} close={() => setAsked(null)} />}
       {walk && <Tour hi={hi} end={() => { setTouring(false); setEasy({ toured: true }); }} />}
-    </div></HelpContext></ChosenContext>
+    </div></HelpContext></MarkContext></ChosenContext>
   );
 }
 

@@ -1,8 +1,21 @@
 /** Files the astrologer can take away: a table for Excel, a chart as a picture, and charts to and from Jagannatha Hora.
- *  Every one of them carries our name, but the .jhd file: another program reads it line by line, and an extra line breaks it. */
+ *  Every one of them carries a stamp, but the .jhd file: another program reads it line by line, and an extra line breaks it. */
 import type { Client } from "./data";
+import type { Mark } from "./desk";
 
 export const BRAND = "AstroShivanii", SITE = "astroshivanii.com";
+/** What a file carries: our name, or for an account that paid to take it off the astrologer's own words, or nothing. */
+export interface Stamp { text: string; site: string }
+export const stampOf = (m: Mark | null): Stamp => (m?.open ? { text: m.text.trim(), site: "" } : { text: BRAND, site: SITE });
+
+/** The face for a text, and the size in px that makes it `width` wide, but never larger than `most`. */
+export async function fitText(text: string, width: number, most: number): Promise<{ family: string; size: number }> {
+  const family = getComputedStyle(document.body).getPropertyValue(/[\u0900-\u097f]/.test(text) ? "--font-devanagari" : "--font-display").trim() || "serif";
+  await document.fonts.load(`600 100px ${family}`, text).catch(() => []);
+  const c = document.createElement("canvas").getContext("2d")!;
+  c.font = `600 100px ${family}`;
+  return { family, size: Math.min(most, (100 * width) / Math.max(1, c.measureText(text).width)) };
+}
 
 function save(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
@@ -12,25 +25,26 @@ function save(name: string, blob: Blob) {
 }
 
 export type Cell = string | number | null | undefined;
-/** Excel opens it straight away: UTF-8 with its mark, every text quoted, and no cell can start a formula. Our name stands above
+/** Excel opens it straight away: UTF-8 with its mark, every text quoted, and no cell can start a formula. The stamp stands above
  *  the table, an empty row apart, so Excel still sorts and filters the table by itself. */
-export function saveCsv(name: string, rows: Cell[][]) {
+export function saveCsv(name: string, rows: Cell[][], stamp: Stamp) {
+  const top = [stamp.text, stamp.site].filter(Boolean).join(" · "), all: Cell[][] = top ? [[top], [], ...rows] : rows;
   const cell = (v: Cell) => (typeof v === "number" ? String(v) : `"${String(v ?? "").replace(/^([=+@\-\t\r])/, "'$1").replace(/"/g, '""')}"`);
-  save(`${name}.csv`, new Blob(["\ufeff" + [[`${BRAND} · ${SITE}`], [], ...rows].map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  save(`${name}.csv`, new Blob(["\ufeff" + all.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
 }
 
-/** Our name across the middle of a picture, light enough to read every number through it. */
-function stamp(c: CanvasRenderingContext2D, font: string, x: number, y: number, side: number) {
+/** The stamp across the middle of a picture, light enough to read every number through it. */
+async function across(c: CanvasRenderingContext2D, text: string, x: number, y: number, side: number) {
+  if (!text) return;
+  const { family, size } = await fitText(text, side * 0.86, side * 0.17);
   c.save(); c.translate(x, y); c.rotate(-Math.PI / 6);
-  c.font = `600 100px ${font}`; c.font = `600 ${(100 * side * 0.86) / c.measureText(BRAND).width}px ${font}`;
-  c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = 0.16; c.fillStyle = "#a8741a"; c.fillText(BRAND, 0, 0);
+  c.font = `600 ${size}px ${family}`; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = 0.16; c.fillStyle = "#a8741a"; c.fillText(text, 0, 0);
   c.restore();
 }
 
 /** The drawing exactly as it stands on the page (without a frame), 1600 px wide, with its title under it. Drawn shape by shape, so the page's own fonts are used. */
-export async function savePng(svg: SVGSVGElement, name: string, title: string, sub: string) {
-  const display = getComputedStyle(svg).getPropertyValue("--font-display").trim() || "serif";
-  await Promise.all([document.fonts.ready, document.fonts.load(`600 100px ${display}`, BRAND).catch(() => [])]);
+export async function savePng(svg: SVGSVGElement, name: string, title: string, sub: string, stamp: Stamp) {
+  await document.fonts.ready;
   const W = 1600, pad = 80, { x: left, y: top, width, height } = svg.querySelector(".wb-frame") ? { x: -2, y: -2, width: 404, height: 404 } : svg.viewBox.baseVal;
   const k = (W - 2 * pad) / width, H = Math.round(height * k) + 2 * pad + 170;
   const canvas = document.createElement("canvas");
@@ -64,10 +78,10 @@ export async function savePng(svg: SVGSVGElement, name: string, title: string, s
     if (css.stroke !== "none") { c.lineWidth = parseFloat(css.strokeWidth) || 1; c.strokeStyle = css.stroke; c.globalAlpha = Number(css.opacity || 1); c.stroke(shape); c.globalAlpha = 1; }
   }
   c.restore();
-  stamp(c, display, W / 2, pad + (height * k) / 2, Math.min(width, height) * k);
+  await across(c, stamp.text, W / 2, pad + (height * k) / 2, Math.min(width, height) * k);
   const body = getComputedStyle(svg).fontFamily;
   c.textAlign = "center"; c.fillStyle = "#511320"; c.font = `700 52px ${body}`; c.fillText(title, W / 2, H - 100);
-  c.fillStyle = "#7a5a4a"; c.font = `400 36px ${body}`; c.fillText(sub, W / 2, H - 44);
+  c.fillStyle = "#7a5a4a"; c.font = `400 36px ${body}`; c.fillText([sub, stamp.site].filter(Boolean).join(" · "), W / 2, H - 44);
   canvas.toBlob((b) => b && save(`${name}.png`, b), "image/png");
 }
 

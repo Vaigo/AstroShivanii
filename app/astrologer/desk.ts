@@ -7,8 +7,12 @@ import type { Client, DeskOptions } from "./data";
 export interface Profile { name: string; line: string }
 /** What the account has paid for. `until`: seconds, null = nothing paid yet. `price`: the next month's. */
 export interface Pass { free: boolean; active: boolean; until: number | null; paid_months: number; price: number; intro_left: number; intro_price: number; full_price: number }
+/** What the account's files carry. `open`: the account chooses it, and it is `text` ("" = nothing); else it is our own. `waiting`: an order for it is not confirmed yet. */
+export interface Mark { open: boolean; price: number; text: string; waiting: boolean }
+export const MarkContext = createContext<Mark | null>(null);
+export const useMark = () => useContext(MarkContext);
 export interface DeskStart {
-  user: { name: string; email: string }; clients: Client[]; profile: Profile | null; pass: Pass;
+  user: { name: string; email: string }; clients: Client[]; profile: Profile | null; pass: Pass; mark: Mark;
   options: DeskOptions; limits: { clients: number; calls_per_day: number; calls_today: number };
 }
 

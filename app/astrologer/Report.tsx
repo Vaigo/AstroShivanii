@@ -1,6 +1,6 @@
 "use client";
 /** The printed kundli: the same numbers as the screens, laid out as A4 pages under the astrologer's own name. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { bavHeat, PointsGrid, savHeat } from "./Ashtak";
 import { BalBars } from "./Bal";
 import Chart from "./Chart";
@@ -10,10 +10,11 @@ import {
 } from "./data";
 import { degreesOf, panchangFacts, retroOf, signsOf, statusOf } from "./Main";
 import { PHASE, spellName } from "./SadeSati";
-import { ask, useAutosave, useChosen, type Profile } from "./desk";
+import { ask, useAutosave, useChosen, useMark, type Mark, type Profile } from "./desk";
 import { bitName } from "./OtherDasha";
 import { dms } from "./Kp";
-import { BRAND, SITE } from "./download";
+import { BRAND, fitText, SITE } from "./download";
+import MarkBox from "./MarkBox";
 import { HelpContext, NO_HELP } from "./Term";
 import Wheel from "./Wheel";
 import { ayanamsaName, LEVEL6 } from "./words";
@@ -23,11 +24,20 @@ import { Dot, Failed, G, gname, PageHead, Saved, say, sname, StyleSwitch, Table,
 const PAGES = [["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["yoga", "योग", "Yogas"], ["yogini", "योगिनी दशा", "Yogini dasha"], ["jaimini", "जैमिनी", "Jaimini"], ["kp", "केपी", "KP"], ["varsh", "इस साल का वर्षफल", "This year"], ["advice", "मेरी सलाह", "My advice"]] as const;
 type PageId = (typeof PAGES)[number][0];
 
-export default function Report({ client, chart, hi, style, setStyle, me, setMe, advise }: ToolProps & { chart: ChartData; me: Profile; setMe: (m: Profile) => void; advise: ((t: string) => Promise<unknown>) | null }) {
+/** A text across a page, turned along it, as large as fits. */
+function Across({ text, whose }: { text: string; whose: "ours" | "mine" }) {
+  const [fit, setFit] = useState<{ text: string; family: string; size: number } | null>(null);
+  useEffect(() => { let on = true; void fitText(text, 1000, 138).then((f) => on && setFit({ ...f, text })); return () => { on = false; }; }, [text]);
+  return fit?.text === text && text ? <div className={`mark ${whose}`} aria-hidden="true" style={{ fontFamily: fit.family, fontSize: fit.size }}>{text}</div> : null;
+}
+
+export default function Report({ client, chart, hi, style, setStyle, me, setMe, setMark, advise }: ToolProps & { chart: ChartData; me: Profile; setMe: (m: Profile) => void; setMark: (m: Mark) => void; advise: ((t: string) => Promise<unknown>) | null }) {
   const { options } = useChosen(), ayanamsa = ayanamsaName(options, hi);
   const [off, setOff] = useState<PageId[]>(["yogini", "jaimini", "kp"]);
   const [advice, setAdvice] = useState(client.advice ?? "");
   const mine = useAutosave<Profile>((m) => ask("PUT", "profile", m)), words = useAutosave<string>((t) => advise?.(t) ?? Promise.resolve());
+  // before the mark is paid for, the screen can show the pages without ours; the printer never does
+  const mark = useMark()!, [text, setText] = useState(mark.open ? mark.text : me.name), [trying, setTrying] = useState(false), trial = trying && !mark.open;
   const keep = (m: Profile) => { setMe(m); mine.push(m); };
   const birth = birthOf(client), today = nowAt(HERE_TZ()), thisYear = +today.slice(0, 4);
   const year = Math.max(+client.dob.slice(0, 4), today.slice(5, 10) < client.dob.slice(5) ? thisYear - 1 : thisYear);
@@ -42,8 +52,9 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
       <header><div><b>{me.name}</b><span>{me.line}</span></div><div><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob}, {client.place.split(",")[0]}</span></div></header>
       <h2>{title}</h2>
       <div className="body">{body}</div>
-      <footer><span>{hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span>{BRAND} · {SITE}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
-      <div className="mark" aria-hidden="true">{BRAND}</div>
+      <footer><span>{hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span className="ours">{!mark.open && `${BRAND} · ${SITE}`}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
+      {!mark.open && <Across text={BRAND} whose="ours" />}
+      {(mark.open || trial) && <Across text={text.trim()} whose="mine" />}
     </article>
   );
   const signs = signsOf(chart), L = chart.lagna, moon = chart.planets.Moon;
@@ -62,10 +73,11 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
           <div className="wb-chips"><span>{hi ? "पन्ने:" : "Pages:"}</span>{PAGES.map(([p, h, e]) => p !== "advice" && <button key={p} type="button" aria-pressed={!off.includes(p)} onClick={() => setOff(off.includes(p) ? off.filter((x) => x !== p) : [...off, p])}>{hi ? h : e}</button>)}</div>
           <label className="form-group"><span className="form-label">{hi ? "मेरी सलाह (लिखेंगे तो आख़िर में एक पन्ना जुड़ेगा)" : "My advice (adds a last page when written)"}</span><textarea className="form-input" rows={3} maxLength={2400} value={advice} onChange={(e) => { setAdvice(e.target.value); if (advise) words.push(e.target.value); }} onBlur={words.flush} /></label>
           <Saved state={mine.state === "bad" || words.state === "bad" ? "bad" : words.state || mine.state} hi={hi} retry={() => { mine.flush(); words.flush(); }} />
-          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें। हर पन्ने पर ऊपर आपका नाम और पीछे हल्का सा AstroShivanii का निशान रहता है।" : "The button opens the print window. Choose ‘Save as PDF’ there. Every page has your name at the top and a light AstroShivanii mark across it."}</p>
+          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें।" : "The button opens the print window. Choose ‘Save as PDF’ there."}</p>
         </div>
+        <MarkBox {...{ hi, mark, setMark, text, setText, trying, setTrying }} name={me.name} />
       </div>
-      <HelpContext value={NO_HELP}><div className="wb-pages">
+      <HelpContext value={NO_HELP}><div className={`wb-pages${trial ? " trial" : ""}`}>
         {page("main", hi ? "जन्म कुंडली" : "Birth chart", <>
           <dl className="three">{[[hi ? "लग्न" : "Lagna", `${sname(L.sign_index, hi)} ${L.dms}`], [hi ? "चंद्र राशि" : "Moon sign", sname(moon.sign_index, hi)], [hi ? "नक्षत्र" : "Nakshatra", `${hi ? moon.nakshatra.name_hi : moon.nakshatra.name}, ${hi ? "पद" : "pada"} ${moon.nakshatra.pada}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="pair">{figure(hi ? "लग्न कुंडली" : "Birth chart", <Chart lagna={L.sign_index} signs={signs} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} hi={hi} frame label="D1" />)}{figure(hi ? "नवांश" : "Navamsha", <Chart lagna={chart.vargas.D9.lagna} signs={chart.vargas.D9.planets} style={style} hi={hi} frame label="D9" />)}</div>

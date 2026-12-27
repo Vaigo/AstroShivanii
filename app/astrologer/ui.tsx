@@ -2,10 +2,10 @@
 /** Pieces every tool shares: one look for headings, switches, downloads and waiting. */
 import { useEffect, useRef, useState } from "react";
 import Chart from "./Chart";
-import { saveCsv, savePng, type Cell } from "./download";
+import { saveCsv, savePng, stampOf, type Cell } from "./download";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { birthOf, GRAHA, HERE_TZ, nowAt, SIGNS, type Client, type DeskOptions, type Graha, type Two } from "./data";
-import { AGAIN, call, useAgain, type SaveState } from "./desk";
+import { AGAIN, call, useAgain, useMark, type SaveState } from "./desk";
 import type { Answers, Path } from "./inchart";
 import type { Line } from "./read";
 import { Term, useHelp, Word } from "./Term";
@@ -76,15 +76,17 @@ export function Switch<T extends string>({ value, set, options, label }: { value
 export const StyleSwitch = ({ hi, style, setStyle }: { hi: boolean; style: Style; setStyle: (s: Style) => void }) =>
   <Switch value={style} set={setStyle} label={hi ? "कुंडली की शैली" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"], ["east", hi ? "पूर्व" : "East"]]} />;
 
-export const Csv = ({ hi, name, rows }: { hi: boolean; name: string; rows: () => Cell[][] }) =>
-  <button type="button" className="wb-get" onClick={() => saveCsv(name, rows())}>{hi ? "एक्सेल में लें" : "Save for Excel"}</button>;
+export function Csv({ hi, name, rows }: { hi: boolean; name: string; rows: () => Cell[][] }) {
+  const mark = useMark();
+  return <button type="button" className="wb-get" onClick={() => saveCsv(name, rows(), stampOf(mark))}>{hi ? "एक्सेल में लें" : "Save for Excel"}</button>;
+}
 
 /** A chart with its own heading and a button that saves it as a picture. */
 export function ChartCard({ title, note, small, client, hi, className, extra, children, draw, ...chart }: React.ComponentProps<typeof Chart> & { title: string; /** said on the saved picture too: how the houses are counted */ note?: string; small?: boolean; client: Client; className?: string; extra?: React.ReactNode; children?: React.ReactNode; draw?: React.ReactNode }) {
-  const box = useRef<HTMLElement>(null);
+  const box = useRef<HTMLElement>(null), mark = useMark();
   return (
     <section className={`wb-card wb-charts ${className ?? ""}`} ref={box}>
-      <header><h2><Word>{title}</Word></h2>{extra}<button type="button" className="wb-get" onClick={() => { const svg = box.current?.querySelector("svg"); if (svg) void savePng(svg, `${client.name} ${title}${note ? ` ${note}` : ""}`, `${client.name} · ${title}${note ? `, ${note}` : ""}`, `${client.dob}, ${client.tob}, ${client.place.split(",")[0]} · astroshivanii.com`); }}>{hi ? "चित्र लें" : "Picture"}</button></header>
+      <header><h2><Word>{title}</Word></h2>{extra}<button type="button" className="wb-get" onClick={() => { const svg = box.current?.querySelector("svg"); if (svg) void savePng(svg, `${client.name} ${title}${note ? ` ${note}` : ""}`, `${client.name} · ${title}${note ? `, ${note}` : ""}`, `${client.dob}, ${client.tob}, ${client.place.split(",")[0]}`, stampOf(mark)); }}>{hi ? "चित्र लें" : "Picture"}</button></header>
       {draw ?? <Chart {...chart} small={small} hi={hi} />}
       {children}
     </section>

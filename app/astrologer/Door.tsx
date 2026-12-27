@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import Chart from "./Chart";
 import { TOOLS } from "./data";
 import { AGAIN, ask, forget, settle, SIGNED_OUT, type DeskStart } from "./desk";
-import { PriceLine } from "./Pay";
+import { MarkLine, PriceLine } from "./Pay";
 import Workbench from "./Workbench";
 
 /** Mahatma Gandhi's chart (2 October 1869, 07:12, Porbandar), as the desk itself draws it. */
@@ -36,8 +36,8 @@ export default function Door() {
     setOpening(true); setError("");
     try {
       const d = await ask<DeskStart>("GET", "desk");
-      // a month paid while the page was closed is found now
-      if (!d.pass.active) d.pass = (await ask<Pick<DeskStart, "pass">>("GET", "desk/pass")).pass;
+      // what was paid while the page was closed is found now
+      if (!d.pass.active || d.mark.waiting) Object.assign(d, await ask<Pick<DeskStart, "pass" | "mark">>("GET", "desk/pass"));
       setStart(d);
     } catch (e) {
       const { code, message } = e as SiteApiError;
@@ -84,6 +84,7 @@ export default function Door() {
               <p className="wb-dooracts"><button type="button" className="btn btn-secondary btn-sm" onClick={() => void open()}>{hi ? "फिर कोशिश करें" : "Try again"}</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => { clearSession(); setError(""); }}>{hi ? "लॉगआउट" : "Log out"}</button></p></>
               : opening ? <p className="wb-opening">{hi ? "डेस्क खुल रही है" : "Opening the desk"}</p>
               : <LoginForm onDone={() => void open()} />}
+            <p className="form-hint"><MarkLine hi={hi} /></p>
             <p className="form-hint">{hi ? "astroshivanii.com का खाता है तो उसी से लॉगिन करें। आपके क्लाइंट की कुंडलियाँ सिर्फ़ आपके खाते में दिखती हैं और आप उन्हें कभी भी हटा सकते हैं। " : "An astroshivanii.com account works here too. Your clients' charts are shown only in your account, and you can delete them at any time. "}<Link href="/privacy/">{hi ? "प्राइवेसी पॉलिसी" : "Privacy policy"}</Link></p>
           </PatrikaFrame>
           <figure><Chart lagna={SAMPLE.lagna} signs={SAMPLE.signs} degrees={SAMPLE.degrees} retro={SAMPLE.retro} style="north" hi={hi} frame showDrishti label={hi ? "महात्मा गांधी की लग्न कुंडली" : "Mahatma Gandhi's birth chart"} />

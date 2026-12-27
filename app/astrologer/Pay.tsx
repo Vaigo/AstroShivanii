@@ -1,16 +1,17 @@
 "use client";
 /** The desk's price and the payment for one month. Nothing is debited by itself: every month is paid by hand. */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ConfirmationEmailNote from "@/components/ConfirmationEmailNote";
 import PayPhoneField, { normalizePhone } from "@/components/PayPhoneField";
-import { accountReceiptEmail, createPaymentOrder, verifyPayment, type SiteApiError } from "@/lib/api/site";
+import { accountReceiptEmail } from "@/lib/api/site";
 import { waLink } from "@/lib/config";
-import { pickMessageLang } from "@/lib/hindi-labels";
+import { useCheckout } from "./checkout";
 import { fmtDate, TOOLS } from "./data";
-import { ask, type Pass } from "./desk";
+import { useMark, type Pass } from "./desk";
+import { BRAND } from "./download";
 
-/** The same numbers as INTRO_MONTHS, INTRO_PRICE_INR and PRICE_INR in GrahaAPI backend/app/site_desk.py, which decides what is charged. */
-export const PRICE = { intro: 15, months: 3, full: 36 };
+/** The same numbers as INTRO_MONTHS, INTRO_PRICE_INR, PRICE_INR and MARK_PRICE_INR in GrahaAPI backend/app/site_desk.py, which decides what is charged. */
+export const PRICE = { intro: 15, months: 3, full: 36, mark: 99 };
 
 export const untilText = (until: number, hi: boolean) => fmtDate(new Date(until * 1000 + 19800000).toISOString().slice(0, 10), hi);
 export const daysLeft = (until: number) => Math.ceil((until * 1000 - Date.now()) / 86400000);
@@ -19,55 +20,16 @@ export function PriceLine({ hi }: { hi: boolean }) {
   return <p className="wb-price"><b>₹{PRICE.intro}</b><span>{hi ? `महीना, पहले ${PRICE.months} महीने` : `a month for the first ${PRICE.months} months`}</span><i>{hi ? `उसके बाद ₹${PRICE.full} महीना` : `then ₹${PRICE.full} a month`}</i></p>;
 }
 
+/** Said before anybody pays: whose mark the files carry, and what it costs to take it off. */
+export const MarkLine = ({ hi }: { hi: boolean }) => <>{hi ? `रिपोर्ट पर सबसे ऊपर आपका नाम छपता है, और पन्नों के पीछे हल्का सा ${BRAND}। चाहें तो एक बार ₹${PRICE.mark} देकर उसे हटा सकते हैं, यह ज़रूरी नहीं है।` : `Your name is printed at the top of the report, and a light ${BRAND} across the pages. You can take it off with one payment of ₹${PRICE.mark}; you do not have to.`}</>;
+
 export default function Pay({ pass, hi, saved, onPaid }: { pass: Pass; hi: boolean; saved: number; onPaid: (p: Pass) => void }) {
-  const say = (h: string, e: string) => (hi ? h : e);
-  const [phone, setPhone] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const say = (h: string, e: string) => (hi ? h : e), mark = useMark();
   const [mail, setMail] = useState("");
-
-  useEffect(() => {
-    if (document.querySelector('script[src*="checkout.razorpay.com"]')) return;
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
-  }, []);
-
-  /** Asks the server, which asks the bank's side too. True when the account now has a month more than before. */
-  async function look(): Promise<boolean> {
-    try {
-      const now = (await ask<{ pass: Pass }>("GET", "desk/pass")).pass;
-      if (now.paid_months <= pass.paid_months) return false;
-      setMail(accountReceiptEmail()); setBusy(false); setError(""); onPaid(now);
-      return true;
-    } catch { return false; }
-  }
-
-  async function pay() {
-    setBusy(true); setError("");
-    const unsure = say("पैसे कट गए हों तो एक मिनट बाद यह पेज दोबारा खोलें। डेस्क अपने आप खुल जाएगी।", "If money was taken, open this page again in a minute. The desk will open by itself.");
-    try {
-      // an earlier try may have been paid after all: never charge twice for one month
-      if (await look()) return;
-      const order = await createPaymentOrder({ kind: "desk-month", slug: "desk-month", whatsapp: normalizePhone(phone) });
-      const box = new window.Razorpay({
-        key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id,
-        prefill: { contact: normalizePhone(phone), email: accountReceiptEmail() || undefined },
-        name: "Astrologer Shivanii", description: "ज्योतिष डेस्क, एक महीना", theme: { color: "#6E1E2A" },
-        handler: async (r: unknown) => {
-          try { await verifyPayment(r as Parameters<typeof verifyPayment>[0]); } catch { /* look() below settles it */ }
-          if (!(await look())) { setBusy(false); setError(say("भुगतान की पुष्टि अभी नहीं हो पाई। ", "The payment is not confirmed yet. ") + unsure); }
-        },
-        modal: { ondismiss: async () => { if (!(await look())) { setBusy(false); setError(say("भुगतान पूरा नहीं हुआ। ", "The payment was not completed. ") + unsure); } } },
-      });
-      box.on("payment.failed", () => setError(say("भुगतान नहीं हो पाया। फिर कोशिश करें।", "The payment did not go through. Try again.")));
-      box.open();
-    } catch (e) {
-      setBusy(false);
-      setError((e as SiteApiError).code ? pickMessageLang((e as Error).message, hi) : say("भुगतान का पेज अभी नहीं खुला। थोड़ी देर बाद कोशिश करें।", "The payment page did not open. Try again in a while."));
-    }
-  }
+  const { phone, setPhone, busy, error, pay } = useCheckout({
+    kind: "desk-month", hi, what: "ज्योतिष डेस्क, एक महीना", later: say("डेस्क अपने आप खुल जाएगी।", "The desk will open by itself."),
+    has: (now) => { if (now.pass.paid_months <= pass.paid_months) return false; setMail(accountReceiptEmail()); onPaid(now.pass); return true; },
+  });
 
   const running = pass.active && pass.until;
   const next = pass.intro_left ? (pass.paid_months ? say(`इस दाम पर ${pass.intro_left} ${pass.intro_left > 1 ? "महीने" : "महीना"} बाक़ी, फिर ₹${pass.full_price} महीना।`, `${pass.intro_left} month${pass.intro_left > 1 ? "s" : ""} left at this price, then ₹${pass.full_price} a month.`) : say(`पहले ${pass.intro_left} महीने इसी दाम पर, फिर ₹${pass.full_price} महीना।`, `This price for the first ${pass.intro_left} months, then ₹${pass.full_price} a month.`)) : say("एक महीने का दाम।", "The price of one month.");
@@ -81,6 +43,7 @@ export default function Pay({ pass, hi, saved, onPaid }: { pass: Pass; hi: boole
           <li>{say("अपने आप कोई पैसा नहीं कटता। हर महीना आप खुद जोड़ते हैं।", "Nothing is charged automatically. You add every month yourself.")}</li>
           <li>{say("भुगतान होते ही डेस्क उसी समय खुल जाती है।", "The desk opens the moment you have paid.")}</li>
           <li>{say("महीना पूरा होने पर भी सेव की हुई कुंडलियाँ रहती हैं। उन्हें कभी भी देखें, डाउनलोड करें या हटाएँ।", "Your saved charts stay after the month ends. See, download or delete them at any time.")}{saved > 0 && !running && say(` अभी ${saved} सेव हैं, ऊपर कुंडली के नाम पर दबाएँ।`, ` ${saved} saved now: press the chart's name above.`)}</li>
+          {!mark?.open && <li><MarkLine hi={hi} /></li>}
           <li>{say("भुगतान वापस नहीं होता।", "Payments are not refunded.")}</li>
         </ul>
       </div>
