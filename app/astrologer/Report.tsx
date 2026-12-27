@@ -13,6 +13,7 @@ import { PHASE, spellName } from "./SadeSati";
 import { ask, useAutosave, useChosen, type Profile } from "./desk";
 import { bitName } from "./OtherDasha";
 import { dms } from "./Kp";
+import { BRAND, SITE } from "./download";
 import { HelpContext, NO_HELP } from "./Term";
 import Wheel from "./Wheel";
 import { ayanamsaName, LEVEL6 } from "./words";
@@ -41,7 +42,8 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
       <header><div><b>{me.name}</b><span>{me.line}</span></div><div><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob}, {client.place.split(",")[0]}</span></div></header>
       <h2>{title}</h2>
       <div className="body">{body}</div>
-      <footer><span>{hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
+      <footer><span>{hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span>{BRAND} · {SITE}</span><span>{list.findIndex(([p]) => p === id) + 1} / {list.length}</span></footer>
+      <div className="mark" aria-hidden="true">{BRAND}</div>
     </article>
   );
   const signs = signsOf(chart), L = chart.lagna, moon = chart.planets.Moon;
@@ -60,7 +62,7 @@ export default function Report({ client, chart, hi, style, setStyle, me, setMe, 
           <div className="wb-chips"><span>{hi ? "पन्ने:" : "Pages:"}</span>{PAGES.map(([p, h, e]) => p !== "advice" && <button key={p} type="button" aria-pressed={!off.includes(p)} onClick={() => setOff(off.includes(p) ? off.filter((x) => x !== p) : [...off, p])}>{hi ? h : e}</button>)}</div>
           <label className="form-group"><span className="form-label">{hi ? "मेरी सलाह (लिखेंगे तो आख़िर में एक पन्ना जुड़ेगा)" : "My advice (adds a last page when written)"}</span><textarea className="form-input" rows={3} maxLength={2400} value={advice} onChange={(e) => { setAdvice(e.target.value); if (advise) words.push(e.target.value); }} onBlur={words.flush} /></label>
           <Saved state={mine.state === "bad" || words.state === "bad" ? "bad" : words.state || mine.state} hi={hi} retry={() => { mine.flush(); words.flush(); }} />
-          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें।" : "The button opens the print window. Choose ‘Save as PDF’ there."}</p>
+          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें। हर पन्ने पर ऊपर आपका नाम और पीछे हल्का सा AstroShivanii का निशान रहता है।" : "The button opens the print window. Choose ‘Save as PDF’ there. Every page has your name at the top and a light AstroShivanii mark across it."}</p>
         </div>
       </div>
       <HelpContext value={NO_HELP}><div className="wb-pages">

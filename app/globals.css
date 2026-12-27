@@ -2886,7 +2886,7 @@ a:hover { color: var(--saffron); }
 .desk-button small { font-size: 0.88rem; color: #f3e3c2; }
 .desk-button strong { font-size: 1.15rem; }
 .desk-button b { font-size: 1.3rem; margin-left: 0.4rem; }
-.desk-banner { display: flex; align-items: center; gap: 1.25rem; padding: 0.95rem 1.5rem; background: var(--maroon-deep); color: #f6e8cc; border-top: 2px solid var(--gold); text-decoration: none; overflow: hidden; }
+.desk-banner { display: flex; align-items: center; gap: 1.25rem; padding: 0.95rem 1.5rem; background: var(--maroon-deep); color: #f6e8cc; border-block: 2px solid var(--gold); text-decoration: none; overflow: hidden; }
 .desk-banner:hover, .desk-banner:focus-visible { color: #fff3d6; }
 .desk-banner > strong { flex: none; color: var(--gold-bright); font-size: 1.05rem; }
 .desk-window { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }

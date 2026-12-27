@@ -194,6 +194,8 @@ export default function HomePage() {
       {/* ── Google Reviews (renders only once real reviews are in lib/reviews.ts) ── */}
       <GoogleReviews />
 
+      <DeskBanner />
+
       {/* ── राशिफल 2027 e-books: one PDF per Moon sign ── */}
       <section className="section" style={{ paddingTop: "3rem", paddingBottom: "3rem" }}>
         <div className="container" style={{ maxWidth: "900px" }}>
@@ -630,8 +632,6 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
-
-      <DeskBanner />
 
       {/* ── Book CTA banner ──────────────────────────────────────────────────── */}
       <section

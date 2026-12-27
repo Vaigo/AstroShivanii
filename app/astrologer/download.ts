@@ -1,5 +1,8 @@
-/** Files the astrologer can take away: a table for Excel, a chart as a picture, and charts to and from Jagannatha Hora. */
+/** Files the astrologer can take away: a table for Excel, a chart as a picture, and charts to and from Jagannatha Hora.
+ *  Every one of them carries our name, but the .jhd file: another program reads it line by line, and an extra line breaks it. */
 import type { Client } from "./data";
+
+export const BRAND = "AstroShivanii", SITE = "astroshivanii.com";
 
 function save(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
@@ -9,15 +12,25 @@ function save(name: string, blob: Blob) {
 }
 
 export type Cell = string | number | null | undefined;
-/** Excel opens it straight away: UTF-8 with its mark, every text quoted, and no cell can start a formula. */
+/** Excel opens it straight away: UTF-8 with its mark, every text quoted, and no cell can start a formula. Our name stands above
+ *  the table, an empty row apart, so Excel still sorts and filters the table by itself. */
 export function saveCsv(name: string, rows: Cell[][]) {
   const cell = (v: Cell) => (typeof v === "number" ? String(v) : `"${String(v ?? "").replace(/^([=+@\-\t\r])/, "'$1").replace(/"/g, '""')}"`);
-  save(`${name}.csv`, new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  save(`${name}.csv`, new Blob(["\ufeff" + [[`${BRAND} · ${SITE}`], [], ...rows].map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+}
+
+/** Our name across the middle of a picture, light enough to read every number through it. */
+function stamp(c: CanvasRenderingContext2D, font: string, x: number, y: number, side: number) {
+  c.save(); c.translate(x, y); c.rotate(-Math.PI / 6);
+  c.font = `600 100px ${font}`; c.font = `600 ${(100 * side * 0.86) / c.measureText(BRAND).width}px ${font}`;
+  c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = 0.16; c.fillStyle = "#a8741a"; c.fillText(BRAND, 0, 0);
+  c.restore();
 }
 
 /** The drawing exactly as it stands on the page (without a frame), 1600 px wide, with its title under it. Drawn shape by shape, so the page's own fonts are used. */
 export async function savePng(svg: SVGSVGElement, name: string, title: string, sub: string) {
-  await document.fonts.ready;
+  const display = getComputedStyle(svg).getPropertyValue("--font-display").trim() || "serif";
+  await Promise.all([document.fonts.ready, document.fonts.load(`600 100px ${display}`, BRAND).catch(() => [])]);
   const W = 1600, pad = 80, { x: left, y: top, width, height } = svg.querySelector(".wb-frame") ? { x: -2, y: -2, width: 404, height: 404 } : svg.viewBox.baseVal;
   const k = (W - 2 * pad) / width, H = Math.round(height * k) + 2 * pad + 170;
   const canvas = document.createElement("canvas");
@@ -51,6 +64,7 @@ export async function savePng(svg: SVGSVGElement, name: string, title: string, s
     if (css.stroke !== "none") { c.lineWidth = parseFloat(css.strokeWidth) || 1; c.strokeStyle = css.stroke; c.globalAlpha = Number(css.opacity || 1); c.stroke(shape); c.globalAlpha = 1; }
   }
   c.restore();
+  stamp(c, display, W / 2, pad + (height * k) / 2, Math.min(width, height) * k);
   const body = getComputedStyle(svg).fontFamily;
   c.textAlign = "center"; c.fillStyle = "#511320"; c.font = `700 52px ${body}`; c.fillText(title, W / 2, H - 100);
   c.fillStyle = "#7a5a4a"; c.font = `400 36px ${body}`; c.fillText(sub, W / 2, H - 44);
