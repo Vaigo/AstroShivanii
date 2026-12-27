@@ -4,20 +4,25 @@ import { useState } from "react";
 import ConfirmationEmailNote from "@/components/ConfirmationEmailNote";
 import PayPhoneField, { normalizePhone } from "@/components/PayPhoneField";
 import { accountReceiptEmail } from "@/lib/api/site";
-import { waLink } from "@/lib/config";
+import { OFF, Was } from "@/components/DeskPromo";
+import { DESK_PRICE as PRICE, waLink } from "@/lib/config";
 import { useCheckout } from "./checkout";
 import { fmtDate, TOOLS } from "./data";
 import { useMark, type Pass } from "./desk";
 import { BRAND } from "./download";
 
-/** The same numbers as INTRO_MONTHS, INTRO_PRICE_INR, PRICE_INR and MARK_PRICE_INR in GrahaAPI backend/app/site_desk.py, which decides what is charged. */
-export const PRICE = { intro: 15, months: 3, full: 36, mark: 99 };
-
 export const untilText = (until: number, hi: boolean) => fmtDate(new Date(until * 1000 + 19800000).toISOString().slice(0, 10), hi);
 export const daysLeft = (until: number) => Math.ceil((until * 1000 - Date.now()) / 86400000);
 
+const SAVED = (PRICE.full - PRICE.intro) * PRICE.months;
+const Offer = ({ hi }: { hi: boolean }) => <p className="wb-offer"><b>{hi ? "शुरुआती ऑफ़र" : "Intro offer"}</b><span>{hi ? `${OFF}% कम` : `${OFF}% off`}</span></p>;
+
 export function PriceLine({ hi }: { hi: boolean }) {
-  return <p className="wb-price"><b>₹{PRICE.intro}</b><span>{hi ? `महीना, पहले ${PRICE.months} महीने` : `a month for the first ${PRICE.months} months`}</span><i>{hi ? `उसके बाद ₹${PRICE.full} महीना` : `then ₹${PRICE.full} a month`}</i></p>;
+  return <div className="wb-price">
+    <Offer hi={hi} />
+    <p><Was full={PRICE.full} now={PRICE.intro} hi={hi} /> <span>{hi ? `महीना, पहले ${PRICE.months} महीने` : `a month for the first ${PRICE.months} months`}</span></p>
+    <p>{hi ? `${PRICE.months} महीनों में ₹${SAVED} की बचत। उसके बाद ₹${PRICE.full} महीना।` : `You save ₹${SAVED} over ${PRICE.months} months. Then ₹${PRICE.full} a month.`}</p>
+  </div>;
 }
 
 /** Said before anybody pays: whose mark the files carry, and what it costs to take it off. */
@@ -48,7 +53,8 @@ export default function Pay({ pass, hi, saved, onPaid }: { pass: Pass; hi: boole
         </ul>
       </div>
       <div className="tu-paywall">
-        <div className="tu-paywall-price">₹{pass.price}</div>
+        {pass.price < pass.full_price && <Offer hi={hi} />}
+        <div className="tu-paywall-price">{pass.price < pass.full_price ? <Was full={pass.full_price} now={pass.price} hi={hi} /> : `₹${pass.price}`}</div>
         <div className="tu-paywall-sub">{next}</div>
         <PayPhoneField isHi={hi} value={phone} onChange={setPhone} idPrefix="desk" />
         <button type="button" className="btn btn-primary" onClick={() => void pay()} disabled={busy || !normalizePhone(phone)}>

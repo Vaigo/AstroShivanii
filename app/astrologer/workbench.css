@@ -538,9 +538,11 @@ body:has(.wb) nextjs-portal { display: none; } /* the dev badge covers a phone t
 }
 
 /* ── the price and the payment ── */
-.wb-price { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
-.wb-price b { grid-row: 1 / span 2; font: 700 40px/1 var(--font-display); color: var(--maroon); font-variant-numeric: tabular-nums; }
-.wb-price span { font-weight: 600; color: var(--maroon-deep); line-height: 1.5; } .wb-price i { font-style: normal; font-size: 14px; color: var(--ink-light); line-height: 1.5; }
+.wb-price { padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.wb-price p:nth-of-type(2) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; } .wb-price s { font: 500 26px/1 var(--font-display); color: var(--ink-light); text-decoration-color: #a02a1e; text-decoration-thickness: 2px; } .wb-price p:nth-of-type(2) > b { font: 700 44px/1 var(--font-display); color: var(--maroon); font-variant-numeric: tabular-nums; } .wb-price p:nth-of-type(2) > span { font-weight: 600; color: var(--maroon-deep); line-height: 1.5; }
+.wb-price p:last-child { font-size: 15px; color: var(--ink-light); line-height: 1.6; margin-top: 6px; }
+.wb-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; line-height: 1.5; } .wb-offer b { background: var(--maroon); color: #fff3d6; border-radius: 6px; padding: 3px 12px; font-size: 15px; } .wb-offer span { color: var(--maroon); font-weight: 700; }
+.tu-paywall .wb-offer { justify-content: center; margin-bottom: 8px; } .tu-paywall .wb-offer b { background: var(--gold-bright); color: var(--maroon-deep); } .tu-paywall .wb-offer span { color: var(--gold-bright); } .tu-paywall-price s { font-size: .62em; font-weight: 500; color: #e0bfae; text-decoration-thickness: 2px; }
 .wb-soon { background: #f8e6b8; color: #4f3600; border-radius: 8px; padding: 10px 14px; margin-bottom: 18px; line-height: 1.6; font-size: 15px; } .wb-soon a { color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .wb-ending { background: #f8e6b8; color: #4f3600; border-radius: 8px; padding: 8px 14px; margin-bottom: 14px; }
 .wb-pay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px 40px; max-width: 900px; margin: 20px auto; align-items: start; }

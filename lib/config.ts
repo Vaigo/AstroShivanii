@@ -18,3 +18,8 @@ export function waLink(text: string): string {
 /** The astrologer's desk is open to everyone: the homepage shows its button and banner, and Google may list /astrologer/.
  *  Turn it together with SITE_DESK on the API, which is what really lets people in. */
 export const DESK_OPEN = true;
+
+/** The desk's prices: the same numbers as INTRO_PRICE_INR, INTRO_MONTHS, PRICE_INR and MARK_PRICE_INR in GrahaAPI
+ *  backend/app/site_desk.py, which decides what is charged. `full` is what every month after the first ones really
+ *  costs, so it may stand crossed out beside `intro`; never cross out a price nobody pays. */
+export const DESK_PRICE = { intro: 15, months: 3, full: 36, mark: 99 };

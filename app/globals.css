@@ -2913,11 +2913,21 @@ a:hover { color: var(--saffron); }
 .desk-run > span { display: inline-flex; align-items: center; white-space: nowrap; font-size: 1.02rem; }
 .desk-run > span::after { content: ""; width: 7px; height: 7px; margin: 0 1.4rem; background: var(--gold); transform: rotate(45deg); }
 .desk-banner:hover .desk-track, .desk-banner:focus-visible .desk-track { animation-play-state: paused; }
+.desk-offer { flex: none; display: flex; align-items: center; gap: 0.7rem; font-weight: 600; }
+.desk-offer em { font-style: normal; font-size: 0.86rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 5px; border: 1px solid var(--gold); color: var(--gold-bright); white-space: nowrap; }
+.desk-offer s { color: #d9b9a6; font-weight: 500; text-decoration-thickness: 2px; } .desk-offer b { color: #fff3d6; font-size: 1.3rem; }
+.read-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .desk-open { flex: none; padding: 0.45rem 1.1rem; border-radius: 7px; background: var(--gold-bright); color: var(--maroon-deep); font-weight: 700; }
 @keyframes deskRun { to { transform: translateX(-50%); } }
-@media (max-width: 700px) {
+@media (max-width: 1080px) {
   .desk-banner { flex-wrap: wrap; justify-content: space-between; gap: 0.7rem 1rem; padding: 0.9rem 1rem; }
-  .desk-window { order: 3; flex: 1 0 100%; }
+  .desk-window { order: 4; flex: 1 0 100%; }
+}
+@media (max-width: 700px) {
+  .desk-offer { order: 3; flex: 1 0 100%; flex-wrap: wrap; gap: 0.2rem 0.5rem; }
+  .desk-offer em { font-size: 0.8rem; padding: 0.1rem 0.45rem; }
+  .desk-offer > span { font-size: 0.95rem; } .desk-offer b { font-size: 1.2rem; }
+  .desk-open { padding-inline: 0.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .desk-track { animation: none !important; width: auto; }
