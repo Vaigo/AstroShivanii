@@ -6,8 +6,8 @@ export const CONTACT_EMAIL = "guide.shivanii@gmail.com";
 /** Shivanii's pages elsewhere. Put the full address here once a page exists: the footer then shows it on every page, and
  *  search engines learn that it is the same person (sameAs in components/StructuredData.tsx). Empty = shown nowhere. */
 export const SOCIAL: { name: string; icon: "instagram" | "youtube" | "star"; url: string }[] = [
-  { name: "Instagram", icon: "instagram" as const, url: "" },
-  { name: "YouTube", icon: "youtube" as const, url: "" },
+  { name: "Instagram", icon: "instagram" as const, url: "https://www.instagram.com/astro.shivanii/" },
+  { name: "YouTube", icon: "youtube" as const, url: "https://www.youtube.com/@AstrologistShivanii" },
   { name: "Google Reviews", icon: "star" as const, url: "" },
 ].filter((s) => s.url);
 
