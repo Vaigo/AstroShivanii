@@ -519,7 +519,7 @@ export default function NumerologyTool() {
 
                 <div className="fav-grid">
                   {([
-                    { icon: "planet",   label: isHi ? "शासक ग्रह" : "Ruling Planet",   val: isHi ? mulankProfile.planet.en : mulankProfile.planet.en },
+                    { icon: "planet",   label: isHi ? "शासक ग्रह" : "Ruling Planet",   val: isHi ? mulankProfile.planet.hi : mulankProfile.planet.en },
                     { icon: "star",     label: isHi ? "शुभ राशि" : "Favorable Sign",    val: isHi ? mulankProfile.sign.hi : mulankProfile.sign.en },
                     { icon: "gem",      label: isHi ? "रत्न" : "Gemstone",             val: isHi ? mulankProfile.gemstone.hi : mulankProfile.gemstone.en },
                     { icon: "gem",      label: isHi ? "दूसरा रत्न" : "Alternate Gem",  val: isHi ? mulankProfile.alternateGem.hi : mulankProfile.alternateGem.en },
@@ -546,7 +546,7 @@ export default function NumerologyTool() {
               </section>
 
               {/* ── Section 5: Ask Shivanii ── */}
-              <section
+              <section className="no-print"
                 style={{
                   background: "linear-gradient(135deg, var(--maroon-deep), var(--maroon))",
                   borderRadius: "2px",

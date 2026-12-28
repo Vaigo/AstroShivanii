@@ -2,6 +2,7 @@
  *  Every one of them carries a stamp, but the .jhd file: another program reads it line by line, and an extra line breaks it. */
 import type { Client } from "./data";
 import type { Mark } from "./desk";
+import { fileName, handOver, save } from "@/lib/files";
 
 export const BRAND = "AstroShivanii", SITE = "astroshivanii.com";
 /** What a file carries: our name, or for an account that paid to take it off the astrologer's own words, or nothing. */
@@ -15,14 +16,6 @@ export async function fitText(text: string, width: number, most: number): Promis
   const c = document.createElement("canvas").getContext("2d")!;
   c.font = `600 100px ${family}`;
   return { family, size: Math.min(most, (100 * width) / Math.max(1, c.measureText(text).width)) };
-}
-
-export const fileName = (name: string) => name.replace(/[\\/:*?"<>|\s]+/g, " ").trim();
-export function save(name: string, blob: Blob) {
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = fileName(name);
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export type Cell = string | number | null | undefined;
@@ -93,13 +86,6 @@ export const savePng = async (name: string, png: Promise<Blob>) => save(`${name}
 /** Opens WhatsApp with a text already written. */
 export const waText = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
 export type Sent = "copied" | "saved";
-/** A file through the phone's own share sheet. "press": it took too long to make, and the browser wants a fresh press; "no": not possible here.
- *  An iPhone gives WhatsApp either the words or the file, so there the file goes alone. */
-export async function handOver(file: File, text?: string): Promise<"done" | "press" | "no"> {
-  if (!matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files: [file] })) return "no";
-  const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  try { await navigator.share({ files: [file], ...(text && !apple ? { text } : {}) }); return "done"; } catch (e) { const n = (e as Error).name; return n === "AbortError" ? "done" : n === "NotAllowedError" ? "press" : "no"; }
-}
 /** Hands a picture over: on a phone through its own share sheet (then null: nothing is left to say), on a computer to the
  *  clipboard, and where neither works as a saved file. */
 export async function sendPng(name: string, png: Promise<Blob>, text: string): Promise<Sent | null> {

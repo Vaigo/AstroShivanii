@@ -13,7 +13,7 @@ import type { KarmicDebtResult, MissingNumbersResult, KarmicDebtPosition } from 
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
 import { useArrival, useKept } from "@/lib/useKept";
-import { pickMessageLang } from "@/lib/hindi-labels";
+import { colorHi, pickMessageLang } from "@/lib/hindi-labels";
 
 const POSITION_LABEL: Record<KarmicDebtPosition, { en: string; hi: string }> = {
   birth_day: { en: "Birth Day", hi: "जन्म दिन" },
@@ -141,7 +141,7 @@ export default function KarmicDebtTool() {
                   : "This is based purely on the digits of your date of birth (the classical method). The Lo Shu grid in our main Numerology Calculator also folds in your Mulank, Bhagyank, Name Number, and Kua (the complete-grid method) — so the missing numbers can differ between the two. Both are legitimate methods; they simply answer slightly different questions."}
               </p>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "1rem" }}>
                 {/* Missing numbers — full cards with remedy + colour */}
                 <div>
                   <div className="result-label" style={{ marginBottom: "0.4rem" }}>{isHi ? "मिसिंग अंक (कार्मिक पाठ)" : "Missing Numbers (Karmic Lessons)"}</div>
@@ -159,7 +159,7 @@ export default function KarmicDebtTool() {
                           <div className="kl-body">
                             <p className="kl-lesson">{isHi ? l.hi : l.en}</p>
                             <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.3rem" }}>
-                              {isHi ? l.ruling_planet_hi : l.ruling_planet} · {isHi ? l.gemstone_hi : l.gemstone} · {l.colour}
+                              {isHi ? l.ruling_planet_hi : l.ruling_planet} · {isHi ? l.gemstone_hi : l.gemstone} · {isHi ? colorHi(l.colour) : l.colour}
                             </div>
                             <div className="kl-remedy">
                               <strong>{isHi ? "उपाय:" : "Remedy:"}</strong> {isHi ? l.remedy_hi : l.remedy_en}

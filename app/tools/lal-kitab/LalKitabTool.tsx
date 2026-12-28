@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
+import { daysIn } from "@/lib/hi-date";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import Divider from "@/components/Divider";
 import Icon from "@/components/Icon";
@@ -140,8 +141,8 @@ export default function LalKitabTool() {
             <PatrikaFrame>
               <div style={{ textAlign: "center", marginBottom: "1rem" }}>
                 <h2 style={{ fontSize: "1.3rem" }}>
-                  {isHi ? "लग्न" : "Lagna"}: {result.lagna.sign}{" "}
-                  <span className="devanagari" style={{ color: "var(--muted)", fontSize: "0.85em" }}>{result.lagna.sign_hi}</span>
+                  {isHi ? "लग्न" : "Lagna"}: {isHi ? result.lagna.sign_hi : result.lagna.sign}{" "}
+                  <span className="devanagari" style={{ color: "var(--muted)", fontSize: "0.85em" }}>{isHi ? result.lagna.sign : result.lagna.sign_hi}</span>
                 </h2>
               </div>
 
@@ -298,7 +299,7 @@ export default function LalKitabTool() {
                       <div className="result-label">
                         {isHi ? `${PLANET_HI[u.planet] ?? u.planet}${u.house ? ` — भाव ${u.house}` : ""}` : `${u.planet}${u.house ? ` — House ${u.house}` : ""}`}
                       </div>
-                      <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--muted)", marginBottom: "0.4rem" }}>{isHi ? u.reason_hi : u.reason}</p>
+                      <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--muted)", marginBottom: "0.4rem" }}>{daysIn(isHi ? u.reason_hi : u.reason, isHi)}</p>
                       <ul className={isHi ? "devanagari" : undefined} style={{ paddingLeft: "1.2rem" }}>
                         {(isHi ? u.upayas_hi : u.upayas).map((up, j) => (
                           <li key={j} style={{ fontSize: "0.85rem", color: "var(--ink-light)", marginBottom: "0.2rem" }}>{up}</li>

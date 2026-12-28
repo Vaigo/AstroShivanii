@@ -50,6 +50,15 @@ export function fmtHi(iso: string): string {
   return `${d} ${MONTHS_HI[m - 1]} ${y}`;
 }
 
+/** The date in the page's language: "24 अक्टूबर 2026" or "24 October 2026". Anything but a plain date stays as it is. */
+export function fmtDay(iso: string, isHi: boolean): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  return isHi ? fmtHi(iso) : new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** The dates inside a sentence of the API, as `fmtDay` writes them. */
+export const daysIn = (text: string, isHi: boolean) => text.replace(/\d{4}-\d{2}-\d{2}/g, (d) => fmtDay(d, isHi));
+
 /** "24 अक्टूबर" (the year is in the heading or the column above) */
 export function fmtHiShort(iso: string): string {
   const [, m, d] = iso.split("-").map(Number);

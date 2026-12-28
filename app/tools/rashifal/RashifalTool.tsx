@@ -14,6 +14,7 @@ import { useBackStep } from "@/lib/useBackStep";
 import { useArrival, useKept } from "@/lib/useKept";
 import { PLANET_HI, colorHi, weekdayHi, pickMessageLang } from "@/lib/hindi-labels";
 import { todayInZone } from "@/lib/timezone";
+import { fmtDay } from "@/lib/hi-date";
 
 /* ︎ forces TEXT presentation — without it Windows/Android render zodiac
    glyphs as colored emoji, which clashes with the parchment theme. */
@@ -190,13 +191,13 @@ export default function RashifalTool() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem", flexWrap: "wrap", gap: "0.5rem" }}>
               <div>
                 <h2 style={{ fontSize: "1.4rem", marginBottom: "0.2rem" }}>
-                  {result.rashi_en}{" "}
+                  {isHi ? result.rashi_hi : result.rashi_en}{" "}
                   <span className="devanagari" style={{ color: "var(--muted)", fontSize: "0.85em" }}>
-                    {result.rashi_hi}
+                    {isHi ? result.rashi_en : result.rashi_hi}
                   </span>
                 </h2>
                 <span style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
-                  {forDate} · {isHi ? "स्वामी" : "Lord"}: {isHi ? PLANET_HI[result.rashi_lord] ?? result.rashi_lord : result.rashi_lord} · {result.symbol}
+                  {fmtDay(forDate, isHi)} · {isHi ? "स्वामी" : "Lord"}: {isHi ? PLANET_HI[result.rashi_lord] ?? result.rashi_lord : result.rashi_lord} · {result.symbol}
                 </span>
               </div>
             </div>
@@ -209,7 +210,7 @@ export default function RashifalTool() {
               const stars = result.domain_stars[key];
               return (
                 <div key={key} className="result-box" style={{ marginTop: "0.75rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.1rem 0.8rem", justifyContent: "space-between", alignItems: "center" }}>
                     <div className="result-label">{isHi ? hi : en}</div>
                     <StarRating rating={stars} label={isHi ? starLabelHi(stars) : starLabelEn(stars)} />
                   </div>
@@ -280,13 +281,13 @@ export default function RashifalTool() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem", flexWrap: "wrap", gap: "0.5rem" }}>
               <div>
                 <h2 style={{ fontSize: "1.4rem", marginBottom: "0.2rem" }}>
-                  {weeklyResult.rashi_en}{" "}
+                  {isHi ? weeklyResult.rashi_hi : weeklyResult.rashi_en}{" "}
                   <span className="devanagari" style={{ color: "var(--muted)", fontSize: "0.85em" }}>
-                    {weeklyResult.rashi_hi}
+                    {isHi ? weeklyResult.rashi_en : weeklyResult.rashi_hi}
                   </span>
                 </h2>
                 <span style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
-                  {weeklyResult.week_start} → {weeklyResult.week_end}
+                  {fmtDay(weeklyResult.week_start, isHi)} → {fmtDay(weeklyResult.week_end, isHi)}
                 </span>
               </div>
             </div>
@@ -309,7 +310,7 @@ export default function RashifalTool() {
                 <tbody>
                   {weeklyResult.days.map((d) => (
                     <tr key={d.date} style={{ borderBottom: "1px solid rgba(201,154,58,0.12)" }}>
-                      <td style={{ padding: "0.4rem 0.5rem", fontWeight: 600 }}>{isHi ? weekdayHi(d.weekday) : d.weekday}<br /><span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{d.date}</span></td>
+                      <td style={{ padding: "0.4rem 0.5rem", fontWeight: 600 }}>{isHi ? weekdayHi(d.weekday) : d.weekday}<br /><span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{fmtDay(d.date, isHi)}</span></td>
                       {DOMAINS.map(({ key }) => {
                         const n = d.domain_stars[key];
                         return (

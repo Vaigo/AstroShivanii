@@ -14,8 +14,8 @@ import {
   type MuhurtaPurpose, type MuhurtaPreviewResult, type MuhurtaFullResult, type MuhurtaDate, getStoredUser, accountReceiptEmail,
 } from "@/lib/api/site";
 import type { BirthRequest } from "@/lib/api/types";
-import { pickMessageLang } from "@/lib/hindi-labels";
-import { nakshatraHi, tithiHi } from "@/lib/panchang-words";
+import { dignityHi, karanaNameHi, namesHi, pickMessageLang, yogaNameHi } from "@/lib/hindi-labels";
+import { choghadiyaHi, nakshatraHi, tithiHi } from "@/lib/panchang-words";
 import { useStepHistory } from "@/lib/useBackStep";
 
 declare global {
@@ -28,6 +28,7 @@ const PRICE = 51;
 
 type Step = "intake" | "preview" | "computing" | "result";
 
+const TITHI_GROUP_HI: Record<string, string> = { Nanda: "नंदा", Bhadra: "भद्रा", Jaya: "जया", Rikta: "रिक्ता", Purna: "पूर्णा" };
 const PURPOSES: Array<{ key: MuhurtaPurpose; hi: string; en: string; emoji: string }> = [
   { key: "vehicle_purchase",  hi: "वाहन खरीद",       en: "Vehicle Purchase",  emoji: "🚗" },
   { key: "property_purchase", hi: "संपत्ति/भूमि खरीद", en: "Property / Land",   emoji: "🏠" },
@@ -304,7 +305,7 @@ export default function ShubhMuhurtaTool() {
         <div className="result-label">{heading ?? (isHi ? "आपकी कुंडली में क्या देखा गया" : "What We Checked In Your Chart")}</div>
         <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.87rem", color: "var(--ink-light)", lineHeight: 1.7, margin: "0.4rem 0 0" }}>
           {isHi
-            ? <>इस काम के कारक ग्रह <strong>{profile.karaka}</strong> हैं — आपकी कुंडली में वे <strong>{profile.karaka_condition.sign}</strong> राशि ({profile.karaka_condition.dignity}) में, भाव {profile.karaka_condition.house} में हैं। आपका जन्म-नक्षत्र <strong>{profile.birth_nakshatra}</strong> है — नीचे की हर तारीख इसी से ताराबल जांच कर चुनी गई है।</>
+            ? <>इस काम के कारक ग्रह <strong>{namesHi(profile.karaka)}</strong> हैं — आपकी कुंडली में वे <strong>{namesHi(profile.karaka_condition.sign)}</strong> राशि ({dignityHi(profile.karaka_condition.dignity)}) में, भाव {profile.karaka_condition.house} में हैं। आपका जन्म-नक्षत्र <strong>{nakshatraHi(profile.birth_nakshatra)}</strong> है — नीचे की हर तारीख इसी से ताराबल जांच कर चुनी गई है।</>
             : <>The karaka (significator) planet for this purpose is <strong>{profile.karaka}</strong> — in your chart it sits in <strong>{profile.karaka_condition.sign}</strong> ({profile.karaka_condition.dignity}), house {profile.karaka_condition.house}. Your birth star is <strong>{profile.birth_nakshatra}</strong> — every date below has passed the tarabala check from it.</>}
         </p>
         {profile.cautions.length > 0 ? (
@@ -313,7 +314,7 @@ export default function ShubhMuhurtaTool() {
               {isHi ? "सावधानी-संकेत (इनकी वजह से हमने सिर्फ सबसे मजबूत दिन चुने):" : "Caution signals (because of these, only the strongest days were kept):"}
             </p>
             <ul className={isHi ? "devanagari" : undefined} style={{ paddingLeft: "1.1rem", fontSize: "0.83rem", color: "var(--ink-light)", lineHeight: 1.7, margin: 0 }}>
-              {profile.cautions.map((c, i) => <li key={i}>{isHi ? c.hi : c.en}</li>)}
+              {profile.cautions.map((c, i) => <li key={i}>{isHi ? namesHi(c.hi) : c.en}</li>)}
             </ul>
             <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0.5rem 0 0" }}>
               {isHi
@@ -351,13 +352,13 @@ export default function ShubhMuhurtaTool() {
         </div>
         <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--ink-light)", margin: "0.4rem 0 0.4rem" }}>
           {isHi
-            ? <>{d.nakshatra} नक्षत्र · {d.tithi} ({d.paksha === "Shukla" ? "शुक्ल" : "कृष्ण"} पक्ष) · आपके लिए <strong>{TARA_HI[d.tara] ?? d.tara} तारा</strong>{d.chandrabala_good ? " · चंद्रबल अच्छा" : ""}</>
+            ? <>{nakshatraHi(d.nakshatra)} नक्षत्र · {tithiHi(d.tithi)} ({d.paksha === "Shukla" ? "शुक्ल" : "कृष्ण"} पक्ष) · आपके लिए <strong>{TARA_HI[d.tara] ?? d.tara} तारा</strong>{d.chandrabala_good ? " · चंद्रबल अच्छा" : ""}</>
             : <>{d.nakshatra} nakshatra · {d.tithi} ({d.paksha} paksha) · <strong>{d.tara} tara</strong> for you{d.chandrabala_good ? " · chandrabala favorable" : ""}</>}
         </p>
         {d.yoga && (
           <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0 0 0.4rem" }}>
             {isHi
-              ? <>योग {d.yoga}{d.yoga_shubh ? "" : " ⚠"} · करण {d.karana}{d.karana_shubh ? "" : " ⚠"} · तिथि-वर्ग {d.tithi_group} · वार {d.vaar_tier === "shubh" ? "शुभ" : d.vaar_tier === "saumya" ? "सौम्य" : "क्रूर ⚠"}</>
+              ? <>योग {yogaNameHi(d.yoga)}{d.yoga_shubh ? "" : " ⚠"} · करण {karanaNameHi(d.karana ?? "")}{d.karana_shubh ? "" : " ⚠"} · तिथि-वर्ग {TITHI_GROUP_HI[d.tithi_group ?? ""] ?? d.tithi_group} · वार {d.vaar_tier === "shubh" ? "शुभ" : d.vaar_tier === "saumya" ? "सौम्य" : "क्रूर ⚠"}</>
               : <>Yoga {d.yoga}{d.yoga_shubh ? "" : " ⚠"} · Karana {d.karana}{d.karana_shubh ? "" : " ⚠"} · Tithi group {d.tithi_group} · Vaar {d.vaar_tier}{d.vaar_tier === "krur" ? " ⚠" : ""}</>}
           </p>
         )}
@@ -376,7 +377,7 @@ export default function ShubhMuhurtaTool() {
         {d.auspicious_slots.length > 0 && (
           <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", margin: 0 }}>
             <strong style={{ color: "var(--muted)" }}>{isHi ? "शुभ समय: " : "Good hours: "}</strong>
-            {d.auspicious_slots.map((s) => `${s.start}–${s.end} (${s.choghadiya})`).join(" · ")}
+            {d.auspicious_slots.map((s) => `${s.start}–${s.end} (${isHi ? choghadiyaHi(s.choghadiya) : s.choghadiya})`).join(" · ")}
           </p>
         )}
         {d.notes.map((n, i) => (

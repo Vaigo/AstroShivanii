@@ -17,9 +17,9 @@ import type { Planet } from "@/lib/api/types";
 // where multi-planet stacks get nudged by the chord-fit below, and a sign
 // number sitting there collides with them.
 const SIGN_NUM_POS: Record<number, [number, number]> = {
-  1: [200, 160], 2: [95, 88], 3: [60, 124], 4: [160, 200],
-  5: [60, 282], 6: [95, 312], 7: [200, 240], 8: [305, 312],
-  9: [340, 282], 10: [240, 200], 11: [340, 124], 12: [305, 88],
+  1: [200, 160], 2: [101, 88], 3: [60, 124], 4: [160, 200],
+  5: [60, 282], 6: [101, 323], 7: [200, 240], 8: [299, 323],
+  9: [340, 282], 10: [240, 200], 11: [340, 124], 12: [299, 88],
 };
 
 const PLANET_ANCHOR: Record<number, [number, number]> = {
@@ -98,6 +98,84 @@ function chordAt(house: number, y: number): [number, number] | null {
 // near-zero width, so this overestimates slightly — the safe direction.
 const CHAR_W = 0.58;
 
+export interface ChartName { label: string; short: string; modern: boolean }
+interface Spot { text: string; x: number; y: number; size: number }
+
+/** The plain stack from the house's own anchor. Every line is fitted to the
+ *  real room at its height: moved inward to stay inside, made a little smaller
+ *  when it is long. Null when a name would still cross a line or get too small. */
+function stacked(house: number, list: ChartName[]): Spot[] | null {
+  const corner = CORNER_HOUSES.has(house), base = corner ? 12.5 : 14.5, step = corner ? 13 : 17;
+  if (list.length > (corner ? 3 : 4)) return null;
+  const out: Spot[] = [];
+  for (const [i, { label }] of list.entries()) {
+    const y = PLANET_ANCHOR[house][1] + i * step;
+    // where the letters actually sit: the triangles taper
+    const a = chordAt(house, y), b = chordAt(house, y - base * 0.8);
+    if (!a || !b) return null;
+    const min = Math.max(a[0], b[0]) + 4, max = Math.min(a[1], b[1]) - 4;
+    const size = Math.min(base, (max - min) / (label.length * CHAR_W)), w = label.length * CHAR_W * size;
+    if (size < base * 0.84) return null;
+    out.push({ text: label, x: Math.min(Math.max(PLANET_ANCHOR[house][0], min + w / 2), max - w / 2), y, size });
+  }
+  return out;
+}
+
+/** Places for every name of a crowded house, or null when they do not fit at
+ *  this size. Rows run from top to bottom; a row takes as many names as the
+ *  house is wide there. Next to the sign's number a name could be read together
+ *  with it, so a row goes there only with `beside`. Of all the heights the stack
+ *  could start at, the one nearest the middle of the house wins. */
+function rowsIn(house: number, texts: string[], size: number, beside: boolean): Spot[] | null {
+  const verts = HOUSE_VERTS[house], ys = verts.map((v) => v[1]), low = Math.max(...ys);
+  const middle = (Math.min(...ys) + low + (CORNER_HOUSES.has(house) ? verts.reduce((a, v) => a + v[1], 0) / verts.length : 0)) / (CORNER_HOUSES.has(house) ? 3 : 2);
+  const [nx, ny] = SIGN_NUM_POS[house], step = size * 1.15, gap = size * 0.6, wide = (t: string) => t.length * CHAR_W * size;
+  let best: Spot[] | null = null, off = Infinity;
+  for (let from = Math.min(...ys) + size; from < low; from += 2) {
+    const out: Spot[] = [], used: number[] = [];
+    for (let y = from; out.length < texts.length && y < low; y += step) {
+      const a = chordAt(house, y - size * 0.85), b = chordAt(house, y + size * 0.25);
+      if (!a || !b) continue;
+      let min = Math.max(a[0], b[0]) + 4, max = Math.min(a[1], b[1]) - 4;
+      if (y - size * 0.85 < ny + 2 && y + size * 0.25 > ny - 13) {
+        if (!beside && CORNER_HOUSES.has(house)) { if (out.length) break; continue; }
+        if (nx - 12 - min > max - nx - 12) max = nx - 12; else min = nx + 12;
+      }
+      const row: string[] = [];
+      let long = 0;
+      for (const t of texts.slice(out.length)) {
+        const more = wide(t) + (row.length ? gap : 0);
+        if (long + more > max - min) break;
+        row.push(t); long += more;
+      }
+      if (!row.length) { if (out.length) break; continue; }
+      const own = PLANET_ANCHOR[house][0];
+      let x = Math.min(Math.max(own - long / 2, min), max - long);
+      for (const t of row) { out.push({ text: t, x: x + wide(t) / 2, y, size }); x += wide(t) + gap; }
+      used.push(y);
+    }
+    if (out.length < texts.length) continue;
+    const d = Math.abs((used[0] + used[used.length - 1]) / 2 - size * 0.3 - middle);
+    if (d < off) { off = d; best = out; }
+  }
+  return best;
+}
+
+/** No graha is ever left out: a house whose names do not fit in a plain stack
+ *  is laid out in rows, first with the minutes, then with whole degrees
+ *  (the table under the chart has the rest). */
+function crowded(house: number, list: ChartName[]): Spot[] {
+  const base = CORNER_HOUSES.has(house) ? 12.5 : 14.5;
+  const tries: Array<[short: boolean, size: number, beside: boolean]> = [];
+  for (const [short, least, beside] of [[false, 11, false], [true, 11, false], [false, 11, true], [true, 5, true]] as const)
+    for (let z = base; z >= least; z -= 0.5) tries.push([short, z, beside]);
+  for (const [short, size, beside] of tries) {
+    const got = rowsIn(house, list.map((n) => (short ? n.short : n.label)), size, beside);
+    if (got) return got;
+  }
+  return [];
+}
+
 interface KundliChartProps {
   ascSignIndex: number;
   ascDegrees: number;
@@ -121,15 +199,15 @@ export default function KundliChart({ ascSignIndex, ascDegrees, ascDms, planets,
     mode === "moon" ? ((p.sign_index - moonSignIndex + 12) % 12) + 1 : p.house;
 
   // group planets by house (computed from the API's own house/sign fields)
-  const byHouse = new Map<number, Array<{ label: string; modern: boolean }>>();
+  const byHouse = new Map<number, ChartName[]>();
 
-  const push = (house: number, label: string, modern: boolean) => {
+  const push = (house: number, label: string, short: string, modern: boolean) => {
     if (!byHouse.has(house)) byHouse.set(house, []);
-    byHouse.get(house)!.push({ label, modern });
+    byHouse.get(house)!.push({ label, short, modern });
   };
 
   if (mode === "lagna") {
-    push(1, `ल ${shortDms(ascDms) ?? `${Math.round(ascDegrees)}°`}`, false);
+    push(1, `ल ${shortDms(ascDms) ?? `${Math.round(ascDegrees)}°`}`, `ल ${Math.floor(ascDegrees)}°`, false);
   }
   for (const [name, p] of Object.entries(planets)) {
     const abbr = ABBR[name];
@@ -137,8 +215,8 @@ export default function KundliChart({ ascSignIndex, ascDegrees, ascDms, planets,
     const deg = shortDms(p.dms) ?? `${Math.round(p.degrees)}°`;
     const dignity = p.is_exalted ? "↑" : p.is_debilitated ? "↓" : "";
     const combust = p.is_combust ? "(अ)" : "";
-    const label = `${abbr}${p.retrograde ? "(व)" : ""}${dignity}${combust}${p.is_vargottama ? "★" : ""}${deg}`;
-    push(houseOf(p), label, MODERN.has(name));
+    const marked = `${abbr}${p.retrograde ? "(व)" : ""}${dignity}${combust}${p.is_vargottama ? "★" : ""}`;
+    push(houseOf(p), marked + deg, `${marked}${Math.floor(p.degrees)}°`, MODERN.has(name));
   }
 
   return (
@@ -176,58 +254,14 @@ export default function KundliChart({ ascSignIndex, ascDegrees, ascDms, planets,
         );
       })}
 
-      {/* planets, stacked per house — corner houses get smaller text and
-          fewer lines. Every line is then FITTED to its house's real
-          geometry: the label's estimated width is checked against the
-          polygon's horizontal chord at that line's height, the line is
-          nudged inward to stay inside, and only if it genuinely cannot fit
-          is its font shrunk (floor 9px). Fixed anchors alone let long
-          labels like "के(व)28°39'" cross the chart lines in the narrow
-          corner triangles. */}
-      {Array.from(byHouse.entries()).map(([house, list]) => {
-        const [x, y] = PLANET_ANCHOR[house];
-        const isCorner = CORNER_HOUSES.has(house);
-        const baseFont = isCorner ? 12.5 : 14.5;
-        const lineStep = isCorner ? 13 : 17;
-        const maxLines = isCorner ? 3 : 4;
-        return list.slice(0, maxLines).map((p, i) => {
-          const yBase = y + i * lineStep;
-          let fontSize = baseFont;
-          let cx = x;
-          // Room where the glyphs actually sit: intersect the chords at the
-          // baseline and at the glyph tops (the triangles taper).
-          const c1 = chordAt(house, yBase);
-          const c2 = chordAt(house, yBase - baseFont * 0.8);
-          if (c1 && c2) {
-            const min = Math.max(c1[0], c2[0]) + 4;
-            const max = Math.min(c1[1], c2[1]) - 4;
-            const avail = max - min;
-            let w = p.label.length * CHAR_W * fontSize;
-            if (w > avail && avail > 0) {
-              fontSize = Math.max(9, fontSize * (avail / w));
-              w = p.label.length * CHAR_W * fontSize;
-            }
-            if (w <= avail) {
-              cx = Math.min(Math.max(x, min + w / 2), max - w / 2);
-            } else {
-              cx = (min + max) / 2;
-            }
-          }
-          return (
-            <text
-              key={`${house}-${i}`}
-              x={cx}
-              y={yBase}
-              fontSize={fontSize}
-              fill={p.modern ? "#6b5fa8" : "#1c2150"}
-              textAnchor="middle"
-              fontWeight="bold"
-            >
-              {p.label}
-            </text>
-          );
-        });
-      })}
+      {/* planets: a plain stack where it fits its house, else rows */}
+      {Array.from(byHouse.entries()).flatMap(([house, list]) =>
+        (stacked(house, list) ?? crowded(house, list)).map((p, i) => (
+          <text key={`${house}-${i}`} x={p.x} y={p.y} fontSize={p.size} fill={list[i].modern ? "#6b5fa8" : "#1c2150"} textAnchor="middle" fontWeight="bold">
+            {p.text}
+          </text>
+        ))
+      )}
     </svg>
   );
 }

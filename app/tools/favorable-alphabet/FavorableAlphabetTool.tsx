@@ -13,7 +13,7 @@ import type { FirstLetterResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
 import { useArrival, useKept } from "@/lib/useKept";
-import { pickMessageLang } from "@/lib/hindi-labels";
+import { colorHi, pickMessageLang } from "@/lib/hindi-labels";
 
 export default function FavorableAlphabetTool() {
   const { t, lang } = useI18n();
@@ -123,7 +123,7 @@ export default function FavorableAlphabetTool() {
                   <div style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "var(--muted)" }}>
                     {isHi ? result.cornerstone.ruling_planet_hi : result.cornerstone.ruling_planet} ·{" "}
                     {isHi ? result.cornerstone.gemstone_hi : result.cornerstone.gemstone} ·{" "}
-                    {result.cornerstone.colour}
+                    {isHi ? colorHi(result.cornerstone.colour) : result.cornerstone.colour}
                   </div>
                 </div>
 
@@ -139,7 +139,7 @@ export default function FavorableAlphabetTool() {
                   <div style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "var(--muted)" }}>
                     {isHi ? result.capstone.ruling_planet_hi : result.capstone.ruling_planet} ·{" "}
                     {isHi ? result.capstone.gemstone_hi : result.capstone.gemstone} ·{" "}
-                    {result.capstone.colour}
+                    {isHi ? colorHi(result.capstone.colour) : result.capstone.colour}
                   </div>
                 </div>
               </div>

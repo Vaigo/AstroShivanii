@@ -14,6 +14,7 @@ import { avakahada } from "@/lib/avakahada";
 import { RASHIS } from "@/lib/rashis";
 import type { BirthRequest, KundliFullResult, MahadashaListResult } from "@/lib/api/types";
 import type { LifeStage } from "@/lib/childAge";
+import { fmtDay } from "@/lib/hi-date";
 
 /** Classical planets only — exaltation/debilitation/combustion applies to
  *  these, not the modern outer planets. */
@@ -550,7 +551,7 @@ export default function KundliResultView({
             {isHi ? "जन्म की डिटेल (कैलकुलेशन इसी से हुआ)" : "Birth Details (calculation basis)"}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0.4rem", fontSize: "0.82rem" }}>
-            <span><strong style={{ color: "var(--muted)" }}>{isHi ? "तिथि" : "Date"}:</strong> {lastBirth.dob}</span>
+            <span><strong style={{ color: "var(--muted)" }}>{isHi ? "तिथि" : "Date"}:</strong> {fmtDay(lastBirth.dob, isHi)}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय" : "Time"}:</strong> {lastBirth.tob ?? (isHi ? "सूर्योदय (अंदाज़न)" : "sunrise (approx.)")}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "स्थान" : "Place"}:</strong> {lastBirth.lat.toFixed(4)}°N, {lastBirth.lon.toFixed(4)}°E</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय-क्षेत्र" : "Timezone"}:</strong> {formatUtcOffset(lastBirth.tz)}</span>

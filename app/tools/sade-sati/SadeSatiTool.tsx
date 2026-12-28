@@ -16,6 +16,7 @@ import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
 import { useArrival, useKept } from "@/lib/useKept";
 import { todayInZone } from "@/lib/timezone";
+import { fmtDay } from "@/lib/hi-date";
 
 export default function SadeSatiTool() {
   const { t, lang } = useI18n();
@@ -182,7 +183,7 @@ export default function SadeSatiTool() {
                 <div className="result-box">
                   <div className="result-label">{isHi ? "यह साढ़े साती अवधि" : "This Sade Sati Runs"}</div>
                   <div className="result-value" style={{ fontSize: "0.95rem" }}>
-                    {result.current_sade_sati.start} → {result.current_sade_sati.end}
+                    {fmtDay(result.current_sade_sati.start, isHi)} → {fmtDay(result.current_sade_sati.end, isHi)}
                   </div>
                 </div>
               )}
@@ -206,7 +207,7 @@ export default function SadeSatiTool() {
                             <td style={{ padding: "0.35rem 0.5rem" }}>
                               {isHi ? SIGN_HI[ph.sign] ?? ph.sign : ph.sign}
                             </td>
-                            <td style={{ padding: "0.35rem 0.5rem", color: "var(--muted)" }}>{ph.from} → {ph.to}</td>
+                            <td style={{ padding: "0.35rem 0.5rem", color: "var(--muted)" }}>{fmtDay(ph.from, isHi)} → {fmtDay(ph.to, isHi)}</td>
                           </tr>
                         );
                       })}
@@ -230,7 +231,7 @@ export default function SadeSatiTool() {
                 <div className="result-box">
                   <div className="result-label">{isHi ? "अगली साढ़े साती" : "Next Sade Sati"}</div>
                   <div className="result-value" style={{ fontSize: "0.95rem" }}>
-                    {result.next_sade_sati.start} → {result.next_sade_sati.end}
+                    {fmtDay(result.next_sade_sati.start, isHi)} → {fmtDay(result.next_sade_sati.end, isHi)}
                   </div>
                 </div>
               )}
@@ -239,7 +240,7 @@ export default function SadeSatiTool() {
                 <div className="result-box">
                   <div className="result-label">{isHi ? "पिछली साढ़े साती" : "Previous Sade Sati"}</div>
                   <div className="result-value" style={{ fontSize: "0.95rem" }}>
-                    {result.previous_sade_sati.start} → {result.previous_sade_sati.end}
+                    {fmtDay(result.previous_sade_sati.start, isHi)} → {fmtDay(result.previous_sade_sati.end, isHi)}
                   </div>
                   <p className={`result-explain${isHi ? " devanagari" : ""}`}>
                     {isHi

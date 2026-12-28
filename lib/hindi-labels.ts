@@ -96,11 +96,14 @@ export const SIGN_HI: Record<string, string> = {
   Sagittarius: "धनु", Capricorn: "मकर", Aquarius: "कुम्भ", Pisces: "मीन",
 };
 
+/** A Hindi sentence from the API whose grahas and signs are still in English: "पाप ग्रह: Saturn" becomes "पाप ग्रह: शनि". */
+export const namesHi = (text: string) => text.replace(/[A-Z][a-z]+/g, (w) => PLANET_HI[w] ?? SIGN_HI[w] ?? w);
+
 /** Classical remedy color names (remedies.py PLANET_COLORS) — English-only
  *  from the API; used by Lucky Colors and any other tool showing these. */
 export const COLOR_HI: Record<string, string> = {
   Red: "लाल", Orange: "नारंगी", Saffron: "केसरिया", Gold: "सुनहरा",
-  White: "सफ़ेद", Silver: "चांदी जैसा", Cream: "क्रीम", "Light Blue": "हल्का नीला",
+  White: "सफ़ेद", "Milky White": "दूधिया सफ़ेद", Silver: "चांदी जैसा", Cream: "क्रीम", "Light Blue": "हल्का नीला",
   Scarlet: "गहरा लाल", "Blood Red": "रक्त लाल",
   Green: "हरा", "Light Green": "हल्का हरा", "Emerald Green": "पन्ना हरा", "Sea Green": "समुद्री हरा",
   Yellow: "पीला", "Golden Yellow": "सुनहरा पीला", "Turmeric Yellow": "हल्दी पीला",

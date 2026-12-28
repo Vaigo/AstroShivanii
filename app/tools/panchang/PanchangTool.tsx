@@ -19,7 +19,7 @@ import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
 import { useKept } from "@/lib/useKept";
 import { PLANET_HI, weekdayHi, yogaNameHi, karanaNameHi, moonPhaseHi, pickMessageLang } from "@/lib/hindi-labels";
-import { fmtHiShort } from "@/lib/hi-date";
+import { fmtHiShort, fmtDay } from "@/lib/hi-date";
 
 const MONTHS_EN_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -615,7 +615,7 @@ export default function PanchangTool() {
             <DownloadReportButton filename="AstroShivanii-Panchang" />
         <PatrikaFrame>
           <h2 style={{ fontSize: "1.2rem", marginBottom: "0.25rem", textAlign: "center" }}>
-            {panchang.date} — {shownPlace}
+            {fmtDay(panchang.date, isHi)} — {shownPlace}
           </h2>
           {panchang.masa && (
             <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "#8a5a17", fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.2rem" }}>
