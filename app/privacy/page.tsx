@@ -52,7 +52,8 @@ export default function PrivacyPage() {
             If you are an astrologer and use the desk with your account, we store the clients you save: their name, their
             date, time and place of birth, the life events you write down for them, and your notes and advice. We also store the
             name and contact line you print on your reports, the words you put across the pages in place of our mark, and the calculation settings you choose. We keep all this only so that you find it again, and use it for nothing else. No other account can
-            see it, and our team looks at it only when you ask us for help. Save a person&apos;s details only with their consent.
+            see it, and our team looks at it only when you ask us for help. When you send a chart or a text on WhatsApp, it goes
+            from your own phone or browser to WhatsApp, not through our server. Save a person&apos;s details only with their consent.
           </p>
           <p style={{ marginBottom: "1rem" }}>
             You can delete one client or all of them at any time. They are gone from your account at once, and from our backup
@@ -91,7 +92,7 @@ export default function PrivacyPage() {
             अगर आप ज्योतिषी हैं और अपने खाते से डेस्क इस्तेमाल करते हैं, तो आप जिन क्लाइंट को सेव करते हैं उनका नाम, जन्म तारीख़,
             समय और स्थान, उनके जीवन की जो घटनाएँ आप लिखें, और आपके नोट और सलाह हम सहेजते हैं। रिपोर्ट पर छपने वाला आपका नाम और संपर्क, हमारे निशान की जगह लिखे आपके शब्द, और गणना की आपकी सेटिंग भी सहेजते हैं। यह सब
             सिर्फ़ इसलिए रखा जाता है कि आपको दोबारा मिल सके, किसी और काम में नहीं आता। कोई दूसरा खाता इसे नहीं देख सकता, और हमारी
-            टीम इसे तभी देखती है जब आप ख़ुद मदद माँगें। किसी की जानकारी उनकी सहमति से ही सेव करें।
+            टीम इसे तभी देखती है जब आप ख़ुद मदद माँगें। जब आप कोई कुंडली या संदेश WhatsApp पर भेजते हैं, तो वह आपके अपने फ़ोन या ब्राउज़र से WhatsApp को जाता है, हमारे सर्वर से नहीं। किसी की जानकारी उनकी सहमति से ही सेव करें।
           </p>
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
             आप किसी एक क्लाइंट को या सभी को कभी भी हटा सकते हैं। वे आपके खाते से उसी समय हट जाते हैं, और हमारी बैकअप कॉपियों से 90

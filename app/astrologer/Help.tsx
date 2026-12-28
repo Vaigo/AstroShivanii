@@ -47,7 +47,7 @@ export function HelpSettings({ hi, tour }: { hi: boolean; tour: () => void }) {
   return (
     <section className="wb-card"><header><h2>{hi ? "मदद" : "Help"}</h2></header>
       {rows.map((r) => <div key={r.k} className="wb-option"><div><b>{r.b}</b><small>{r.s}</small></div><div><Switch value={r.on ? "on" : "off"} set={(v) => set({ [r.k]: v === "on" })} label={r.b} options={state} /></div></div>)}
-      <div className="wb-option"><div><b>{hi ? "डेस्क का परिचय" : "Tour of the desk"}</b><small>{hi ? "पाँच क़दम में डेस्क कैसे चलाएँ। यह मदद इसी ब्राउज़र में याद रहती है।" : "How to use the desk, in five steps. These choices are kept in this browser."}</small></div><div><button type="button" className="wb-get" onClick={tour}>{hi ? "फिर से देखें" : "See it again"}</button></div></div>
+      <div className="wb-option"><div><b>{hi ? "डेस्क का टूर" : "Tour of the desk"}</b><small>{hi ? "पाँच क़दम में डेस्क कैसे चलाएँ। यह मदद इसी ब्राउज़र में याद रहती है।" : "How to use the desk, in five steps. These choices are kept in this browser."}</small></div><div><button type="button" className="wb-get" onClick={tour}>{hi ? "फिर से देखें" : "See it again"}</button></div></div>
     </section>
   );
 }

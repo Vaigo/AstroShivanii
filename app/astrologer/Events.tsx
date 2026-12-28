@@ -64,7 +64,7 @@ function Life({ client, chart, hi, style, events, put, busy, saved }: LifeProps)
     <>
       <EventForm key={editing ? `${editing.date}${editing.kind}` : `new${events.length}`} old={editing} {...{ hi, busy }} full={events.length >= 40} back={() => setEditing(null)}
         save={async (e) => { if (await put([...events.filter((x) => x !== editing), e])) setEditing(null); }} />
-      {!saved && <p className="wb-hint">{hi ? "यह उदाहरण की कुंडली है, इसलिए घटनाएँ सेव नहीं होंगी। अपनी कुंडली में लिखी घटनाएँ आपके खाते में सेव रहती हैं।" : "This is an example chart, so its events are not saved. Events of your own charts stay in your account."}</p>}
+      {!saved && <p className="wb-hint">{hi ? "यह उदाहरण की कुंडली है, इसलिए घटनाएँ सेव नहीं होंगी। अपनी कुंडली में लिखी घटनाएँ आपके अकाउंट में सेव रहती हैं।" : "This is an example chart, so its events are not saved. Events of your own charts stay in your account."}</p>}
       {!data ? <Wait error={error} hi={hi} /> : <div className={asking ? "wb-busy" : ""}>
         {error && <Failed error={error} hi={hi} />}
         <div className="wb-card wb-gap">

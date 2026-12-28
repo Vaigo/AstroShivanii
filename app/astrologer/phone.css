@@ -3,7 +3,12 @@
 .wb-client .mine { display: none; } .wb-drawer li .wb-link span { color: inherit; }
 @media (min-width: 901px) {
   .wb-client.home > :is(.name, span) { display: none; } .wb-client.home .mine { display: block; }
-  .wb-top .seek, .wb .brief, .wb-look, .wb-toolgroup i, .wb :is(.wb-client, .wb-new, .wb-get, .wb-drawer li) .wb-ic { display: none; }
+  .wb-top .seek, .wb .brief, .wb-look, .wb-toolgroup i, .wb :is(.wb-client, .wb-new, .wb-get:not(.wa), .wb-drawer li) .wb-ic, .wb .wb-actions .wa .wb-ic { display: none; }
+}
+/* the names of the two main charts, the styles and both buttons do not stand in one line here: the picture's button is its icon */
+@media (min-width: 901px) and (max-width: 1439px) {
+  .wb-home > .wb-charts > header > .pic { padding: 7px 8px; line-height: 0; } .wb .wb-home > .wb-charts > header > .pic .wb-ic { display: block; } .wb-home > .wb-charts > header > .pic .full { display: none; }
+  .wb-home > .wb-charts > header { gap: 5px; padding-inline: 10px; } .wb-home > .wb-charts > header h2 { flex: none; } .wb .wb-home > .wb-charts > header .wb-switch button { padding-inline: 7px; }
 }
 
 @media screen and (max-width: 900px) {
@@ -33,10 +38,10 @@
   .wb-main { padding: 14px 12px 28px; scroll-padding-top: 10px; }
   .wb .wb-pagehead { align-items: flex-start; gap: 10px 8px; margin-bottom: 12px; }
   .wb-pagehead > div:first-child { flex: 1 1 0; min-width: 0; } .wb .wb-pagehead h1 { font-size: 25px; line-height: 1.3; } .wb-pagehead p { font-size: 14.5px; line-height: 1.45; }
-  .wb-pagehead > .wb-actions { display: contents; } .wb-pagehead > .wb-actions > .wb-style { display: none; } .wb-pagehead > .wb-actions > .xls { order: 1; }
-  .wb-pagehead > .wb-actions > :not(.xls) { order: 3; } .wb-pagehead:has(> .wb-actions > :not(.xls, .wb-style, :empty))::after { content: ""; flex-basis: 100%; order: 2; }
+  .wb-pagehead > .wb-actions { display: contents; } .wb-pagehead > .wb-actions > .wb-style { display: none; } .wb-pagehead > .wb-actions > :is(.xls, .wa) { order: 1; }
+  .wb-pagehead > .wb-actions > :not(.xls, .wa) { order: 3; } .wb-pagehead:has(> .wb-actions > :not(.xls, .wa, .wb-style, :empty))::after { content: ""; flex-basis: 100%; order: 2; }
   .wb .wb-what { font-weight: 500; padding: 2px 9px; margin-left: 8px; border-color: var(--line-soft); }
-  .wb .wb-get:is(.xls, .pic) { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 7px 10px; border-color: transparent; background: #f8edd2; }
+  .wb .wb-get:is(.xls, .pic, .wa) { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 7px 10px; border-color: transparent; background: #f8edd2; }
   .wb-switch, .wb-step, .wb .wb-chips button { border-radius: 10px; } .wb-switch button { padding: 7px 13px; }
   /* a date with several steps (day, week, month, year) is one line that slides; where a list of cities opens under it, it wraps */
   .wb-clock:has(.wb-step ~ .wb-step):not(:has(.wb-cityfind)) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }

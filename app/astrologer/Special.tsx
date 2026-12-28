@@ -1,10 +1,13 @@
 "use client";
 /** Special degrees and stars of a birth: ishta kaal, mrityu bhaga, pushkara, gandanta, yogi, the taras, sphutas, sahams. */
 import { useState } from "react";
-import { birthOf, degMin, GRAHAS, HERE_TZ, nowAt, SIGN_LORD, TARA_WORD, type Body, type ChartData, type Graha, type SahamRow, type SpecialData, type SpecialRow } from "./data";
+import { birthOf, degMin, GRAHAS, HERE_TZ, nowAt, SIGN_LORD, TARA_WORD, type Body, type ChartData, type Client, type Graha, type SahamRow, type SpecialData, type SpecialRow } from "./data";
+import { timeOf } from "./about";
+import { badhakOf } from "./badhak";
 import { Term, Word } from "./Term";
 import { specialLines } from "./glance";
-import { Csv, Dot, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { inHouse, houseFrom } from "./read";
+import { Csv, Dot, G, Glance, gname, PageHead, Reasons, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { COUNTED, NAKSHATRA, SAHAM, SPHUTA, STAR28, to28 } from "./words";
 
 const BODIES: Body[] = ["Lagna", ...GRAHAS, "Mandi", "Gulika"];
@@ -66,6 +69,7 @@ export default function Special({ client, chart, hi }: ToolProps & { chart: Char
               : <p className="wb-hint in">{hi ? "मंगल, बुध, गुरु, शुक्र और शनि में से कोई दो एक अंश के भीतर नहीं हैं।" : "No two of Mars, Mercury, Jupiter, Venus and Saturn are within a degree of each other."}</p>}
             {d.wars.length > 0 && <p className="wb-hint in">{hi ? "कुछ ग्रंथ अंश में आगे वाले को जीता मानते हैं, कुछ उत्तर वाले को, इसलिए दोनों दिए हैं।" : "Some books call the one ahead in degrees the winner, some the northern one, so both are given."}</p>}</section>
         </div>
+        <Badhaks {...{ client, chart, hi }} />
       </>}
       {tab === "star" && <Stars d={d} hi={hi} />}
       {tab === "point" && <>
@@ -77,6 +81,20 @@ export default function Special({ client, chart, hi }: ToolProps & { chart: Char
         <Sahams list={d.sahams} hi={hi} />
         <p className="wb-hint">{d.day ? (hi ? "दिन के जन्म के सूत्र से।" : "By the formulas of a day birth.") : hi ? "रात के जन्म के सूत्र से।" : "By the formulas of a night birth."} {hi ? "साल के सहम वर्षफल में हैं।" : "The year's sahams are in Varshphal."}</p>
       </>}
+    </section>
+  );
+}
+
+/** The badhak sign counted from the lagna and from the Moon, and when the lagna's badhakesh speaks. */
+function Badhaks({ client, chart, hi }: { client: Client; chart: ChartData; hi: boolean }) {
+  const L = chart.lagna.sign_index, rows = (["Lagna", "Moon"] as const).map((b) => ({ b, ...badhakOf(b === "Lagna" ? L : chart.planets.Moon.sign_index) })), lord = rows[0].lord;
+  return (
+    <section className="wb-card wb-gap"><header><h2><Word>{hi ? "बाधक भाव और बाधकेश" : "Badhak house and its lord"}</Word></h2></header>
+      <Table className="lastwraps" head={hi ? ["कहाँ से", "बाधक राशि", "बाधकेश", "वह कहाँ है", "बाधक राशि में"] : ["From", "Badhak sign", "Badhakesh", "Where it sits", "Grahas in the sign"]} rows={rows.map((r) => { const p = chart.planets[r.lord]; return { key: r.b, cells: [<Name key="n" b={r.b} hi={hi} />,
+        <>{sname(r.sign, hi)} <span>{hi ? `यहाँ से भाव ${r.house}` : `house ${r.house} from it`}</span></>, <G key="g" g={r.lord} hi={hi} />, <>{sname(p.sign_index, hi)} <span>{hi ? `भाव ${p.house}` : `house ${p.house}`}</span></>, inside(inHouse(chart, houseFrom(L, r.sign)), hi)] }; })} />
+      <h3 className="wb-inhead">{hi ? `बाधकेश ${gname(lord, hi)} का समय` : `The time of ${gname(lord, hi)}, the badhakesh`}</h3>
+      <Reasons lines={timeOf(chart, lord, nowAt(chart.tz), client.dob, hi)} />
+      <p className="wb-hint in">{hi ? "चर राशि से 11वाँ, स्थिर से 9वाँ और द्विस्वभाव से 7वाँ भाव बाधक है। इससे काम की रुकावट और देरी देखी जाती है, रोग या आयु नहीं।" : "The badhak is the 11th from a movable sign, the 9th from a fixed one and the 7th from a dual one. It tells of hindrance and delay in one's affairs, not of illness or the length of life."}</p>
     </section>
   );
 }

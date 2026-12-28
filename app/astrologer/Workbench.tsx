@@ -163,7 +163,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 
         <main className="wb-main" ref={main}>
           {paying && <Pay key={pass.paid_months} pass={pass} hi={hi} saved={mine.length} onPaid={(p) => { setPass(p); setError(""); go(pass.active && p.autopay.on && !pass.autopay.on ? "pay" : "main"); }} onStop={(p) => { setPass(p); go("pay"); }} />}
-          {!paying && pass.autopay.retrying && <p className="wb-ending">{hi ? "इस महीने का भुगतान बैंक से नहीं हो पाया।" : "Your bank did not let this month's payment through."} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? "क्या करें, देखें" : "See what to do"}</button></p>}
+          {!paying && pass.autopay.retrying && <p className="wb-ending">{hi ? "इस महीने का पेमेंट बैंक से नहीं हो पाया।" : "Your bank did not let this month's payment through."} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? "क्या करें, देखें" : "See what to do"}</button></p>}
           {!paying && !pass.autopay.on && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
           {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
@@ -233,7 +233,7 @@ const GroupName = ({ g, hi }: { g: (typeof TOOL_GROUPS)[number]; hi: boolean }) 
 function AllTools({ hi, go, find, tour, account }: { hi: boolean; go: (t: string) => void; find: () => void; tour: () => void; account: React.ReactNode }) {
   return (
     <section>
-      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div><div className="wb-actions"><button type="button" className="wb-link" onClick={tour}>{hi ? "डेस्क का परिचय" : "Tour of the desk"}</button></div></header>
+      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div><div className="wb-actions"><button type="button" className="wb-link" onClick={tour}>{hi ? "डेस्क का टूर" : "Tour of the desk"}</button></div></header>
       <button type="button" className="wb-search wb-seek" onClick={find}>{hi ? "खोजें: मंगल दोष, शनि, भाव 7, नवांश" : "Search: Mangal dosha, Saturn, house 7, navamsha"}</button>
       {TOOL_GROUPS.map((g) => (
         <div key={g.en} className="wb-toolgroup"><GroupName g={g} hi={hi} />
@@ -243,7 +243,7 @@ function AllTools({ hi, go, find, tour, account }: { hi: boolean; go: (t: string
       {/* what the wide screen keeps in its rail and its top line */}
       <div className="wb-card wb-rest wb-phoneonly">
         <button type="button" onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}<DeskIcon name="next" size={18} stroke={2} /></button>
-        <button type="button" onClick={tour}>{hi ? "डेस्क का परिचय" : "Tour of the desk"}<DeskIcon name="next" size={18} stroke={2} /></button>
+        <button type="button" onClick={tour}>{hi ? "डेस्क का टूर" : "Tour of the desk"}<DeskIcon name="next" size={18} stroke={2} /></button>
         <Link href="/">{hi ? "वेबसाइट पर जाएँ" : "Go to the website"}<DeskIcon name="next" size={18} stroke={2} /></Link>
         {account}
       </div>
@@ -254,7 +254,7 @@ function AllTools({ hi, go, find, tour, account }: { hi: boolean; go: (t: string
 function Account({ user, hi, leave, pass, add }: { user: DeskStart["user"]; hi: boolean; leave: () => void; pass: DeskStart["pass"]; add: () => void }) {
   const { on, retrying, debits } = pass.autopay;
   return <p className="wb-account"><b>{user.name || user.email}</b>{user.name && <span>{user.email}</span>}
-    {!pass.free && pass.active && <><span>{retrying ? (hi ? "भुगतान की फिर कोशिश होगी" : "Payment is tried again") : on ? `${hi ? "अगला भुगतान" : "Next payment"} ${untilText(debits[0].at, hi)}, ₹${debits[0].price}` : hi ? `डेस्क ${untilText(pass.until!, hi)} तक` : `Desk until ${untilText(pass.until!, hi)}`}</span><button type="button" onClick={add}>{on ? (hi ? "ऑटो-पेमेंट" : "Auto-payment") : hi ? "अगला महीना जोड़ें" : "Add a month"}</button></>}
+    {!pass.free && pass.active && <><span>{retrying ? (hi ? "पेमेंट की फिर कोशिश होगी" : "Payment is tried again") : on ? `${hi ? "अगला पेमेंट" : "Next payment"} ${untilText(debits[0].at, hi)}, ₹${debits[0].price}` : hi ? `डेस्क ${untilText(pass.until!, hi)} तक` : `Desk until ${untilText(pass.until!, hi)}`}</span><button type="button" onClick={add}>{on ? (hi ? "ऑटो-पेमेंट" : "Auto-payment") : hi ? "अगला महीना जोड़ें" : "Add a month"}</button></>}
     <button type="button" onClick={leave}>{hi ? "लॉगआउट" : "Log out"}</button></p>;
 }
 
@@ -316,7 +316,7 @@ function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pic
             </div>
             <p className="wb-hint">{hi ? "पहले से जगन्नाथ होरा चलाते हैं? वहाँ सेव की हुई कुंडलियाँ (.jhd फ़ाइलें) यहाँ एक साथ खोल लें, दोबारा भरनी नहीं पड़ेंगी।" : "Already use Jagannatha Hora? Open the charts you saved there (.jhd files) here all at once, with nothing to type again."}</p>
             <div className="wb-mine">
-              {!examples && <p className="wb-hint">{hi ? `सेव कुंडलियाँ: ${clients.length}, ज़्यादा से ज़्यादा ${limit}। ये सिर्फ़ आपके खाते में दिखती हैं।` : `Saved charts: ${clients.length} of ${limit}. Only your account shows them.`} {asking === "all"
+              {!examples && <p className="wb-hint">{hi ? `सेव कुंडलियाँ: ${clients.length}, ज़्यादा से ज़्यादा ${limit}। ये सिर्फ़ आपके अकाउंट में दिखती हैं।` : `Saved charts: ${clients.length} of ${limit}. Only your account shows them.`} {asking === "all"
                 ? <button type="button" className="wb-del" disabled={busy} onClick={() => run(() => remove(null))}>{hi ? `हाँ, सभी ${clients.length} हटाएँ` : `Yes, delete all ${clients.length}`}</button>
                 : <button type="button" className="wb-link" onClick={() => setAsking("all")}>{hi ? "सब हटाएँ" : "Delete all"}</button>}</p>}
               {account}

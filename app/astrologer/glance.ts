@@ -10,6 +10,7 @@ import {
   gap, pct, seat, SEVEN, signOf, skyWord, sn, speaksAt, timesOf, TRIK, yogaName, type Line, type Tone,
 } from "./read";
 
+import { badhakKp, badhakLine } from "./badhak";
 import { tripatakiLine } from "./chakras";
 import { chartLines, NATION, officerTone } from "./nation";
 import type { Side } from "./Two";
@@ -47,6 +48,7 @@ export function mainLines(c: ChartData, b: BalData, d: YogaData, at: string, hi:
     const t = timesOf(makersOf(best), c.dasha.maha).find((x) => x.full && x.from > at);
     out.push({ k: powerOf(best, d.planets) === "weak" ? "mid" : "good", b: hi ? `सबसे आगे का योग: ${yogaName(best, hi)}` : `Leading yoga: ${yogaName(best, hi)}`, t: `${made(best)} ${t ? (hi ? `अगली बार ${fmtDate(t.from, hi)} से बोलेगा।` : `It speaks next from ${fmtDate(t.from, hi)}.`) : hi ? best.result_hi : best.result_en}` });
   }
+  out.push(badhakLine(c, at, hi));
   return out;
 }
 
@@ -247,6 +249,7 @@ export function kpLines(d: KpData, near: number, hi: boolean): Line[] {
     ...(mixed.length ? [{ k: "mid" as Tone, b: hi ? "मिला-जुला" : "Mixed", t: mixed.join("; ") + (hi ? "। देर या शर्त के साथ।" : ". With delay or conditions.") }] : []),
     ...(no.length ? [{ k: "bad" as Tone, b: hi ? "वादा नहीं" : "Not promised", t: no.join("; ") + end(hi) }] : []),
     { k: near < 2 ? "bad" : near < 5 ? "mid" : "good", b: hi ? `लग्न का उप स्वामी ${gn(d.lagna_sub.sub, hi)}` : `Lagna sub lord: ${d.lagna_sub.sub}`, t: near < 5 ? (hi ? `जन्म समय इसकी सीमा से सिर्फ़ ${n} मिनट दूर है। पहले समय जाँचें।` : `The birth time is only ${n} min from its edge. Check the time first.`) : hi ? `जन्म समय इसकी सीमा से ${Math.floor(near)} मिनट भीतर है।` : `The birth time is ${Math.floor(near)} min inside its window.` },
+    badhakKp(d, hi),
   ];
 }
 

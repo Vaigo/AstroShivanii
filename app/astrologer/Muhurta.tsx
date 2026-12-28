@@ -5,7 +5,7 @@ import type { Place } from "@/components/PlaceSearch";
 import { birthOf, fmtDate, GRAHAS, TARA_WORD, type Client, type Graha, type MuhurtaCheck, type MuhurtaDates, type MuhurtaDay, type MuhurtaMoment, type MuhurtaRow, type Two } from "./data";
 import { hour, LIMB, longDate, move, range } from "./Panchang";
 import { City, nowIn, Strips, useHere } from "./Strips";
-import { ChartCard, Csv, Failed, gname, names, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type Style, type ToolProps } from "./ui";
+import { ChartCard, Csv, Failed, gname, names, PageHead, say, SendText, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type Style, type ToolProps } from "./ui";
 import { CHO, DAY_YOGA, VARA, WINDOW } from "./words";
 
 const WORK: Record<string, Two> = {
@@ -82,11 +82,17 @@ export default function Muhurta({ client, clients, hi, style, setStyle }: ToolPr
   const open = (x: string, t = "") => { setDay(x); setTime(t); requestAnimationFrame(() => down.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const restart = () => { setDay(""); setTime(""); };
   const ask = { purpose: work, ...births, skip_dasha: skip };
+  /** The dates as a message for the family: the best first, each of the others with what is weak in it. */
+  const good = rows.filter((r) => r.hours.length).slice(0, 8);
+  const message = (list: MuhurtaRow[]) => [`*${say(WORK[work], hi)}: ${hi ? "मुहूर्त" : "muhurta"}*`, people.map((p) => p.name).join(hi ? " और " : " and "), "",
+    ...list.map((r) => `• ${longDate(r.date, hi, { day: "numeric" })}, ${say(VARA[r.weekday], hi)}: ${r.hours.map((h) => `${range(h, r.date, hi)} (${sname(h.sign_index, hi)} ${hi ? "लग्न" : "lagna"})`).join(", ")}${lacks(r).length ? `, ${hi ? "कमी" : "weak"}: ${lacks(r).map((w) => say(SHORT[w], hi)).join(", ")}` : ""}`), "",
+    hi ? `समय ${place.label.split(",")[0]} के हैं।` : `Times are for ${place.label.split(",")[0]}.`].join("\n");
   return (
     <section>
       <PageHead title={hi ? "मुहूर्त" : "Muhurta"} sub={hi ? "पहले तारीख़, फिर उस दिन का लग्न, फिर चुने हुए समय की पूरी जाँच।" : "First the date, then the lagna of that day, then a full check of the chosen moment."}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         {d && rows.length > 0 && <Csv hi={hi} name={`${client.name} ${say(WORK[work], hi)} ${hi ? "मुहूर्त" : "muhurta"}`} rows={() => [hi ? ["तारीख़", "वार", "तिथि", "नक्षत्र", "अंक / 100", "शुद्ध लग्न के समय", "कमी"] : ["Date", "Weekday", "Tithi", "Nakshatra", "Score / 100", "Clean lagna hours", "Weak"], ...rows.map((r) => [r.date, say(VARA[r.weekday], hi), say(LIMB.tithi.of(r.tithi), hi), say(LIMB.nakshatra.of(r.nakshatra), hi), r.score, r.hours.map((h) => `${range(h, r.date, hi)} ${sname(h.sign_index, hi)}`).join(", "), lacks(r).map((w) => say(SHORT[w], hi)).join(", ")])]} />}
+        {good.length > 0 && <SendText hi={hi} text={message(good)} />}
       </PageHead>
       <div className="wb-chips wb-ask" role="group" aria-label={hi ? "किस काम का मुहूर्त" : "What the muhurta is for"}>{Object.entries(WORK).map(([id, t]) => <button key={id} type="button" aria-pressed={id === work} onClick={() => { setWork(id); restart(); }}>{say(t, hi)}</button>)}</div>
       <div className="wb-form">

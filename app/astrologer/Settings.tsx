@@ -28,16 +28,16 @@ export const VARGA_METHODS: Row[] = [
 ];
 const YN = (yes: Two, no: Two): Choice[] => [["true", yes.hi, yes.en], ["false", no.hi, no.en]];
 export const GROUPS: Array<{ hi: string; en: string; rows: Row[] }> = [
-  { hi: "गणना", en: "Calculation", rows: [
+  { hi: "कैलकुलेशन", en: "Calculation", rows: [
     { k: "ayanamsa", hi: "अयनांश", en: "Ayanamsa", whyHi: "राशिचक्र कहाँ से शुरू माना जाए। भारत सरकार का पंचांग लाहिड़ी लेता है। केपी टूल हमेशा कृष्णमूर्ति पर चलता है।", whyEn: "Where the zodiac begins. India's national almanac uses Lahiri. The KP tool always keeps Krishnamurti.", of: Object.entries(AYANAMSA).map(([k, t]) => [k, t.hi, t.en]) },
     { k: "node", hi: "राहु-केतु", en: "Rahu and Ketu", whyHi: "सत्य राहु अपनी असली, डोलती चाल से चलता है, मध्यम राहु औसत चाल से। फ़र्क़ क़रीब पौने दो अंश तक।", whyEn: "The true node moves unevenly as it really does, the mean node evenly. They differ by up to about one and three quarter degrees.", of: [["true", "सत्य (स्पष्ट)", "True"], ["mean", "मध्यम", "Mean"]] },
     { k: "positions", hi: "ग्रह स्पष्ट", en: "Positions", whyHi: "ग्रह की रोशनी हम तक पहुँचने में समय लेती है। फ़र्क़ एक कला के आस-पास या उससे कम।", whyEn: "A graha's light takes time to reach us. The difference is about a minute of arc or less.", of: [["apparent", "जैसे आकाश में दिखते हैं", "As seen in the sky"], ["true", "जहाँ ग्रह सच में हैं", "Where they really are"]] },
     { k: "sunrise", hi: "सूर्योदय", en: "Sunrise", whyHi: "इष्ट काल, वार, होरा और विशेष लग्न इसी से गिने जाते हैं। भारत में फ़र्क़ क़रीब चार मिनट तक।", whyEn: "Ishta kaal, weekday, hora and the special lagnas are counted from it. In India they are up to about four minutes apart.", of: [["drik", "सूर्य का ऊपरी किनारा दिखे", "Upper edge of the Sun visible"], ["disc_center", "सूर्य का केंद्र दिखे", "Middle of the Sun visible"], ["hindu", "केंद्र क्षितिज पर, वायु का असर छोड़कर", "Middle on the horizon, without the air's effect"]] },
     { k: "dasha_year", hi: "दशा का साल", en: "Dasha year", whyHi: "विंशोत्तरी, योगिनी, चर और सुदर्शन दशा की तारीख़ें इसी साल से बनती हैं।", whyEn: "The dates of Vimshottari, Yogini, Chara and Sudarshana dashas come from this year.", of: [["true_sidereal", "नाक्षत्र सौर वर्ष (सूर्य का पूरा चक्कर)", "Sidereal solar year (the Sun's full round)"], ["true_tropical", "सायन सौर वर्ष", "Tropical solar year"], ["mean_sidereal", "365.2564 दिन", "365.2564 days"], ["julian", "365.25 दिन", "365.25 days"], ["gregorian", "365.2425 दिन", "365.2425 days"], ["savana", "360 दिन (सावन वर्ष)", "360 days (savana year)"], ["lunar", "354.37 दिन (चांद्र वर्ष)", "354.37 days (lunar year)"]] },
-    { k: "ashtakavarga", hi: "अष्टकवर्ग", en: "Ashtakavarga", whyHi: "चंद्र और शुक्र की सारणी में छह जगह फ़र्क़ है।", whyEn: "The Moon's and Venus's tables differ in six places.", of: [PARASHARA, ["varahamihira", "वराहमिहिर", "Varahamihira"]] },
+    { k: "ashtakavarga", hi: "अष्टकवर्ग", en: "Ashtakavarga", whyHi: "चंद्र और शुक्र की टेबल में छह जगह फ़र्क़ है।", whyEn: "The Moon's and Venus's tables differ in six places.", of: [PARASHARA, ["varahamihira", "वराहमिहिर", "Varahamihira"]] },
   ] },
   { hi: "भाव चलित", en: "Bhava chalit", rows: [
-    { k: "chalit", hi: "चलित भाव", en: "Chalit houses", whyHi: "मुख्य कुंडली में ‘चलित’ और ‘भाव’ सारणी इसी से बनती है। लग्न कुंडली राशि से ही रहती है।", whyEn: "The Chalit chart and the Bhavas table use it. The birth chart itself stays by sign.", of: [["equal", "समान भाव (लग्न बीच में)", "Equal (lagna in the middle)"], ["sripati", "श्रीपति", "Sripati"], ["placidus", "प्लेसिडस", "Placidus"]] },
+    { k: "chalit", hi: "चलित भाव", en: "Chalit houses", whyHi: "मुख्य कुंडली में ‘चलित’ और ‘भाव’ टेबल इसी से बनती है। लग्न कुंडली राशि से ही रहती है।", whyEn: "The Chalit chart and the Bhavas table use it. The birth chart itself stays by sign.", of: [["equal", "समान भाव (लग्न बीच में)", "Equal (lagna in the middle)"], ["sripati", "श्रीपति", "Sripati"], ["placidus", "प्लेसिडस", "Placidus"]] },
   ] },
   { hi: "जैमिनी", en: "Jaimini", rows: [
     { k: "karakas", hi: "चर कारक", en: "Chara karakas", whyHi: "आठ में राहु भी गिना जाता है और पितृ कारक अलग होता है।", whyEn: "Eight counts Rahu too and has a separate Pitri karaka.", of: [["8", "8 कारक", "8 karakas"], ["7", "7 कारक", "7 karakas"]] },
@@ -63,9 +63,9 @@ export function Choose({ row, hi, on }: { row: Row; hi: boolean; on?: (p: Promis
 }
 
 const PRESETS: Array<Two & { id: string; whatHi: string; whatEn: string; set: Partial<DeskOptions> }> = [
-  { id: "shivanii", hi: "शिवानी जी की पद्धति", en: "Shivanii's method", whatHi: "लाहिड़ी, सत्य राहु, पाराशर वर्ग", whatEn: "Lahiri, true node, Parashara vargas", set: {} },
-  { id: "almanac", hi: "पंचांग वाली पद्धति", en: "The almanacs' method", whatHi: "लाहिड़ी, मध्यम राहु, जैसे ज़्यादातर पंचांग", whatEn: "Lahiri and the mean node, as most almanacs", set: { node: "mean" } },
-  { id: "chitra", hi: "सत्य चित्रा पद्धति", en: "True Chitra method", whatHi: "सत्य चित्रा, मध्यम राहु, केंद्र से सूर्योदय, उमा-शंभु होरा", whatEn: "True Chitra, mean node, sunrise by the Sun's middle, Uma-Shambhu hora", set: { ayanamsa: "true_citra", node: "mean", positions: "true", sunrise: "hindu", d2: "uma_shambhu" } },
+  { id: "shivanii", hi: "शिवानी जी का तरीक़ा", en: "Shivanii's method", whatHi: "लाहिड़ी, सत्य राहु, पाराशर वर्ग", whatEn: "Lahiri, true node, Parashara vargas", set: {} },
+  { id: "almanac", hi: "पंचांग वाला तरीक़ा", en: "The almanacs' method", whatHi: "लाहिड़ी, मध्यम राहु, जैसे ज़्यादातर पंचांग", whatEn: "Lahiri and the mean node, as most almanacs", set: { node: "mean" } },
+  { id: "chitra", hi: "सत्य चित्रा वाला तरीक़ा", en: "True Chitra method", whatHi: "सत्य चित्रा, मध्यम राहु, केंद्र से सूर्योदय, उमा-शंभु होरा", whatEn: "True Chitra, mean node, sunrise by the Sun's middle, Uma-Shambhu hora", set: { ayanamsa: "true_citra", node: "mean", positions: "true", sunrise: "hindu", d2: "uma_shambhu" } },
 ];
 
 export default function Settings({ client, chart, hi, style, setStyle, tour }: ToolProps & { chart: ChartData; tour: () => void }) {
@@ -88,9 +88,9 @@ export default function Settings({ client, chart, hi, style, setStyle, tour }: T
         <Saved state={state} hi={hi} retry={() => watch(choose({}))} />
       </PageHead>
       {error && <p className="wb-err big" role="alert">{error}</p>}
-      <div className="wb-presets" role="group" aria-label={hi ? "तैयार पद्धतियाँ" : "Ready methods"}>
+      <div className="wb-presets" role="group" aria-label={hi ? "तैयार सेटिंग" : "Ready methods"}>
         {PRESETS.map((x) => <button key={x.id} type="button" aria-pressed={same(x.set)} onClick={() => watch(choose({ ...DEFAULTS, chart: options.chart, ...x.set }))}><b>{say(x, hi)}</b><span>{hi ? x.whatHi : x.whatEn}</span></button>)}
-        {!PRESETS.some((x) => same(x.set)) && <p>{hi ? "अभी आपकी अपनी पद्धति चल रही है।" : "Your own method is in use now."}</p>}
+        {!PRESETS.some((x) => same(x.set)) && <p>{hi ? "अभी आपकी अपनी सेटिंग चल रही है।" : "Your own method is in use now."}</p>}
       </div>
       <div className="wb-split wb-options">
         <div className="wb-stack">

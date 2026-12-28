@@ -20,7 +20,7 @@ export default function TurnBar({ turn, set, hi, look }: { turn: Turn; set: (t: 
         <optgroup label={hi ? "भाव" : "House"}>{HOUSES.map((h) => <option key={h} value={`h${h}`}>{hi ? `भाव ${h}` : `House ${h}`}: {whose(h, hi) === matter(h, hi) ? matter(h, hi) : `${whose(h, hi)}`}</option>)}</optgroup>
         <optgroup label={hi ? "ग्रह" : "Graha"}>{GRAHAS.filter((g) => g !== "Moon" && g !== "Sun").map((g) => <option key={g} value={g}>{gname(g, hi)}</option>)}</optgroup>
       </select>
-      {look && <div className="wb-look"><b>{hi ? "कुंडली की शैली" : "Chart style"}</b><StyleSwitch hi={hi} {...look} /></div>}
+      {look && <div className="wb-look"><b>{hi ? "कुंडली का स्टाइल" : "Chart style"}</b><StyleSwitch hi={hi} {...look} /></div>}
       {turn && <p aria-live="polite"><strong>{turnText(turn, hi)}</strong> {hi ? "राशि, अंश, बल, योग और दशा वही हैं।" : "Signs, degrees, strength, yogas and dasha stay the same."} <button type="button" className="wb-link" onClick={() => set(null)}>{hi ? "जन्म लग्न पर लौटें" : "Back to the birth lagna"}</button></p>}
     </div>
   );

@@ -46,15 +46,15 @@ export function useCheckout({ kind, what, later, hi, has }: { kind: "desk-month"
           if (!auto) try { await verifyPayment(r as Parameters<typeof verifyPayment>[0]); } catch { /* look() below settles it */ }
           let done = await look();
           for (let n = 0; auto && !done && n < 6; n++) { await new Promise((go) => setTimeout(go, 2500)); done = await look(); } // the bank's side takes a few seconds to write it down
-          if (!done) { setBusy(false); setError(say("भुगतान की पुष्टि अभी नहीं हो पाई। ", "The payment is not confirmed yet. ") + unsure); }
+          if (!done) { setBusy(false); setError(say("पेमेंट अभी कन्फ़र्म नहीं हो पाया। ", "The payment is not confirmed yet. ") + unsure); }
         },
-        modal: { ondismiss: async () => { if (!(await look())) { setBusy(false); setError(say("भुगतान पूरा नहीं हुआ। ", "The payment was not completed. ") + unsure); } } },
+        modal: { ondismiss: async () => { if (!(await look())) { setBusy(false); setError(say("पेमेंट पूरा नहीं हुआ। ", "The payment was not completed. ") + unsure); } } },
       });
-      box.on("payment.failed", () => setError(say("भुगतान नहीं हो पाया। फिर कोशिश करें।", "The payment did not go through. Try again.")));
+      box.on("payment.failed", () => setError(say("पेमेंट नहीं हो पाया। फिर कोशिश करें।", "The payment did not go through. Try again.")));
       box.open();
     } catch (e) {
       setBusy(false);
-      setError((e as SiteApiError).code ? pickMessageLang((e as Error).message, hi) : say("भुगतान का पेज अभी नहीं खुला। थोड़ी देर बाद कोशिश करें।", "The payment page did not open. Try again in a while."));
+      setError((e as SiteApiError).code ? pickMessageLang((e as Error).message, hi) : say("पेमेंट का पेज अभी नहीं खुला। थोड़ी देर बाद कोशिश करें।", "The payment page did not open. Try again in a while."));
     }
   }
   return { phone, setPhone, busy, error, pay };

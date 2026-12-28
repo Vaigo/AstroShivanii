@@ -30,7 +30,7 @@ export default function Topic({ client, chart, hi, style, setStyle, go, aim }: T
   const ask = (t: string) => { setId(t); setPick(null); };
   const head = (
     <>
-      <PageHead title={hi ? "सवाल से देखें" : "Ask by question"} sub={hi ? "सवाल चुनें। उससे जुड़ा भाव, स्वामी, कारक, वर्ग, योग, दशा और गोचर एक ही पन्ने पर।" : "Pick a question. Its house, lord, karaka, varga, yogas, dasha and transit on one page."}><StyleSwitch {...{ hi, style, setStyle }} /></PageHead>
+      <PageHead title={hi ? "सवाल से देखें" : "Ask by question"} sub={hi ? "सवाल चुनें। उससे जुड़ा भाव, स्वामी, कारक, वर्ग, योग, दशा और गोचर एक ही पेज पर।" : "Pick a question. Its house, lord, karaka, varga, yogas, dasha and transit on one page."}><StyleSwitch {...{ hi, style, setStyle }} /></PageHead>
       <div className="wb-chips wb-ask" role="group" aria-label={hi ? "सवाल" : "Question"}>{MATTERS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => ask(x.id)}>{say(x, hi)}</button>)}</div>
     </>
   );

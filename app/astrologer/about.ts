@@ -4,6 +4,7 @@ import { AVASTHA, degMin, fmtDate, GRAHAS, HOUSE_MEANING, RELATION, SIGN_LORD, t
 import {
   and, because, bhav, cap, graha, gn, HIGH, houseFrom, inHouse, inVarga, kindly, lookingAt, lordOf, looksFrom, makersOf, matter, nth, POWER, pct, powerOf, rules, seat, SEVEN, signOf, sn, speaksAt, yogaName, type Line, type Tone,
 } from "./read";
+import { badhakNote } from "./badhak";
 import { MATTERS } from "./topics";
 
 export interface Known { bal: BalData | null; yoga: YogaData | null; ash: AshtakData | null; sky: GocharData | null }
@@ -17,6 +18,7 @@ export function placeOf(c: ChartData, g: Graha, hi: boolean): Line[] {
   return [
     { k: "", b: hi ? `भाव ${p.house}, ${sn(p.sign_index, hi)} ${degMin(p.degrees)}` : `House ${p.house}, ${sn(p.sign_index, hi)} ${degMin(p.degrees)}`, t: hi ? `${matter(p.house, hi)}। नक्षत्र ${p.nakshatra.name_hi} पद ${p.nakshatra.pada}, स्वामी ${gn(p.nakshatra.lord, hi)}।` : `${cap(matter(p.house, hi))}. Star ${p.nakshatra.name} pada ${p.nakshatra.pada}, lord ${p.nakshatra.lord}.` },
     ...(r.length ? [{ k: "" as Tone, b: hi ? `${bhav(r, hi)} का स्वामी` : `Lord of ${bhav(r, hi)}`, t: cap(r.map((h) => matter(h, hi)).join(", ")) + end(hi) }] : []),
+    ...badhakNote(c, g, hi),
     { k: "", b: hi ? "राशि का स्वामी" : "Lord of its sign", t: own ? (hi ? "अपनी ही राशि में है।" : "It is in its own sign.") : hi ? `${gn(l, hi)}, भाव ${c.planets[l].house} में${tie ? `। इससे रिश्ता: ${RELATION[tie].hi}` : ""}।` : `${l}, in house ${c.planets[l].house}${tie ? `. To it: ${RELATION[tie].en.toLowerCase()}` : ""}.` },
     { k: !beside.length && !by.length ? "" : [...beside, ...by].every((x) => kindly(c, x)) ? "good" : [...beside, ...by].some((x) => kindly(c, x)) ? "mid" : "bad", b: hi ? "किसका असर" : "Touched by", t: hi ? `साथ: ${beside.length ? graha(beside, hi) : none(hi)}। दृष्टि: ${by.length ? graha(by, hi) : none(hi)}।` : `With it: ${beside.length ? graha(beside, hi) : none(hi)}. Aspected by: ${by.length ? graha(by, hi) : none(hi)}.` },
     { k: "", b: hi ? "इसकी दृष्टि" : "It looks at", t: cap(bhav(looksFrom(g, p.house).sort((a, b) => a - b), hi)) + end(hi) + (k ? (hi ? ` जैमिनी में ${k.hi}।` : ` In Jaimini it is the ${k.en}.`) : "") },
@@ -64,7 +66,7 @@ export function skyOf(c: ChartData, g: Graha, sky: GocharData, hi: boolean): Lin
 /* ── a house ── */
 export function houseLines(c: ChartData, h: number, d: Known, hi: boolean): Line[] {
   const s = signOf(c, h), l = lordOf(c, h), st = d.yoga?.planets[l], on = inHouse(c, h), by = lookingAt(c, h), out: Line[] = [], real = c.born ? houseFrom(c.born.lagna.sign_index, s) : h;
-  out.push({ k: "", b: sn(s, hi), t: (hi ? HOUSE_MEANING[h - 1].hi : HOUSE_MEANING[h - 1].en) + end(hi) + (c.born ? (hi ? ` जन्म लग्न से यह भाव ${real} है।` : ` From the birth lagna it is house ${real}.`) : "") });
+  out.push({ k: "", b: sn(s, hi), t: (hi ? HOUSE_MEANING[h - 1].hi : HOUSE_MEANING[h - 1].en) + end(hi) + (c.born ? (hi ? ` जन्म लग्न से यह भाव ${real} है।` : ` From the birth lagna it is house ${real}.`) : "") }, ...badhakNote(c, h, hi));
   out.push({ k: st ? POWER[st.level].k : "", b: hi ? `स्वामी ${gn(l, hi)}${st ? `, ${POWER[st.level].hi}` : ""}` : `Lord ${l}${st ? `, ${POWER[st.level].en.toLowerCase()}` : ""}`, t: `${cap(seat(c, l, hi))}${st && st.why.length && !c.born ? `${hi ? "। " : "; "}${because(st, hi)}` : ""}${end(hi)}` });
   const tone = (x: Graha[]): Tone => (!x.length ? "" : x.every((g) => g === l || kindly(c, g)) ? "good" : x.some((g) => g === l || kindly(c, g)) ? "mid" : "bad");
   out.push({ k: tone(on), b: hi ? "बैठे ग्रह" : "Grahas in it", t: (on.length ? graha(on, hi) : cap(none(hi))) + end(hi) }, { k: tone(by), b: hi ? "दृष्टि डालते हैं" : "Looking at it", t: (by.length ? graha(by, hi) : cap(none(hi))) + end(hi) });

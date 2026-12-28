@@ -8,6 +8,7 @@ import {
 import {
   and, between, bhavFor, byStrength, pct, dashaAt, doubled, exchanges, goodYogas, graha, gn, HIGH, houseFrom, inVarga, kpVerdict, lookingAt, lordOf, makersOf, mangal, matter, ORD, seat, SEVEN, sn, yogaName,
 } from "./read";
+import { badhakLine } from "./badhak";
 import { FORT_RING, tripatakiLine } from "./chakras";
 import { DASHAS, NAKSHATRA, STAR28, TOPIC, YOGINI } from "./words";
 
@@ -197,7 +198,7 @@ ask("lalkitab", {
   lk_asleep: ({ hi }, d) => (hi ? `सोए ग्रह: ${who(GRAHAS.filter((g) => d.planets[g].asleep), hi)}।` : `Asleep: ${who(GRAHAS.filter((g) => d.planets[g].asleep), hi)}.`),
   lk_debt: ({ hi }, d) => (d.debts.length ? (hi ? `${d.debts.length === 1 ? "एक ऋण बनता है" : `${d.debts.length} ऋण बनते हैं`}। जिन ग्रहों पर असर है: ${graha([...new Set(d.debts.map((x) => x.harmed))], hi)}।` : `${d.debts.length === 1 ? "One is" : `${d.debts.length} are`} formed. Pressed by it: ${graha([...new Set(d.debts.map((x) => x.harmed))], hi)}.`) : hi ? "कोई ऋण नहीं बनता।" : "None is formed."),
   lk_cycle: ({ hi, at }, d) => { const day = at.slice(0, 10), p = d.cycle.find((x) => x.start <= day && day < x.end); return !p ? "" : hi ? `अभी ${gn(p.planet, hi)} का समय, ${upto(p.end, hi)}।` : `Now the time of ${p.planet}, ${upto(p.end, hi)}.`; },
-  lk_gift: ({ hi }, d) => (d.charity.length ? (hi ? `इस कुंडली में ऐसी मनाही है (${d.charity.length}), लाल किताब के पन्ने पर लिखी है।` : `This chart has some (${d.charity.length}), written on the Lal Kitab page.`) : hi ? "इस कुंडली में ऐसी कोई मनाही नहीं।" : "This chart has none."),
+  lk_gift: ({ hi }, d) => (d.charity.length ? (hi ? `इस कुंडली में ऐसी मनाही है (${d.charity.length}), लाल किताब के पेज पर लिखी है।` : `This chart has some (${d.charity.length}), written on the Lal Kitab page.`) : hi ? "इस कुंडली में ऐसी कोई मनाही नहीं।" : "This chart has none."),
 });
 const bala = (get: (b: VarshData["bala"][string]) => number, of: number) => ({ hi }: Open, d: VarshData) => { const l = SEVEN.filter((g) => d.bala[g]).sort((a, b) => get(d.bala[b]) - get(d.bala[a])), n = (g: Graha) => `${gn(g, hi)} (${+get(d.bala[g]).toFixed(1)})`; return hi ? `इस साल सबसे ऊपर ${n(l[0])}, सबसे नीचे ${n(l[l.length - 1])}, ${of} में से।` : `This year the highest is ${n(l[0])}, the lowest ${n(l[l.length - 1])}, out of ${of}.`; };
 ask("varsh", {
@@ -233,6 +234,7 @@ ask("sbc", {
   latta: ({ hi }, d) => { const l = GRAHAS.filter((g) => d.planets[g].latta === d.birth.star); return hi ? `आज जन्म नक्षत्र ${STAR28[d.birth.star].hi} पर लत्ता: ${who(l, hi)}।` : `Latta on the birth star ${STAR28[d.birth.star].en} today: ${who(l, hi)}.`; },
   sbc: ({ hi }, d) => { const l = GRAHAS.filter((g) => d.planets[g].star === d.birth.star); return hi ? `जन्म नक्षत्र ${STAR28[d.birth.star].hi}। आज उस पर बैठे ग्रह: ${who(l, hi)}।` : `The birth star is ${STAR28[d.birth.star].en}. Grahas on it today: ${who(l, hi)}.`; },
 });
+tell("special", { badhak: ({ c, hi, at }) => { const l = badhakLine(c, at, hi); return `${l.b}${hi ? "। " : ". "}${l.t}`; } });
 tell("sudarshana", { sudarshana: ({ c, hi, at, dob }) => { const y = +at.slice(0, 4) - +dob.slice(0, 4) - (at.slice(5, 10) < dob.slice(5) ? 1 : 0), h = (((y % 12) + 12) % 12) + 1, on = (s: number) => who(GRAHAS.filter((g) => c.planets[g].sign_index === mod12(s + h - 1)), hi); return hi ? `अभी भाव ${h} का साल चल रहा है (${matter(h, hi)})। वहाँ बैठे ग्रह, लग्न से: ${on(c.lagna.sign_index)}; चंद्र से: ${on(c.planets.Moon.sign_index)}; सूर्य से: ${on(c.planets.Sun.sign_index)}।` : `A year of house ${h} is running (${matter(h, hi)}). Grahas there, from the lagna: ${on(c.lagna.sign_index)}; from the Moon: ${on(c.planets.Moon.sign_index)}; from the Sun: ${on(c.planets.Sun.sign_index)}.`; } });
 
 /* ── words that no single birth chart holds: the day's, the couple's, the question's ── */
@@ -257,6 +259,6 @@ tell("kp", { horary249: same("यह पूछने वाले के बत�
 tell("muhurta", { cleanlagna: same("यह चुने हुए मुहूर्त की घड़ी से देखा जाता है।", "This is read from the moment chosen for the work.") });
 tell("sbc", { vedha: same("आज जन्म के किस अंग पर किसका वेध है, सर्वतोभद्र चक्र में देखें।", "See in the Sarvatobhadra which birth points are struck today.") });
 tell("events", {
-  pravesh: ({ c, hi, at }) => { const { maha, antar } = dashaAt(c, at); return !maha || !antar ? over(hi) : hi ? `चल रही ${gn(antar.lord, hi)} अंतर्दशा ${fmtDate(antar.start_time, hi)} को शुरू हुई। उस पल की कुंडली घटनाओं वाले पन्ने पर खुलती है।` : `The running ${antar.lord} antardasha began on ${fmtDate(antar.start_time, hi)}. The chart of that moment opens on the events page.`; },
+  pravesh: ({ c, hi, at }) => { const { maha, antar } = dashaAt(c, at); return !maha || !antar ? over(hi) : hi ? `चल रही ${gn(antar.lord, hi)} अंतर्दशा ${fmtDate(antar.start_time, hi)} को शुरू हुई। उस पल की कुंडली घटनाओं वाले पेज पर खुलती है।` : `The running ${antar.lord} antardasha began on ${fmtDate(antar.start_time, hi)}. The chart of that moment opens on the events page.`; },
   kunda: same("जन्म समय की जाँच में देखें कि यह मेल खाता है या नहीं।", "See in the check of the birth time whether it agrees."),
 });

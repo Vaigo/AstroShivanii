@@ -31,7 +31,7 @@ export async function ask<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
       keepalive: method === "PATCH" || method === "PUT", // a note saved while the page closes still arrives
     });
   } catch {
-    throw new SiteApiError("OFFLINE", "The server could not be reached. Check the internet connection | सर्वर से संपर्क नहीं हो पाया। इंटरनेट कनेक्शन देखें");
+    throw new SiteApiError("OFFLINE", "The server could not be reached. Check the internet connection | सर्वर से कनेक्ट नहीं हो पाया। इंटरनेट कनेक्शन देखें");
   }
   const json = await res.json().catch(() => null);
   if (!res.ok || !json) {

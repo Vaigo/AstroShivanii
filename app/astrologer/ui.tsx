@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Chart from "./Chart";
 import DeskIcon from "./DeskIcon";
-import { saveCsv, savePng, stampOf, type Cell } from "./download";
+import { drawPng, saveCsv, savePng, sendPng, stampOf, waText, type Cell, type Sent, type Stamp } from "./download";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { birthOf, GRAHA, HERE_TZ, nowAt, SIGNS, type Client, type DeskOptions, type Graha, type Two } from "./data";
 import { AGAIN, call, useAgain, useMark, type SaveState } from "./desk";
@@ -76,7 +76,7 @@ export function Switch<T extends string>({ value, set, options, label, className
 }
 /** On a phone it stands under the main chart only: the choice holds for every tool. */
 export const StyleSwitch = ({ hi, style, setStyle }: { hi: boolean; style: Style; setStyle: (s: Style) => void }) =>
-  <Switch className="wb-style" value={style} set={setStyle} label={hi ? "कुंडली की शैली" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"], ["east", hi ? "पूर्व" : "East"]]} />;
+  <Switch className="wb-style" value={style} set={setStyle} label={hi ? "कुंडली का स्टाइल" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"], ["east", hi ? "पूर्व" : "East"]]} />;
 
 /** A button that saves something: its whole name on a wide screen, a mark and one word on a phone. */
 const Take = ({ kind, full, brief, press }: { kind: string; full: string; brief: string; press: () => void }) =>
@@ -87,13 +87,27 @@ export function Csv({ hi, name, rows }: { hi: boolean; name: string; rows: () =>
   return <Take kind="xls" full={hi ? "एक्सेल में लें" : "Save for Excel"} brief={hi ? "एक्सेल" : "Excel"} press={() => saveCsv(name, rows(), stampOf(mark))} />;
 }
 
+/** Opens WhatsApp with a text: a list of dates, a result. The person to send it to is chosen there. */
+export function SendText({ hi, text }: { hi: boolean; /** without the last line, which says whose it is */ text: string }) {
+  const mark = useMark(), full = hi ? "WhatsApp पर भेजें" : "Send on WhatsApp";
+  return <a className="wb-get wa" href={waText(signed(text, stampOf(mark)))} target="_blank" rel="noopener noreferrer" aria-label={full}><DeskIcon name="wa" size={18} /><span className="full">{full}</span></a>;
+}
+const signed = (text: string, s: Stamp) => [text, [s.text, s.site].filter(Boolean).join(" · ")].filter(Boolean).join("\n\n");
+
 export const bornOf = (c: Client) => `${c.dob}, ${c.tob}, ${c.place.split(",")[0]}`;
-/** A chart with its own heading and a button that saves it as a picture. */
-export function ChartCard({ title, note, small, client, hi, className, extra, children, draw, saved, ...chart }: React.ComponentProps<typeof Chart> & { title: string; /** said on the saved picture too: how the houses are counted */ note?: string; small?: boolean; client: Client; className?: string; extra?: React.ReactNode; children?: React.ReactNode; draw?: React.ReactNode; /** the saved picture's own words, where the client's name and birth do not say it all */ saved?: { title: string; sub?: string } }) {
-  const box = useRef<HTMLElement>(null), mark = useMark();
+/** A chart with its own heading, and buttons that save it as a picture or send it on WhatsApp. */
+export function ChartCard({ title, note, small, client, hi, className, extra, children, draw, saved, tells, ...chart }: React.ComponentProps<typeof Chart> & { title: string; /** said on the saved picture too: how the houses are counted */ note?: string; small?: boolean; client: Client; className?: string; extra?: React.ReactNode; children?: React.ReactNode; draw?: React.ReactNode; /** the saved picture's own words, where the client's name and birth do not say it all */ saved?: { title: string; sub?: string }; /** what the message under the sent picture says besides its title */ tells?: string }) {
+  const box = useRef<HTMLElement>(null), mark = useMark(), stamp = stampOf(mark), [sent, setSent] = useState<Sent | null>(null);
+  const said = `${title}${note ? `, ${note}` : ""}`, name = saved?.title ?? `${client.name} ${title}${note ? ` ${note}` : ""}`, sub = saved?.sub ?? bornOf(client);
+  const picture = () => { const svg = box.current?.querySelector<SVGSVGElement>("svg:not(.wb-ic)"); return svg ? drawPng(svg, saved?.title ?? `${client.name} · ${said}`, sub, stamp) : null; };
+  const message = signed([saved ? `*${saved.title}*` : `*${client.name}*\n${said}`, tells].filter(Boolean).join("\n"), stamp);
+  const send = async () => { const png = picture(); if (png) setSent(await sendPng(name, png, message)); };
   return (
     <section className={`wb-card wb-charts ${className ?? ""}`} ref={box}>
-      <header><h2><Word>{title}</Word></h2>{extra}<Take kind="pic" full={hi ? "चित्र लें" : "Picture"} brief={hi ? "चित्र" : "Picture"} press={() => { const svg = box.current?.querySelector<SVGSVGElement>("svg:not(.wb-ic)"); if (svg) void savePng(svg, saved?.title ?? `${client.name} ${title}${note ? ` ${note}` : ""}`, saved?.title ?? `${client.name} · ${title}${note ? `, ${note}` : ""}`, saved?.sub ?? bornOf(client), stampOf(mark)); }} /></header>
+      <header><h2><Word>{title}</Word></h2>{extra}<Take kind="pic" full={hi ? "इमेज लें" : "Picture"} brief={hi ? "इमेज" : "Picture"} press={() => { const png = picture(); if (png) void savePng(name, png); }} />
+        <button type="button" className="wb-get wa" aria-label={hi ? "यह इमेज WhatsApp पर भेजें" : "Send this picture on WhatsApp"} title={hi ? "WhatsApp पर भेजें" : "Send on WhatsApp"} onClick={() => void send()}><DeskIcon name="wa" size={18} /></button></header>
+      {sent && <p className="wb-sent" role="status"><span>{sent === "copied" ? (hi ? "इमेज कॉपी हो गई। WhatsApp खोलें, चैट चुनें और Ctrl+V दबाकर इमेज जोड़ें।" : "The picture is copied. Open WhatsApp, choose the chat and press Ctrl+V to add it.") : hi ? "इमेज सेव हो गई। WhatsApp खोलें, चैट चुनें और यह इमेज जोड़ें।" : "The picture is saved. Open WhatsApp, choose the chat and attach it."}</span>
+        <a className="wb-new" href={waText(message)} target="_blank" rel="noopener noreferrer">{hi ? "WhatsApp खोलें" : "Open WhatsApp"}</a><button type="button" className="wb-link" onClick={() => setSent(null)}>{hi ? "बंद करें" : "Close"}</button></p>}
       {draw ?? <Chart {...chart} small={small} hi={hi} />}
       {children}
     </section>

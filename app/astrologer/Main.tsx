@@ -11,7 +11,7 @@ import {
 import { spellName, spellOn } from "./SadeSati";
 import { useAutosave, useChosen } from "./desk";
 import { mainLines } from "./glance";
-import { houseFrom, ORD } from "./read";
+import { dashaAt, houseFrom, ORD } from "./read";
 import { ayanamsaName } from "./words";
 import { MATTERS } from "./topics";
 import { Term, useHelp, Word } from "./Term";
@@ -68,6 +68,12 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
     [hi ? "जन्म नक्षत्र" : "Nakshatra", hi ? moon.nakshatra.name_hi : moon.nakshatra.name, `${hi ? "पद" : "pada"} ${moon.nakshatra.pada}, ${hi ? "स्वामी" : "lord"} ${gname(moon.nakshatra.lord, hi)}`],
   ];
   const facts = <dl className="wb-facts">{panchangFacts(chart, hi, ayanamsaName(options, hi)).map(([k, v], i) => <div key={k}><dt><Term id={FACT_TERM[i]}>{k}</Term></dt><dd>{v}</dd></div>)}</dl>;
+  /** Under a chart sent on WhatsApp: the three first facts and the running dasha. */
+  const tells = () => {
+    const { maha, antar } = dashaAt(chart, nowAt(chart.tz)), nak = `${hi ? moon.nakshatra.name_hi : moon.nakshatra.name} ${moon.nakshatra.pada}`;
+    const first = hi ? `लग्न ${sname(lag.sign_index, hi)}, चंद्र राशि ${sname(moon.sign_index, hi)}, जन्म नक्षत्र ${nak}` : `Lagna ${sname(lag.sign_index, hi)}, Moon sign ${sname(moon.sign_index, hi)}, birth star ${nak}`;
+    return maha && antar ? `${first}\n${hi ? `अभी की दशा: ${gname(maha.lord, hi)} में ${gname(antar.lord, hi)}, ${fmtDate(antar.end_time, hi)} तक` : `Running dasha: ${antar.lord} in ${maha.lord}, until ${fmtDate(antar.end_time, hi)}`}` : first;
+  };
   const born = <p>{fmtDate(client.dob, hi)}, {client.tob}{isLmt(client) && <> <Term id="lmt">{hi ? "स्थानीय समय" : "local mean time"}</Term></>}<br />{client.place}</p>;
   return (
     <div className="wb-home">
@@ -80,14 +86,14 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
       <div className="wb-chips wb-ask wb-asks" role="group" aria-label={hi ? "सवाल से देखें" : "Ask by question"}><button type="button" className="find" onClick={find}>{hi ? "खोजें" : "Search"}</button><span>{hi ? "सवाल से देखें:" : "Ask by question:"}</span>{MATTERS.map((m) => <button key={m.id} type="button" onClick={() => go("topic", m.id)}>{say(m, hi)}</button>)}</div>
       <Glance hi={hi} error={bal.error || yoga.error} lines={turn ? turnLines(now, nowAt(chart.tz), hi) : bal.data && yoga.data && !bal.busy && !yoga.busy ? mainLines(chart, bal.data, yoga.data, nowAt(chart.tz), hi) : null} />
       <TurnBar {...{ turn, hi }} set={setTurn} look={{ style, setStyle }} />
-      <ChartCard className="first" title={turn ? `${hi ? "कुंडली, " : ""}${said}` : hi ? "लग्न कुंडली" : "Birth chart"} extra={<StyleSwitch {...{ hi, style, setStyle }} />} client={client} lagna={now.lagna.sign_index} asc={turn ? lag.sign_index : undefined} signs={signs} degrees={degrees} retro={retro} style={style} hi={hi} pick={pick} onPick={setPick} showDrishti frame label={hi ? "लग्न कुंडली" : "Birth chart"} />
+      <ChartCard className="first" title={turn ? `${hi ? "कुंडली, " : ""}${said}` : hi ? "लग्न कुंडली" : "Birth chart"} extra={<StyleSwitch {...{ hi, style, setStyle }} />} client={client} lagna={now.lagna.sign_index} asc={turn ? lag.sign_index : undefined} signs={signs} degrees={degrees} retro={retro} style={style} hi={hi} pick={pick} onPick={setPick} showDrishti frame label={hi ? "लग्न कुंडली" : "Birth chart"} tells={tells()} />
       <ChartCard className="second" title={view ? say(view, hi) : say(varga!, hi)} client={client} style={style} hi={hi} pick={pick && "graha" in pick ? pick : null} onPick={setPick} frame note={said} lagna={baseOf(other.lagna, other.signs, turn)} asc={turn ? other.asc ?? other.lagna : other.asc} signs={other.signs} label={view ? say(view, hi) : say(varga!, hi)} extra={
         <select value={second} onChange={(e) => setSecond(e.target.value)} aria-label={hi ? "दूसरी कुंडली चुनें" : "Choose the second chart"}>
           <optgroup label={hi ? "जन्म कुंडली, दूसरी तरह से" : "The birth chart another way"}>{VIEWS.map((v) => <option key={v.id} value={v.id}>{say(v, hi)}</option>)}</optgroup>
           <optgroup label={hi ? "वर्ग" : "Vargas"}>{VARGAS.filter((v) => v.id !== "D1").map((v) => <option key={v.id} value={v.id}>{v.id.replace("D", "D-")} {say(v, hi)}, {hi ? v.forHi : v.forEn}</option>)}</optgroup>
         </select>} />
       <div className="wb-side">
-        <GrahaCard {...{ pick, client, hi, go, turn }} chart={now} take={(t) => { setTurn(t); document.querySelector(".wb-turn")?.scrollIntoView({ block: "start" }); }} clear={() => setPick(null)} idle={hi ? "कुंडली या सारणी में किसी ग्रह या भाव को दबाएँ: उसका पूरा हाल यहाँ खुलेगा।" : "Press a graha or a house in the chart or the table: all about it opens here."} />
+        <GrahaCard {...{ pick, client, hi, go, turn }} chart={now} take={(t) => { setTurn(t); document.querySelector(".wb-turn")?.scrollIntoView({ block: "start" }); }} clear={() => setPick(null)} idle={hi ? "कुंडली या टेबल में किसी ग्रह या भाव को दबाएँ: उसका पूरा हाल यहाँ खुलेगा।" : "Press a graha or a house in the chart or the table: all about it opens here."} />
         <Today client={client} chart={now} hi={hi} go={go} />
         {dasha}
         <Note key={`note-${client.id}`} text={client.note} save={note} hi={hi} />
@@ -136,7 +142,7 @@ function Grahas({ chart, client, hi, pick, setPick, go, base, said }: { base: nu
     ...chart.points.map((p) => [hi ? p.hi : p.en, sname(p.sign_index, hi), p.dms, hi ? p.nakshatra.name_hi : p.nakshatra.name, p.nakshatra.pada, gname(p.nakshatra.lord, hi), houseFrom(base, p.sign_index)])];
   return (
     <section className="wb-card wb-grahas">
-      <header><Switch value={tab} set={setTab} label={hi ? "सारणी" : "Table"} options={[["graha", hi ? "ग्रह" : "Grahas"], ["state", hi ? "अवस्था" : "Avasthas"], ["points", hi ? "विशेष लग्न, उपग्रह" : "Special points"], ["bhava", hi ? "भाव" : "Bhavas"], ["friends", hi ? "मैत्री" : "Friendship"]]} /><Csv hi={hi} name={`${client.name} ${hi ? "ग्रह" : "grahas"}`} rows={csv} /></header>
+      <header><Switch value={tab} set={setTab} label={hi ? "टेबल" : "Table"} options={[["graha", hi ? "ग्रह" : "Grahas"], ["state", hi ? "अवस्था" : "Avasthas"], ["points", hi ? "विशेष लग्न, उपग्रह" : "Special points"], ["bhava", hi ? "भाव" : "Bhavas"], ["friends", hi ? "मैत्री" : "Friendship"]]} /><Csv hi={hi} name={`${client.name} ${hi ? "ग्रह" : "grahas"}`} rows={csv} /></header>
       {tab === "graha" && <Table className="nine" on={on} press={press} head={[...(hi ? ["ग्रह", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", Bhava, "नवांश"] : ["Graha", "Sign and degree", "Nakshatra", "Star lord", Bhava, "Navamsha"]), <Term key="state" id="state">{hi ? "स्थिति" : "State"}</Term>]} rows={[
         { key: "Lagna", cells: [<span key="l" className="wb-g"><i className="wb-dot lag" />{hi ? "लग्न" : "Lagna"}</span>, <>{sname(lag.sign_index, hi)} <span>{lag.dms}</span></>, nak(lag.nakshatra), gname(lag.nakshatra.lord, hi), own, sname(navNote.lagna, hi), ""] },
         ...GRAHAS.map((g) => { const p = chart.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, <>{sname(p.sign_index, hi)} <span>{p.dms}</span></>, nak(p.nakshatra), gname(p.nakshatra.lord, hi), houseFrom(base, p.sign_index), sname(navNote.planets[g], hi), statusOf(p, hi).map((s) => <Tag key={s.t} k={s.k}>{s.t}</Tag>)] }; }),
@@ -144,7 +150,7 @@ function Grahas({ chart, client, hi, pick, setPick, go, base, said }: { base: nu
       {tab === "state" && <Table on={on} press={press} head={hi ? ["ग्रह", "आयु से", "चेतना", "भाव दशा", "शयन आदि", "चलित भाव", "एक दिन की चाल", "शर"] : ["Graha", "By age", "Alertness", "Mood", "Activity", "Chalit", "Speed a day", "Latitude"]} rows={GRAHAS.map((g) => { const p = chart.planets[g], a = p.avastha; return { key: g, cells: [<G key="g" g={g} hi={hi} />, word(a.age), word(a.alertness), word(a.mood), word(a.activity), p.chalit === p.house ? p.chalit : <Tag key="c" k="mid">{p.chalit}</Tag>, `${p.speed.toFixed(3)}°`, `${p.latitude.toFixed(2)}°`] }; })} />}
       {tab === "points" && <Table head={[<Term key="p" id="speciallagna">{hi ? "बिंदु" : "Point"}</Term>, ...(hi ? ["राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", Bhava] : ["Sign and degree", "Nakshatra", "Star lord", Bhava])]} rows={chart.points.map((p) => ({ key: p.id, cells: [<><b>{hi ? p.hi : p.en}</b> <span>{p.kind === "upagraha" && <Term id="upagraha">{hi ? "उपग्रह" : "upagraha"}</Term>}</span></>, <>{sname(p.sign_index, hi)} <span>{p.dms}</span></>, nak(p.nakshatra), gname(p.nakshatra.lord, hi), houseFrom(base, p.sign_index)] }))} />}
       {tab === "bhava" && <><Table head={hi ? ["भाव", "आरंभ", "मध्य", "अंत", "चलित में ग्रह"] : ["Bhava", "Begins", "Middle", "Ends", "Grahas in the chalit"]} rows={chart.bhavas.rows.map((b, i) => { const at = (x: { sign_index: number; dms: string }) => <>{sname(x.sign_index, hi)} <span>{x.dms}</span></>; return { key: String(i), cells: [i + 1, at(b.start), at(b.middle), at(b.end), GRAHAS.filter((g) => chart.planets[g].chalit === i + 1).map((g) => <span key={g} className="wb-g in"><Dot g={g} />{gname(g, hi)}</span>)] }; })} />
-        <p className="wb-hint in">{said ? (hi ? "यह सारणी जन्म लग्न से ही है। " : "This table stays with the birth lagna. ") : ""}{({ equal: hi ? "समान भाव: लग्न का अंश पहले भाव के बीच में, हर भाव 30° का।" : "Equal houses: the lagna's degree in the middle of the first, each 30° wide.", sripati: hi ? "श्रीपति पद्धति: लग्न और दशम के बीच के हिस्से तीन-तीन में बाँटकर।" : "Sripati: the arcs between the lagna and the mid-heaven cut in three.", placidus: hi ? "प्लेसिडस: भाव अपने आरंभ से शुरू होता है।" : "Placidus: each bhava begins at its cusp." })[chart.bhavas.system]} <button type="button" className="wb-link" onClick={() => go("settings")}>{hi ? "पद्धति बदलें" : "Change the system"}</button></p></>}
+        <p className="wb-hint in">{said ? (hi ? "यह टेबल जन्म लग्न से ही है। " : "This table stays with the birth lagna. ") : ""}{({ equal: hi ? "समान भाव: लग्न का अंश पहले भाव के बीच में, हर भाव 30° का।" : "Equal houses: the lagna's degree in the middle of the first, each 30° wide.", sripati: hi ? "श्रीपति पद्धति: लग्न और दशम के बीच के हिस्से तीन-तीन में बाँटकर।" : "Sripati: the arcs between the lagna and the mid-heaven cut in three.", placidus: hi ? "प्लेसिडस: भाव अपने आरंभ से शुरू होता है।" : "Placidus: each bhava begins at its cusp." })[chart.bhavas.system]} <button type="button" className="wb-link" onClick={() => go("settings")}>{hi ? "तरीक़ा बदलें" : "Change the system"}</button></p></>}
       {tab === "friends" && <><Table className="friends" head={["", ...GRAHAS.map((g) => <G key={g} g={g} hi={hi} />)]} rows={GRAHAS.filter((g) => chart.friendship[g]).map((g) => ({ key: g, cells: [<G key="g" g={g} hi={hi} />, ...GRAHAS.map((x) => { const f = chart.friendship[g]?.[x]; return f ? <i key={x} className={`wb-rel ${f.compound}`}>{say(RELATION[f.compound], hi)}</i> : <span key={x}>–</span>; })] }))} /><p className="wb-hint in"><Term id="friendship">{hi ? "पंचधा मैत्री" : "Fivefold friendship"}</Term>{hi ? ": बाईं ओर का ग्रह ऊपर वाले को कैसे देखता है।" : ": how the graha on the left regards the one above."}</p></>}
     </section>
   );

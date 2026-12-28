@@ -5,7 +5,7 @@ import { KOOT_NAMES, kootRows, Koots, RAJJU } from "./Koots";
 import StarMatch from "./StarMatch";
 import { Term } from "./Term";
 import { milanLines } from "./glance";
-import { ChartCard, Csv, Dot, Glance, gname, PageHead, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { ChartCard, Csv, Dot, Glance, gname, PageHead, SendText, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 /** Everything checked besides the eight kootas: the name, the groom's side, the bride's side, the result. */
 export function milanFacts(data: MilanData, one: ChartData, two: ChartData, at: string, hi: boolean) {
@@ -53,11 +53,16 @@ export default function Milan({ client, clients, chart, hi, style, setStyle }: T
   if (!data || !second.data || busy) return <section><PageHead title={title}>{ways}</PageHead>{pickers}<Wait error={error || second.error} hi={hi} /></section>;
   const A = data.full.ashtakoot, one = girl ? second.data : chart, two = girl ? chart : second.data;
   const signs = milanSigns(one, two), facts = milanFacts(data, one, two, nowAt(client.tz), hi);
+  const M = data.full.mangal_dosha, [his, hers] = [M.person1.has_mangal_dosha, M.person2.has_mangal_dosha];
+  const mangal = M.mutual_cancellation ? (hi ? "दोनों में है, आपस में कटता है" : "both have it, it cancels out") : his && hers ? (hi ? "दोनों में है" : "both have it") : his ? (hi ? "सिर्फ़ वर में है" : "only the groom has it") : hers ? (hi ? "सिर्फ़ वधू में है" : "only the bride has it") : hi ? "नहीं है" : "none";
+  const message = [`*${title}*`, `${hi ? "वर" : "Groom"}: ${boy!.name}`, `${hi ? "वधू" : "Bride"}: ${bride!.name}`, "", `*${hi ? `36 में से ${A.total} गुण` : `${A.total} of 36 gunas`}*`,
+    kootRows(A, signs, hi).slice(1, -1).map((r) => `${r[0]} ${r[3]}/${r[4]}`).join(", "), `${hi ? "मंगल दोष" : "Mangal dosha"}: ${mangal}`].join("\n");
   const chartOf = (c: ChartData, who: Client, t: string) => <ChartCard title={`${t}: ${who.name}`} client={who} hi={hi} lagna={c.lagna.sign_index} signs={Object.fromEntries(GRAHAS.map((g) => [g, c.planets[g].sign_index])) as Record<Graha, number>} degrees={{ Lagna: c.lagna.degrees, ...Object.fromEntries(GRAHAS.map((g) => [g, c.planets[g].degrees])) }} style={style} label={t} />;
   return (
     <section>
       <PageHead term="koota" title={title} sub={`${boy!.name} · ${bride!.name}`}>{ways}<StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${boy!.name} ${bride!.name} ${hi ? "मिलान" : "matching"}`} rows={() => kootRows(A, signs, hi)} />
+        <SendText hi={hi} text={message} />
       </PageHead>
       {pickers}
       <Glance hi={hi} lines={milanLines(data, KOOT_NAMES, hi)} />

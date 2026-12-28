@@ -27,7 +27,7 @@ export function PriceLine({ hi }: { hi: boolean }) {
 }
 
 /** Said before anybody pays: whose mark the files carry, and what it costs to take it off. */
-export const MarkLine = ({ hi }: { hi: boolean }) => <>{hi ? `रिपोर्ट पर सबसे ऊपर आपका नाम छपता है, और पन्नों के पीछे हल्का सा ${BRAND}। चाहें तो एक बार ₹${PRICE.mark} देकर उसे हटा सकते हैं, यह ज़रूरी नहीं है।` : `Your name is printed at the top of the report, and a light ${BRAND} across the pages. You can take it off with one payment of ₹${PRICE.mark}; you do not have to.`}</>;
+export const MarkLine = ({ hi }: { hi: boolean }) => <>{hi ? `रिपोर्ट पर सबसे ऊपर आपका नाम छपता है, और पेजों के पीछे हल्का सा ${BRAND}। चाहें तो एक बार ₹${PRICE.mark} देकर उसे हटा सकते हैं, यह ज़रूरी नहीं है।` : `Your name is printed at the top of the report, and a light ${BRAND} across the pages. You can take it off with one payment of ₹${PRICE.mark}; you do not have to.`}</>;
 
 /** When the bank is asked for how much, the last line being the price from then on. */
 function Debits({ list, hi }: { list: Pass["autopay"]["debits"]; hi: boolean }) {
@@ -48,8 +48,8 @@ function AutoOn({ pass, hi, onStop }: { pass: Pass; hi: boolean; onStop: (p: Pas
   }
   return (
     <div className="wb-auto">
-      <h1>{retrying ? say("इस महीने का भुगतान नहीं हो पाया", "This month's payment did not go through") : say("ऑटो-पेमेंट चालू है", "Auto-payment is on")}</h1>
-      {retrying ? <p>{say(`तीन दिन तक रोज़ अपने आप फिर कोशिश होगी। खाते में ₹${pass.price} रखें, या यह महीना यहीं से खुद जोड़ लें।`, `It is tried again once a day for three days. Keep ₹${pass.price} in the account, or add this month yourself here.`)}</p>
+      <h1>{retrying ? say("इस महीने का पेमेंट नहीं हो पाया", "This month's payment did not go through") : say("ऑटो-पेमेंट चालू है", "Auto-payment is on")}</h1>
+      {retrying ? <p>{say(`तीन दिन तक रोज़ अपने आप फिर कोशिश होगी। अकाउंट में ₹${pass.price} रखें, या यह महीना यहीं से खुद जोड़ लें।`, `It is tried again once a day for three days. Keep ₹${pass.price} in the account, or add this month yourself here.`)}</p>
         : <><p>{say("हर महीना अपने आप जुड़ता है, आपको कुछ नहीं करना।", "Each month is added by itself. There is nothing for you to do.")}</p><Debits list={debits} hi={hi} /></>}
       {sure ? <div className="wb-stop" role="group">
         <p>{say(`बंद कर दें? इसके बाद कोई पैसा नहीं कटेगा।${pass.until && !retrying ? ` डेस्क ${untilText(pass.until, hi)} तक खुली रहेगी।` : ""}`, `Stop it? No more money is taken after this.${pass.until && !retrying ? ` The desk stays open until ${untilText(pass.until, hi)}.` : ""}`)}</p>
@@ -73,7 +73,7 @@ export default function Pay({ pass, hi, saved, onPaid, onStop }: { pass: Pass; h
     },
   });
   const start = (itself: boolean) => { setByItself(itself); setStopped(false); void pay(itself); };
-  const off = busy || !normalizePhone(phone), opening = say("भुगतान खुल रहा है", "Opening the payment");
+  const off = busy || !normalizePhone(phone), opening = say("पेमेंट खुल रहा है", "Opening the payment");
 
   const running = pass.active && pass.until;
   const next = pass.intro_left ? (pass.paid_months ? say(`इस दाम पर ${pass.intro_left} ${pass.intro_left > 1 ? "महीने" : "महीना"} बाक़ी, फिर ₹${pass.full_price} महीना।`, `${pass.intro_left} month${pass.intro_left > 1 ? "s" : ""} left at this price, then ₹${pass.full_price} a month.`) : say(`पहले ${pass.intro_left} महीने इसी दाम पर, फिर ₹${pass.full_price} महीना।`, `This price for the first ${pass.intro_left} months, then ₹${pass.full_price} a month.`)) : say("एक महीने का दाम।", "The price of one month.");
@@ -85,12 +85,12 @@ export default function Pay({ pass, hi, saved, onPaid, onStop }: { pass: Pass; h
         <p>{running ? say(`आपकी डेस्क ${untilText(pass.until!, hi)} तक खुली है। अभी जोड़ा महीना उसके बाद से गिना जाएगा।`, `Your desk is open until ${untilText(pass.until!, hi)}. A month added now counts from there.`)
           : pass.until ? say(`आपका महीना ${untilText(pass.until, hi)} को पूरा हो गया।`, `Your month ended on ${untilText(pass.until, hi)}.`) : say(`सभी ${TOOLS.length} टूल और आपके नाम से PDF रिपोर्ट, एक ही दाम में।`, `All ${TOOLS.length} tools and PDF reports under your own name, at one price.`)}</p>
         <ul>
-          <li>{auto.offered ? say("भुगतान के दो तरीके हैं: हर महीने अपने आप, या एक-एक महीना खुद। जो ठीक लगे वह चुनें।", "There are two ways to pay: automatically every month, or one month at a time. Take the one that suits you.")
+          <li>{auto.offered ? say("पेमेंट के दो तरीके हैं: हर महीने अपने आप, या एक-एक महीना खुद। जो ठीक लगे वह चुनें।", "There are two ways to pay: automatically every month, or one month at a time. Take the one that suits you.")
             : say("अपने आप कोई पैसा नहीं कटता। हर महीना आप खुद जोड़ते हैं।", "Nothing is charged automatically. You add every month yourself.")}</li>
-          <li>{say("भुगतान होते ही डेस्क उसी समय खुल जाती है।", "The desk opens the moment you have paid.")}</li>
+          <li>{say("पेमेंट होते ही डेस्क उसी समय खुल जाती है।", "The desk opens the moment you have paid.")}</li>
           <li>{say("महीना पूरा होने पर भी सेव की हुई कुंडलियाँ रहती हैं। उन्हें कभी भी देखें, डाउनलोड करें या हटाएँ।", "Your saved charts stay after the month ends. See, download or delete them at any time.")}{saved > 0 && !running && say(` अभी ${saved} सेव हैं, ऊपर कुंडली के नाम पर दबाएँ।`, ` ${saved} saved now: press the chart's name above.`)}</li>
           {!mark?.open && <li><MarkLine hi={hi} /></li>}
-          <li>{say("भुगतान वापस नहीं होता।", "Payments are not refunded.")}</li>
+          <li>{say("पेमेंट वापस नहीं होता।", "Payments are not refunded.")}</li>
         </ul>
       </div>}
       {(!auto.on || auto.retrying) && <div className="tu-paywall">
@@ -111,7 +111,7 @@ export default function Pay({ pass, hi, saved, onPaid, onStop }: { pass: Pass; h
           </button>
           {auto.offered && <p>{say("अपने आप कुछ नहीं कटेगा। अगला महीना चाहें तो खुद जोड़ें।", "Nothing is taken by itself. Add the next month yourself if you want it.")}</p>}
         </div>
-        {error && <p className="wb-payerr" role="alert">{error} <a href={waLink("नमस्ते, ज्योतिष डेस्क के भुगतान में मदद चाहिए।")} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>}
+        {error && <p className="wb-payerr" role="alert">{error} <a href={waLink("नमस्ते, ज्योतिष डेस्क के पेमेंट में मदद चाहिए।")} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>}
       </div>}
       <ConfirmationEmailNote email={mail} isHi={hi} />
     </section>

@@ -12,7 +12,7 @@ import { eclipseName, MOOD, starName } from "./words";
 
 const CONTACT: Array<[keyof NonNullable<EclipseRow["contacts"]>, Two]> = [
   ["shade_in", { hi: "उपच्छाया में प्रवेश", en: "Enters the penumbra" }], ["first", { hi: "स्पर्श (ग्रहण शुरू)", en: "Begins (sparsha)" }], ["inner_first", { hi: "पूरा ढकना शुरू", en: "Full phase begins" }],
-  ["inner_last", { hi: "पूरा ढकना समाप्त", en: "Full phase ends" }], ["last", { hi: "मोक्ष (ग्रहण समाप्त)", en: "Ends (moksha)" }], ["shade_out", { hi: "उपच्छाया से बाहर", en: "Leaves the penumbra" }],
+  ["inner_last", { hi: "पूरा ढकना ख़त्म", en: "Full phase ends" }], ["last", { hi: "मोक्ष (ग्रहण ख़त्म)", en: "Ends (moksha)" }], ["shade_out", { hi: "उपच्छाया से बाहर", en: "Leaves the penumbra" }],
 ];
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -35,7 +35,7 @@ export default function Eclipse({ client, chart, hi, style, setStyle }: ToolProp
     <section className={busy && d ? "wb-busy" : ""}>
       <PageHead term="grahan" title={hi ? "ग्रहण" : "Eclipses"} sub={hi ? "आपके शहर में दिखेगा या नहीं, कितने बजे, सूतक कब से, और इस कुंडली पर कहाँ पड़ता है।" : "Whether your city sees it, at what time, the sutak, and where it falls in this chart."}>
         <StyleSwitch {...{ hi, style, setStyle }} />
-        {d && <Csv hi={hi} name={`${client.name} ${hi ? "ग्रहण" : "eclipses"} ${city} ${year}`} rows={() => [hi ? ["समय", "ग्रहण", "राशि", "नक्षत्र", `${city} में शुरू`, "समाप्त", "सूतक से", "लग्न से भाव", "चंद्र से भाव", "फल", "जन्म के बिंदु", ...SIGNS.map((s) => s.hi)] : ["Greatest", "Eclipse", "Sign", "Nakshatra", `Begins in ${city}`, "Ends", "Sutak from", "House from lagna", "House from Moon", "Result", "Birth points", ...SIGNS.map((s) => s.en)],
+        {d && <Csv hi={hi} name={`${client.name} ${hi ? "ग्रहण" : "eclipses"} ${city} ${year}`} rows={() => [hi ? ["समय", "ग्रहण", "राशि", "नक्षत्र", `${city} में शुरू`, "ख़त्म", "सूतक से", "लग्न से भाव", "चंद्र से भाव", "फल", "जन्म के बिंदु", ...SIGNS.map((s) => s.hi)] : ["Greatest", "Eclipse", "Sign", "Nakshatra", `Begins in ${city}`, "Ends", "Sutak from", "House from lagna", "House from Moon", "Result", "Birth points", ...SIGNS.map((s) => s.en)],
           ...d.eclipses.map((x) => [x.at.replace("T", " "), eclipseName(x.of, x.type, hi), `${sname(x.point.sign_index, hi)} ${x.point.dms}`, starName(x.point.nakshatra, hi), x.seen?.from.replace("T", " ") ?? "", x.seen?.to.replace("T", " ") ?? "", x.sutak?.from.replace("T", " ") ?? "", x.from_lagna, x.from_moon, say(MOOD[x.result], hi), nearText(x), ...x.results.map((r) => say(MOOD[r], hi))])]} />}
       </PageHead>
       <div className="wb-clock left">
@@ -75,7 +75,7 @@ function One({ e, client, chart, hi, style, city, moon, near }: { e: EclipseRow;
         <section className="wb-card"><header><h2>{hi ? `${city} में` : `In ${city}`}</h2></header>
           {s ? <Table className="wrap" head={hi ? ["क्या", "कब"] : ["What", "When"]} rows={[
             ...(e.sutak ? [row("sutak", <Term key="t" id="sutak">{hi ? "सूतक शुरू" : "Sutak begins"}</Term>, <b key="v">{t(e.sutak.from)}</b>), row("weak", hi ? "बच्चे, बुज़ुर्ग और बीमार के लिए सूतक" : "Sutak for children, the old and the sick", t(e.sutak.for_weak))] : []),
-            row("from", hi ? "ग्रहण दिखना शुरू" : "Seen from", <b key="v">{t(s.from)}</b>), row("best", hi ? "सबसे ज़्यादा" : "Greatest here", <>{t(s.best)} <span>{how}</span></>), row("to", hi ? "ग्रहण और सूतक समाप्त" : "Eclipse and sutak end", <b key="v">{t(s.to)}</b>),
+            row("from", hi ? "ग्रहण दिखना शुरू" : "Seen from", <b key="v">{t(s.from)}</b>), row("best", hi ? "सबसे ज़्यादा" : "Greatest here", <>{t(s.best)} <span>{how}</span></>), row("to", hi ? "ग्रहण और सूतक ख़त्म" : "Eclipse and sutak end", <b key="v">{t(s.to)}</b>),
           ]} /> : <p className="wb-pad">{e.type === "penumbral" ? (hi ? "यह उपच्छाया ग्रहण है: चंद्र बस थोड़ा धुँधला होता है। इसका सूतक नहीं माना जाता।" : "A penumbral eclipse: the Moon only grows a little dim. No sutak is kept for it.") : hi ? `यह ग्रहण ${city} से नहीं दिखेगा, इसलिए यहाँ इसका सूतक नहीं माना जाता।` : `This eclipse is not seen from ${city}, so no sutak is kept there.`}</p>}
           {s && (s.rising || s.setting) && <p className="wb-hint in">{[s.rising && `${sky[0]} ${sky[1]}`, s.setting && `${sky[0]} ${sky[2]}`].filter(Boolean).join(hi ? "। " : ". ")}{hi ? "।" : "."}</p>}
           {s && !e.sutak && <p className="wb-hint in">{hi ? "यहाँ उस दिन सूर्योदय या सूर्यास्त नहीं होता, इसलिए सूतक के पहर नहीं गिने जा सकते।" : "The Sun does not rise or set here that day, so the prahars of the sutak cannot be counted."}</p>}

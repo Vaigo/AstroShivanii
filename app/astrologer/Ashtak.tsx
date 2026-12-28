@@ -36,7 +36,7 @@ export default function Ashtak({ client, chart, hi, style, setStyle }: ToolProps
   const sees = (g: Giver) => (who === "all" ? data.bav[g].points[s!] : data.bav[who].givers[g][s!]);
   return (
     <section>
-      <PageHead term="bindu" title={hi ? "अष्टकवर्ग" : "Ashtakavarga"} sub={hi ? "किसी ग्रह को चुनें: उसके बिंदु कुंडली में और नीचे की सारणी में दिखेंगे।" : "Choose a graha to see its points on the chart and in the table below."}>
+      <PageHead term="bindu" title={hi ? "अष्टकवर्ग" : "Ashtakavarga"} sub={hi ? "किसी ग्रह को चुनें: उसके बिंदु कुंडली में और नीचे की टेबल में दिखेंगे।" : "Choose a graha to see its points on the chart and in the table below."}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "अष्टकवर्ग" : "ashtakavarga"}`} rows={() => {
           const head = ["", ...SIGNS.map((x) => (hi ? x.hi : x.en))], put = (t: string, r: number[]) => [t, ...r];

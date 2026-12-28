@@ -51,7 +51,7 @@ export function entriesOf(c: ChartData | null, yoga: YogaData | null, clients: C
   for (const y of yoga?.found ?? []) put(`y-${y.id}`, y, { hi: "योग", en: "Yoga" }, `${hi ? "बना है" : "Formed"}, ${hi ? POWER[powerOf(y, yoga!.planets)].hi : POWER[powerOf(y, yoga!.planets)].en.toLowerCase()}`, "", { to: "tool", tool: "yoga", aim: y.id }, "yog");
   for (const y of yoga?.absent ?? []) put(`y-${y.id}`, y, { hi: "योग", en: "Yoga" }, hi ? "इस कुंडली में नहीं बना" : "Not formed in this chart", "", { to: "tool", tool: "yoga", aim: y.id }, "yog");
   for (const t of TERMS) put(`w-${t.id}`, t, { hi: "शब्द", en: "Word" }, hi ? "मतलब और इस कुंडली का नतीजा" : "Its meaning, and what it comes to here", "", { to: "word", id: t.id }, t.also);
-  rows.forEach((r, i) => put(`s-${i}`, r, { hi: "सेटिंग", en: "Setting" }, hi ? "अपनी पद्धति बदलें" : "Change your method", "", { to: "tool", tool: "settings" }, "setting"));
+  rows.forEach((r, i) => put(`s-${i}`, r, { hi: "सेटिंग", en: "Setting" }, hi ? "अपना तरीक़ा बदलें" : "Change your method", "", { to: "tool", tool: "settings" }, "setting"));
   for (const p of clients) put(`c-${p.id}`, { hi: p.name, en: p.name }, { hi: "कुंडली", en: "Chart" }, `${p.dob}, ${p.place.split(",")[0]}`, "", { to: "client", id: p.id }, `${p.place} ${p.dob}`);
   return out;
 }

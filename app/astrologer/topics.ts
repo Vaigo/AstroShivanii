@@ -5,6 +5,7 @@ import {
   because, between, bhav, both, cap, goodYogas, graha, gn, HIGH, houseFrom, inHouse, inVarga, kindly, kpVerdict, lookingAt, lordName, lordOf, looksFrom, main4, mangal, nth, ORD, POWER, seat,
   signOf, sn, span, touching, UPACHAYA, type Line, type Tone,
 } from "./read";
+import { badhakOn } from "./badhak";
 import { TOPIC } from "./words";
 
 export interface Matter extends Two {
@@ -98,7 +99,7 @@ const TRADE: Partial<Record<Graha, Two>> = {
 export function reasons(m: Matter, c: ChartData, d: Need, hi: boolean): Line[] {
   const h = m.house, L = lordOf(c, h), kar = m.karakas.map((g) => actorLine(c, d, g, hi ? "कारक" : "karaka", null, hi)).map((l, i) => ({ ...l, t: `${cap(say(m.karakaWhy[m.karakas[i]]!, hi))}${end(hi)} ${l.t}` }));
   if (m.id === "abroad") return abroad(m, c, d, hi, kar);
-  const out: Array<Line | null> = [actorLine(c, d, L, lordName(h, hi), h, hi), sitters(c, h, hi), lookers(c, h, hi), pointsLine(c, d, h, hi), ...kar, vargaLine(c, m, hi), moonLine(c, d, h, hi)];
+  const out: Array<Line | null> = [actorLine(c, d, L, lordName(h, hi), h, hi), sitters(c, h, hi), lookers(c, h, hi), badhakOn(c, h, hi), pointsLine(c, d, h, hi), ...kar, vargaLine(c, m, hi), moonLine(c, d, h, hi)];
   if (m.id === "marriage") {
     const a = lordOf(c, 1);
     if (a !== L) { const r = between(c, a, L), lo = Math.min(r.n, r.back), top = Math.max(r.n, r.back); out.push({ k: r.n === 1 ? "good" : r.k, b: hi ? `लग्नेश ${gn(a, hi)} और सप्तमेश ${gn(L, hi)}` : `Lagna lord ${a} and 7th lord ${L}`, t: r.n === 1 ? (hi ? "दोनों एक ही राशि में हैं, मन जुड़ने का संकेत।" : "Both in one sign, a sign of minds that meet.") : hi ? `एक-दूसरे से ${lo} और ${top} में: ${r.k === "good" ? "तालमेल बनता है" : "समझने में समय लगता है"}।` : `${lo} and ${top} from each other: ${r.k === "good" ? "they agree" : "understanding takes time"}.` }); }

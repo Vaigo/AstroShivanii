@@ -47,9 +47,9 @@ export default function Vargas({ client, chart, hi, style, setStyle, open, deep,
         <Csv hi={hi} name={`${client.name} ${hi ? "वर्ग" : "vargas"}`} rows={() => [["", hi ? "लग्न" : "Lagna", ...GRAHAS.map((x) => gname(x, hi))], ...VARGAS.map((v) => [`${v.id.replace("D", "D-")} ${say(v, hi)}`, sname(nav[v.id].lagna, hi), ...GRAHAS.map((x) => sname(nav[v.id].planets[x], hi))]), [], ...GROUPS.map(([k, h, e]) => [`${hi ? "विंशोपक" : "Vimshopaka"} ${hi ? h : e}`, "", ...GRAHAS.map((x) => chart.vimshopaka[x].scores[k])]), [], ...GROUPS.map(([k, h, e]) => [`${hi ? "वैशेषिकांश" : "Vaisheshikamsha"} ${hi ? h : e}`, "", ...GRAHAS.map((x) => { const n = chart.vimshopaka[x].amsas[k]; return `${n} ${amsa(k, n, hi)}`.trim(); })])]} />
       </PageHead>
       <Glance hi={hi} lines={vargaLines(chart, hi)} />
-      <details className="wb-card wb-more wb-methods"><summary>{hi ? "वर्ग बनाने की पद्धति बदलें" : "Change how the vargas are drawn"}</summary>
+      <details className="wb-card wb-more wb-methods"><summary>{hi ? "वर्ग बनाने का तरीक़ा बदलें" : "Change how the vargas are drawn"}</summary>
         <div>{VARGA_METHODS.map((r) => <label key={r.k}><b>{hi ? r.hi : r.en}</b><Choose row={r} hi={hi} /></label>)}</div>
-        <p className="wb-hint in">{hi ? "यह चुनाव आपके खाते में सेव रहता है और हर टूल में चलता है।" : "The choice is saved with your account and used by every tool."}</p>
+        <p className="wb-hint in">{hi ? "यह चुनाव आपके अकाउंट में सेव रहता है और हर टूल में चलता है।" : "The choice is saved with your account and used by every tool."}</p>
       </details>
       <div className="wb-chips" role="group" aria-label={hi ? "ग्रह को हर वर्ग में देखें" : "Follow a graha through every varga"}>
         <span>{hi ? "ग्रह को हर वर्ग में देखें:" : "Follow a graha:"}</span>

@@ -1,0 +1,73 @@
+/* The page that presents the desk to a visitor (Promo.tsx). The desk's own look is workbench.css and phone.css. */
+.dk { line-height: 1.7; }
+.dk h2 { font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2rem); line-height: 1.35; color: var(--maroon-deep); text-wrap: balance; }
+.dk ul { list-style: none; }
+.dk img { display: block; height: auto; }
+.dk .form-hint { line-height: 1.6; } .dk .form-hint a { color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
+
+/* what an account must read first */
+.dk-top { background: #f8e6b8; color: #4f3600; padding: 1rem 1.5rem; border-bottom: 1px solid var(--gold); }
+.dk-top .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.dk-top .wb-dooracts { margin: 0; }
+
+/* the opening: words at the left, the desk itself at the right */
+.dk-hero { background: radial-gradient(ellipse at 78% 40%, #7a2331 0%, rgba(122, 35, 49, 0) 62%), var(--maroon-deep); color: #f6e8cc; padding: 3.75rem 1.5rem 4rem; border-bottom: 1.5px solid var(--gold); overflow: hidden; }
+.dk-hero > .container { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: 2.5rem 3.25rem; align-items: center; }
+.dk-for { color: var(--gold-bright); font-weight: 600; }
+.dk-hero h1 { color: #fff3d6; font-size: clamp(2.5rem, 1.7rem + 3.2vw, 3.9rem); line-height: 1.2; margin: .1rem 0 .9rem; }
+.dk-lead { font-size: 1.08rem; max-width: 34em; text-wrap: pretty; }
+.dk-facts { display: flex; flex-wrap: wrap; gap: .3rem 0; margin: 1.3rem 0 1.5rem; overflow: hidden; color: var(--gold-pale); font-weight: 600; }
+/* the line before the first one of each row lies outside and is cut off */ .dk-facts li { padding: 0 .8rem; margin-left: calc(-.8rem - 1px); margin-right: .8rem; border-left: 1px solid rgba(231, 195, 106, .45); line-height: 1.4; }
+.dk-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; margin-bottom: 1rem; }
+.dk-cost s { font: 500 1.4rem/1 var(--font-display); color: #e0bfae; text-decoration-thickness: 2px; } .dk-cost b { font: 700 2.5rem/1 var(--font-display); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.dk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.dk-text { color: var(--gold-pale); text-decoration: underline; text-underline-offset: 4px; padding: .6rem 0; } .dk-text:hover { color: #fff3d6; }
+.dk-show { position: relative; padding: 0 3.25rem 2.75rem 0; }
+.dk-show img { border: 1px solid rgba(231, 195, 106, .6); box-shadow: 0 18px 46px rgba(20, 2, 6, .5); }
+.dk-wide { width: 100%; border-radius: 10px; } .dk-phone { position: absolute; right: 0; bottom: 0; width: 27%; border-radius: 14px; }
+
+.dk-part { padding: 4rem 1.5rem; }
+.dk-sub { color: var(--ink-light); margin-top: .35rem; }
+
+/* what a client asks, and its page */
+.dk-asked { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem 2.25rem; margin-top: 2.25rem; }
+.dk-shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--desk); } .dk-shot img { width: 100%; }
+.dk-asked h3 { font-size: 1.25rem; line-height: 1.4; color: var(--maroon-deep); margin: 1rem 0 .25rem; } .dk-asked p { font-size: .95rem; color: var(--ink-light); }
+
+/* every tool, by what it is for */
+.dk-all { background: var(--sheet); border-block: 1px solid var(--line); }
+.dk-group { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1rem 2.5rem; padding: 1.9rem 0; border-top: 1px solid var(--line); } .dk-sub + .dk-group { margin-top: 1.75rem; } .dk-group:last-child { padding-bottom: 0; }
+.dk-group h3 { font-size: 1.2rem; line-height: 1.4; color: var(--maroon); align-self: start; display: grid; grid-template-columns: 22px 1fr; gap: 0 .6rem; align-items: center; } .dk-group h3 small { grid-column: 2; font: 400 .88rem/1.5 var(--font-body); color: var(--muted); }
+.dk-group dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2.25rem; }
+.dk-group dt { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--maroon-deep); line-height: 1.35; } .dk-group dt i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: #fbf0d3; color: var(--maroon); }
+.dk-group dd { font-size: .92rem; line-height: 1.65; color: var(--ink-light); padding-left: calc(36px + .6rem); }
+.dk-group button { display: none; }
+
+.dk-ease { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.25rem; margin-top: 1.75rem; }
+.dk-ease > div { border-top: 1px solid var(--gold); padding: 1.1rem 0 1.6rem; } .dk-ease dt { font-weight: 700; font-size: 1.08rem; color: var(--maroon-deep); } .dk-ease dd { color: var(--ink-light); margin-top: .15rem; }
+
+/* the price, and the login beside it */
+.dk-start { background: var(--desk); border-block: 1px solid var(--line); } :is(.dk-start, #login):focus { outline: none; }
+.dk-start > .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 2.5rem 4rem; align-items: start; }
+.dk-start h2 { margin-bottom: 1rem; } .dk-start ul { display: grid; gap: .55rem; margin-bottom: 1.25rem; } .dk-start li { padding-left: 1.5rem; position: relative; }
+.dk-start li::before { content: ""; position: absolute; left: .2rem; top: .48em; width: .7rem; height: .38rem; border: solid #2f7d3b; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.dk-start .patrika-frame .form-hint { margin-top: 1rem; }
+
+.dk-faq .container { max-width: 820px; } .dk-faq h2 { margin-bottom: 1.25rem; } .dk-faq .dk-acts { justify-content: center; margin-top: 2.25rem; }
+
+@media screen and (max-width: 900px) {
+  .dk-hero { padding: 2.25rem 1.1rem 2.5rem; } .dk-hero > .container, .dk-start > .container { grid-template-columns: minmax(0, 1fr); } .dk-show { padding: 0 1.75rem 1.75rem 0; max-width: 620px; }
+  .dk-part { padding: 2.75rem 1.1rem; } .dk-top { padding-inline: 1.1rem; }
+  .dk-group { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 0; } .dk-group h3 small { grid-column: 2; }
+  #login { max-width: 480px; width: 100%; }
+}
+/* the questions stand in a row that is moved with the finger; the next one is always in sight */
+@media screen and (max-width: 760px) {
+  .dk-asked { display: flex; gap: 1rem; margin: 1.4rem -1.1rem 0; padding: 0 1.1rem .5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.1rem; scrollbar-width: none; } .dk-asked::-webkit-scrollbar { display: none; }
+  .dk-asked article { flex: 0 0 min(78%, 320px); scroll-snap-align: start; }
+  .dk-ease { grid-template-columns: minmax(0, 1fr); } .dk-ease > div { padding: .9rem 0 1.1rem; }
+  /* names first, what each tool does at a press */
+  .dk-group dl { gap: .8rem .9rem; } .dk-group dt { font-size: .92rem; font-weight: 600; } .dk-group:not(.open) dd { display: none; } .dk-group.open dl { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .dk-group button { display: block; justify-self: start; background: none; border: 0; padding: .6rem 0; font: 600 .92rem/1.4 var(--font-body); color: var(--maroon); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+}
+@media screen and (max-width: 480px) { .dk-hero .btn-lg, .dk-faq .btn-lg { width: 100%; padding-inline: 1rem; white-space: normal; } .dk-facts { font-size: .95rem; } }

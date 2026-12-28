@@ -19,7 +19,7 @@ import { HelpContext, NO_HELP } from "./Term";
 import Wheel from "./Wheel";
 import { ayanamsaName, DASHAS, LEVEL6 } from "./words";
 import { makersOf, POWER, powerOf, SEVEN } from "./read";
-import { Dot, Failed, G, gname, PageHead, Saved, say, sname, StyleSwitch, Switch, Table, useTool, type ToolProps } from "./ui";
+import { Dot, Failed, G, gname, PageHead, Saved, say, SendText, sname, StyleSwitch, Switch, Table, useTool, type ToolProps } from "./ui";
 
 const PAGES = [
   ["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["odd", "और दशाएँ", "Other dashas"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["yoga", "योग", "Yogas"], ["jaimini", "जैमिनी", "Jaimini"], ["kp", "केपी", "KP"],
@@ -72,22 +72,23 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
   return (
     <section>
       <div className="wb-noprint">
-        <PageHead title={hi ? "कुंडली रिपोर्ट" : "Kundli report"} sub={hi ? "नीचे वैसे ही पन्ने हैं जैसे छपेंगे।" : "The pages below are exactly what will be printed."}>
+        <PageHead title={hi ? "कुंडली रिपोर्ट" : "Kundli report"} sub={hi ? "नीचे वैसे ही पेज हैं जैसे छपेंगे।" : "The pages below are exactly what will be printed."}>
           <StyleSwitch {...{ hi, style, setStyle }} />
-          <button type="button" className="wb-new" disabled={!ready || !list.length} onClick={print}>{ready ? (hi ? "PDF सेव करें या छापें" : "Save PDF or print") : hi ? "पन्ने बन रहे हैं" : "Making the pages"}</button>
+          <button type="button" className="wb-new" disabled={!ready || !list.length} onClick={print}>{ready ? (hi ? "PDF सेव करें या छापें" : "Save PDF or print") : hi ? "पेज बन रहे हैं" : "Making the pages"}</button>
+          <SendText hi={hi} text={[hi ? `नमस्ते, ${client.name} की कुंडली रिपोर्ट साथ में है।` : `Namaste, here is the kundli report of ${client.name}.`, [me.name, me.line].filter(Boolean).join("\n")].filter(Boolean).join("\n\n")} />
         </PageHead>
         {error && <Failed error={error} hi={hi} />}
         <div className="wb-card wb-pad wb-setup">
-          <div className="wb-two"><label className="form-group"><span className="form-label">{hi ? "पन्नों पर आपका नाम" : "Your name on the pages"}</span><input className="form-input" value={me.name} maxLength={60} onChange={(e) => keep({ ...me, name: e.target.value })} /></label>
+          <div className="wb-two"><label className="form-group"><span className="form-label">{hi ? "पेजों पर आपका नाम" : "Your name on the pages"}</span><input className="form-input" value={me.name} maxLength={60} onChange={(e) => keep({ ...me, name: e.target.value })} /></label>
             <label className="form-group"><span className="form-label">{hi ? "फ़ोन, पता या वेबसाइट" : "Phone, address or website"}</span><input className="form-input" value={me.line} maxLength={90} onChange={(e) => keep({ ...me, line: e.target.value })} /></label></div>
-          <div className="wb-chips"><span>{hi ? "पन्ने:" : "Pages:"}</span>{PAGES.map(([p, h, e]) => p !== "advice" && <button key={p} type="button" aria-pressed={!off.includes(p)} onClick={() => setOff(off.includes(p) ? off.filter((x) => x !== p) : [...off, p])}>{hi ? h : e}</button>)}</div>
+          <div className="wb-chips"><span>{hi ? "पेज:" : "Pages:"}</span>{PAGES.map(([p, h, e]) => p !== "advice" && <button key={p} type="button" aria-pressed={!off.includes(p)} onClick={() => setOff(off.includes(p) ? off.filter((x) => x !== p) : [...off, p])}>{hi ? h : e}</button>)}</div>
           {has("odd") && <div className="wb-chips sub"><span>{hi ? "कौन सी दशाएँ:" : "Which dashas:"}</span>{DASHAS.map((d) => <button key={d.id} type="button" aria-pressed={odds.includes(d.id)} onClick={() => setOdds(odds.includes(d.id) ? odds.filter((x) => x !== d.id) : [...odds, d.id])}>{say(d, hi)}</button>)}</div>}
           {has("milan") && (others.length ? <div className="wb-mate"><label className="form-group"><span className="form-label">{hi ? "मिलान किसके साथ" : "Match with"}</span><select className="form-input" value={mate?.id ?? ""} onChange={(e) => setMate(e.target.value)}><option value="" disabled>{hi ? "सेव कुंडलियों में से चुनें" : "Choose from saved charts"}</option>{others.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <Switch value={girl ? "girl" : "boy"} set={(v) => setGirl(v === "girl")} label={client.name} options={[["boy", hi ? "खुली कुंडली वर की" : "Open chart: groom"], ["girl", hi ? "खुली कुंडली वधू की" : "Open chart: bride"]]} /></div>
-            : <p className="wb-hint">{hi ? "मिलान का पन्ना तभी बनेगा जब दूसरी कुंडली भी सेव हो। ऊपर ‘नई कुंडली’ से जोड़ें।" : "The matching page needs a second saved chart. Add one with ‘New chart’ above."}</p>)}
-          <label className="form-group"><span className="form-label">{hi ? "मेरी सलाह (लिखेंगे तो आख़िर में एक पन्ना जुड़ेगा)" : "My advice (adds a last page when written)"}</span><textarea className="form-input" rows={3} maxLength={2400} value={advice} onChange={(e) => { setAdvice(e.target.value); if (advise) words.push(e.target.value); }} onBlur={words.flush} /></label>
+            : <p className="wb-hint">{hi ? "मिलान का पेज तभी बनेगा जब दूसरी कुंडली भी सेव हो। ऊपर ‘नई कुंडली’ से जोड़ें।" : "The matching page needs a second saved chart. Add one with ‘New chart’ above."}</p>)}
+          <label className="form-group"><span className="form-label">{hi ? "मेरी सलाह (लिखेंगे तो आख़िर में एक पेज जुड़ेगा)" : "My advice (adds a last page when written)"}</span><textarea className="form-input" rows={3} maxLength={2400} value={advice} onChange={(e) => { setAdvice(e.target.value); if (advise) words.push(e.target.value); }} onBlur={words.flush} /></label>
           <Saved state={mine.state === "bad" || words.state === "bad" ? "bad" : words.state || mine.state} hi={hi} retry={() => { mine.flush(); words.flush(); }} />
-          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की खिड़की खुलेगी। वहाँ ‘Save as PDF’ चुनें।" : "The button opens the print window. Choose ‘Save as PDF’ there."}</p>
+          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की विंडो खुलेगी। वहाँ ‘Save as PDF’ चुनें। फिर ‘WhatsApp पर भेजें’ से चैट खोलें, मैसेज लिखा मिलेगा, और सेव की हुई PDF उसमें जोड़ दें।" : "The button opens the print window. Choose ‘Save as PDF’ there. Then open the chat with ‘Send on WhatsApp’: the message is already written, and you attach the saved PDF."}</p>
         </div>
         <MarkBox {...{ hi, mark, setMark, text, setText, trying, setTrying }} name={me.name} />
       </div>
@@ -100,7 +101,7 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
         </>)}
         {page("varga", hi ? "वर्ग कुंडलियाँ" : "Vargas", <div className="twelve">{figure(hi ? "चंद्र कुंडली" : "Moon chart", <Chart lagna={moon.sign_index} signs={signs} style={style} hi={hi} small label="Moon" />, hi ? "मन" : "Mind")}{["D2", "D3", "D4", "D7", "D10", "D12", "D16", "D20", "D24", "D30", "D60"].map((id) => { const v = VARGAS.find((x) => x.id === id)!; return figure(`${say(v, hi)} ${id.replace("D", "D-")}`, <Chart lagna={chart.vargas[id].lagna} signs={chart.vargas[id].planets} style={style} hi={hi} small label={id} />, hi ? v.forHi : v.forEn); })}</div>)}
         {page("dasha", hi ? "विंशोत्तरी महादशा और अंतर्दशा" : "Vimshottari mahadasha and antardasha", <>
-          <p>{hi ? `जन्म पर ${gname(chart.dasha.balance.lord, hi)} दशा शेष: ${chart.dasha.balance.years} वर्ष ${chart.dasha.balance.months} माह ${chart.dasha.balance.days} दिन। हर पंक्ति में अंतर्दशा खत्म होने की तारीख़ है।` : `Balance at birth: ${chart.dasha.balance.lord}, ${chart.dasha.balance.years}y ${chart.dasha.balance.months}m ${chart.dasha.balance.days}d. Each line gives the day the antardasha ends.`}</p>
+          <p>{hi ? `जन्म पर ${gname(chart.dasha.balance.lord, hi)} दशा शेष: ${chart.dasha.balance.years} वर्ष ${chart.dasha.balance.months} माह ${chart.dasha.balance.days} दिन। हर लाइन में अंतर्दशा खत्म होने की तारीख़ है।` : `Balance at birth: ${chart.dasha.balance.lord}, ${chart.dasha.balance.years}y ${chart.dasha.balance.months}m ${chart.dasha.balance.days}d. Each line gives the day the antardasha ends.`}</p>
           <div className="nine">{chart.dasha.maha.map((m) => { const now = m.start_time <= today && today < m.end_time; return (
             <div key={m.start_time} className={now ? "now" : ""} style={{ borderTopColor: GRAHA[m.lord].color }}><h3>{gname(m.lord, hi)}<small>{(m.start_time > client.dob ? m.start_time : client.dob).slice(0, 4)} – {m.end_time.slice(0, 4)}</small></h3>
               <ul>{(m.antardashas ?? []).filter((a) => a.end_time > client.dob).map((a) => <li key={a.start_time} className={a.start_time <= today && today < a.end_time ? "on" : ""}><span><Dot g={a.lord} />{gname(a.lord, hi)}</span><span>{fmtDate(a.end_time, hi)}</span></li>)}</ul></div>); })}</div>

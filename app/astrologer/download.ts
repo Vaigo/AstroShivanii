@@ -17,9 +17,10 @@ export async function fitText(text: string, width: number, most: number): Promis
   return { family, size: Math.min(most, (100 * width) / Math.max(1, c.measureText(text).width)) };
 }
 
+const fileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, " ").trim();
 function save(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = name.replace(/[\\/:*?"<>|]+/g, " ").trim();
+  a.href = url; a.download = fileName(name);
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
@@ -43,7 +44,7 @@ async function across(c: CanvasRenderingContext2D, text: string, x: number, y: n
 }
 
 /** The drawing exactly as it stands on the page (without a frame), 1600 px wide, with its title under it. Drawn shape by shape, so the page's own fonts are used. */
-export async function savePng(svg: SVGSVGElement, name: string, title: string, sub: string, stamp: Stamp) {
+export async function drawPng(svg: SVGSVGElement, title: string, sub: string, stamp: Stamp): Promise<Blob> {
   await document.fonts.ready;
   const W = 1600, pad = 80, { x: left, y: top, width, height } = svg.querySelector(".wb-frame") ? { x: -2, y: -2, width: 404, height: 404 } : svg.viewBox.baseVal;
   const k = (W - 2 * pad) / width, H = Math.round(height * k) + 2 * pad + 170;
@@ -84,7 +85,26 @@ export async function savePng(svg: SVGSVGElement, name: string, title: string, s
   const line = (text: string, weight: number, size: number, y: number) => { do c.font = `${weight} ${size}px ${body}`; while (c.measureText(text).width > W - pad && (size -= 2) > 20); c.fillText(text, W / 2, y); };
   c.textAlign = "center"; c.fillStyle = "#511320"; line(title, 700, 52, H - 100);
   c.fillStyle = "#7a5a4a"; line([sub, stamp.site].filter(Boolean).join(" · "), 400, 36, H - 44);
-  canvas.toBlob((b) => b && save(`${name}.png`, b), "image/png");
+  return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("no picture"))), "image/png"));
+}
+export const savePng = async (name: string, png: Promise<Blob>) => save(`${name}.png`, await png);
+
+/* ── WhatsApp: the astrologer chooses the chat there; no number is kept here and nothing passes through our server ── */
+/** Opens WhatsApp with a text already written. */
+export const waText = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+export type Sent = "copied" | "saved";
+/** Hands a picture over: on a phone through its own share sheet (then null: nothing is left to say), on a computer to the
+ *  clipboard, and where neither works as a saved file. */
+export async function sendPng(name: string, png: Promise<Blob>, text: string): Promise<Sent | null> {
+  const as = (b: BlobPart) => new File([b], `${fileName(name)}.png`, { type: "image/png" });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [as("")] })) {
+    try { await navigator.share({ files: [as(await png)], text }); return null; } catch (e) { if ((e as Error).name === "AbortError") return null; }
+  } else if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+    // the picture is promised, not awaited: a browser lets a page write only in the moment of the press
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]); return "copied"; } catch { /* not allowed here: the file it is */ }
+  }
+  await savePng(name, png);
+  return "saved";
 }
 
 /* ── Jagannatha Hora files (.jhd): time, zone, longitude and latitude as H.MM with decimal minutes, east negative; then the zone twice in plain hours ── */
