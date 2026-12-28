@@ -37,19 +37,23 @@ export function Strips({ from, to, ticks, rows, at, atText, className }: {
 /* ── the astrologer's own city: kept in this browser, used by the panchang and KP's ruling planets ── */
 const DELHI: Place = { label: "New Delhi, Delhi", lat: 28.6139, lon: 77.209, tzName: "Asia/Kolkata" };
 const KEY = "wb-here";
-function kept(): Place {
+function kept(key: string, first = DELHI): Place {
   try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Place | null;
-    return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && p.label && p.tzName ? p : DELHI;
-  } catch { return DELHI; }
+    const p = JSON.parse(localStorage.getItem(key) ?? "null") as Place | null;
+    return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && p.label && p.tzName ? p : first;
+  } catch { return first; }
 }
-export function useHere(): [Place, (p: Place) => void] {
-  const [place, set] = useState<Place>(kept);
-  return [place, (p) => { set(p); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private window: the city lasts until the page closes */ } }];
+/** `key`: another city to remember beside the astrologer's own, like the capital a year is read for. `own`: until one is
+ *  chosen it is the astrologer's own city, not Delhi. */
+export function useHere(key = KEY, own = false): [Place, (p: Place) => void] {
+  const [place, set] = useState<Place>(() => kept(key, own ? kept(KEY) : DELHI));
+  return [place, (p) => { set(p); try { localStorage.setItem(key, JSON.stringify(p)); } catch { /* private window: the city lasts until the page closes */ } }];
 }
 /** The wall clock of a place now, "2026-12-25T14:05". */
 export const nowIn = (zone: string) => new Date().toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T").slice(0, 16);
 
+/** What the clock of `zone` shows when a clock at UTC offset `tz` shows `at`: the offset of that very day, summer time included. */
+export const inZone = (at: string, tz: number, zone: string) => new Date(Date.parse(`${at.slice(0, 16)}Z`) - tz * 3600_000).toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T").slice(0, 16);
 /** What the astrologer's own clock shows when the clock of `zone` shows `at`: for opening the transits of a moment found there. */
 export function onMyClock(at: string, zone: string): string {
   const utc = Date.parse(`${at.slice(0, 16)}Z`), shown = (ms: number) => Date.parse(`${new Date(ms).toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T").slice(0, 16)}Z`);

@@ -7,6 +7,27 @@ import { Term } from "./Term";
 import { milanLines } from "./glance";
 import { ChartCard, Csv, Dot, Glance, gname, PageHead, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
+/** Everything checked besides the eight kootas: the name, the groom's side, the bride's side, the result. */
+export function milanFacts(data: MilanData, one: ChartData, two: ChartData, at: string, hi: boolean) {
+  const M = data.full.mangal_dosha;
+  const mang = (m: typeof M.person1) => (m.has_mangal_dosha ? <Tag k="bad">{hi ? "मंगल दोष है" : "Mangal dosha"}</Tag> : m.manglik_from_lagna || m.manglik_from_moon ? <Tag k="mid">{hi ? "है, पर कट गया" : "Present, cancelled"}</Tag> : <Tag k="good">{hi ? "नहीं है" : "None"}</Tag>);
+  const R = data.rajju, P = data.papa;
+  const dasha = (c: ChartData) => { const m = c.dasha.maha[running(c.dasha.maha, at)], a = m?.antardashas?.find((x) => x.start_time <= at && at < x.end_time); return m ? <><Dot g={m.lord} />{gname(m.lord, hi)}{a && ` / ${gname(a.lord, hi)}`} <span>{hi ? `${fmtDate((a ?? m).end_time, hi)} तक` : `until ${fmtDate((a ?? m).end_time, hi)}`}</span></> : "–"; };
+  const seventh = (c: ChartData) => { const s = (c.lagna.sign_index + 6) % 12, l = SIGN_LORD[s], inn = GRAHAS.filter((g) => c.planets[g].house === 7); return `${sname(s, hi)}, ${hi ? "स्वामी" : "lord"} ${gname(l, hi)} ${hi ? `भाव ${c.planets[l].house} में` : `in house ${c.planets[l].house}`}${inn.length ? `; ${hi ? "यहाँ" : "here"} ${inn.map((g) => gname(g, hi)).join(", ")}` : ""}`; };
+  const facts: Array<[string, React.ReactNode, React.ReactNode, React.ReactNode]> = [
+    [hi ? "मंगल दोष" : "Mangal dosha", <>{mang(M.person1)} <span>{hi ? `लग्न से ${M.person1.mars_house}, चंद्र से ${M.person1.mars_house_from_moon}` : `${M.person1.mars_house} from lagna, ${M.person1.mars_house_from_moon} from Moon`}</span></>, <>{mang(M.person2)} <span>{hi ? `लग्न से ${M.person2.mars_house}, चंद्र से ${M.person2.mars_house_from_moon}` : `${M.person2.mars_house} from lagna, ${M.person2.mars_house_from_moon} from Moon`}</span></>, M.mutual_cancellation ? (hi ? "दोनों में है, आपस में कटता है" : "Both have it: cancels") : M.person1.has_mangal_dosha !== M.person2.has_mangal_dosha ? <Tag k="bad">{hi ? "एक में है" : "Only one"}</Tag> : <Tag k="good">{hi ? "ठीक" : "Fine"}</Tag>],
+    [hi ? "रज्जु" : "Rajju", RAJJU[R.person1_rajju_group - 1][hi ? 0 : 1], RAJJU[R.person2_rajju_group - 1][hi ? 0 : 1], R.rajju_dosha ? <Tag k="bad">{hi ? "एक ही रज्जु: दोष" : "Same: dosha"}</Tag> : <Tag k="good">{hi ? "अलग: शुभ" : "Different: good"}</Tag>],
+    [hi ? "वेध" : "Vedha", hi ? one.planets.Moon.nakshatra.name_hi : one.planets.Moon.nakshatra.name, hi ? two.planets.Moon.nakshatra.name_hi : two.planets.Moon.nakshatra.name, R.vedha_dosha ? <Tag k="bad">{hi ? "वेध है" : "Vedha"}</Tag> : <Tag k="good">{hi ? "वेध नहीं" : "None"}</Tag>],
+    [hi ? "पाप साम्य" : "Papa samya", ...([P.person1, P.person2].map((p, i) => <span key={i} className="ink">{p.papa_score}{p.malefic_placements.length > 0 && <span> ({p.malefic_placements.map((m) => `${gname(m.planet, hi)} ${m.house}`).join(", ")})</span>}</span>) as [React.ReactNode, React.ReactNode]), hi ? `अंतर ${Math.abs(P.person1.papa_score - P.person2.papa_score)}` : `Difference ${Math.abs(P.person1.papa_score - P.person2.papa_score)}`],
+    [hi ? "सातवाँ भाव" : "7th house", seventh(one), seventh(two), ""],
+    [hi ? "अभी की दशा" : "Running dasha", dasha(one), dasha(two), ""],
+  ];
+  return facts;
+}
+/** Why a Mangal dosha is taken as cancelled, a line for each side that has one. */
+export const whyCut = (data: MilanData, hi: boolean) => [data.full.mangal_dosha.person1, data.full.mangal_dosha.person2].flatMap((m, i) => (m.cancellations.length ? [`${hi ? `${i ? "वधू" : "वर"} का मंगल दोष कटने का कारण: ` : `Why the ${i ? "bride's" : "groom's"} Mangal dosha is cancelled: `}${(hi ? m.cancellations_hi : m.cancellations).join("; ").replace(/ — /g, ": ")}`] : []));
+export const milanSigns = (one: ChartData, two: ChartData) => ({ boy: one.planets.Moon.sign_index, girl: two.planets.Moon.sign_index });
+
 export default function Milan({ client, clients, chart, hi, style, setStyle }: ToolProps & { chart: ChartData; clients: Client[] }) {
   const others = clients.filter((c) => c.id !== client.id);
   const [otherId, setOther] = useState("");
@@ -30,20 +51,8 @@ export default function Milan({ client, clients, chart, hi, style, setStyle }: T
   if (from === "stars") return <section><PageHead term="koota" title={title} sub={hi ? "जब किसी एक का जन्म समय न पता हो।" : "For when one of the birth times is not known."}>{ways}</PageHead><StarMatch {...{ client, chart, girl, hi }} swap={() => setGirl(!girl)} /></section>;
   if (!other) return <section><PageHead title={title} sub={hi ? "दूसरी कुंडली चुनें।" : "Choose the second chart."}>{ways}</PageHead>{pickers}<p className="wb-hint">{hi ? "दूसरे का जन्म समय नहीं पता? ऊपर ‘नक्षत्र, तारीख़ या नाम’ चुनें।" : "The other birth time is not known? Choose ‘Star, date or name’ above."}</p></section>;
   if (!data || !second.data || busy) return <section><PageHead title={title}>{ways}</PageHead>{pickers}<Wait error={error || second.error} hi={hi} /></section>;
-  const A = data.full.ashtakoot, M = data.full.mangal_dosha, one = girl ? second.data : chart, two = girl ? chart : second.data;
-  const signs = { boy: one.planets.Moon.sign_index, girl: two.planets.Moon.sign_index };
-  const mang = (m: typeof M.person1) => (m.has_mangal_dosha ? <Tag k="bad">{hi ? "मंगल दोष है" : "Mangal dosha"}</Tag> : m.manglik_from_lagna || m.manglik_from_moon ? <Tag k="mid">{hi ? "है, पर कट गया" : "Present, cancelled"}</Tag> : <Tag k="good">{hi ? "नहीं है" : "None"}</Tag>);
-  const R = data.rajju, P = data.papa, at = nowAt(client.tz);
-  const dasha = (c: ChartData) => { const m = c.dasha.maha[running(c.dasha.maha, at)], a = m?.antardashas?.find((x) => x.start_time <= at && at < x.end_time); return m ? <><Dot g={m.lord} />{gname(m.lord, hi)}{a && ` / ${gname(a.lord, hi)}`} <span>{hi ? `${fmtDate((a ?? m).end_time, hi)} तक` : `until ${fmtDate((a ?? m).end_time, hi)}`}</span></> : "–"; };
-  const seventh = (c: ChartData) => { const s = (c.lagna.sign_index + 6) % 12, l = SIGN_LORD[s], inn = GRAHAS.filter((g) => c.planets[g].house === 7); return `${sname(s, hi)}, ${hi ? "स्वामी" : "lord"} ${gname(l, hi)} ${hi ? `भाव ${c.planets[l].house} में` : `in house ${c.planets[l].house}`}${inn.length ? `; ${hi ? "यहाँ" : "here"} ${inn.map((g) => gname(g, hi)).join(", ")}` : ""}`; };
-  const facts: Array<[string, React.ReactNode, React.ReactNode, React.ReactNode]> = [
-    [hi ? "मंगल दोष" : "Mangal dosha", <>{mang(M.person1)} <span>{hi ? `लग्न से ${M.person1.mars_house}, चंद्र से ${M.person1.mars_house_from_moon}` : `${M.person1.mars_house} from lagna, ${M.person1.mars_house_from_moon} from Moon`}</span></>, <>{mang(M.person2)} <span>{hi ? `लग्न से ${M.person2.mars_house}, चंद्र से ${M.person2.mars_house_from_moon}` : `${M.person2.mars_house} from lagna, ${M.person2.mars_house_from_moon} from Moon`}</span></>, M.mutual_cancellation ? (hi ? "दोनों में है, आपस में कटता है" : "Both have it: cancels") : M.person1.has_mangal_dosha !== M.person2.has_mangal_dosha ? <Tag k="bad">{hi ? "एक में है" : "Only one"}</Tag> : <Tag k="good">{hi ? "ठीक" : "Fine"}</Tag>],
-    [hi ? "रज्जु" : "Rajju", RAJJU[R.person1_rajju_group - 1][hi ? 0 : 1], RAJJU[R.person2_rajju_group - 1][hi ? 0 : 1], R.rajju_dosha ? <Tag k="bad">{hi ? "एक ही रज्जु: दोष" : "Same: dosha"}</Tag> : <Tag k="good">{hi ? "अलग: शुभ" : "Different: good"}</Tag>],
-    [hi ? "वेध" : "Vedha", hi ? one.planets.Moon.nakshatra.name_hi : one.planets.Moon.nakshatra.name, hi ? two.planets.Moon.nakshatra.name_hi : two.planets.Moon.nakshatra.name, R.vedha_dosha ? <Tag k="bad">{hi ? "वेध है" : "Vedha"}</Tag> : <Tag k="good">{hi ? "वेध नहीं" : "None"}</Tag>],
-    [hi ? "पाप साम्य" : "Papa samya", ...([P.person1, P.person2].map((p, i) => <span key={i} className="ink">{p.papa_score}{p.malefic_placements.length > 0 && <span> ({p.malefic_placements.map((m) => `${gname(m.planet, hi)} ${m.house}`).join(", ")})</span>}</span>) as [React.ReactNode, React.ReactNode]), hi ? `अंतर ${Math.abs(P.person1.papa_score - P.person2.papa_score)}` : `Difference ${Math.abs(P.person1.papa_score - P.person2.papa_score)}`],
-    [hi ? "सातवाँ भाव" : "7th house", seventh(one), seventh(two), ""],
-    [hi ? "अभी की दशा" : "Running dasha", dasha(one), dasha(two), ""],
-  ];
+  const A = data.full.ashtakoot, one = girl ? second.data : chart, two = girl ? chart : second.data;
+  const signs = milanSigns(one, two), facts = milanFacts(data, one, two, nowAt(client.tz), hi);
   const chartOf = (c: ChartData, who: Client, t: string) => <ChartCard title={`${t}: ${who.name}`} client={who} hi={hi} lagna={c.lagna.sign_index} signs={Object.fromEntries(GRAHAS.map((g) => [g, c.planets[g].sign_index])) as Record<Graha, number>} degrees={{ Lagna: c.lagna.degrees, ...Object.fromEntries(GRAHAS.map((g) => [g, c.planets[g].degrees])) }} style={style} label={t} />;
   return (
     <section>
@@ -54,7 +63,7 @@ export default function Milan({ client, clients, chart, hi, style, setStyle }: T
       <Glance hi={hi} lines={milanLines(data, KOOT_NAMES, hi)} />
       <Koots A={A} signs={signs} hi={hi} />
       <div className="wb-card wb-gap"><Table className="wrap" head={hi ? ["और जाँच", "वर", "वधू", "नतीजा"] : ["Also checked", "Groom", "Bride", "Result"]} rows={facts.map(([k, a, b, c], i) => ({ key: k, cells: [<b key="b"><Term id={["mangal", "rajju", "", "papasamya"][i] ?? ""}>{k}</Term></b>, a, b, c] }))} /></div>
-      {[M.person1, M.person2].map((m, i) => m.cancellations.length > 0 && <p key={i} className="wb-hint">{hi ? `${i ? "वधू" : "वर"} का मंगल दोष कटने का कारण: ` : `Why the ${i ? "bride's" : "groom's"} Mangal dosha is cancelled: `}{(hi ? m.cancellations_hi : m.cancellations).join("; ").replace(/ — /g, ": ")}</p>)}
+      {whyCut(data, hi).map((t) => <p key={t} className="wb-hint">{t}</p>)}
       <div className="wb-pair">{chartOf(one, boy!, hi ? "वर" : "Groom")}{chartOf(two, bride!, hi ? "वधू" : "Bride")}</div>
     </section>
   );

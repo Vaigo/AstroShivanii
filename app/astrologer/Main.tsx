@@ -5,7 +5,7 @@ import GrahaCard from "./GrahaCard";
 import type { Pick } from "./Chart";
 import { LifeLine } from "./Dasha";
 import {
-  AVASTHA, birthOf, fmtDate, fmtMonth, GRAHAS, HERE_TZ, KARANA_HI, mod12, nowAt, RELATION, VARA_HI, VARGAS, YOGA_HI,
+  AVASTHA, birthOf, fmtDate, fmtMonth, GRAHAS, HERE_TZ, isLmt, KARANA_HI, mod12, nowAt, RELATION, VARA_HI, VARGAS, YOGA_HI,
   type ChartData, type Client, type GocharData, type GocharEvent, type Graha, type Period, type PlanetRow, type SadeSatiData,
 } from "./data";
 import { spellName, spellOn } from "./SadeSati";
@@ -35,15 +35,15 @@ export const degreesOf = (chart: ChartData) => ({ Lagna: chart.lagna.degrees, ..
 export const retroOf = (chart: ChartData) => Object.fromEntries(GRAHAS.map((g) => [g, chart.planets[g].retrograde]));
 /** Birth day in words, for the masthead and the report. */
 export function panchangFacts(chart: ChartData, hi: boolean, ayanamsa: string): Array<[string, string]> {
-  const p = chart.panchang;
+  const p = chart.panchang, by = chart.limb_lords, of = (name: string, g: Graha | null) => (g ? `${name} (${gname(g, hi)})` : name);
   return hi ? [
-    ["मास", `${p.masa.adhika ? "अधिक " : ""}${p.masa.name_hi} ${p.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"}`], ["तिथि", p.tithi.name_hi], ["वार", VARA_HI[p.vara.name] ?? p.vara.name], ["योग", YOGA_HI[p.yoga.name] ?? p.yoga.name], ["करण", KARANA_HI[p.karana.name] ?? p.karana.name],
+    ["मास", `${p.masa.adhika ? "अधिक " : ""}${p.masa.name_hi} ${p.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"}`], ["तिथि", of(p.tithi.name_hi, by.tithi)], ["वार", VARA_HI[p.vara.name] ?? p.vara.name], ["योग", of(YOGA_HI[p.yoga.name] ?? p.yoga.name, by.yoga)], ["करण", of(KARANA_HI[p.karana.name] ?? p.karana.name, by.karana)], ["होरा", gname(by.hora, hi)],
     ["सूर्योदय", p.sun_rise], ["सूर्यास्त", p.sun_set], ["अयनांश", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`],
-  ] : [["Masa", `${p.masa.adhika ? "Adhika " : ""}${p.masa.name} ${p.tithi.paksha}`], ["Tithi", p.tithi.name], ["Day", p.vara.name], ["Yoga", p.yoga.name], ["Karana", p.karana.name], ["Sunrise", p.sun_rise], ["Sunset", p.sun_set], ["Ayanamsa", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`]];
+  ] : [["Masa", `${p.masa.adhika ? "Adhika " : ""}${p.masa.name} ${p.tithi.paksha}`], ["Tithi", of(p.tithi.name, by.tithi)], ["Day", p.vara.name], ["Yoga", of(p.yoga.name, by.yoga)], ["Karana", of(p.karana.name, by.karana)], ["Hora", gname(by.hora, hi)], ["Sunrise", p.sun_rise], ["Sunset", p.sun_set], ["Ayanamsa", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`]];
 }
 
 /** The cards of the facts above, in their order. */
-const FACT_TERM = ["masa", "tithi", "vara", "yoga27", "karana", "sunrise", "", "ayanamsa"];
+const FACT_TERM = ["masa", "tithi", "vara", "yoga27", "karana", "horalord", "sunrise", "", "ayanamsa"];
 /** The second chart beside the birth chart: any varga, or the birth chart counted another way. */
 const VIEWS = [{ id: "chalit", hi: "चलित", en: "Chalit" }, { id: "moon", hi: "चंद्र कुंडली", en: "Moon chart" }, { id: "sun", hi: "सूर्य कुंडली", en: "Sun chart" }];
 function secondChart(chart: ChartData, id: string): { lagna: number; asc?: number; signs: Record<Graha, number> } {
@@ -70,7 +70,7 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
   return (
     <div className="wb-home">
       <section className="wb-mast">
-        <div className="wb-who"><h1>{client.name}</h1><p>{fmtDate(client.dob, hi)}, {client.tob}<br />{client.place}</p></div>
+        <div className="wb-who"><h1>{client.name}</h1><p>{fmtDate(client.dob, hi)}, {client.tob}{isLmt(client) && <> <Term id="lmt">{hi ? "स्थानीय समय" : "local mean time"}</Term></>}<br />{client.place}</p></div>
         <dl className="wb-three">{three.map(([k, v, s]) => <div key={k}><dt><Word>{k}</Word></dt><dd>{v}</dd><small>{s}</small></div>)}</dl>
         <dl className="wb-facts">{panchangFacts(chart, hi, ayanamsaName(options, hi)).map(([k, v], i) => <div key={k}><dt><Term id={FACT_TERM[i]}>{k}</Term></dt><dd>{v}</dd></div>)}</dl>
         <LifeLine chart={chart} dob={client.dob} hi={hi} at={nowAt(chart.tz)} isNow chosen={maha} open={openMaha} />

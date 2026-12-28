@@ -2,14 +2,17 @@
  *  from the same answers the tool itself draws, so a line never says anything else than the table below it. */
 import {
   fmtDate, mod12, running, RELATION, SIGN_LORD, TARA_WORD,
-  type AshtakData, type BalData, type ChartData, type DashaBit, type DayData, type GocharData, type Graha, type JaiminiData, type KpData, type LkData, type MilanData, type Named,
-  type EclipseData, type OtherDashaData, type Period, type PraveshData, type SkyFindData, type SkyMonthData, type SkyPart, type SpecialData, type StarMatchData, type Two, type VarshData, type YogaData,
+  type AshtakData, type BalData, type ChartData, type DashaBit, type DayData, type GocharData, type Graha, type JaiminiData, type KpData, type LkData, type MediniData, type MilanData, type Named,
+  type EclipseData, type OtherDashaData, type Period, type PraveshData, type SkyFindData, type SkyMonthData, type SkyPart, type SpecialData, type StarMatchData, type Two, type VargaData, type VarshData, type YogaData,
 } from "./data";
 import {
   and, because, between, bhavFor, byStrength, cap, dashaAt, doubled, goodYogas, graha, gn, HIGH, houseFrom, inVarga, kpVerdict, looksFrom, makersOf, matter, POWER, powerOf, rules,
   gap, pct, seat, SEVEN, signOf, skyWord, sn, speaksAt, timesOf, TRIK, yogaName, type Line, type Tone,
 } from "./read";
 
+import { tripatakiLine } from "./chakras";
+import { chartLines, NATION, officerTone } from "./nation";
+import type { Side } from "./Two";
 import { DASHAS, eclipseName, NAKSHATRA, tithi, TOPIC, YOGINI } from "./words";
 
 const say = (t: Two, hi: boolean) => (hi ? t.hi : t.en);
@@ -58,6 +61,44 @@ export function vargaLines(c: ChartData, hi: boolean): Line[] {
     { k: at.k, b: hi ? `नवांश लग्न ${sn(nav, hi)}` : `Navamsha lagna ${sn(nav, hi)}`, t: hi ? `इसका स्वामी ${gn(lord, hi)} नवांश के भाव ${at.house} में${at.high ? `, ${say(HIGH[at.high], hi)}` : ""}। विवाह और भीतर का बल यहीं से देखें।` : `Its lord ${lord} is in house ${at.house} of the navamsha${at.high ? `, ${say(HIGH[at.high], hi)}` : ""}. Read marriage and inner strength from here.` },
     ...(up.length || own.length || low9.length ? [{ k: (!low9.length ? "good" : up.length || own.length ? "mid" : "bad") as Tone, b: hi ? "नवांश में ग्रह" : "Grahas in the navamsha", t: cap([...part(up, HIGH.exalted), ...part(own, HIGH.own), ...part(low9, HIGH.low)].join("; ")) + end(hi) }] : []),
     { k: V(top) >= 15 ? "good" : V(top) >= 10 ? "mid" : "bad", b: hi ? `सोलह वर्गों में सबसे ऊपर ${gn(top, hi)}` : `Best over sixteen vargas: ${gn(top, hi)}`, t: hi ? `विंशोपक ${V(top).toFixed(1)} / 20। सबसे नीचे ${gn(low, hi)}, ${V(low).toFixed(1)}।` : `Vimshopaka ${V(top).toFixed(1)} of 20. Lowest is ${gn(low, hi)} with ${V(low).toFixed(1)}.` },
+  ];
+}
+
+/** The house each varga is opened for. */
+const FOR: Record<number, number> = { 2: 2, 3: 3, 4: 4, 7: 5, 9: 7, 10: 10, 12: 9, 16: 4, 20: 5, 24: 4, 40: 4, 45: 9, 5: 5, 6: 6, 8: 8, 11: 11 };
+/** One varga in depth: its lagna, the house it is opened for, the birth chart's lord of that house in it, and the running dasha. */
+export function vargaDeepLines(d: VargaData, c: ChartData, info: Two & { id: string; forHi: string; forEn: string }, two: boolean, hi: boolean): Line[] {
+  const P = d.planets, D = info.id.replace("D", "D-"), out: Line[] = [], n = FOR[d.varga], all = [...SEVEN, "Rahu" as Graha, "Ketu" as Graha];
+  const reason = (g: Graha) => { const w = because(P[g], hi); return w ? `${hi ? "। " : "; "}${w}` : ""; };
+  const stands = (g: Graha) => (two ? sn(P[g].sign_index, hi) + (hi ? " में" : "") : hi ? `भाव ${P[g].house} में, ${sn(P[g].sign_index, hi)}` : `house ${P[g].house}, ${sn(P[g].sign_index, hi)}`);
+  const lord = SIGN_LORD[d.lagna.sign_index], tone = (g: Graha): Tone => (two ? "" : POWER[P[g].level].k);
+  if (!two) out.push({ k: tone(lord), b: hi ? `${D} का लग्न ${sn(d.lagna.sign_index, hi)}, लग्नेश ${gn(lord, hi)} ${say(POWER[P[lord].level], hi)}` : `${D} lagna ${sn(d.lagna.sign_index, hi)}, its lord ${lord} is ${POWER[P[lord].level].en.toLowerCase()}`, t: cap(stands(lord)) + reason(lord) + end(hi) });
+  if (n) {
+    const born = SIGN_LORD[mod12(c.lagna.sign_index + n - 1)];
+    out.push({ k: tone(born), b: hi ? `जन्म कुंडली के भाव ${n} का स्वामी ${gn(born, hi)}` : `${born}, lord of house ${n} of the birth chart`, t: hi ? `${stands(born)}${two ? "" : reason(born)}। ${info.forHi} के लिए सबसे पहले इसे देखें।` : `${cap(stands(born))}${two ? "" : reason(born)}. Look at it first for ${info.forEn.toLowerCase()}.` });
+    if (!two && n !== 1) {
+      const s = mod12(d.lagna.sign_index + n - 1), l = SIGN_LORD[s], inside = all.filter((g) => P[g].sign_index === s);
+      out.push({ k: inside.length ? (inside.every((g) => P[g].level === "strong") ? "good" : inside.some((g) => P[g].level === "weak") ? "mid" : "") : "", b: hi ? `${D} के भाव ${n} में ${inside.length ? graha(inside, hi) : "कोई ग्रह नहीं"}` : inside.length ? `${graha(inside, hi)} in house ${n} of ${D}` : `House ${n} of ${D} is empty`, t: hi ? `इस भाव का स्वामी ${gn(l, hi)} ${stands(l)}, ${say(POWER[P[l].level], hi)}।` : `Its lord ${l} is in ${stands(l)}, ${POWER[P[l].level].en.toLowerCase()}.` });
+    }
+  }
+  const same = all.filter((g) => P[g].same_sign);
+  if (!two && same.length) out.push({ k: "good", b: hi ? `राशि कुंडली जैसी ही राशि में ${graha(same, hi)}` : `In the same sign as in the birth chart: ${graha(same, hi)}`, t: hi ? "जो बात जन्म कुंडली कहती है, यह वर्ग भी वही कहता है।" : "What the birth chart says of them, this varga says too." });
+  const { maha, antar } = dashaAt(c, d.at);
+  if (maha && antar && !two) { const both = [...new Set([maha.lord, antar.lord])]; out.push({ k: both.every((g) => tone(g) === "good") ? "good" : both.every((g) => tone(g) === "bad") ? "bad" : "mid", b: hi ? `चल रही दशा: ${gn(maha.lord, hi)}, ${gn(antar.lord, hi)}` : `Running dasha: ${maha.lord}, ${antar.lord}`, t: both.map((g) => `${gn(g, hi)} ${hi ? "" : "in "}${stands(g)} (${say(POWER[P[g].level], hi).toLowerCase()})`).join("; ") + end(hi) }); }
+  return out;
+}
+
+/** Two charts together: where the lagnas and Moons fall in each other, who stands on whose lagna and Moon, and what is alike. */
+export function twoLines(a: Side, b: Side, people: boolean, hi: boolean): Line[] {
+  const A = a.c.vargas[a.v], B = b.c.vargas[b.v], all = [...SEVEN, "Rahu" as Graha, "Ketu" as Graha];
+  const pair = (x: number, y: number) => [houseFrom(x, y), houseFrom(y, x)], [l1, l2] = pair(A.lagna, B.lagna), [m1, m2] = pair(A.planets.Moon, B.planets.Moon), hard = [2, 6, 8, 12].includes(m1), same = all.filter((g) => A.planets[g] === B.planets[g]);
+  const on = (n: typeof A, sign: number) => all.filter((g) => n.planets[g] === sign);
+  const meets = ([[a, A, b, B], [b, B, a, A]] as const).flatMap(([x, X, y, Y]) => ([["lagna", X.lagna], ["moon", X.planets.Moon]] as const).flatMap(([what, sign]) => { const w = on(Y, sign); return w.length ? [hi ? `${x.name} ${what === "lagna" ? "के लग्न" : "के चंद्र"} की राशि में ${y.name} के ${graha(w, true)}` : `${graha(w, false)} of ${y.name} in the sign of ${x.name}'s ${what === "lagna" ? "lagna" : "Moon"}`] : []; }));
+  return [
+    { k: "", b: hi ? `${b.name} का लग्न ${a.name} के भाव ${l1} में` : `${b.name}'s lagna in house ${l1} of ${a.name}`, t: hi ? `${sn(B.lagna, hi)} राशि। उल्टा देखें तो ${a.name} का लग्न ${b.name} के भाव ${l2} में।` : `The sign ${sn(B.lagna, hi)}. The other way, ${a.name}'s lagna is in house ${l2} of ${b.name}.` },
+    ...(people ? [{ k: (hard ? "mid" : "good") as Tone, b: hi ? `चंद्र राशियाँ ${m1 === 1 ? "एक ही" : `${m1} और ${m2}`}` : m1 === 1 ? "The same Moon sign" : `Moon signs ${m1} and ${m2} from each other`, t: hi ? `${a.name}: ${sn(A.planets.Moon, hi)}, ${b.name}: ${sn(B.planets.Moon, hi)}। ${hard ? "इस दूरी में मन का मेल मेहनत माँगता है।" : "इस दूरी में मन आसानी से मिलता है।"}` : `${a.name}: ${sn(A.planets.Moon, hi)}, ${b.name}: ${sn(B.planets.Moon, hi)}. ${hard ? "At this distance the minds need some effort to meet." : "At this distance the minds meet easily."}` }] : []),
+    meets.length ? { k: "", b: hi ? "लग्न और चंद्र पर" : "On the lagna and the Moon", t: meets.join("; ") + end(hi) } : { k: "", b: hi ? "लग्न और चंद्र पर कोई नहीं" : "None on the lagna or the Moon", t: hi ? "किसी का ग्रह दूसरे के लग्न या चंद्र की राशि में नहीं है।" : "No graha of one stands in the sign of the other's lagna or Moon." },
+    { k: same.length && !people ? "good" : "", b: hi ? `दोनों में एक ही राशि: ${same.length ? graha(same, hi) : "कोई ग्रह नहीं"}` : `In the same sign in both: ${same.length ? graha(same, hi) : "no graha"}`, t: hi ? `नौ ग्रहों में से ${same.length || "किसी"} की राशि दोनों कुंडलियों में एक ${same.length ? "है" : "नहीं है"}।` : `${same.length ? `${same.length} of the nine grahas stand${same.length === 1 ? "s" : ""}` : "None of the nine grahas stands"} in one sign in both charts.` },
   ];
 }
 
@@ -161,6 +202,7 @@ export function varshLines(d: VarshData, today: string, hi: boolean): Line[] {
     { k: best || fine ? "good" : "mid", b: hi ? `मुंथा भाव ${mh} में` : `Muntha in house ${mh}`, t: `${cap(matter(mh, hi))}${end(hi)} ${best ? (hi ? "यह सबसे अच्छी जगहों में है।" : "One of its best places.") : fine ? (hi ? "अच्छी जगह है।" : "A good place.") : hi ? "यहाँ यह मेहनत ज़्यादा माँगती है।" : "Here it asks for more effort."}` },
     { k: TRIK.includes(far) ? "mid" : "", b: hi ? `वर्ष लग्न ${sn(d.lagna.sign_index, hi)}` : `Year lagna ${sn(d.lagna.sign_index, hi)}`, t: hi ? `जन्म लग्न से भाव ${far}: साल का ज़ोर ${matter(far, hi)} पर।` : `House ${far} from the birth lagna: the year leans on ${matter(far, hi)}.` },
     ...(now ? [{ k: "" as Tone, b: hi ? `अभी मुद्दा दशा ${gn(now.planet, hi)}` : `Mudda dasha now: ${now.planet}`, t: hi ? `${upto(now.end_date, hi)}। वर्ष कुंडली के भाव ${d.planets[now.planet].house} में: ${matter(d.planets[now.planet].house, hi)}।` : `${cap(upto(now.end_date, hi))}. In house ${d.planets[now.planet].house} of the year chart: ${matter(d.planets[now.planet].house, hi)}.` }] : []),
+    tripatakiLine(d, today, hi),
   ];
 }
 
@@ -289,6 +331,18 @@ export function praveshLines(d: PraveshData, hi: boolean): Line[] {
     { k: TRIK.includes(h) ? "bad" : [1, 4, 5, 7, 9, 10, 11].includes(h) ? "good" : "mid", b: hi ? `लग्नेश ${gn(l, hi)} भाव ${h} में` : `Lagna lord ${l} in house ${h}`, t: `${cap(matter(h, hi))}${end(hi)}` },
     { k: [6, 8, 12].includes(moon) ? "mid" : "", b: hi ? `चंद्र भाव ${moon} में` : `Moon in house ${moon}`, t: hi ? `इस साल मन ${matter(moon, hi)} में लगा रहेगा।` : `The mind stays with ${matter(moon, hi)} this year.` },
     ...(d.lords ? [{ k: "" as Tone, b: hi ? "साल के मुख्य ग्रह" : "Main grahas of the year", t: d.lords.day === d.lords.hora ? (hi ? `वार और होरा, दोनों का स्वामी ${gn(d.lords.day, hi)}, भाव ${d.planets[d.lords.day].house} में।` : `${d.lords.day} rules both the weekday and the hora, in house ${d.planets[d.lords.day].house}.`) : hi ? `वार का स्वामी ${gn(d.lords.day, hi)} (भाव ${d.planets[d.lords.day].house}) और होरा का स्वामी ${gn(d.lords.hora, hi)} (भाव ${d.planets[d.lords.hora].house})।` : `${d.lords.day}, lord of the weekday (house ${d.planets[d.lords.day].house}), and ${d.lords.hora}, lord of the hora (house ${d.planets[d.lords.hora].house}).` }] : []),
+  ];
+}
+
+/** One chart of Medini: how its houses stand, the king of the year, and the dasha that runs in it now. */
+export function mediniLines(c: ChartData, year: MediniData | null, periods: DashaBit[] | null, now: string, hi: boolean): Line[] {
+  const m = periods?.[running(periods, now)], a = m?.antardashas?.[running(m.antardashas, now)], g = m?.lord, sub = a?.lord, office = (id: "king" | "minister") => year!.officers.find((o) => o.id === id)!.lord;
+  const place = (x: Graha) => `${gn(x, hi)} ${hi ? `भाव ${c.planets[x].house} में` : `in house ${c.planets[x].house}`} (${say(NATION[c.planets[x].house - 1], hi)})`;
+  return [
+    ...chartLines(c, hi),
+    ...(year ? [{ k: (officerTone(office("king")) === "good" ? "good" : "mid") as Tone, b: hi ? `साल का राजा ${gn(office("king"), hi)}, मंत्री ${gn(office("minister"), hi)}` : `King of the year ${gn(office("king"), hi)}, minister ${gn(office("minister"), hi)}`,
+      t: hi ? "सौम्य ग्रह साल को नरम रखते हैं, क्रूर ग्रह अनुशासन और खींचतान बढ़ाते हैं।" : "Gentle grahas keep a year mild, strict ones bring discipline and strain." }] : []),
+    ...(g && sub ? [{ k: "" as Tone, b: hi ? `अभी ${gn(g, hi)}, ${gn(sub, hi)}` : `Now ${gn(g, hi)}, ${gn(sub, hi)}`, t: `${cap(upto(a!.end_time, hi))}: ${place(g)}${sub === g ? "" : `, ${place(sub)}`}${end(hi)}` }] : []),
   ];
 }
 

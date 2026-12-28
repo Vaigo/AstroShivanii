@@ -7,6 +7,9 @@ import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, sname, StyleSwitch, Sw
 
 const PADA_HI = ["आरूढ़ लग्न", "धन पद", "भ्रातृ पद", "मातृ पद", "मंत्र पद", "रोग पद", "दारा पद", "मृत्यु पद", "भाग्य पद", "राज्य पद", "लाभ पद", "उपपद"];
 
+/** Grahas that rule two signs have two arudhas. */
+const TWICE = new Set<Graha>(["Mars", "Mercury", "Jupiter", "Venus", "Saturn"]);
+
 export default function Jaimini({ client, hi, style, setStyle }: ToolProps) {
   const { data, error } = useTool<JaiminiData>("jaimini", birthOf(client));
   const [n, setN] = useState<"8" | "7">("8");
@@ -25,6 +28,7 @@ export default function Jaimini({ client, hi, style, setStyle }: ToolProps) {
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "जैमिनी" : "jaimini"}`} rows={() => [hi ? ["कारक", "ग्रह", "अंश", "राशि", "भाव"] : ["Karaka", "Graha", "Degree", "Sign", "House"], ...data.karakas[n].map((k) => [hi ? k.karaka_hi : k.karaka, gname(k.planet, hi), k.dms, sname(k.sign_index, hi), k.house]), [],
           hi ? ["पद", "राशि", "भाव", "स्वामी"] : ["Pada", "Sign", "House", "Lord used"], ...data.padas.map((p) => [`${p.label}${hi ? ` ${PADA_HI[p.of_house - 1]}` : ""}`, sname(p.sign_index, hi), p.house, gname(p.lord_used, hi)]), [],
+          hi ? ["ग्रह का आरूढ़", "किस राशि से", "राशि", "भाव"] : ["Arudha of", "From its sign", "Sign", "House"], ...data.graha_padas.map((p) => [gname(p.graha, hi), sname(p.of, hi), sname(p.sign_index, hi), H(p.sign_index)]), [],
           hi ? ["चर दशा", "अंतर्दशा", "कब से", "कब तक"] : ["Chara dasha", "Antardasha", "From", "To"], ...chara.flatMap((p) => (p.antardashas ?? []).map((a) => [sname(p.sign_index, hi), sname(a.sign_index, hi), a.start_time.slice(0, 10), a.end_time.slice(0, 10)]))]} />
       </PageHead>
       <Glance hi={hi} lines={jaiminiLines(data, at, hi)} />
@@ -52,6 +56,9 @@ export default function Jaimini({ client, hi, style, setStyle }: ToolProps) {
           </section>
           <section className="wb-card"><header><h2><Word>{hi ? "बारह पद" : "The twelve padas"}</Word></h2></header>
             <div className="wb-padas">{data.padas.map((p) => <button key={p.label} type="button" className={p.house === house ? "on" : ""} onClick={() => setHouse(p.house)}><b>{hi ? PADA_HI[p.of_house - 1] : p.label}</b><span>{hi && `${short(p.label)}, `}{sname(p.sign_index, hi)}, {hi ? `भाव ${p.house}` : `house ${p.house}`}</span></button>)}</div>
+          </section>
+          <section className="wb-card"><header><h2><Word>{hi ? "ग्रहों के आरूढ़" : "Arudhas of the grahas"}</Word></h2></header>
+            <div className="wb-padas">{data.graha_padas.map((p) => <button key={`${p.graha}${p.of}`} type="button" className={H(p.sign_index) === house ? "on" : ""} onClick={() => setHouse(H(p.sign_index))}><b><Dot g={p.graha} />{gname(p.graha, hi)}</b><span>{TWICE.has(p.graha) && (hi ? `${sname(p.of, hi)} से: ` : `from ${sname(p.of, hi)}: `)}{sname(p.sign_index, hi)}, {hi ? `भाव ${H(p.sign_index)}` : `house ${H(p.sign_index)}`}</span></button>)}</div>
           </section>
         </div>
       </div>

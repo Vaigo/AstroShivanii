@@ -38,6 +38,11 @@ export const CHO: Record<string, Rated> = {
   Udveg: { hi: "उद्वेग", en: "Udveg", good: false }, Char: { hi: "चर", en: "Char", good: true }, Labh: { hi: "लाभ", en: "Labh", good: true }, Amrit: { hi: "अमृत", en: "Amrit", good: true },
   Kaal: { hi: "काल", en: "Kaal", good: false }, Shubh: { hi: "शुभ", en: "Shubh", good: true }, Rog: { hi: "रोग", en: "Rog", good: false },
 };
+/** The parts of the Gowri panchang of the south. */
+export const GOWRI: Record<string, Two> = {
+  uthi: { hi: "उथि", en: "Uthi" }, amirdha: { hi: "अमृत", en: "Amirdha" }, rogam: { hi: "रोग", en: "Rogam" }, laabam: { hi: "लाभ", en: "Laabam" },
+  dhanam: { hi: "धन", en: "Dhanam" }, sugam: { hi: "सुख", en: "Sugam" }, soram: { hi: "सोरम (चोर)", en: "Soram" }, visham: { hi: "विष", en: "Visham" },
+};
 export const MUHURTA_HI = "रुद्र अहि मित्र पितृ वसु वाराह विश्वेदेवा विधि सतमुखी पुरुहूत वाहिनी नक्तनकरा वरुण अर्यमा भग गिरीश अजपाद अहिर्बुध्न्य पुष्य अश्विनी यम अग्नि विधातृ कंड अदिति जीव/अमृत विष्णु द्युमद्गद्युति ब्रह्म समुद्रम".split(" ");
 
 /* ── how a graha stands, for the yogas ── */
@@ -52,12 +57,17 @@ export const YOGINI: Partial<Record<Graha, Two & { good: boolean }>> = {
   Moon: { hi: "मंगला", en: "Mangala", good: true }, Sun: { hi: "पिंगला", en: "Pingala", good: false }, Jupiter: { hi: "धान्या", en: "Dhanya", good: true }, Mars: { hi: "भ्रामरी", en: "Bhramari", good: false },
   Mercury: { hi: "भद्रिका", en: "Bhadrika", good: true }, Saturn: { hi: "उल्का", en: "Ulka", good: false }, Venus: { hi: "सिद्धा", en: "Siddha", good: true }, Rahu: { hi: "संकटा", en: "Sankata", good: false },
 };
-export const DASHAS: Array<{ id: string; group: 0 | 1 | 2; hi: string; en: string; forHi: string; forEn: string }> = [
+export const DASHAS: Array<{ id: string; group: 0 | 1 | 2 | 3; hi: string; en: string; forHi: string; forEn: string }> = [
   { id: "yogini", group: 0, hi: "योगिनी", en: "Yogini", forHi: "हर कुंडली के लिए। आठ योगिनियों का 36 साल का चक्र, पास की घटनाओं का समय जल्दी दिखाता है।", forEn: "For every chart. Eight yoginis in a cycle of 36 years; quick to show near events." },
   { id: "ashtottari", group: 0, hi: "अष्टोत्तरी", en: "Ashtottari", forHi: "108 साल। शास्त्र की शर्त: राहु लग्नेश से केंद्र या त्रिकोण में हो और लग्न में न हो।", forEn: "108 years. The text's condition: Rahu in a kendra or trikona from the lagna lord, and not in the lagna." },
   { id: "kalachakra", group: 1, hi: "कालचक्र", en: "Kalachakra", forHi: "चंद्र के नक्षत्र चरण से राशियों की दशा। देह राशि शरीर की और जीव राशि प्राण की मानी जाती है।", forEn: "Signs in turn, from the pada of the Moon. The Deha sign stands for the body, the Jiva sign for the life." },
   { id: "narayana", group: 1, hi: "नारायण", en: "Narayana", forHi: "लग्न और सप्तम में जो बली हो, वहाँ से चलती है। दशा राशि जिस भाव में हो, उस भाव की बातें उस समय आगे आती हैं।", forEn: "Runs from the stronger of the lagna and the 7th. The house of the dasha sign tells what comes forward in that time." },
   { id: "sudasa", group: 1, hi: "सुदशा", en: "Sudasa", forHi: "श्री लग्न से चलती है। धन और समृद्धि के समय के लिए देखी जाती है।", forEn: "Runs from Shri Lagna. Read for the times of money and prosperity." },
+  { id: "drig", group: 1, hi: "दृग", en: "Drig", forHi: "नौवें, दसवें और ग्यारहवें भाव से, हर बार पहले वह राशि और फिर जिन राशियों को वह देखती है। धर्म, साधना और गुरु की बात के लिए देखी जाती है।", forEn: "From the 9th, 10th and 11th houses: each sign, then the signs it looks at. Read for dharma, spiritual practice and teachers." },
+  { id: "lagnamshaka", group: 1, hi: "लग्नांशक", en: "Lagnamshaka", forHi: "लग्न का नवांश जिस राशि में हो, वहाँ से नारायण के क्रम से चलती है। व्यक्ति के अपने जीवन की दिशा के लिए।", forEn: "Begins from the navamsha sign of the lagna and follows Narayana's order. Read for the course of the person's own life." },
+  { id: "padanathamsha", group: 1, hi: "पदनाथांश", en: "Padanathamsha", forHi: "आरूढ़ लग्न के स्वामी का नवांश जिस राशि में हो, वहाँ से, नवांश कुंडली के भीतर चलती है। मान, पद और लोगों में छवि के लिए।", forEn: "Begins from the navamsha sign of the lord of the arudha lagna and runs inside the navamsha. Read for standing, position and image." },
+  { id: "kendradi", group: 1, hi: "लग्न केंद्रादि", en: "Lagna Kendradi", forHi: "लग्न और सप्तम में जो बली हो, वहाँ से: पहले चारों केंद्र, फिर उनके बाद के भाव, फिर बाक़ी चार।", forEn: "From the stronger of the lagna and the 7th: first its four kendras, then the houses after them, then the last four." },
+  { id: "moola", group: 3, hi: "मूल", en: "Moola", forHi: "लग्न, सूर्य और चंद्र में जो सबसे बली हो, उसके केंद्र के ग्रह पहले चलते हैं। पिछले कर्म की जड़ दिखाने वाली दशा मानी जाती है।", forEn: "The grahas in the kendras from the strongest of the lagna, the Sun and the Moon run first. It is taken to show the root in past karma." },
   { id: "shodashottari", group: 2, hi: "षोडशोत्तरी", en: "Shodashottari", forHi: "116 साल। शर्त: कृष्ण पक्ष में चंद्र की होरा का लग्न, या शुक्ल पक्ष में सूर्य की होरा का।", forEn: "116 years. Condition: lagna in the Moon's hora in Krishna paksha, or in the Sun's hora in Shukla paksha." },
   { id: "dwadashottari", group: 2, hi: "द्वादशोत्तरी", en: "Dwadashottari", forHi: "112 साल। शर्त: लग्न शुक्र के नवांश में।", forEn: "112 years. Condition: the lagna in a navamsha of Venus." },
   { id: "panchottari", group: 2, hi: "पंचोत्तरी", en: "Panchottari", forHi: "105 साल। शर्त: कर्क लग्न, और लग्न कर्क के ही द्वादशांश में।", forEn: "105 years. Condition: Cancer lagna, also in the dwadashamsha of Cancer." },

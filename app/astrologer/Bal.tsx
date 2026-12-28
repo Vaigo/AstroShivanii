@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { birthOf, GRAHAS, type BalData, type BalRow, type ChartData, type Graha } from "./data";
+import { birthOf, GRAHA, GRAHAS, type BalData, type BalRow, type ChartData, type Graha } from "./data";
 import { pct, SEVEN } from "./read";
 import { Term, Word } from "./Term";
 import { balLines } from "./glance";
-import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 type Part = [string, string, (r: BalRow) => number, "main" | "part"];
 const sthana = (k: string) => (r: BalRow) => r.sthana_parts[k], kaal = (k: string) => (r: BalRow) => r.kaal_parts[k];
@@ -42,6 +42,7 @@ export function BalBars({ d, hi }: { d: BalData; hi: boolean }) {
 export default function Bal({ client, chart, hi, style, setStyle }: ToolProps & { chart: ChartData }) {
   const { data, error } = useTool<BalData>("bal", birthOf(client));
   const [house, setHouse] = useState<number | null>(null);
+  const [on, setOn] = useState<"houses" | "grahas">("houses");
   if (!data) return <Wait error={error} hi={hi} />;
   const S = data.shadbala, order = [...SEVEN].sort((a, b) => S[b].percent_strength - S[a].percent_strength);
   const bh = data.bhava_bala, vals = bh.map((b) => b.total_rupas), lo = Math.min(...vals), top = Math.max(...vals);
@@ -52,13 +53,14 @@ export default function Bal({ client, chart, hi, style, setStyle }: ToolProps & 
     ["कुल षष्ट्यंश", "Total virupas", (g) => S[g].total_virupas.toFixed(1)], ["कुल रूप", "Total rupas", (g) => S[g].total_rupas.toFixed(2)], ["चाहिए (रूप)", "Needed (rupas)", (g) => (S[g].minimum_required / 60).toFixed(1)],
     ["प्रतिशत", "Percent", (g) => pct(S[g].percent_strength)], ["क्रम", "Rank", (g) => order.indexOf(g) + 1], ["इष्ट फल", "Ishta phala", (g) => S[g].ishta_phala.toFixed(1)], ["कष्ट फल", "Kashta phala", (g) => S[g].kashta_phala.toFixed(1)],
   ];
-  const lords = data.lords;
+  const lords = data.lords, target = (t: Graha | number) => (typeof t === "number" ? (hi ? `भाव ${t}` : `House ${t}`) : gname(t, hi));
   return (
     <section>
       <PageHead term="shadbala" title={hi ? "षड्बल और भाव बल" : "Shadbala and Bhava bala"} sub={hi ? `सबसे बलवान ${gname(order[0], hi)}, सबसे कमज़ोर ${gname(order[6], hi)}। वर्ष ${gname(lords.year_lord, hi)}, मास ${gname(lords.month_lord, hi)}, वार ${gname(lords.weekday_lord, hi)}, होरा ${gname(lords.hora_lord, hi)}।` : `Strongest ${order[0]}, weakest ${order[6]}. Lords: year ${lords.year_lord}, month ${lords.month_lord}, day ${lords.weekday_lord}, hora ${lords.hora_lord}.`}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "षड्बल" : "shadbala"}`} rows={() => [["", ...SEVEN.map((g) => gname(g, hi))], ...PARTS.map(([h, e, get]) => [hi ? h : e, ...SEVEN.map((g) => +get(S[g]).toFixed(2))]), ...sums.map(([h, e, get]) => [hi ? h : e, ...SEVEN.map((g) => get(g))]), [],
-          hi ? ["भाव", "राशि", "स्वामी", "स्वामी का बल", "दिग्बल", "दृक् बल", "कुल रूप"] : ["House", "Sign", "Lord", "Lord's strength", "Dig", "Drik", "Total rupas"], ...bh.map((b) => [b.house, sname(b.sign_index, hi), gname(b.lord, hi), b.lord_bala, b.dig_bala, b.drik_bala, b.total_rupas])]} />
+          hi ? ["भाव", "राशि", "स्वामी", "स्वामी का बल", "दिग्बल", "दृक् बल", "कुल रूप"] : ["House", "Sign", "Lord", "Lord's strength", "Dig", "Drik", "Total rupas"], ...bh.map((b) => [b.house, sname(b.sign_index, hi), gname(b.lord, hi), b.lord_bala, b.dig_bala, b.drik_bala, b.total_rupas]), [],
+          [hi ? "दृष्टि, प्रतिशत" : "Aspect, percent", ...GRAHAS.map((g) => gname(g, hi))], ...[...data.aspects.houses, ...data.aspects.grahas].map((r) => [target(r.on), ...GRAHAS.map((g) => r.from[g])])]} />
       </PageHead>
       <Glance hi={hi} lines={balLines(data, chart, hi)} />
       <div className="wb-split">
@@ -77,6 +79,11 @@ export default function Bal({ client, chart, hi, style, setStyle }: ToolProps & 
         ...sums.map(([h, e, get]) => ({ key: e, cells: [<b key="b"><Word>{hi ? h : e}</Word></b>, ...SEVEN.map((g) => <b key={g}>{get(g)}</b>)] })),
       ]} /></div>
       <p className="wb-hint">{hi ? "सूर्य और चंद्र का चेष्टा बल अयन और पक्ष में गिना जाता है, इसलिए यहाँ – है।" : "Chesta bala of the Sun and the Moon is counted inside Ayana and Paksha, so it is – here."}</p>
+      <h2 className="wb-sub"><Word>{hi ? "दृष्टि कितनी (प्रतिशत)" : "How strong an aspect (percent)"}</Word></h2>
+      <div className="wb-card"><header><h2>{on === "houses" ? (hi ? "हर भाव पर दृष्टि" : "On each house") : hi ? "हर ग्रह पर दृष्टि" : "On each graha"}</h2><Switch value={on} set={setOn} label={hi ? "किस पर" : "On what"} options={[["houses", hi ? "भावों पर" : "On houses"], ["grahas", hi ? "ग्रहों पर" : "On grahas"]]} /></header>
+        <Table className="num sight" head={["", ...GRAHAS.map((g) => <span key={g} className="wb-g in" title={gname(g, hi)}><Dot g={g} /><span>{gname(g, hi)}</span><b>{hi ? GRAHA[g].shortHi : GRAHA[g].shortEn}</b></span>)]} rows={data.aspects[on].map((r) => ({ key: String(r.on), cells: [typeof r.on === "number" ? <b key="n">{target(r.on)}</b> : <G key="n" g={r.on} hi={hi} />, ...GRAHAS.map((g) => { const v = r.from[g]; return <i key={g} style={{ background: v ? `color-mix(in oklab, #e7c36a ${Math.round(v * .8)}%, #fffdf4)` : undefined }}>{v ? Math.round(v) : "–"}</i>; })] }))} />
+        <p className="wb-hint in">{hi ? "100 पूरी दृष्टि है। भाव पर दृष्टि लग्न के अंश पर गिनी है, ग्रह पर उसके अपने अंश पर। मंगल, गुरु और शनि की विशेष दृष्टि भी इसी में है।" : "100 is a full aspect. On a house it is counted at the lagna's degree, on a graha at its own. The special aspects of Mars, Jupiter and Saturn are included."}</p>
+      </div>
     </section>
   );
 }

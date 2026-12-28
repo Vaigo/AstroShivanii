@@ -8,6 +8,7 @@ import {
 import {
   and, between, bhavFor, byStrength, pct, dashaAt, doubled, exchanges, goodYogas, graha, gn, HIGH, houseFrom, inVarga, kpVerdict, lookingAt, lordOf, makersOf, mangal, matter, ORD, seat, SEVEN, sn, yogaName,
 } from "./read";
+import { FORT_RING, tripatakiLine } from "./chakras";
 import { DASHAS, NAKSHATRA, STAR28, TOPIC, YOGINI } from "./words";
 
 /** `at`: now, on the birth's clock. */
@@ -48,6 +49,8 @@ const variant = (id: string, h: number, nameHi: string, nameEn: string) => ({ c,
   const g = lordOf(c, h), v = inVarga(c, id, g), up = v.high ? `, ${hi ? HIGH[v.high].hi : HIGH[v.high].en}` : "";
   return hi ? `इस वर्ग का लग्न ${sn(c.vargas[id].lagna, hi)}। ${nameHi} ${gn(g, hi)} यहाँ भाव ${v.house} में है${up}।` : `Its lagna is ${sn(c.vargas[id].lagna, hi)}. The ${nameEn}, ${g}, stands in its house ${v.house}${up}.`;
 };
+/** The lord of a limb of the birth panchang and where it sits. */
+const limb = (c: ChartData, g: Graha | null, hi: boolean) => (g ? (hi ? `इसके स्वामी ${gn(g, hi)} ${seat(c, g, hi)}।` : `Its lord ${g} sits ${seat(c, g, hi)}.`) : hi ? "यह स्थिर करण है, इसका स्वामी कोई ग्रह नहीं।" : "It is a fixed karana, which no graha rules.");
 tell("main", {
   lagna: ({ c, hi }) => { const l = lordOf(c, 1); return hi ? `${sn(c.lagna.sign_index, hi)} ${c.lagna.dms}। लग्नेश ${gn(l, hi)} ${seat(c, l, hi)}।` : `${sn(c.lagna.sign_index, hi)} ${c.lagna.dms}. Its lord ${l} sits ${seat(c, l, hi)}.`; },
   moonsign: ({ c, hi }) => { const m = c.planets.Moon, l = SIGN_LORD[m.sign_index]; return hi ? `${sn(m.sign_index, hi)}, भाव ${m.house} में। इस राशि का स्वामी ${gn(l, hi)} भाव ${c.planets[l].house} में है।` : `${sn(m.sign_index, hi)}, in house ${m.house}. The lord of this sign, ${gn(l, hi)}, is in house ${c.planets[l].house}.`; },
@@ -67,10 +70,11 @@ tell("main", {
   speciallagna: points(["HL", "SL", "GL"]), upagraha: points(["Gulika", "Mandi", "Yamaghantaka"]),
   friendship: ({ c, hi }) => { const l = lordOf(c, 1), f = c.friendship[l] ?? {}, of = (...w: string[]) => (Object.keys(f) as Graha[]).filter((g) => w.includes(f[g]!.compound)); return hi ? `लग्नेश ${gn(l, hi)} के लिए मित्र: ${who(of("great_friend", "friend"), hi)}। शत्रु: ${who(of("great_enemy", "enemy"), hi)}।` : `For the lagna lord ${l}, friends: ${who(of("great_friend", "friend"), hi)}. Enemies: ${who(of("great_enemy", "enemy"), hi)}.`; },
   av_age: avastha("age"), av_alert: avastha("alertness"), av_mood: avastha("mood"), av_act: avastha("activity"),
-  tithi: ({ c, hi }) => (hi ? `जन्म ${c.panchang.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"} पक्ष की ${c.panchang.tithi.name_hi} को।` : `Born on ${c.panchang.tithi.name} of the ${c.panchang.tithi.paksha} paksha.`),
+  tithi: ({ c, hi }) => (hi ? `जन्म ${c.panchang.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"} पक्ष की ${c.panchang.tithi.name_hi} को। ${limb(c, c.limb_lords.tithi, hi)}` : `Born on ${c.panchang.tithi.name} of the ${c.panchang.tithi.paksha} paksha. ${limb(c, c.limb_lords.tithi, hi)}`),
   vara: ({ c, hi }) => (hi ? `जन्म ${VARA_HI[c.panchang.vara.name] ?? c.panchang.vara.name} को।` : `Born on a ${c.panchang.vara.name}.`),
-  yoga27: ({ c, hi }) => (hi ? `जन्म ${YOGA_HI[c.panchang.yoga.name] ?? c.panchang.yoga.name} योग में।` : `Born in ${c.panchang.yoga.name} yoga.`),
-  karana: ({ c, hi }) => (hi ? `जन्म ${KARANA_HI[c.panchang.karana.name] ?? c.panchang.karana.name} करण में।` : `Born in ${c.panchang.karana.name} karana.`),
+  yoga27: ({ c, hi }) => (hi ? `जन्म ${YOGA_HI[c.panchang.yoga.name] ?? c.panchang.yoga.name} योग में। ${limb(c, c.limb_lords.yoga, hi)}` : `Born in ${c.panchang.yoga.name} yoga. ${limb(c, c.limb_lords.yoga, hi)}`),
+  karana: ({ c, hi }) => (hi ? `जन्म ${KARANA_HI[c.panchang.karana.name] ?? c.panchang.karana.name} करण में। ${limb(c, c.limb_lords.karana, hi)}` : `Born in ${c.panchang.karana.name} karana. ${limb(c, c.limb_lords.karana, hi)}`),
+  horalord: ({ c, hi }) => { const g = c.limb_lords.hora; return hi ? `जन्म ${gn(g, hi)} की होरा में, और ${gn(g, hi)} ${seat(c, g, hi)}।` : `Born in the hora of ${g}, and ${g} sits ${seat(c, g, hi)}.`; },
   masa: ({ c, hi }) => (hi ? `जन्म ${c.panchang.masa.adhika ? "अधिक " : ""}${c.panchang.masa.name_hi} के ${c.panchang.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"} पक्ष में।` : `Born in the ${c.panchang.tithi.paksha} paksha of ${c.panchang.masa.adhika ? "Adhika " : ""}${c.panchang.masa.name}.`),
   ayanamsa: ({ c, hi }) => (hi ? `जन्म के दिन ${c.ayanamsa.toFixed(4)}°।` : `${c.ayanamsa.toFixed(4)}° on the day of birth.`),
   sunrise: ({ c, hi }) => (hi ? `जन्म की जगह उस दिन सूर्योदय ${c.panchang.sun_rise}, सूर्यास्त ${c.panchang.sun_set}।` : `At the birth place that day the Sun rose at ${c.panchang.sun_rise} and set at ${c.panchang.sun_set}.`),
@@ -130,6 +134,7 @@ ask("bal", {
   sthana: most((r) => r.sthana_bala), dig: most((r) => r.dig_bala), kaal: most((r) => r.kaal_bala), naisargika: most((r) => r.naisargika_bala), drik: most((r) => r.drik_bala), rupa: most((r) => r.total_rupas, 2),
   chesta: ({ hi }, d) => { const o = SEVEN.filter((g) => d.shadbala[g].chesta_counted).sort((a, b) => d.shadbala[b].chesta_bala - d.shadbala[a].chesta_bala), n = (g: Graha) => `${gn(g, hi)} (${f1(d.shadbala[g].chesta_bala)})`; return hi ? `सबसे ज़्यादा ${n(o[0])}, सबसे कम ${n(o[o.length - 1])}।` : `Most: ${n(o[0])}. Least: ${n(o[o.length - 1])}.`; },
   p_uchcha: st("uchcha"), p_sapta: st("saptavargaja"), p_oja: st("ojayugma"), p_kendra: st("kendradi"), p_drek: st("drekkana"), p_nat: kl("natonnata"), p_paksha: kl("paksha"), p_tri: kl("tribhaga"), p_ayana: kl("ayana"),
+  sight: ({ c, hi }, d) => { const f = d.aspects.houses[0].from, l = GRAHAS.filter((g) => (f[g] ?? 0) >= 50).sort((a, b) => f[b]! - f[a]!), t = l.map((g) => `${gn(g, hi)} ${Math.round(f[g]!)}`).join(", "); return hi ? `लग्न (${sn(c.lagna.sign_index, hi)}) पर आधी से ज़्यादा दृष्टि: ${t || "किसी की नहीं"}।` : `More than half an aspect on the lagna (${sn(c.lagna.sign_index, hi)}): ${t || "none"}.`; },
   p_lords: ({ hi }, d) => { const l = d.lords, n = (k: string) => gn(l[k], hi); return hi ? `वर्ष का स्वामी ${n("year_lord")}, मास का ${n("month_lord")}, वार का ${n("weekday_lord")}, होरा का ${n("hora_lord")}।` : `Lord of the year ${n("year_lord")}, of the month ${n("month_lord")}, of the day ${n("weekday_lord")}, of the hora ${n("hora_lord")}.`; },
   ishta: ({ hi }, d) => { const S = d.shadbala, a = [...SEVEN].sort((x, y) => S[y].ishta_phala - S[x].ishta_phala)[0], b = [...SEVEN].sort((x, y) => S[y].kashta_phala - S[x].kashta_phala)[0]; return hi ? `सबसे ज़्यादा इष्ट ${gn(a, hi)} का (${f1(S[a].ishta_phala)}), सबसे ज़्यादा कष्ट ${gn(b, hi)} का (${f1(S[b].kashta_phala)})।` : `Most ishta: ${a} (${f1(S[a].ishta_phala)}). Most kashta: ${b} (${f1(S[b].kashta_phala)}).`; },
   bhavabala: ({ hi }, d) => { const h = [...d.bhava_bala].sort((a, b) => b.total_virupas - a.total_virupas).map((x) => x.house); return hi ? `सबसे बली ${bhavFor(h.slice(0, 2), hi)}। सबसे कमज़ोर ${bhavFor(h.slice(-2), hi)}।` : `Strongest ${bhavFor(h.slice(0, 2), hi)}. Weakest ${bhavFor(h.slice(-2), hi)}.`; },
@@ -160,6 +165,7 @@ ask("sadesati", { sadesati: spell((n) => n === "sadesati", "साढ़े स�
 ask("jaimini", {
   karaka: ({ hi }, d) => { const K = d.karakas["8"], n = (i: number) => (hi ? `${K[i].karaka_hi} ${gn(K[i].planet, hi)}` : `${K[i].karaka} ${K[i].planet}`); return `${n(0)}, ${n(1)}, ${n(K.length - 1)}${hi ? "।" : "."}`; },
   karakamsha: ({ hi }, d) => { const l = GRAHAS.filter((g) => d.navamsa[g] === d.karakamsha && g !== d.atmakaraka); return hi ? `${sn(d.karakamsha, hi)}। आत्मकारक ${gn(d.atmakaraka, hi)} के साथ वहाँ: ${who(l, hi)}।` : `${sn(d.karakamsha, hi)}. With the Atmakaraka ${d.atmakaraka} there: ${who(l, hi)}.`; },
+  grahaarudha: ({ hi }, d) => { const at = (g: Graha) => d.graha_padas.filter((p) => p.graha === g).map((p) => sn(p.sign_index, hi)).join(hi ? " और " : " and "), l: Graha[] = ["Sun", "Moon", "Venus"]; return l.map((g) => (hi ? `${gn(g, hi)} का ${at(g)}` : `${g}: ${at(g)}`)).join(hi ? ", " : "; ") + (hi ? "।" : "."); },
   arudha: ({ hi }, d) => { const p = d.padas.find((x) => x.of_house === 1)!, l = GRAHAS.filter((g) => d.signs[g] === p.sign_index); return hi ? `आरूढ़ लग्न ${sn(p.sign_index, hi)}, भाव ${p.house} में। वहाँ बैठे ग्रह: ${who(l, hi)}।` : `The Arudha lagna is ${sn(p.sign_index, hi)}, house ${p.house}. Grahas there: ${who(l, hi)}.`; },
   upapada: ({ hi }, d) => { const p = d.padas.find((x) => x.of_house === 12)!, two = mod12(p.sign_index + 1), l = GRAHAS.filter((g) => d.signs[g] === two); return hi ? `${sn(p.sign_index, hi)}, भाव ${p.house} में। उससे दूसरी राशि ${sn(two, hi)}, वहाँ: ${who(l, hi)}।` : `${sn(p.sign_index, hi)}, house ${p.house}. The 2nd from it is ${sn(two, hi)}, holding ${who(l, hi)}.`; },
   argala: ({ hi }, d) => { const l = d.argala[d.lagna].filter((a) => a.by.length); return l.length ? (hi ? "लग्न पर अर्गला: " : "Argala on the lagna: ") + l.map((a) => (hi ? `भाव ${a.from} से ${graha(a.by, hi)}${a.stopped_by.length ? ` (रोक: ${graha(a.stopped_by, hi)})` : ""}` : `from house ${a.from} by ${graha(a.by, hi)}${a.stopped_by.length ? ` (opposed by ${graha(a.stopped_by, hi)})` : ""}`)).join("; ") + (hi ? "।" : ".") : hi ? "लग्न पर कोई अर्गला नहीं।" : "There is no argala on the lagna."; },
@@ -196,6 +202,7 @@ ask("lalkitab", {
 const bala = (get: (b: VarshData["bala"][string]) => number, of: number) => ({ hi }: Open, d: VarshData) => { const l = SEVEN.filter((g) => d.bala[g]).sort((a, b) => get(d.bala[b]) - get(d.bala[a])), n = (g: Graha) => `${gn(g, hi)} (${+get(d.bala[g]).toFixed(1)})`; return hi ? `इस साल सबसे ऊपर ${n(l[0])}, सबसे नीचे ${n(l[l.length - 1])}, ${of} में से।` : `This year the highest is ${n(l[0])}, the lowest ${n(l[l.length - 1])}, out of ${of}.`; };
 ask("varsh", {
   varsh: ({ hi }, d) => (hi ? `चल रहा साल ${fmtDate(d.at, hi)} से। वर्ष लग्न ${sn(d.lagna.sign_index, hi)}, वर्षेश ${gn(d.year_lord.planet, hi)}।` : `The running year began on ${fmtDate(d.at, hi)}. Year lagna ${sn(d.lagna.sign_index, hi)}, year lord ${d.year_lord.planet}.`),
+  tripataki: ({ hi, at }, d) => tripatakiLine(d, at, hi).t,
   muntha: ({ hi }, d) => (hi ? `इस साल ${sn(d.muntha.sign_index, hi)} में, वर्ष कुंडली के भाव ${d.muntha.house} में (${matter(d.muntha.house, hi)})।` : `This year in ${sn(d.muntha.sign_index, hi)}, house ${d.muntha.house} of the year chart (${matter(d.muntha.house, hi)}).`),
   varshesha: ({ hi }, d) => (hi ? `इस साल ${gn(d.year_lord.planet, hi)}, बल ${f1(d.year_lord.bala)} / 20, वर्ष कुंडली के भाव ${d.year_lord.house} में।` : `This year ${d.year_lord.planet}, strength ${f1(d.year_lord.bala)} of 20, in house ${d.year_lord.house} of the year chart.`),
   pancha: bala((b) => b.pancha.total, 20), dwadasha: bala((b) => b.dwadasha, 12), harsha: bala((b) => b.harsha.total, 20),
@@ -219,7 +226,10 @@ ask("special", {
   sphuta: ({ hi }, d) => { const s = (k: string) => `${sn(d.sphutas[k].sign_index, hi)} ${degMin(d.sphutas[k].longitude)}`; return hi ? `बीज स्फुट ${s("beeja")}, क्षेत्र स्फुट ${s("kshetra")}, त्रिस्फुट ${s("tri")}।` : `Beeja sphuta ${s("beeja")}, kshetra sphuta ${s("kshetra")}, trisphuta ${s("tri")}.`; },
   saham: ({ hi }, d) => ([["Punya", "पुण्य", "Punya"], ["Vivaha", "विवाह", "Vivaha"], ["Karma", "कर्म", "Karma"]] as const).map(([id, n, e]) => { const s = d.sahams.find((x) => x.id === id)!; return hi ? `${n} सहम ${sn(s.sign_index, hi)}, भाव ${s.house}` : `${e} saham ${sn(s.sign_index, hi)}, house ${s.house}`; }).join("; ") + (hi ? "।" : "."),
 });
+const inFort = (who: "lord" | "guard", h: string, e: string) => ({ hi }: Open, d: SbcData) => { const g = d.fort[who], p = d.fort.planets[g]; return hi ? `${h} ${gn(g, hi)}। आज ${FORT_RING[p.ring].hi}।` : `${e} ${g}. Today: ${FORT_RING[p.ring].en.toLowerCase()}.`; };
 ask("sbc", {
+  kota: ({ hi }, d) => { const l = GRAHAS.filter((g) => ["stambha", "durgantara"].includes(d.fort.planets[g].ring)); return hi ? `आज किले के भीतर: ${who(l, hi)}।` : `Inside the fort today: ${who(l, hi)}.`; },
+  kotaswami: inFort("lord", "इस कुंडली का कोट स्वामी", "The lord of this chart's fort is"), kotapala: inFort("guard", "इस कुंडली का कोट पाल", "The guard of this chart's fort is"),
   latta: ({ hi }, d) => { const l = GRAHAS.filter((g) => d.planets[g].latta === d.birth.star); return hi ? `आज जन्म नक्षत्र ${STAR28[d.birth.star].hi} पर लत्ता: ${who(l, hi)}।` : `Latta on the birth star ${STAR28[d.birth.star].en} today: ${who(l, hi)}.`; },
   sbc: ({ hi }, d) => { const l = GRAHAS.filter((g) => d.planets[g].star === d.birth.star); return hi ? `जन्म नक्षत्र ${STAR28[d.birth.star].hi}। आज उस पर बैठे ग्रह: ${who(l, hi)}।` : `The birth star is ${STAR28[d.birth.star].en}. Grahas on it today: ${who(l, hi)}.`; },
 });

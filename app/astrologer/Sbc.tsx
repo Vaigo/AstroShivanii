@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { birthOf, fmtDate, GRAHA, GRAHAS, HERE_TZ, nowAt, SIGNS, type Cell, type Graha, type SbcData } from "./data";
 import { Moment } from "./Gochar";
+import { FORT_RING, FORT_WAY, fortSays, HARD } from "./chakras";
 import { sbcLines } from "./glance";
-import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, say, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import Kota from "./Kota";
+import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { letterCell, NAME_LETTERS, nameLetter, STAR28, STAR28_SHORT, tithi, TITHI_GROUP, VARA } from "./words";
 
 const W = 46, PAD = 44, SIZE = 9 * W + 2 * PAD, FLAT = 27;
-const HARD: Graha[] = ["Sun", "Mars", "Saturn", "Rahu", "Ketu"];
 type PointId = "star" | "letter" | "sign" | "tithi" | "weekday";
 const POINT: Record<PointId, { hi: string; en: string }> = { star: { hi: "जन्म नक्षत्र", en: "Birth star" }, letter: { hi: "नाम का अक्षर", en: "Name's letter" }, sign: { hi: "राशि", en: "Sign" }, tithi: { hi: "तिथि", en: "Tithi" }, weekday: { hi: "वार", en: "Weekday" } };
 const key = (c: Cell) => c.join();
@@ -28,6 +29,7 @@ export default function Sbc({ client, hi }: ToolProps) {
   const [at, setAt] = useState(() => nowAt(tz));
   const [letter, setLetter] = useState(() => nameLetter(client.name));
   const [pick, setPick] = useState<Graha | null>(null);
+  const [view, setView] = useState<"square" | "fort">("square");
   const { data: d, error, busy } = useTool<SbcData>("sbc", { birth: birthOf(client), at, at_tz: tz });
   if (!d) return <Wait error={error} hi={hi} />;
   const cellsOf = (name: string): Cell[] => d.grid.flatMap((row, r) => row.flatMap((x, c) => (x === name ? [[r, c] as Cell] : [])));
@@ -72,9 +74,21 @@ export default function Sbc({ client, hi }: ToolProps) {
         <g key={g} className={`wb-tok tap${on ? " on" : ""}`} onClick={() => setPick(on ? null : g)}><rect className="hit" x={x - 12} y={y - 12} width={24} height={24} rx={5} /><text x={x} y={y + size * 0.35} textAnchor="middle" fontSize={size} style={on ? undefined : { fill: GRAHA[g].ink }}>{hi ? GRAHA[g].shortHi : GRAHA[g].shortEn}</text></g>); }); })}
     </svg>
   );
+  const which = <Switch value={view} set={setView} label={hi ? "कौन सा चक्र" : "Which chakra"} options={[["square", hi ? "सर्वतोभद्र" : "Sarvatobhadra"], ["fort", hi ? "कोट चक्र" : "Kota chakra"]]} />;
+  if (view === "fort") return (
+    <section className={busy ? "wb-busy" : ""}>
+      <PageHead term="kota" title={hi ? "कोट चक्र" : "Kota chakra"} sub={hi ? "जन्म नक्षत्र से बना किला: उस समय कौन से ग्रह भीतर हैं, कौन आ रहे हैं, कौन जा रहे हैं।" : "The fort built from the birth star: which grahas are inside at that moment, which come and which go."}>
+        {which}
+        <Csv hi={hi} name={`${client.name} ${hi ? "कोट चक्र" : "kota chakra"} ${at.slice(0, 10)}`} rows={() => [hi ? ["ग्रह", "नक्षत्र", "जन्म नक्षत्र से", "किले में", "चाल", "मतलब"] : ["Graha", "Star", "From the birth star", "In the fort", "Goes", "Meaning"], ...GRAHAS.map((g) => { const x = d.fort.planets[g]; return [gname(g, hi), star28(d.planets[g].star), x.n + 1, say(FORT_RING[x.ring], hi), say(FORT_WAY[x.way ?? "on"], hi), say(fortSays(g, x), hi)]; }), [], [hi ? "कोट स्वामी" : "Fort lord", gname(d.fort.lord, hi)], [hi ? "कोट पाल" : "Fort guard", gname(d.fort.guard, hi)]]} />
+      </PageHead>
+      <Moment {...{ at, setAt, tz, hi }} />
+      <Kota {...{ d, at, client, hi, pick, setPick }} />
+    </section>
+  );
   return (
     <section className={busy ? "wb-busy" : ""}>
       <PageHead term="sbc" title={hi ? "सर्वतोभद्र चक्र" : "Sarvatobhadra chakra"} sub={hi ? "घेरे में लिखे ग्रह उस समय के हैं। किसी ग्रह को दबाएँ, उसका वेध दिखेगा।" : "The grahas around the square are those of the chosen moment. Press one to see what it strikes."}>
+        {which}
         <label className="wb-letter">{hi ? "नाम का पहला अक्षर" : "First letter of the name"} <select value={letter} onChange={(e) => setLetter(e.target.value)}>{NAME_LETTERS.map((l) => <option key={l}>{l}</option>)}</select></label>
         <Csv hi={hi} name={`${client.name} ${hi ? "सर्वतोभद्र" : "sarvatobhadra"} ${at.slice(0, 10)}`} rows={() => [head, ...GRAHAS.map((g) => [gname(g, hi), star28(d.planets[g].star), words(g), hits(g).join(", "), star28(d.planets[g].latta), d.planets[g].aspects.includes(d.birth.star) ? (hi ? "हाँ" : "yes") : ""])]} />
       </PageHead>

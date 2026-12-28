@@ -5,7 +5,7 @@ import { City, nowIn, Strips, useHere, type Piece } from "./Strips";
 import { Term, Word } from "./Term";
 import { panchangLines } from "./glance";
 import { Csv, Dot, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
-import { ayana, CHO, DAY_YOGA, DAY_YOGA27, dishaShool, karana, MARK, MASA, moonLives, MUHURTA_HI, NAKSHATRA, PAKSHA, ritu, SAMVATSARA, tithi, VARA, VARA_LORD, WINDOW } from "./words";
+import { ayana, CHO, DAY_YOGA, DAY_YOGA27, dishaShool, GOWRI, karana, MARK, MASA, moonLives, MUHURTA_HI, NAKSHATRA, PAKSHA, ritu, SAMVATSARA, tithi, VARA, VARA_LORD, WINDOW } from "./words";
 
 const STEPS: Array<["d" | "m", number, string, string]> = [["d", 1, "दिन", "day"], ["d", 7, "सप्ताह", "week"], ["m", 1, "माह", "month"]];
 export function move(day: string, unit: "d" | "m", n: number) {
@@ -88,6 +88,7 @@ function DayView({ d, client, chart, hi, now, city }: { d: DayData; client: Tool
   const times = (list: Array<Named & Two>) => list.map((w) => ({ key: w.id + w.start, cells: [<span key="n" className="ink">{say(w, hi)}</span>, r(w)] }));
   const marks = d.marks.filter((m) => m.id !== "bhadra");
   const cho = (from: number) => d.choghadiya.slice(from, from + 8).map((c) => ({ key: c.start, cells: [<Tag key="t" k={CHO[c.name].good ? "good" : "bad"}>{say(CHO[c.name], hi)}</Tag>, r(c)] }));
+  const gowri = (from: number) => d.gowri.slice(from, from + 8).map((c) => ({ key: c.start, cells: [<Tag key="t" k={c.good ? "good" : "bad"}>{say(GOWRI[c.name], hi)}</Tag>, r(c)] }));
   const horas = (from: number) => d.hora.slice(from, from + 12).map((h) => ({ key: h.start, cells: [<G key="g" g={h.planet} hi={hi} />, r(h)] }));
   const head2 = hi ? ["", "समय"] : ["", "Time"], nowRow = (l: Stretch[]) => l.find(running)?.start;
   return (
@@ -129,6 +130,9 @@ function DayView({ d, client, chart, hi, now, city }: { d: DayData; client: Tool
         <section className="wb-card"><header><h2>{hi ? "सूर्योदय पर ग्रह" : "Grahas at sunrise"}</h2></header><Table head={hi ? ["ग्रह", "राशि और अंश", "नक्षत्र"] : ["Graha", "Sign and degree", "Nakshatra"]} rows={GRAHAS.map((g) => { const p = d.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, <>{sname(p.sign_index, hi)} <span>{p.dms}</span>{p.retrograde && <> <Tag>{hi ? "वक्री" : "Retro"}</Tag></>}</>, <>{hi ? p.nakshatra.name_hi : p.nakshatra.name} <span>{p.nakshatra.pada}</span></>] }; })} /></section>
         <section className="wb-card"><header><h2>{hi ? "दिन भर के लग्न" : "Lagnas of the day"}</h2></header>{d.lagna.length ? <Table head={hi ? ["लग्न", "समय"] : ["Lagna", "Time"]} rows={d.lagna.map((l) => ({ key: l.start, cells: [<span key="n" className="ink">{sname(l.sign_index, hi)}</span>, r(l)] }))} on={nowRow(d.lagna)} /> : <p className="wb-pad">{hi ? "ध्रुवों के पास लग्न की सारणी नहीं बनती।" : "No lagna table this close to the pole."}</p>}</section>
       </div>
+      <details className="wb-card wb-more wb-gap"><summary>{hi ? "गौरी पंचांग (दक्षिण का चौघड़िया)" : "Gowri panchang (the choghadiya of the south)"}</summary>
+        <div className="wb-twin">{[0, 8].map((n) => <div key={n}><h3><Term id="gowri">{n ? (hi ? "रात का गौरी पंचांग" : "Gowri, night") : hi ? "दिन का गौरी पंचांग" : "Gowri, day"}</Term></h3><Table head={head2} rows={gowri(n)} on={nowRow(d.gowri)} /></div>)}</div>
+      </details>
       <details className="wb-card wb-more wb-gap"><summary>{hi ? "दिन-रात के 30 मुहूर्त" : "The thirty muhurtas of day and night"}</summary>
         <Table head={hi ? ["मुहूर्त", "कैसा", "समय"] : ["Muhurta", "Quality", "Time"]} rows={d.muhurta.map((m, i) => ({ key: m.start, cells: [<span key="n" className="ink">{i + 1}. {hi ? MUHURTA_HI[i] : m.name}</span>, <Tag key="t" k={m.good ? "good" : "bad"}>{m.good ? (hi ? "शुभ" : "Good") : hi ? "अशुभ" : "Not good"}</Tag>, r(m)] }))} on={nowRow(d.muhurta)} />
       </details>
@@ -181,7 +185,7 @@ function daySheet(d: DayData, hi: boolean) {
     [hi ? "क्या" : "What", hi ? "नाम" : "Name", hi ? "कब से" : "From", hi ? "कब तक" : "To"],
     ...KINDS.flatMap((k) => d[k].map((x) => [say(LIMB[k], hi), say(LIMB[k].of(x.index), hi), time(x.start), time(x.end)])),
     ...goodOf(d).map((w) => [hi ? "शुभ समय" : "Good", say(w, hi), time(w.start), time(w.end)]), ...badOf(d).map((w) => [hi ? "टालें" : "Avoid", say(w, hi), time(w.start), time(w.end)]),
-    ...d.choghadiya.map((c) => [hi ? "चौघड़िया" : "Choghadiya", say(CHO[c.name], hi), time(c.start), time(c.end)]), ...d.hora.map((h) => [hi ? "होरा" : "Hora", gname(h.planet, hi), time(h.start), time(h.end)]),
+    ...d.choghadiya.map((c) => [hi ? "चौघड़िया" : "Choghadiya", say(CHO[c.name], hi), time(c.start), time(c.end)]), ...d.gowri.map((c) => [hi ? "गौरी पंचांग" : "Gowri", say(GOWRI[c.name], hi), time(c.start), time(c.end)]), ...d.hora.map((h) => [hi ? "होरा" : "Hora", gname(h.planet, hi), time(h.start), time(h.end)]),
     ...d.lagna.map((l) => [hi ? "लग्न" : "Lagna", sname(l.sign_index, hi), time(l.start), time(l.end)]), [],
     ...GRAHAS.map((g) => [gname(g, hi), `${sname(d.planets[g].sign_index, hi)} ${d.planets[g].dms}`, hi ? d.planets[g].nakshatra.name_hi : d.planets[g].nakshatra.name, d.planets[g].nakshatra.pada]),
   ];

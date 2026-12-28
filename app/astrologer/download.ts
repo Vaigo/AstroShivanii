@@ -80,8 +80,10 @@ export async function savePng(svg: SVGSVGElement, name: string, title: string, s
   c.restore();
   await across(c, stamp.text, W / 2, pad + (height * k) / 2, Math.min(width, height) * k);
   const body = getComputedStyle(svg).fontFamily;
-  c.textAlign = "center"; c.fillStyle = "#511320"; c.font = `700 52px ${body}`; c.fillText(title, W / 2, H - 100);
-  c.fillStyle = "#7a5a4a"; c.font = `400 36px ${body}`; c.fillText([sub, stamp.site].filter(Boolean).join(" · "), W / 2, H - 44);
+  // two long names together are wider than the picture: then the letters are smaller
+  const line = (text: string, weight: number, size: number, y: number) => { do c.font = `${weight} ${size}px ${body}`; while (c.measureText(text).width > W - pad && (size -= 2) > 20); c.fillText(text, W / 2, y); };
+  c.textAlign = "center"; c.fillStyle = "#511320"; line(title, 700, 52, H - 100);
+  c.fillStyle = "#7a5a4a"; line([sub, stamp.site].filter(Boolean).join(" · "), 400, 36, H - 44);
   canvas.toBlob((b) => b && save(`${name}.png`, b), "image/png");
 }
 

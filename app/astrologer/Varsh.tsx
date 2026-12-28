@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { birthOf, fmtDate, fmtMonth, fmtTime, GRAHA, GRAHAS, type ChartData, type Graha, HERE_TZ, nowAt, type VarshData } from "./data";
+import { birthOf, fmtDate, fmtTime, GRAHA, GRAHAS, type ChartData, type Graha, HERE_TZ, nowAt, type VarshData } from "./data";
 import Chart from "./Chart";
 import { SEVEN } from "./read";
 import { Sahams } from "./Special";
@@ -8,6 +8,7 @@ import { SAHAM } from "./words";
 import { Term, Word } from "./Term";
 import { varshLines } from "./glance";
 import Pravesh from "./Pravesh";
+import Tripataki from "./Tripataki";
 import { City, useHere } from "./Strips";
 import { ChartCard, Csv, Dot, G, Glance, gname, Needle, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 
@@ -42,7 +43,7 @@ export default function Varsh({ client, chart, hi, style, setStyle }: ToolProps 
       <PageHead term="varsh" title={hi ? "वर्षफल" : "Varshphal"} sub={hi ? `ताजिक वर्ष कुंडली, ${fmtTime(d.at, hi)} से (${d.day_chart ? "दिन" : "रात"} का वर्ष प्रवेश)` : `Tajika year chart from ${fmtTime(d.at, hi)} (a ${d.day_chart ? "day" : "night"} return)`}>
         {years}
         <StyleSwitch {...{ hi, style, setStyle }} />
-        <Csv hi={hi} name={`${client.name} ${hi ? "वर्षफल" : "varshphal"} ${d.year}`} rows={() => [hi ? ["ग्रह", "राशि", "भाव", "पंचवर्गीय बल", "द्वादशवर्गीय बल", "हर्ष बल"] : ["Graha", "Sign", "House", "Pancha-vargeeya", "Dwadasha-vargeeya", "Harsha"], ...GRAHAS.map((g) => [gname(g, hi), `${sname(d.planets[g].sign_index, hi)} ${d.planets[g].dms}`, d.planets[g].house, d.bala[g]?.pancha.total, d.bala[g]?.dwadasha, d.bala[g]?.harsha.total]), [], hi ? ["मुद्दा दशा", "कब से", "कब तक"] : ["Mudda dasha", "From", "To"], ...d.mudda.map((p) => [gname(p.planet, hi), p.start_date, p.end_date]), [], hi ? ["सहम", "राशि", "भाव"] : ["Saham", "Sign", "House"], ...d.sahams.map((s) => [say(SAHAM[s.id], hi), `${sname(s.sign_index, hi)} ${s.dms}`, s.house])]} />
+        <Csv hi={hi} name={`${client.name} ${hi ? "वर्षफल" : "varshphal"} ${d.year}`} rows={() => [hi ? ["ग्रह", "राशि", "भाव", "पंचवर्गीय बल", "द्वादशवर्गीय बल", "हर्ष बल"] : ["Graha", "Sign", "House", "Pancha-vargeeya", "Dwadasha-vargeeya", "Harsha"], ...GRAHAS.map((g) => [gname(g, hi), `${sname(d.planets[g].sign_index, hi)} ${d.planets[g].dms}`, d.planets[g].house, d.bala[g]?.pancha.total, d.bala[g]?.dwadasha, d.bala[g]?.harsha.total]), [], hi ? ["त्रिपताकी में", "राशि", "चंद्र को वेध", "वर्ष लग्न को वेध"] : ["In the Tripataki", "Sign", "Strikes the Moon", "Strikes the year lagna"], ...GRAHAS.map((g) => [gname(g, hi), sname(d.tripataki.signs[g], hi), ...(["Moon", "Lagna"] as const).map((x) => (d.tripataki.strikes[x].includes(g) ? (hi ? "हाँ" : "yes") : ""))]), [], hi ? ["मुद्दा दशा", "कब से", "कब तक"] : ["Mudda dasha", "From", "To"], ...d.mudda.map((p) => [gname(p.planet, hi), p.start_date, p.end_date]), [], hi ? ["पात्यायिनी दशा", "कब से", "कब तक"] : ["Patyayini dasha", "From", "To"], ...d.patyayini.map((p) => [p.lord === "Lagna" ? (hi ? "लग्न" : "Lagna") : gname(p.lord, hi), p.start_time.slice(0, 10), p.end_time.slice(0, 10)]), [], hi ? ["सहम", "राशि", "भाव"] : ["Saham", "Sign", "House"], ...d.sahams.map((s) => [say(SAHAM[s.id], hi), `${sname(s.sign_index, hi)} ${s.dms}`, s.house])]} />
       </PageHead>
       {bar}
       <Glance hi={hi} lines={varshLines(d, today, hi)} />
@@ -63,9 +64,14 @@ export default function Varsh({ client, chart, hi, style, setStyle }: ToolProps 
       <h2 className="wb-sub"><Word>{hi ? "मुद्दा दशा" : "Mudda dasha"}</Word></h2>
       <div className="wb-life">{d.mudda.map((p) => { const w = ((Date.parse(p.end_date) - Date.parse(p.start_date)) / span) * 100; return <div key={p.start_date} className="seg" style={{ width: `${w}%`, borderTopColor: GRAHA[p.planet].color }} title={`${gname(p.planet, hi)} ${fmtDate(p.start_date, hi)} – ${fmtDate(p.end_date, hi)}`}><b className={w < 7 ? "short" : ""}><span>{gname(p.planet, hi)}</span><i>{hi ? GRAHA[p.planet].shortHi : GRAHA[p.planet].shortEn}</i></b>{w >= 5 && <small>{fmtDate(p.start_date, hi).split(" ").slice(0, 2).join(" ")}</small>}</div>; })}
         <Needle x={nowX} text={todayYear(today, hi)} /></div>
+      <h2 className="wb-sub"><Word>{hi ? "पात्यायिनी दशा" : "Patyayini dasha"}</Word></h2>
+      <div className="wb-life">{d.patyayini.map((p) => { const from = Date.parse(d.at), whole = Date.parse(d.patyayini[7].end_time) - from, w = ((Date.parse(p.end_time) - Date.parse(p.start_time)) / whole) * 100, G0 = p.lord === "Lagna" ? null : p.lord, n = G0 ? gname(G0, hi) : hi ? "लग्न" : "Lagna"; return <div key={p.lord} className="seg" style={{ width: `${w}%`, borderTopColor: G0 ? GRAHA[G0].color : "var(--maroon)" }} title={`${n} ${fmtDate(p.start_time, hi)} – ${fmtDate(p.end_time, hi)}`}><b className={w < 7 ? "short" : ""}><span>{n}</span><i>{G0 ? (hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn) : hi ? "ल" : "As"}</i></b>{w >= 5 && <small>{fmtDate(p.start_time, hi).split(" ").slice(0, 2).join(" ")}</small>}</div>; })}
+        <Needle x={((Date.parse(today) - Date.parse(d.at)) / (Date.parse(d.patyayini[7].end_time) - Date.parse(d.at))) * 100} text={todayYear(today, hi)} /></div>
+      <details className="wb-card wb-more wb-gap"><summary>{hi ? "पात्यायिनी की तारीख़ें" : "The dates of Patyayini"}</summary><Table head={hi ? ["किसकी", "वर्ष कुंडली में अंश", "कब से", "कब तक", "दिन"] : ["Whose", "Degrees in the year chart", "From", "To", "Days"]} on={d.patyayini.find((p) => p.start_time <= today && today < p.end_time)?.lord} rows={d.patyayini.map((p) => ({ key: p.lord, cells: [p.lord === "Lagna" ? <span key="g" className="wb-g"><i className="wb-dot lag" />{hi ? "लग्न" : "Lagna"}</span> : <G key="g" g={p.lord} hi={hi} />, `${p.degrees.toFixed(2)}°`, fmtDate(p.start_time, hi), fmtDate(p.end_time, hi), Math.round(p.days)] }))} /></details>
+      <Tripataki {...{ d, client, hi }} />
       <h2 className="wb-sub">{hi ? "मासिक कुंडलियाँ" : "Monthly charts"}</h2>
       <div className="wb-months">
-        <div className="wb-mlist">{d.months.map((x, i) => <button key={x.at} type="button" aria-pressed={i === month} onClick={() => setMonth(i)}><b>{i + 1}</b><span>{fmtMonth(x.at, hi)}</span><small>{hi ? "लग्न" : "Lagna"} {sname(x.lagna, hi)}</small></button>)}</div>
+        <div className="wb-mlist">{d.months.map((x, i) => <button key={x.at} type="button" aria-pressed={i === month} onClick={() => setMonth(i)}><b>{i + 1}</b><span>{fmtDate(x.at, hi)}</span><small>{hi ? "लग्न" : "Lagna"} {sname(x.lagna, hi)}</small></button>)}</div>
         <div className="wb-card wb-pad"><h2>{hi ? `माह ${month + 1}, ${fmtTime(m.at, hi)} से` : `Month ${month + 1}, from ${fmtTime(m.at, hi)}`}</h2><Chart lagna={m.lagna} signs={m.planets} style={style} hi={hi} label={hi ? "मासिक कुंडली" : "Month chart"} /></div>
       </div>
       <h2 className="wb-sub">{hi ? `साल के ${d.sahams.length} सहम` : `The year's ${d.sahams.length} sahams`}</h2>

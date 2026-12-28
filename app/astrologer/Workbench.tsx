@@ -9,7 +9,7 @@ import Ashtak from "./Ashtak";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
 import { DashaFull, DashaGlance, DashaPanel, useDasha } from "./Dasha";
-import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
+import { birthOf, fmtDate, isLmt, lmtOf, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
 import { AGAIN, ask, call, ChosenContext, forget, MarkContext, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Events from "./Events";
@@ -21,6 +21,7 @@ import Jaimini from "./Jaimini";
 import Kp from "./Kp";
 import LalKitab from "./LalKitab";
 import Main from "./Main";
+import Medini from "./Medini";
 import Milan from "./Milan";
 import Muhurta from "./Muhurta";
 import OtherDasha from "./OtherDasha";
@@ -39,6 +40,7 @@ import { HelpContext, useEasy } from "./Term";
 import Topic from "./Topic";
 import Tour from "./Tour";
 import type { Turn } from "./turn";
+import Two from "./Two";
 import { Csv, Failed, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
@@ -166,11 +168,13 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} open={(v) => { setSecond(v); go("main"); }} />}
+            {tool === "two" && <Two {...same} {...{ chart, clients }} />}
             {tool === "topic" && <Topic key={aim} {...same} {...{ chart, go, aim }} />}
             {tool === "yoga" && <Yoga key={aim} {...same} {...{ chart, aim }} />}
             {tool === "otherdasha" && <OtherDasha {...same} chart={chart} />}
             {tool === "kp" && <Kp {...same} />}
             {tool === "lalkitab" && <LalKitab {...same} />}
+            {tool === "medini" && <Medini {...{ hi, style, setStyle, add }} />}
             {tool === "muhurta" && <Muhurta {...same} clients={clients} />}
             {tool === "prashna" && <Prashna {...same} />}
             {tool === "panchang" && <Panchang {...same} chart={chart} />}
@@ -189,7 +193,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "sudarshana" && <Sudarshana {...same} />}
             {tool === "sbc" && <Sbc {...same} />}
             {tool === "settings" && <Settings {...same} {...{ chart, tour }} />}
-            {tool === "report" && <Report {...same} chart={chart} {...{ me, setMe, setMark }} advise={examples ? null : (advice) => change(client.id, { advice })} />}
+            {tool === "report" && <Report {...same} {...{ chart, clients, me, setMe, setMark }} advise={examples ? null : (advice) => change(client.id, { advice })} />}
           </div>}
         </main>
 
@@ -313,11 +317,14 @@ function ClientForm({ old, hi, busy, save, back }: { old: Client | null; hi: boo
   const [name, setName] = useState(old?.name ?? ""); const [dob, setDob] = useState(old?.dob ?? ""); const [tob, setTob] = useState(old?.tob ?? "");
   const [was] = useState<Place | null>(old && { label: old.place, lat: old.lat, lon: old.lon, tzName: old.timezone ?? "" });
   const [place, setPlace] = useState<Place | null>(was);
+  // an old birth may be written in the place's own sun time: then the clock is the longitude's, not a zone's
+  const wasLmt = !!old && isLmt(old), [lmt, setLmt] = useState(wasLmt), early = lmt || (dob !== "" && dob < "1956-01-01");
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!place) return;
     // the server works out the birth's own offset from the zone's name, summer time and old local times included
-    const where = place === was ? {} : { place: place.label, lat: place.lat, lon: place.lon, timezone: place.tzName };
+    const moved = place !== was;
+    const where = { ...(moved ? { place: place.label, lat: place.lat, lon: place.lon } : {}), ...(moved || lmt !== wasLmt ? (lmt ? { tz: lmtOf(place.lon), timezone: null } : { timezone: place.tzName }) : {}) };
     save({ name: name.trim(), dob, tob, ...where });
   }
   return (
@@ -328,6 +335,8 @@ function ClientForm({ old, hi, busy, save, back }: { old: Client | null; hi: boo
         <label className="form-group"><span className="form-label">{hi ? "जन्म समय" : "Time of birth"}</span><input className="form-input" type="time" value={tob} onChange={(e) => setTob(e.target.value)} required /></label>
       </div>
       <PlaceSearch value={place} onSelect={setPlace} />
+      {early && <div className="wb-lmt"><label className="wb-tick"><input type="checkbox" checked={lmt} onChange={(e) => { setLmt(e.target.checked); if (!e.target.checked && !place?.tzName) setPlace(null); /* its zone is not known: the city is chosen again */ }} />{hi ? "जन्म समय उसी जगह की स्थानीय (सूर्य) घड़ी का है" : "The time is the place's own local (sun) time"}</label>
+        <p className="wb-hint">{hi ? "पुराने जन्मों के लिए: भारत में 1906 से पहले, मुंबई में 1955 और कोलकाता में 1948 तक भी कई जगह स्थानीय समय लिखा जाता था। चिह्न नहीं लगाएँ तो उस तारीख़ का सरकारी समय अपने आप लगता है।" : "For old births: in India before 1906, and in Bombay until 1955 and Calcutta until 1948, local time was often what was written. Without the tick the official time of that date is used."}</p></div>}
       <button type="submit" className="wb-new" disabled={!place || busy}>{old ? (hi ? "सुधार सेव करें" : "Save the changes") : hi ? "कुंडली बनाएँ और सेव करें" : "Make and save the chart"}</button>
       {back && <button type="button" className="wb-link" onClick={back}>{hi ? "रहने दें" : "Cancel"}</button>}
       {!old && <p className="wb-hint">{hi ? "किसी की जन्म जानकारी उनकी सहमति से ही सेव करें।" : "Save a person's birth details only with their consent."}</p>}

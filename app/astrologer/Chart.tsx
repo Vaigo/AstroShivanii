@@ -136,7 +136,7 @@ interface Props {
   /** Houses to light up, when the screen has its own reason (rasi drishti). */
   lit?: number[];
   /** Another moment's grahas around the chart. */
-  ring?: { signs: Record<Graha, number>; retro?: Partial<Record<Graha, boolean>>; pick?: Graha | null; onPick?: (g: Graha | null) => void };
+  ring?: { signs: Record<Graha, number>; /** the sign of its own lagna, when it is a chart and not only a sky */ asc?: number; retro?: Partial<Record<Graha, boolean>>; pick?: Graha | null; onPick?: (g: Graha | null) => void };
 }
 
 export default function Chart({ lagna, asc, signs, degrees, retro, style, hi, pick, onPick, showDrishti, label, small: tiny, marks, heat, frame, tapHouses, lit, ring }: Props) {
@@ -249,9 +249,10 @@ function Around({ ring, lagna, style, hi }: { ring: NonNullable<Props["ring"]>; 
       <rect className="wb-house" width={400} height={400} />
       <path className="wb-bandcut" d={south ? `${cuts([100, 200, 300])}M${-T} 200H0M400 200H${400 + T}M${-T} 100H0M400 100H${400 + T}M${-T} 300H0M400 300H${400 + T}` : `${cuts([A, B])}M${-T} ${A}H0M400 ${A}H${400 + T}M${-T} ${B}H0M400 ${B}H${400 + T}M${-T} ${-T}L0 0M${400 + T} ${-T}L400 0M${-T} ${400 + T}L0 400M${400 + T} ${400 + T}L400 400`} />
       {SIGNS.map((_, s) => {
-        const list = GRAHAS.filter((g) => ring.signs[g] === s), [x, y, flat, long] = cell(s);
+        const list: Array<Graha | "L"> = [...(ring.asc === s ? ["L" as const] : []), ...GRAHAS.filter((g) => ring.signs[g] === s)], [x, y, flat, long] = cell(s);
         return ringSpots(x, y, flat, list.length, long).map(([gx, gy, size], i) => {
           const g = list[i], on = ring.pick === g;
+          if (g === "L") return <text key="L" className="wb-ringasc" x={gx} y={gy + size * 0.33} textAnchor="middle" fontSize={size}>{hi ? "ल" : "As"}</text>;
           return (
             <g key={g} className={`wb-tok${on ? " on" : ""}${ring.onPick ? " tap" : ""}`} onClick={ring.onPick && (() => ring.onPick!(on ? null : g))}>
               <rect className="hit" x={gx - 15} y={gy - 13} width={30} height={26} rx={5} />

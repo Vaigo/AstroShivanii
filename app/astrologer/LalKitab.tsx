@@ -13,7 +13,7 @@ const STATE: Array<{ id: keyof LkState; k: Tone } & Two> = [
   { id: "firm", k: "good", hi: "क़ायम", en: "Firm" }, { id: "kind", k: "good", hi: "धर्मी", en: "Dharmi" }, { id: "asleep", k: "mid", hi: "सोया हुआ", en: "Asleep" },
 ];
 /** Exalted, pakka and own may all hold at once: the strongest is told, then how it stands. */
-const statesOf = (s: LkState) => { const place = STATE.slice(0, 4).filter((x) => s[x.id]).slice(0, 1); return [...place, ...STATE.slice(4).filter((x) => s[x.id])]; };
+export const statesOf = (s: LkState) => { const place = STATE.slice(0, 4).filter((x) => s[x.id]).slice(0, 1); return [...place, ...STATE.slice(4).filter((x) => s[x.id])]; };
 const ACTS: Record<string, Two> = {
   jupiter: { hi: "गुरु", en: "Jupiter" }, sun: { hi: "सूर्य", en: "the Sun" }, moon: { hi: "चंद्र", en: "the Moon" }, mars_good: { hi: "नेक मंगल", en: "a good Mars" }, mars_bad: { hi: "बद मंगल", en: "a bad Mars" }, mercury: { hi: "बुध", en: "Mercury" },
   saturn_ketu: { hi: "केतु स्वभाव का शनि", en: "a Saturn of Ketu's nature" }, saturn_rahu: { hi: "राहु स्वभाव का शनि", en: "a Saturn of Rahu's nature" }, rahu_high: { hi: "उच्च का राहु", en: "an exalted Rahu" }, ketu_high: { hi: "उच्च का केतु", en: "an exalted Ketu" }, ketu_low: { hi: "नीच का केतु", en: "a debilitated Ketu" },
@@ -40,8 +40,24 @@ const GIFT: Record<string, Two> = {
   temple: { hi: "अपने ख़र्च से मंदिर न बनवाएँ", en: "Do not build a temple at your own cost" }, study: { hi: "पढ़ाई का ख़र्च दान में न उठाएँ", en: "Do not take up someone's school fees as a gift" }, school: { hi: "मुफ़्त पाठशाला न खोलें", en: "Do not open a free school" }, clothes: { hi: "कपड़े दान में न दें", en: "No gift of clothes" },
 };
 /** Texts of the remedies carry ISO dates. */
-const dates = (s: string, hi: boolean) => s.replace(/\d{4}-\d\d-\d\d/g, (d) => fmtDate(d, hi));
-const signsOf = (d: LkChart) => Object.fromEntries(GRAHAS.map((g) => [g, d.houses[g] - 1])) as Record<Graha, number>;
+export const dates = (s: string, hi: boolean) => s.replace(/\d{4}-\d\d-\d\d/g, (d) => fmtDate(d, hi));
+export const houseSigns = (d: LkChart) => Object.fromEntries(GRAHAS.map((g) => [g, d.houses[g] - 1])) as Record<Graha, number>;
+
+/** What the chart owes, what not to give away and what marks it, each as a list: on the screen and in the report. */
+export const Debts = ({ b, hi }: { b: LkData; hi: boolean }) => (
+  <ul className="wb-why">
+    {b.debts.map((x) => <li key={x.id} className="mid"><b>{say(DEBT[x.id], hi)}</b> {hi ? `${gname(x.harmed, true)} के घर में ${names(x.by, true)}।` : `${names(x.by, false)} in a house of ${x.harmed}.`} {hi ? DEBT[x.id].doHi : DEBT[x.id].doEn}</li>)}
+    {!b.debts.length && <li className="good">{hi ? "नौ में से कोई ऋण नहीं बनता।" : "None of the nine debts is formed."}</li>}</ul>);
+export const debtNote = (b: LkData, hi: boolean) => `${hi ? "ऋण के उपाय में ख़ून के रिश्ते के सब लोग बराबर हिस्सा देते हैं।" : "In the remedy of a debt all blood relatives give an equal share."}${b.debts.some((x) => DEBT[x.id].river) ? (hi ? " किताब में इसे नदी में बहाना लिखा है। नदी साफ़ रहे, इसलिए हम दान लिखते हैं।" : " The book has it put in a river. To keep the river clean we write it as a gift.") : ""}`;
+export const Gifts = ({ b, hi }: { b: LkData; hi: boolean }) => (
+  <ul className="wb-why">{b.charity.map((c) => <li key={c.id} className="bad">{c.id === "exalted" ? (hi ? `${names(c.planets, true)} उच्च के घर में ${c.planets.length > 1 ? "हैं" : "है"}, ${c.planets.length > 1 ? "इनकी" : "इसकी"} चीज़ें दान या मुफ़्त में न दें।` : `${names(c.planets, false)} ${c.planets.length > 1 ? "are" : "is"} in an exalted house: do not give away ${c.planets.length > 1 ? "their" : "its"} things.`) : `${say(GIFT[c.id], hi)} (${names(c.planets, hi)}).`}</li>)}</ul>);
+export const Marks = ({ d, hi }: { d: LkChart; hi: boolean }) => (
+  <ul className="wb-why">
+    {[...new Set(d.teva.map((t) => t.id))].map((id) => { const who = d.teva.filter((t) => t.id === id).map((t) => names(t.planets, hi)).join(", "); return <li key={id} className={id === "pious" ? "good" : "mid"}><b>{say(TEVA[id], hi)}</b> {hi ? TEVA[id].tellHi(who) : TEVA[id].tellEn(who)}</li>; })}
+    {d.acting.map((a) => <li key={a.as + a.house} className=""><b>{hi ? "बनावटी ग्रह" : "Made-up graha"}</b> {hi ? `घर ${a.house} में ${names(a.planets, true)} मिलकर ${ACTS[a.as].hi} जैसा काम करते हैं।` : `${names(a.planets, false)} in house ${a.house} together act as ${ACTS[a.as].en}.`}</li>)}
+    {d.companions.length > 0 && <li className=""><b>{hi ? "साथी ग्रह" : "Companions"}</b> {d.companions.map((c) => c.planets.map((x) => gname(x, hi)).join(hi ? "-" : " and ")).join(", ")}{hi ? "। ये एक-दूसरे के घर में बैठे हैं, इसलिए साथ निभाते हैं।" : ". They sit in each other's houses and stand by each other."}</li>}
+    {d.sleeping_houses.length > 0 && <li className="mid"><b>{hi ? "सोए हुए घर" : "Sleeping houses"}</b> {d.sleeping_houses.map((s) => `${s.house} (${gname(s.wake, hi)})`).join(", ")}{hi ? "। इनमें न कोई ग्रह है, न किसी की दृष्टि। साथ लिखे ग्रह के उपाय से घर जागता है।" : ". No graha is in them or looks at them. The remedy of the graha beside it wakes the house."}</li>}
+    {!d.teva.length && !d.acting.length && !d.companions.length && !d.sleeping_houses.length && <li className="good">{hi ? "कोई ख़ास बनावट नहीं है।" : "Nothing special is formed."}</li>}</ul>);
 
 export default function LalKitab({ client, hi }: ToolProps) {
   const [mode, setMode] = useState<"birth" | "year">("birth");
@@ -64,7 +80,7 @@ export default function LalKitab({ client, hi }: ToolProps) {
       {mode === "year" && one.error && d && <Failed error={one.error} hi={hi} />}
       {!d ? <Wait error={one.error} hi={hi} /> : <div className={one.busy && mode === "year" ? "wb-busy" : ""}>
         <div className="wb-split">
-          <ChartCard title={title} client={client} hi={hi} lagna={0} signs={signsOf(d)} style="north" pick={{ graha: g }} onPick={(p: Chosen) => p && "graha" in p && setG(p.graha)} lit={d.planets[g].looks.map((l) => l.house)} label={title}>
+          <ChartCard title={title} client={client} hi={hi} lagna={0} signs={houseSigns(d)} style="north" pick={{ graha: g }} onPick={(p: Chosen) => p && "graha" in p && setG(p.graha)} lit={d.planets[g].looks.map((l) => l.house)} label={title}>
             <p className="wb-hint in">{hi ? "कोई ग्रह दबाएँ: उसका घर और जिन घरों को वह देखता है, रंग जाएँगे।" : "Press a graha: its house and the houses it looks at are coloured."}</p></ChartCard>
           <Reading {...{ d, g, setG, hi }} born={mode === "year" ? b.houses[g] : null} />
         </div>
@@ -72,18 +88,11 @@ export default function LalKitab({ client, hi }: ToolProps) {
           <Table className="wrap lk9" press={(k) => setG(k as Graha)} on={g} head={hi ? ["ग्रह", "घर", "स्थिति", "साथ में", "देखता है", "जागने की उम्र"] : ["Graha", "House", "State", "With", "Looks at", "Wakes at age"]} rows={GRAHAS.map((x) => { const s = d.planets[x]; return { key: x, cells: [<G key="g" g={x} hi={hi} />, s.house, statesOf(s).map((t) => <Tag key={t.id} k={t.k}>{say(t, hi)}</Tag>), names(s.with, hi) || "–", s.looks.map((l) => `${l.house} (${l.percent}%)`).join(", ") || "–", s.wakes_at] }; })} /></section>
         <div className="wb-split even wb-gap">
           {mode === "birth" && <div className="wb-stack">
-            <section className="wb-card"><header><h2><Word>{hi ? "ऋण" : "Debts"}</Word></h2></header><ul className="wb-why">
-            {b.debts.map((x) => <li key={x.id} className="mid"><b>{say(DEBT[x.id], hi)}</b> {hi ? `${gname(x.harmed, true)} के घर में ${names(x.by, true)}।` : `${names(x.by, false)} in a house of ${x.harmed}.`} {hi ? DEBT[x.id].doHi : DEBT[x.id].doEn}</li>)}
-            {!b.debts.length && <li className="good">{hi ? "नौ में से कोई ऋण नहीं बनता।" : "None of the nine debts is formed."}</li>}</ul>
-            {b.debts.length > 0 && <p className="wb-hint in">{hi ? "ऋण के उपाय में ख़ून के रिश्ते के सब लोग बराबर हिस्सा देते हैं।" : "In the remedy of a debt all blood relatives give an equal share."}{b.debts.some((x) => DEBT[x.id].river) && (hi ? " किताब में इसे नदी में बहाना लिखा है। नदी साफ़ रहे, इसलिए हम दान लिखते हैं।" : " The book has it put in a river. To keep the river clean we write it as a gift.")}</p>}</section>
-            {b.charity.length > 0 && <section className="wb-card"><header><h2><Word>{hi ? "दान में सावधानी" : "Care with gifts"}</Word></h2></header><ul className="wb-why">{b.charity.map((c) => <li key={c.id} className="bad">{c.id === "exalted" ? (hi ? `${names(c.planets, true)} उच्च के घर में ${c.planets.length > 1 ? "हैं" : "है"}, ${c.planets.length > 1 ? "इनकी" : "इसकी"} चीज़ें दान या मुफ़्त में न दें।` : `${names(c.planets, false)} ${c.planets.length > 1 ? "are" : "is"} in an exalted house: do not give away ${c.planets.length > 1 ? "their" : "its"} things.`) : `${say(GIFT[c.id], hi)} (${names(c.planets, hi)}).`}</li>)}</ul></section>}
+            <section className="wb-card"><header><h2><Word>{hi ? "ऋण" : "Debts"}</Word></h2></header><Debts {...{ b, hi }} />
+            {b.debts.length > 0 && <p className="wb-hint in">{debtNote(b, hi)}</p>}</section>
+            {b.charity.length > 0 && <section className="wb-card"><header><h2><Word>{hi ? "दान में सावधानी" : "Care with gifts"}</Word></h2></header><Gifts {...{ b, hi }} /></section>}
           </div>}
-          <section className="wb-card"><header><h2>{hi ? "इस कुंडली की ख़ास बातें" : "What marks this chart"}</h2></header><ul className="wb-why">
-            {[...new Set(d.teva.map((t) => t.id))].map((id) => { const who = d.teva.filter((t) => t.id === id).map((t) => names(t.planets, hi)).join(", "); return <li key={id} className={id === "pious" ? "good" : "mid"}><b>{say(TEVA[id], hi)}</b> {hi ? TEVA[id].tellHi(who) : TEVA[id].tellEn(who)}</li>; })}
-            {d.acting.map((a) => <li key={a.as + a.house} className=""><b>{hi ? "बनावटी ग्रह" : "Made-up graha"}</b> {hi ? `घर ${a.house} में ${names(a.planets, true)} मिलकर ${ACTS[a.as].hi} जैसा काम करते हैं।` : `${names(a.planets, false)} in house ${a.house} together act as ${ACTS[a.as].en}.`}</li>)}
-            {d.companions.length > 0 && <li className=""><b>{hi ? "साथी ग्रह" : "Companions"}</b> {d.companions.map((c) => c.planets.map((x) => gname(x, hi)).join(hi ? "-" : " and ")).join(", ")}{hi ? "। ये एक-दूसरे के घर में बैठे हैं, इसलिए साथ निभाते हैं।" : ". They sit in each other's houses and stand by each other."}</li>}
-            {d.sleeping_houses.length > 0 && <li className="mid"><b>{hi ? "सोए हुए घर" : "Sleeping houses"}</b> {d.sleeping_houses.map((s) => `${s.house} (${gname(s.wake, hi)})`).join(", ")}{hi ? "। इनमें न कोई ग्रह है, न किसी की दृष्टि। साथ लिखे ग्रह के उपाय से घर जागता है।" : ". No graha is in them or looks at them. The remedy of the graha beside it wakes the house."}</li>}
-            {!d.teva.length && !d.acting.length && !d.companions.length && !d.sleeping_houses.length && <li className="good">{hi ? "कोई ख़ास बनावट नहीं है।" : "Nothing special is formed."}</li>}</ul></section>
+          <section className="wb-card"><header><h2>{hi ? "इस कुंडली की ख़ास बातें" : "What marks this chart"}</h2></header><Marks {...{ d, hi }} /></section>
         </div>
         {mode === "birth" && <Now {...{ b, hi }} />}
         {mode === "birth" && <Cycle rows={b.cycle} hi={hi} />}
