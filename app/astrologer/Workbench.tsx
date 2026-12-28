@@ -10,7 +10,7 @@ import Ashtak from "./Ashtak";
 import { placeNow, useBack } from "./back";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
-import { DashaFull, DashaGlance, DashaPanel, useDasha } from "./Dasha";
+import { DashaFull, DashaGlance, DashaPanel, DashaTake, useDasha } from "./Dasha";
 import { birthOf, fmtDate, isLmt, lmtOf, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
 import { AGAIN, ask, call, ChosenContext, forget, MarkContext, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
@@ -172,7 +172,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
-          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"} /><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
+          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}><DashaTake {...{ chart, client, hi }} d={dasha} /></PageHead><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} deep={aim} into={(v) => go("varga", v)} open={(v) => { setSecond(v); go("main"); }} />}
             {tool === "two" && <Two {...same} {...{ chart, clients }} />}

@@ -17,8 +17,8 @@ export async function fitText(text: string, width: number, most: number): Promis
   return { family, size: Math.min(most, (100 * width) / Math.max(1, c.measureText(text).width)) };
 }
 
-const fileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, " ").trim();
-function save(name: string, blob: Blob) {
+export const fileName = (name: string) => name.replace(/[\\/:*?"<>|\s]+/g, " ").trim();
+export function save(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = fileName(name);
   document.body.append(a); a.click(); a.remove();
@@ -93,13 +93,19 @@ export const savePng = async (name: string, png: Promise<Blob>) => save(`${name}
 /** Opens WhatsApp with a text already written. */
 export const waText = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
 export type Sent = "copied" | "saved";
+/** A file through the phone's own share sheet. "press": it took too long to make, and the browser wants a fresh press; "no": not possible here.
+ *  An iPhone gives WhatsApp either the words or the file, so there the file goes alone. */
+export async function handOver(file: File, text?: string): Promise<"done" | "press" | "no"> {
+  if (!matchMedia("(pointer: coarse)").matches || !navigator.canShare?.({ files: [file] })) return "no";
+  const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  try { await navigator.share({ files: [file], ...(text && !apple ? { text } : {}) }); return "done"; } catch (e) { const n = (e as Error).name; return n === "AbortError" ? "done" : n === "NotAllowedError" ? "press" : "no"; }
+}
 /** Hands a picture over: on a phone through its own share sheet (then null: nothing is left to say), on a computer to the
  *  clipboard, and where neither works as a saved file. */
 export async function sendPng(name: string, png: Promise<Blob>, text: string): Promise<Sent | null> {
-  const as = (b: BlobPart) => new File([b], `${fileName(name)}.png`, { type: "image/png" });
-  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [as("")] })) {
-    try { await navigator.share({ files: [as(await png)], text }); return null; } catch (e) { if ((e as Error).name === "AbortError") return null; }
-  } else if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch && await handOver(new File([await png], `${fileName(name)}.png`, { type: "image/png" }), text) === "done") return null;
+  if (!touch && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
     // the picture is promised, not awaited: a browser lets a page write only in the moment of the press
     try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]); return "copied"; } catch { /* not allowed here: the file it is */ }
   }

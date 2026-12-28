@@ -36,12 +36,14 @@
 
   /* a tool's heading: its name with "save" beside it, then what can be chosen, on lines of their own */
   .wb-main { padding: 14px 12px 28px; scroll-padding-top: 10px; }
-  .wb .wb-pagehead { align-items: flex-start; gap: 10px 8px; margin-bottom: 12px; }
+  .wb .wb-pagehead { align-items: flex-start; gap: 7px 8px; margin-bottom: 12px; }
   .wb-pagehead > div:first-child { flex: 1 1 0; min-width: 0; } .wb .wb-pagehead h1 { font-size: 25px; line-height: 1.3; } .wb-pagehead p { font-size: 14.5px; line-height: 1.45; }
   .wb-pagehead > .wb-actions { display: contents; } .wb-pagehead > .wb-actions > .wb-style { display: none; } .wb-pagehead > .wb-actions > :is(.xls, .wa) { order: 1; }
   .wb-pagehead > .wb-actions > :not(.xls, .wa) { order: 3; } .wb-pagehead:has(> .wb-actions > :not(.xls, .wa, .wb-style, :empty))::after { content: ""; flex-basis: 100%; order: 2; }
+  /* the report: sending it is what it is made for, then saving and printing side by side */
+  .wb .wb-pagehead > .wb-actions > .wb-send { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; } .wb .wb-send button { min-height: 46px; } .wb .wb-send .wb-new { grid-column: 1 / -1; font-size: 16.5px; } .wb .wb-send .wb-get { background: var(--sheet); border-color: var(--line); }
   .wb .wb-what { font-weight: 500; padding: 2px 9px; margin-left: 8px; border-color: var(--line-soft); }
-  .wb .wb-get:is(.xls, .pic, .wa) { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 7px 10px; border-color: transparent; background: #f8edd2; }
+  .wb .wb-get:is(.xls, .pic, .wa) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none; min-height: 38px; min-width: 40px; padding: 5px 10px; border-color: transparent; background: #f8edd2; }
   .wb-switch, .wb-step, .wb .wb-chips button { border-radius: 10px; } .wb-switch button { padding: 7px 13px; }
   /* a date with several steps (day, week, month, year) is one line that slides; where a list of cities opens under it, it wraps */
   .wb-clock:has(.wb-step ~ .wb-step):not(:has(.wb-cityfind)) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
@@ -52,12 +54,14 @@
   .wb-home { gap: 12px; }
   .wb .wb-home > .wb-mast { margin: -14px -12px 0; padding: 8px 16px 14px; gap: 0; border-radius: 0 0 20px 20px; background: linear-gradient(180deg, #511320, #742533); box-shadow: none; }
   .wb-home > .wb-mast > :is(.wb-who, .wb-facts) { display: none; } .wb .wb-daymast { padding: 14px 16px 13px; gap: 10px; border-radius: 16px; box-shadow: none; } .wb .wb-daymast h1 { font-size: 24px; }
-  .wb-mast .wb-three { grid-template-columns: auto auto auto; gap: 0; } .wb-three div, .wb-three div:last-child { padding: 0 0 0 12px; } .wb-three div:first-child { padding-left: 0; }
+  .wb-mast .wb-three { grid-template-columns: auto auto auto; gap: 0; } .wb-three div { padding: 0 6px 0 12px; } .wb-three div:last-child { padding: 0 0 0 12px; } .wb-three div:first-child { padding-left: 0; }
   .wb-three dt { font-size: 13px; } .wb-three dd { font-size: 20px; } .wb-three small { font-size: 12.5px; }
   .wb-home > .wb-mast .wb-life { margin-top: 27px; border-radius: 9px; overflow: visible; } .wb-mast .wb-life button:first-child { border-radius: 9px 0 0 9px; } .wb-mast .wb-life button:nth-last-child(2) { border-radius: 0 9px 9px 0; }
   .wb-home > .wb-charts.first { order: 0; } .wb-home :is(.wb-about, .wb-aboutidle) { order: 0; } .wb-home > .wb-turn { order: 1; } .wb-home > .wb-glance { order: 3; } .wb-home > .wb-asks { order: 4; }
   .wb-home > .wb-charts.second { order: 5; } .wb-grahas { order: 6; } .wb-side > .wb-dasha { order: 7; } .wb-side > .wb-today { order: 8; } .wb-home > .wb-birth { order: 9; } .wb-side > .wb-note { order: 10; }
   .wb-charts > header:has(> .wb-style) { flex-wrap: nowrap; padding-block: 8px 6px; } .wb-charts > header > .wb-style { display: none; } .wb .wb-charts > header:has(> .wb-style) h2 { flex: 1; }
+  /* the second chart is named by its own list, so the name is not said twice in a line that has no room for it */
+  .wb-home > .wb-charts.second > header h2 { display: none; } .wb-home > .wb-charts.second > header select { flex: 1 1 0; height: 38px; }
   .wb-charts.first > header { min-height: 46px; } .wb-charts .wb-chart { width: min(100% - 20px, 460px); margin-bottom: 10px; }
   .wb-asks .find { display: none !important; } .wb-asks > span { font-size: 14px; }
 
@@ -95,4 +99,9 @@
   .wb-drawer li .wb-link { display: grid; place-items: center; width: 42px; height: 44px; padding: 0; } .wb-drawer li .wb-link span { display: none; }
 }
 @media screen and (min-width: 600px) and (max-width: 900px) { .wb-toolgroup > div { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media screen and (max-width: 359px) { .wb .wb-top > :is(.seek, .wb-new, .wb-lang) { width: 37px; } .wb-toolgroup b { font-size: 13px; } .wb .wb-tabs button { font-size: 12px; } .wb-trio > .wb-card { grid-template-columns: 80px minmax(0, 1fr); } }
+@media screen and (max-width: 359px) { .wb .wb-top > :is(.seek, .wb-new, .wb-lang) { width: 37px; } .wb-toolgroup b { font-size: 13px; } .wb .wb-tabs button { font-size: 12px; } .wb-trio > .wb-card { grid-template-columns: 80px minmax(0, 1fr); }
+  .wb-cal button u { font-size: 11px; letter-spacing: -.2px; }
+  .wb-home > .wb-charts.second > header > .pic .brief { display: none; } .wb-mast .wb-life button { padding-inline: 3px 1px; } .wb-mast .wb-life b { font-size: 14.5px; }
+  .wb-three dd { font-size: 16.5px; } .wb-three small { font-size: 12px; } .wb-three div, .wb-three div:last-child { padding-left: 9px; } .wb-pagehead > .wb-actions > .wb-switch button { padding-inline: 7px; font-size: 13.5px; } .wb-turn > .wb-switch { justify-self: start; } .wb-turn > .wb-switch, .wb-turn > select { grid-column: 1 / -1; } }
+/* two English letters need this much room in the ribbon of the life; the colour and the press stay */
+@media screen and (max-width: 900px) { @container (max-width: 18px) { .wb-mast .wb-life b:lang(en) { visibility: hidden; } } }

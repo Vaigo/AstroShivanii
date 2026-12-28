@@ -24,7 +24,7 @@ export const ASKED: Array<{ pic: string; q: Two; a: Two; alt: Two }> = [
   { pic: "muhurta", q: { hi: "मुहूर्त निकाल दीजिए", en: "Please find a muhurta" }, alt: { hi: "विवाह के मुहूर्त, फ़ोन पर", en: "Marriage dates on a phone" },
     a: { hi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों की तारीख़ें, हर दिन के शुद्ध लग्न के समय के साथ। एक बटन से यही लिस्ट परिवार को WhatsApp पर।", en: "Dates for a marriage, a new home, a vehicle and other work, with the hours of a clean lagna on each day. One button sends the list to the family on WhatsApp." } },
   { pic: "report", q: { hi: "कुंडली बनाकर भेज दीजिए", en: "Please send me the kundli" }, alt: { hi: "PDF रिपोर्ट का पहला पेज, ऊपर ज्योतिषी का नाम", en: "The first page of the PDF report, with the astrologer's name on top" },
-    a: { hi: "पेज आप चुनें, सलाह आप लिखें, सबसे ऊपर नाम आपका। PDF सेव करें, या किसी भी कुंडली की इमेज सीधे WhatsApp पर भेजें।", en: "You choose the pages, you write the advice, and your name stands on top. Save the PDF, or send the picture of any chart straight on WhatsApp." } },
+    a: { hi: "पेज आप चुनें, सलाह आप लिखें, सबसे ऊपर नाम आपका। पूरी PDF, या किसी भी कुंडली की इमेज, सीधे WhatsApp पर भेजें।", en: "You choose the pages, you write the advice, and your name stands on top. Send the whole PDF, or the picture of any chart, straight on WhatsApp." } },
 ];
 
 export const EASE: Array<{ b: Two; t: Two }> = [

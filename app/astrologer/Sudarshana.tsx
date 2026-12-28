@@ -82,7 +82,7 @@ export default function Sudarshana({ client, hi }: ToolProps) {
       </PageHead>
       <Glance hi={hi} lines={sudarshanaLines(refs, d.signs, y, m, hi)} />
       <div className="wb-split">
-        <ChartCard className="wb-sudarshana" title={hi ? `भाव ${yearHouse} का साल` : `A year of house ${yearHouse}`} client={client} hi={hi} lagna={d.lagna} signs={d.signs} style="north" label="" draw={<Rings {...{ refs, hi }} signs={d.signs} year={yearHouse} month={monthHouse} pick={h} onPick={setPick} label={hi ? "सुदर्शन चक्र" : "Sudarshana chakra"} />}>
+        <ChartCard className="wb-sudarshana" title={hi ? `भाव ${yearHouse} का साल` : `A year of house ${yearHouse}`} saved={{ title: hi ? `${client.name}, सुदर्शन चक्र, ${y + 1}वाँ साल` : `${client.name}, Sudarshana chakra, year ${y + 1}` }} client={client} hi={hi} lagna={d.lagna} signs={d.signs} style="north" label="" draw={<Rings {...{ refs, hi }} signs={d.signs} year={yearHouse} month={monthHouse} pick={h} onPick={setPick} label={hi ? "सुदर्शन चक्र" : "Sudarshana chakra"} />}>
           <p className="wb-key in"><i style={{ background: "var(--pick)" }} />{hi ? `साल का भाव ${yearHouse}` : `The year's house ${yearHouse}`}<i style={{ background: "var(--see)", border: "1px solid var(--line)" }} />{hi ? `महीने का भाव ${monthHouse}` : `The month's house ${monthHouse}`}</p>
         </ChartCard>
         <div className="wb-stack">

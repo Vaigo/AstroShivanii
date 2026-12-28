@@ -95,7 +95,7 @@ export default function Sbc({ client, hi }: ToolProps) {
       <Moment {...{ at, setAt, tz, hi }} />
       <Glance hi={hi} lines={sbcLines(told(true), told(false), GRAHAS.filter((g) => d.planets[g].latta === d.birth.star), hi)} />
       <div className="wb-split">
-        <ChartCard title={fmtDate(at, hi)} client={client} hi={hi} lagna={0} signs={d.natal} style="north" label="" draw={square} extra={pick && <button type="button" className="wb-link" onClick={() => setPick(null)}>{hi ? "वेध हटाएँ" : "Clear"}</button>}>
+        <ChartCard title={fmtDate(at, hi)} saved={{ title: `${client.name}, ${hi ? "सर्वतोभद्र चक्र" : "Sarvatobhadra chakra"}, ${fmtDate(at, hi)}` }} client={client} hi={hi} lagna={0} signs={d.natal} style="north" label="" draw={square} extra={pick && <button type="button" className="wb-link" onClick={() => setPick(null)}>{hi ? "वेध हटाएँ" : "Clear"}</button>}>
           <p className="wb-key in"><i className="mine" />{hi ? "जन्म के अंग" : "Birth points"}<i className="struck" />{hi ? "वेध में" : "Struck"}{p && <b className="wb-g">{hi ? `${gname(pick!, hi)}: ${words(pick!)}` : `${gname(pick!, hi)}: ${words(pick!)}`}</b>}</p>
         </ChartCard>
         <div className="wb-stack">

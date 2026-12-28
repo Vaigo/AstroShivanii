@@ -1,6 +1,6 @@
 "use client";
 /** The printed kundli: the same numbers as the screens, laid out as A4 pages under the astrologer's own name. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { bavHeat, PointsGrid, savHeat } from "./Ashtak";
 import { BalBars } from "./Bal";
 import Chart from "./Chart";
@@ -13,13 +13,15 @@ import { PHASE, spellName } from "./SadeSati";
 import { ask, useAutosave, useChosen, useMark, type Mark, type Profile } from "./desk";
 import { Body, DashaPage, Figure, LkCures, LkPage, MilanPage } from "./ReportMore";
 import { dms } from "./Kp";
-import { BRAND, fitText, SITE } from "./download";
+import { BRAND, fileName, fitText, handOver, save, SITE, stampOf, waText } from "./download";
+import { makePdf } from "./pdf";
+import DeskIcon from "./DeskIcon";
 import MarkBox from "./MarkBox";
 import { HelpContext, NO_HELP } from "./Term";
 import Wheel from "./Wheel";
 import { ayanamsaName, DASHAS, LEVEL6 } from "./words";
 import { makersOf, POWER, powerOf, SEVEN } from "./read";
-import { Dot, Failed, G, gname, PageHead, Saved, say, SendText, sname, StyleSwitch, Switch, Table, useTool, type ToolProps } from "./ui";
+import { Dot, Failed, G, gname, PageHead, Saved, say, signed, sname, StyleSwitch, Switch, Table, useTool, type ToolProps } from "./ui";
 
 const PAGES = [
   ["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["odd", "और दशाएँ", "Other dashas"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["yoga", "योग", "Yogas"], ["jaimini", "जैमिनी", "Jaimini"], ["kp", "केपी", "KP"],
@@ -56,6 +58,18 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
   const all = [bal, ash, sat, jai, varsh, ...(has("yoga") ? [yog] : []), ...(has("odd") && odds.length ? [odd] : []), ...(has("kp") ? [kp] : []), ...(has("lalkitab", "cures") ? [lk] : []), ...(has("lalkitab") ? [lkYear] : []), ...(pair ? [two, his] : [])], error = all.map((x) => x.error).find(Boolean), ready = all.every((x) => x.data && !x.busy);
   /** The printed pages in order: each of the other dashas is a page of its own. */
   const list: string[] = PAGES.flatMap(([p]) => (!has(p) || (p === "advice" && !advice.trim()) || (p === "milan" && !pair) ? [] : p === "odd" ? DASHAS.filter((d) => odds.includes(d.id)).map((d) => `odd-${d.id}`) : [p]));
+  const sheets = useRef<HTMLDivElement>(null), made = useRef<{ of: string; file: File } | null>(null), [work, setWork] = useState<{ send: boolean; done: number } | null>(null), [told, setTold] = useState<"" | "press" | "saved" | "attach" | "bad">("");
+  /** The pages as one file: kept until a page changes, so a second press gives it at once. */
+  const take = async (send: boolean) => {
+    const box = sheets.current!, name = `${client.name} ${hi ? "कुंडली" : "kundli"}`, of = name + box.innerHTML;
+    setTold(""); setWork({ send, done: 0 });
+    try {
+      if (made.current?.of !== of) made.current = { of, file: new File([await makePdf([...box.querySelectorAll<HTMLElement>(".wb-page")], name, (done) => setWork({ send, done }))], `${fileName(name)}.pdf`, { type: "application/pdf" }) };
+      const { file } = made.current, went = send ? await handOver(file) : "no";
+      if (went === "no" || (went === "press" && told === "press")) { save(file.name, file); setTold(send ? "attach" : "saved"); } else setTold(went === "press" ? "press" : "");
+    } catch { setTold("bad"); }
+    setWork(null);
+  };
   const print = () => { const t = document.title; document.title = `${client.name} ${hi ? "कुंडली" : "kundli"}`; window.print(); document.title = t; };
   const page = (id: string, title: string, body: React.ReactNode) => list.includes(id) && (
     <article key={id} className={`wb-page p-${id.split("-")[0]}`}>
@@ -74,9 +88,21 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
       <div className="wb-noprint">
         <PageHead title={hi ? "कुंडली रिपोर्ट" : "Kundli report"} sub={hi ? "नीचे वैसे ही पेज हैं जैसे छपेंगे।" : "The pages below are exactly what will be printed."}>
           <StyleSwitch {...{ hi, style, setStyle }} />
-          <button type="button" className="wb-new" disabled={!ready || !list.length} onClick={print}>{ready ? (hi ? "PDF सेव करें या छापें" : "Save PDF or print") : hi ? "पेज बन रहे हैं" : "Making the pages"}</button>
-          <SendText hi={hi} text={[hi ? `नमस्ते, ${client.name} की कुंडली रिपोर्ट साथ में है।` : `Namaste, here is the kundli report of ${client.name}.`, [me.name, me.line].filter(Boolean).join("\n")].filter(Boolean).join("\n\n")} />
+          <div className="wb-send">
+            {([[true, hi ? "WhatsApp पर PDF भेजें" : "Send PDF on WhatsApp"], [false, hi ? "PDF सेव करें" : "Save PDF"]] as const).map(([send, t]) =>
+              <button key={t} type="button" className={send ? "wb-new" : "wb-get"} disabled={!ready || !list.length || !!work} onClick={() => void take(send)}>{send && <DeskIcon name="wa" size={18} />}{work?.send === send ? (hi ? `पेज ${Math.min(work.done + 1, list.length)} / ${list.length} बन रहा है` : `Making page ${Math.min(work.done + 1, list.length)} of ${list.length}`) : t}</button>)}
+            <button type="button" className="wb-get" disabled={!ready || !list.length} onClick={print}>{hi ? "प्रिंट करें" : "Print"}</button>
+          </div>
         </PageHead>
+        {told && <p className="wb-sent wb-setup" role="status"><span>{{
+          press: hi ? "PDF तैयार है।" : "The PDF is ready.",
+          saved: hi ? "PDF सेव हो गई।" : "The PDF is saved.",
+          attach: hi ? "PDF सेव हो गई। अब WhatsApp खोलें, चैट चुनें और यह PDF जोड़ दें।" : "The PDF is saved. Now open WhatsApp, choose the chat and attach it.",
+          bad: hi ? "इस ब्राउज़र में PDF नहीं बन पाई। ‘प्रिंट करें’ दबाएँ और वहाँ ‘Save as PDF’ चुनें।" : "This browser could not make the PDF. Press ‘Print’ and choose ‘Save as PDF’ there.",
+        }[told]}</span>
+          {told === "press" && <button type="button" className="wb-new" onClick={() => void take(true)}>{hi ? "WhatsApp पर भेजें" : "Send on WhatsApp"}</button>}
+          {told === "attach" && <a className="wb-new" target="_blank" rel="noopener noreferrer" href={waText(signed([hi ? `नमस्ते, ${client.name} की कुंडली रिपोर्ट साथ में है।` : `Namaste, here is the kundli report of ${client.name}.`, [me.name, me.line].filter(Boolean).join("\n")].filter(Boolean).join("\n\n"), stampOf(mark)))}>{hi ? "WhatsApp खोलें" : "Open WhatsApp"}</a>}
+          <button type="button" className="wb-link" onClick={() => setTold("")}>{hi ? "बंद करें" : "Close"}</button></p>}
         {error && <Failed error={error} hi={hi} />}
         <div className="wb-card wb-pad wb-setup">
           <div className="wb-two"><label className="form-group"><span className="form-label">{hi ? "पेजों पर आपका नाम" : "Your name on the pages"}</span><input className="form-input" value={me.name} maxLength={60} onChange={(e) => keep({ ...me, name: e.target.value })} /></label>
@@ -88,16 +114,16 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
             : <p className="wb-hint">{hi ? "मिलान का पेज तभी बनेगा जब दूसरी कुंडली भी सेव हो। ऊपर ‘नई कुंडली’ से जोड़ें।" : "The matching page needs a second saved chart. Add one with ‘New chart’ above."}</p>)}
           <label className="form-group"><span className="form-label">{hi ? "मेरी सलाह (लिखेंगे तो आख़िर में एक पेज जुड़ेगा)" : "My advice (adds a last page when written)"}</span><textarea className="form-input" rows={3} maxLength={2400} value={advice} onChange={(e) => { setAdvice(e.target.value); if (advise) words.push(e.target.value); }} onBlur={words.flush} /></label>
           <Saved state={mine.state === "bad" || words.state === "bad" ? "bad" : words.state || mine.state} hi={hi} retry={() => { mine.flush(); words.flush(); }} />
-          <p className="wb-hint">{hi ? "बटन दबाने पर प्रिंट की विंडो खुलेगी। वहाँ ‘Save as PDF’ चुनें। फिर ‘WhatsApp पर भेजें’ से चैट खोलें, मैसेज लिखा मिलेगा, और सेव की हुई PDF उसमें जोड़ दें।" : "The button opens the print window. Choose ‘Save as PDF’ there. Then open the chat with ‘Send on WhatsApp’: the message is already written, and you attach the saved PDF."}</p>
+          <p className="wb-hint">{hi ? "‘WhatsApp पर PDF भेजें’ दबाएँ और चैट चुन लें, यही पेज PDF बनकर जाएँगे। काग़ज़ पर चाहिए तो ‘प्रिंट करें’ दबाएँ।" : "Press ‘Send PDF on WhatsApp’ and choose the chat: these pages go as one PDF. For paper, press ‘Print’."}</p>
         </div>
         <MarkBox {...{ hi, mark, setMark, text, setText, trying, setTrying }} name={me.name} />
       </div>
-      <HelpContext value={NO_HELP}><div className={`wb-pages${trial ? " trial" : ""}`}>
+      <HelpContext value={NO_HELP}><div ref={sheets} className={`wb-pages${trial ? " trial" : ""}`}>
         {page("main", hi ? "जन्म कुंडली" : "Birth chart", <>
           <dl className="three">{[[hi ? "लग्न" : "Lagna", `${sname(L.sign_index, hi)} ${L.dms}`], [hi ? "चंद्र राशि" : "Moon sign", sname(moon.sign_index, hi)], [hi ? "नक्षत्र" : "Nakshatra", `${hi ? moon.nakshatra.name_hi : moon.nakshatra.name}, ${hi ? "पद" : "pada"} ${moon.nakshatra.pada}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="pair">{figure(hi ? "लग्न कुंडली" : "Birth chart", <Chart lagna={L.sign_index} signs={signs} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} hi={hi} frame label="D1" />)}{figure(hi ? "नवांश" : "Navamsha", <Chart lagna={chart.vargas.D9.lagna} signs={chart.vargas.D9.planets} style={style} hi={hi} frame label="D9" />)}</div>
           <Table className="lastwraps" head={hi ? ["ग्रह", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", "भाव", "नवांश", "स्थिति"] : ["Graha", "Sign, degree", "Nakshatra", "Star lord", "House", "Navamsha", "State"]} rows={GRAHAS.map((g) => { const p = chart.planets[g]; return { key: g, cells: [<G key="g" g={g} hi={hi} />, `${sname(p.sign_index, hi)} ${p.dms}`, `${hi ? p.nakshatra.name_hi : p.nakshatra.name} ${p.nakshatra.pada}`, gname(p.nakshatra.lord, hi), p.house, sname(chart.vargas.D9.planets[g], hi), statusOf(p, hi).map((s) => s.t).join(", ")] }; })} />
-          <dl className="facts nine">{panchangFacts(chart, hi, ayanamsa).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl className="facts by3">{panchangFacts(chart, hi, ayanamsa).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </>)}
         {page("varga", hi ? "वर्ग कुंडलियाँ" : "Vargas", <div className="twelve">{figure(hi ? "चंद्र कुंडली" : "Moon chart", <Chart lagna={moon.sign_index} signs={signs} style={style} hi={hi} small label="Moon" />, hi ? "मन" : "Mind")}{["D2", "D3", "D4", "D7", "D10", "D12", "D16", "D20", "D24", "D30", "D60"].map((id) => { const v = VARGAS.find((x) => x.id === id)!; return figure(`${say(v, hi)} ${id.replace("D", "D-")}`, <Chart lagna={chart.vargas[id].lagna} signs={chart.vargas[id].planets} style={style} hi={hi} small label={id} />, hi ? v.forHi : v.forEn); })}</div>)}
         {page("dasha", hi ? "विंशोत्तरी महादशा और अंतर्दशा" : "Vimshottari mahadasha and antardasha", <>

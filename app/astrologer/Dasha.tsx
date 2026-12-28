@@ -5,7 +5,7 @@ import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, subPeriods, type ChartData, 
 import { dashaLines } from "./glance";
 import { City, inZone, useHere } from "./Strips";
 import { Term, useHelp, Word } from "./Term";
-import { Csv, Dot, Glance, gname, Needle, sname, Switch, todayYear, useAnswer } from "./ui";
+import { Csv, Dot, Glance, gname, Needle, SendText, sname, Switch, todayYear, useAnswer } from "./ui";
 
 const LEVELS = [
   { hi: "महादशा", en: "Maha" }, { hi: "अंतर्दशा", en: "Antar" }, { hi: "प्रत्यंतर", en: "Pratyantar" },
@@ -148,7 +148,7 @@ export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: C
           const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100, since = (from === t0 ? dob : p.start).slice(0, 4);
           return (
             <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[p.lord].color }} onClick={() => open(p)}
-              title={`${gname(p.lord, hi)} ${since}–${p.end.slice(0, 4)}`}>
+              title={`${gname(p.lord, hi)} ${since}–${p.end.slice(0, 4)}`} aria-label={`${gname(p.lord, hi)} ${since}–${p.end.slice(0, 4)}`}>
               <b className={w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : ""}><span>{gname(p.lord, hi)}</span><i>{hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn}</i></b>{w >= 4 && <small>{since}<span>–{p.end.slice(0, 4)}</span></small>}
             </button>
           );
@@ -165,9 +165,22 @@ export function DashaGlance({ d, client, chart, hi }: { d: DashaState; client: C
 }
 
 /** The wide form: a life line, then five columns from mahadasha to prana. */
+/** Both ways to take it along: every antardasha of the life for Excel, and the opened mahadasha as a message. */
+export function DashaTake({ d, chart, client, hi }: { d: DashaState; chart: ChartData; client: Client; hi: boolean }) {
+  const { clock } = d, maha = d.path[0], list = maha ? d.lists[1] ?? [] : [], nowI = running(list, nowAt(chart.tz)), day = (iso: string) => fmtDate(clock(iso), hi);
+  const message = maha && [`*${client.name}: ${hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}*`, hi ? `${gname(maha.lord, hi)} महादशा, ${day(maha.start_time)} से ${day(maha.end_time)} तक` : `${gname(maha.lord, hi)} mahadasha, ${day(maha.start_time)} to ${day(maha.end_time)}`, "",
+    `*${hi ? "अंतर्दशाएँ" : "Antardashas"}*`, ...list.map((p, i) => `• ${gname(p.lord, hi)}: ${day(p.start_time)} – ${day(p.end_time)}${i === nowI ? (hi ? " (अभी चल रही है)" : " (running now)") : ""}`),
+    ...(d.by === "city" ? ["", hi ? `तारीख़ें ${d.city.label.split(",")[0]} की घड़ी से।` : `Dates on the clock of ${d.city.label.split(",")[0]}.`] : [])].join("\n");
+  return (
+    <>
+      <Csv hi={hi} name={`${client.name} ${hi ? "विंशोत्तरी दशा" : "vimshottari"}`} rows={() => [hi ? ["महादशा", "अंतर्दशा", "कब से", "कब तक"] : ["Mahadasha", "Antardasha", "From", "To"], ...chart.dasha.maha.flatMap((p) => (p.antardashas ?? []).map((a) => [gname(p.lord, hi), gname(a.lord, hi), clock(a.start_time).replace("T", " "), clock(a.end_time).replace("T", " ")]))]} />
+      {message && list.length > 0 && <SendText hi={hi} text={message} />}
+    </>
+  );
+}
+
 export function DashaFull({ d, chart, client, hi }: { d: DashaState; chart: ChartData; client: Client; hi: boolean }) {
-  const { dob, name } = client;
-  const maha = chart.dasha.maha;
+  const { dob } = client;
   const b = chart.dasha.balance;
   const { clock } = d;
   return (
@@ -177,8 +190,7 @@ export function DashaFull({ d, chart, client, hi }: { d: DashaState; chart: Char
           <h1>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}<Term id="vimshottari" chip /></h1>
           <p>{hi ? `जन्म पर ${GRAHA[b.lord].hi} दशा शेष: ${b.years} वर्ष ${b.months} माह ${b.days} दिन` : `Balance at birth: ${GRAHA[b.lord].en}, ${b.years}y ${b.months}m ${b.days}d`}</p>
         </div>
-        <div className="wb-actions"><DashaDate d={d} hi={hi} />
-          <Csv hi={hi} name={`${name} ${hi ? "विंशोत्तरी दशा" : "vimshottari"}`} rows={() => [hi ? ["महादशा", "अंतर्दशा", "कब से", "कब तक"] : ["Mahadasha", "Antardasha", "From", "To"], ...maha.flatMap((p) => (p.antardashas ?? []).map((a) => [gname(p.lord, hi), gname(a.lord, hi), clock(a.start_time).replace("T", " "), clock(a.end_time).replace("T", " ")]))]} /></div>
+        <div className="wb-actions"><DashaDate d={d} hi={hi} /><DashaTake {...{ d, chart, client, hi }} /></div>
       </header>
       <DashaGlance {...{ d, client, chart, hi }} />
       <LifeLine {...{ chart, dob, hi }} at={d.at} isNow={d.isNow} chosen={d.path[0]} open={(p) => d.open(0, p)} />

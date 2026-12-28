@@ -92,7 +92,7 @@ export function SendText({ hi, text }: { hi: boolean; /** without the last line,
   const mark = useMark(), full = hi ? "WhatsApp पर भेजें" : "Send on WhatsApp";
   return <a className="wb-get wa" href={waText(signed(text, stampOf(mark)))} target="_blank" rel="noopener noreferrer" aria-label={full}><DeskIcon name="wa" size={18} /><span className="full">{full}</span></a>;
 }
-const signed = (text: string, s: Stamp) => [text, [s.text, s.site].filter(Boolean).join(" · ")].filter(Boolean).join("\n\n");
+export const signed = (text: string, s: Stamp) => [text, [s.text, s.site].filter(Boolean).join(" · ")].filter(Boolean).join("\n\n");
 
 export const bornOf = (c: Client) => `${c.dob}, ${c.tob}, ${c.place.split(",")[0]}`;
 /** A chart with its own heading, and buttons that save it as a picture or send it on WhatsApp. */

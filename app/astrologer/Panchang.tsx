@@ -4,7 +4,7 @@ import { fmtDate, GRAHAS, mod12, TARA_WORD, type ChartData, type DayData, type D
 import { City, nowIn, Strips, useHere, type Piece } from "./Strips";
 import { Term, Word } from "./Term";
 import { panchangLines } from "./glance";
-import { Csv, Dot, G, Glance, gname, PageHead, say, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { Csv, Dot, G, Glance, gname, PageHead, say, SendText, sname, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 import { ayana, CHO, DAY_YOGA, DAY_YOGA27, dishaShool, GOWRI, karana, MARK, MASA, moonLives, MUHURTA_HI, NAKSHATRA, PAKSHA, ritu, SAMVATSARA, tithi, VARA, VARA_LORD, WINDOW } from "./words";
 
 const STEPS: Array<["d" | "m", number, string, string]> = [["d", 1, "दिन", "day"], ["d", 7, "सप्ताह", "week"], ["m", 1, "माह", "month"]];
@@ -41,6 +41,7 @@ export default function Panchang({ client, chart, hi }: ToolProps & { chart: Cha
       <PageHead title={hi ? "पंचांग" : "Panchang"} sub={hi ? "सूर्योदय से अगले सूर्योदय तक, आपके शहर के समय से।" : "From sunrise to the next sunrise, on your city's clock."}>
         <Switch value={view} set={setView} label={hi ? "दिन या महीना" : "Day or month"} options={[["day", hi ? "दिन" : "Day"], ["month", hi ? "महीना" : "Month"]]} />
         {view === "day" ? one.data && <Csv hi={hi} name={`${hi ? "पंचांग" : "Panchang"} ${city} ${one.data.date}`} rows={() => daySheet(one.data!, hi)} /> : all.data && <Csv hi={hi} name={`${hi ? "पंचांग" : "Panchang"} ${city} ${all.data.month}`} rows={() => monthSheet(all.data!, hi)} />}
+        {view === "day" ? one.data && <SendText hi={hi} text={dayText(one.data, city, hi)} /> : all.data && all.data.festivals.length > 0 && <SendText hi={hi} text={monthText(all.data, city, hi)} />}
       </PageHead>
       <div className="wb-clock">
         <City place={place} hi={hi} set={(p) => { setPlace(p); setDay(nowIn(p.tzName).slice(0, 10)); }} />
@@ -175,6 +176,19 @@ function MonthView({ m, hi, city, today, open }: { m: MonthData; hi: boolean; ci
   );
 }
 const degMin = (d: number) => { const m = Math.floor(d * 60 + 1e-6); return `${Math.floor(m / 60)}°${String(m % 60).padStart(2, "0")}′`; };
+
+/** The day as a message: the limbs, sunrise and sunset, what is good and what is avoided. */
+function dayText(d: DayData, city: string, hi: boolean) {
+  const t = (iso: string) => hour(iso, d.date, hi), limb = (k: Kind) => `${say(LIMB[k], hi)}: ${d[k].map((x, i) => `${say(LIMB[k].of(x.index), hi)}${i < d[k].length - 1 || k === "tithi" || k === "nakshatra" ? (hi ? ` ${t(x.end)} तक` : ` until ${t(x.end)}`) : ""}`).join(hi ? ", फिर " : ", then ")}`;
+  const list = (name: string, all: Array<Named & Two>) => (all.length ? ["", `*${name}*`, ...all.map((w) => `• ${say(w, hi)}: ${range(w, d.date, hi)}`)] : []);
+  return [`*${hi ? "पंचांग" : "Panchang"}: ${say(VARA[d.weekday], hi)}, ${longDate(d.date, hi, { day: "numeric" })}*`, `${city}, ${hi ? "मास" : "month"} ${monthName(d, hi)}`, "", `${hi ? "सूर्योदय" : "Sunrise"} ${t(d.sunrise)}, ${hi ? "सूर्यास्त" : "sunset"} ${t(d.sunset)}`, ...KINDS.map(limb),
+    ...(d.festivals.length ? [`${hi ? "व्रत और त्योहार" : "Fasts and festivals"}: ${d.festivals.map((f) => (hi ? f.name_hi : f.name)).join(", ")}`] : []), ...list(hi ? "शुभ समय" : "Good times", goodOf(d)), ...list(hi ? "इन समयों को टालें" : "Times to avoid", badOf(d))].join("\n");
+}
+/** The month as a message: its fasts and festivals. */
+function monthText(m: MonthData, city: string, hi: boolean) {
+  const days = m.days.map((d) => ({ d, f: m.festivals.filter((f) => f.date === d.date) })).filter((x) => x.f.length);
+  return [`*${hi ? "व्रत और त्योहार" : "Fasts and festivals"}: ${longDate(`${m.month}-01`, hi, {})}*`, city, "", ...days.map(({ d, f }) => `• ${fmtDate(d.date, hi)}, ${say(VARA[d.weekday], hi)}: ${f.map((x) => (hi ? x.name_hi : x.name)).join(", ")}`)].join("\n");
+}
 
 const limbText = (d: DayRow, k: Kind, hi: boolean) => d[k].map((x) => `${say(LIMB[k].of(x.index), hi)} ${x.end.replace("T", " ")}`).join("; ");
 function daySheet(d: DayData, hi: boolean) {

@@ -35,7 +35,7 @@ export default function MarkBox({ hi, mark, setMark, name, text, setText, trying
         <p>{say(`अभी हर पेज, इमेज और एक्सेल फ़ाइल पर हल्का सा ${BRAND} लिखा रहता है। एक बार ₹${mark.price} देकर उसे तीनों से हटा सकते हैं।`, `Every page, picture and Excel file now carries a light ${BRAND}. One payment of ₹${mark.price} takes it off all three.`)}</p>
         <div className="wb-markacts"><Switch value={trying ? "try" : "ours"} set={(v) => setTrying(v === "try")} label={say("पेज कैसे देखें", "How to see the pages")} options={[["ours", say("अभी जैसा", "As now")], ["try", say("वॉटरमार्क हटाकर देखें", "See it without the mark")]]} />
           {!paying && <button type="button" className="wb-new" onClick={() => { setTrying(true); setPaying(true); }}>{say(`₹${mark.price} में वॉटरमार्क हटाएँ`, `Take it off for ₹${mark.price}`)}</button>}</div>
-        {trying && <>{own}<p className="wb-markacts">{fill}<span>{say(`नीचे के पेजों में देख लें। पेमेंट से पहले छापेंगे तो ${BRAND} का वॉटरमार्क रहेगा।`, `See the pages below. Printed before you pay, they keep the ${BRAND} mark.`)}</span></p></>}
+        {trying && <>{own}<p className="wb-markacts">{fill}<span>{say(`नीचे के पेजों में देख लें। पेमेंट से पहले PDF भेजेंगे या प्रिंट करेंगे तो ${BRAND} का वॉटरमार्क रहेगा।`, `See the pages below. Sent or printed before you pay, they keep the ${BRAND} mark.`)}</span></p></>}
         {paying && <MarkPay {...{ hi, mark, bought }} />}
       </>}
     </div>

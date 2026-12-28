@@ -16,7 +16,7 @@ export default function TurnBar({ turn, set, hi, look }: { turn: Turn; set: (t: 
       <b><Term id="turn">{hi ? "भाव कहाँ से गिनें" : "Count houses from"}</Term></b>
       <Switch value={near ? now : ""} set={take} label={hi ? "भाव कहाँ से गिनें" : "Count houses from"} options={FIRST.map((v): [string, string] => [v, v === "lagna" ? (hi ? "लग्न" : "Lagna") : gname(v, hi)])} />
       <select value={near ? "" : now} className={near ? "" : "on"} onChange={(e) => take(e.target.value)} aria-label={hi ? "दूसरा भाव या ग्रह चुनें" : "Choose another house or graha"}>
-        <option value="">{hi ? "दूसरा भाव या ग्रह" : "Another house or graha"}</option>
+        <option value="">{hi ? "दूसरा भाव या ग्रह" : "House or graha"}</option>
         <optgroup label={hi ? "भाव" : "House"}>{HOUSES.map((h) => <option key={h} value={`h${h}`}>{hi ? `भाव ${h}` : `House ${h}`}: {whose(h, hi) === matter(h, hi) ? matter(h, hi) : `${whose(h, hi)}`}</option>)}</optgroup>
         <optgroup label={hi ? "ग्रह" : "Graha"}>{GRAHAS.filter((g) => g !== "Moon" && g !== "Sun").map((g) => <option key={g} value={g}>{gname(g, hi)}</option>)}</optgroup>
       </select>

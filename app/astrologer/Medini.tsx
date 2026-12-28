@@ -97,7 +97,7 @@ function One({ one, place, now, hi, style, add, read, officers }: { one: Shown; 
         <span>{read && `${read}${hi ? "।" : "."} `}{one.until && (hi ? `असर ${fmtTime(one.until, hi)} तक (${gap(one.at, one.until, hi)})।` : `Read until ${fmtTime(one.until, hi)} (${gap(one.at, one.until, hi)}).`)}</span></section>
       <Glance hi={hi} lines={mediniLines(c, officers, time.data?.periods ?? null, now, hi)} />
       <div className="wb-split">
-        <ChartCard title={ring ? (hi ? `${one.name}, घेरे में भारत 1947` : `${one.name}, India 1947 around it`) : one.name} client={who} hi={hi} lagna={c.lagna.sign_index} signs={signs} degrees={degreesOf(c)} retro={retroOf(c)} style={style} tapHouses pick={pick ? { house: pick } : null} onPick={(p) => setPick(p && "house" in p ? p.house : null)}
+        <ChartCard title={ring ? (hi ? `${one.name}, घेरे में भारत 1947` : `${one.name}, India 1947 around it`) : one.name} saved={{ title: ring ? `${who.name}, ${hi ? "घेरे में भारत 1947" : "India 1947 around it"}` : who.name, sub: fmtTime(one.at, hi) }} client={who} hi={hi} lagna={c.lagna.sign_index} signs={signs} degrees={degreesOf(c)} retro={retroOf(c)} style={style} tapHouses pick={pick ? { house: pick } : null} onPick={(p) => setPick(p && "house" in p ? p.house : null)}
           ring={india0 ? { signs: Object.fromEntries(GRAHAS.map((g) => [g, india0.planets[g].sign_index])) as Record<Graha, number>, asc: india0.lagna.sign_index, retro: retroOf(india0) } : undefined} label={who.name}>
           <div className="wb-pad wb-links"><button type="button" className="wb-get" aria-pressed={ring} onClick={() => setRing(!ring)}>{ring ? (hi ? "भारत की कुंडली हटाएँ" : "Hide India's chart") : hi ? "घेरे में भारत (15 अगस्त 1947)" : "India (15 August 1947) around it"}</button>
             <button type="button" className="wb-get" disabled={saving === "busy"} onClick={keep}>{saving === "busy" ? (hi ? "सेव हो रही है" : "Saving") : hi ? "मेरी कुंडलियों में जोड़ें" : "Add to my charts"}</button></div>
@@ -124,7 +124,7 @@ function Drawn({ list, from, to, c, now, hi, by }: { list: DashaBit[]; from: str
     <>
       <div className="wb-life">{list.map((p, i) => {
         const a = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - a) / whole) * 100, G0 = p.lord as Graha, begin = a === t0 ? from : p.start_time;
-        return <button key={p.start_time} type="button" className={i === n ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[G0].color }} title={`${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`} onClick={() => setOpen(i)}>
+        return <button key={p.start_time} type="button" className={i === n ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[G0].color }} title={`${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`} aria-label={`${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`} onClick={() => setOpen(i)}>
           <b className={`${w < 7 ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`}><span>{gname(G0, hi)}</span><i>{hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn}</i></b>{w >= 9 && <small><span>{long ? fmtMonth(begin, hi) : fmtDate(begin, hi).replace(/ \d{4}$/, "")}</span></small>}</button>;
       })}<Needle x={((Date.parse(now) - t0) / whole) * 100} text={todayYear(now, hi)} /></div>
       <section className="wb-card"><header><h2>{hi ? `${gname(g, hi)} की दशा` : `${gname(g, hi)}'s dasha`}</h2></header>
