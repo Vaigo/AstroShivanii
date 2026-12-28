@@ -19,10 +19,10 @@ const STEPS: Array<{
   },
   {
     icon: "lock",
-    title: { en: "Book & share birth details", hi: "बुक करें और जन्म विवरण भेजें" },
+    title: { en: "Book & share birth details", hi: "बुक करें और जन्म की डिटेल भेजें" },
     desc: {
       en: "Pay securely online, then share your birth date, time, and place. Don't know your birth time? That's okay — Shivanii will tell you what can still be read.",
-      hi: "सुरक्षित ऑनलाइन भुगतान करें, फिर जन्म तिथि, समय और स्थान भेजें। जन्म समय नहीं पता? कोई बात नहीं — शिवानी बताएंगी कि क्या पढ़ा जा सकता है।",
+      hi: "सुरक्षित ऑनलाइन पेमेंट करें, फिर जन्म तिथि, समय और स्थान भेजें। जन्म समय नहीं पता? कोई बात नहीं — शिवानी बताएंगी कि क्या पढ़ा जा सकता है।",
     },
   },
   {
@@ -30,7 +30,7 @@ const STEPS: Array<{
     title: { en: "Shivanii reads your chart", hi: "शिवानी आपकी कुंडली पढ़ती हैं" },
     desc: {
       en: "She personally studies your chart and your questions — no mass-produced report, no copy-paste.",
-      hi: "वे स्वयं आपकी कुंडली और आपके प्रश्नों का अध्ययन करती हैं — कोई थोक रिपोर्ट नहीं, कोई कॉपी-पेस्ट नहीं।",
+      hi: "वे ख़ुद आपकी कुंडली और आपके सवालों का अध्ययन करती हैं — कोई थोक रिपोर्ट नहीं, कोई कॉपी-पेस्ट नहीं।",
     },
   },
   {
@@ -38,7 +38,7 @@ const STEPS: Array<{
     title: { en: "Receive your reading", hi: "अपना परामर्श पाएं" },
     desc: {
       en: "Delivered within 48 hours on WhatsApp or email, in Hindi or English. One follow-up question is always included, free.",
-      hi: "48 घंटे के भीतर WhatsApp या ईमेल पर, हिंदी या अंग्रेज़ी में। एक फ़ॉलो-अप प्रश्न हमेशा निःशुल्क शामिल है।",
+      hi: "48 घंटे के भीतर WhatsApp या ईमेल पर, हिंदी या अंग्रेज़ी में। एक फ़ॉलो-अप सवाल हमेशा फ्री शामिल है।",
     },
   },
 ];

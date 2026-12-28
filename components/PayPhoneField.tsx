@@ -50,7 +50,7 @@ export default function PayPhoneField({
       />
       <span className={`form-hint${isHi ? " devanagari" : ""}`} style={{ display: "block", marginTop: "0.3rem", color: "var(--gold-pale)", opacity: 0.85 }}>
         {isHi
-          ? "किसी भी समस्या में इसी नंबर पर सहायता मिलेगी — भुगतान के समय दोबारा नंबर नहीं मांगा जाएगा।"
+          ? "किसी भी प्रॉब्लम में इसी नंबर पर मदद मिलेगी — पेमेंट के समय दोबारा नंबर नहीं मांगा जाएगा।"
           : "Support reaches you on this number if anything goes wrong — the payment popup won't ask for it again."}
       </span>
       {value.trim() !== "" && !valid && (

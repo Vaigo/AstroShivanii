@@ -70,7 +70,7 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
         </div>
         <p className="cta-note" style={{ fontSize: "0.75rem", marginTop: "0.6rem" }}>
           {isHi
-            ? "आपका परिणाम संदेश में पहले से जुड़ा होगा"
+            ? "आपका रिज़ल्ट मैसेज में पहले से जुड़ा होगा"
             : "Your result summary is pre-filled in the message"}
         </p>
       </div>

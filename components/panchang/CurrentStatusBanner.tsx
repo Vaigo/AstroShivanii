@@ -36,7 +36,7 @@ export default function CurrentStatusBanner({ day, night, sunrise, nowMinInPlace
     return (
       <div className="result-box" style={{ textAlign: "center", margin: 0 }}>
         <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginBottom: "0.2rem" }}>
-          {isHi ? "अभी सक्रिय" : "Currently Active"}
+          {isHi ? "अभी एक्टिव" : "Currently Active"}
         </div>
         <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--ink-light)", margin: 0 }}>
           {isHi
@@ -53,7 +53,7 @@ export default function CurrentStatusBanner({ day, night, sunrise, nowMinInPlace
   return (
     <div className="result-box" style={{ background: q.bg, borderColor: q.border, textAlign: "center", margin: 0 }}>
       <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginBottom: "0.2rem" }}>
-        {isHi ? "अभी सक्रिय" : "Currently Active"}
+        {isHi ? "अभी एक्टिव" : "Currently Active"}
       </div>
       <div style={{ fontSize: "1.25rem", fontWeight: 700, color: q.text }}>
         {isHi ? active.slot.name : CHOG_NAME_EN[active.slot.name] ?? active.slot.name}{" "}
@@ -67,7 +67,7 @@ export default function CurrentStatusBanner({ day, night, sunrise, nowMinInPlace
       )}
       {next && (
         <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: "0.5rem" }}>
-          {isHi ? "आगामी" : "Next"}: <strong>{isHi ? next.next.slot.name : CHOG_NAME_EN[next.next.slot.name] ?? next.next.slot.name}</strong> @ {next.next.slot.start} — {formatCountdown(next.minutes, isHi)}
+          {isHi ? "आने वाले" : "Next"}: <strong>{isHi ? next.next.slot.name : CHOG_NAME_EN[next.next.slot.name] ?? next.next.slot.name}</strong> @ {next.next.slot.start} — {formatCountdown(next.minutes, isHi)}
         </div>
       )}
     </div>

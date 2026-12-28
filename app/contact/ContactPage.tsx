@@ -83,7 +83,7 @@ export default function ContactPage() {
             <h3 style={{ marginBottom: "0.5rem" }}>WhatsApp</h3>
             <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
               {isHi
-                ? "शिवानी जी तक पहुँचने का सबसे तेज़ तरीका। हिंदी या अंग्रेज़ी में संदेश भेजें।"
+                ? "शिवानी जी तक पहुँचने का सबसे तेज़ तरीका। हिंदी या अंग्रेज़ी में मैसेज भेजें।"
                 : "Fastest way to reach Shivanii. Message in Hindi or English."}
             </p>
             <a href={waUrl} className="btn btn-secondary" target="_blank" rel="noopener noreferrer">
@@ -98,7 +98,7 @@ export default function ContactPage() {
               <h3 style={{ marginBottom: "0.5rem" }}>{isHi ? "ईमेल" : "Email"}</h3>
               <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
                 {isHi
-                  ? "विस्तृत प्रश्नों के लिए। शिवानी जी 24 घंटे के भीतर जवाब देती हैं।"
+                  ? "डिटेल्ड सवालों के लिए। शिवानी जी 24 घंटे के भीतर जवाब देती हैं।"
                   : "For detailed inquiries. Shivanii responds within 24 hours."}
               </p>
               {/* Opens the email app where there is one, and copies the

@@ -91,7 +91,7 @@ export default function RashifalRashiLive({ rashiIndex, rashiEn, rashiHi, initia
   if (error) {
     return (
       <p className="devanagari" style={{ textAlign: "center", color: "var(--muted)" }}>
-        राशिफल लोड नहीं हो पाया — कृपया पेज दोबारा खोलें।
+        राशिफल लोड नहीं हो पाया — पेज दोबारा खोलें।
       </p>
     );
   }
@@ -105,7 +105,7 @@ export default function RashifalRashiLive({ rashiIndex, rashiEn, rashiHi, initia
             {`आज का ${rashiHi} राशिफल`}{date ? ` · ${fmtHi(date)}` : ""}
           </div>
           {!day ? (
-            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "12rem" }}>गणना हो रही है…</p>
+            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "12rem" }}>कैलकुलेट हो रहा है…</p>
           ) : (
             <>
               <div style={{ textAlign: "left", marginTop: "0.8rem" }}>
@@ -181,7 +181,7 @@ export default function RashifalRashiLive({ rashiIndex, rashiEn, rashiHi, initia
               </tbody>
             </table>
           </div>
-          <p className="scroll-hint">← अधिक देखने के लिए स्वाइप करें →</p>
+          <p className="scroll-hint">← ज़्यादा देखने के लिए स्वाइप करें →</p>
         </div>
       )}
     </div>

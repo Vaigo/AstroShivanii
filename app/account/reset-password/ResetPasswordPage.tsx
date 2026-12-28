@@ -12,7 +12,7 @@ import { pickMessageLang } from "@/lib/hindi-labels";
 
 // Messages are kept as "English | Hindi", like the API's, so a language
 // switch after an error still shows the right half (pickMessageLang).
-const GENERIC_ERROR = "The password was not changed — please try again | पासवर्ड नहीं बदला — पुनः प्रयास करें";
+const GENERIC_ERROR = "The password was not changed — please try again | पासवर्ड नहीं बदला — फिर से कोशिश करें";
 const TOO_SHORT = "Use at least 6 characters | कम से कम 6 अक्षर का पासवर्ड चुनें";
 const MISMATCH = "The two passwords don't match | दोनों पासवर्ड एक जैसे नहीं हैं";
 const UPDATED = "Password updated. Please log in. | पासवर्ड बदल दिया गया। अब लॉगिन करें।";

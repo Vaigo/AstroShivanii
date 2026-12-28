@@ -39,7 +39,7 @@ const FAQS: FaqItem[] = [
       en: "Is this tarot reading really free?",
     },
     a: {
-      hi: "हाँ, यह 3-कार्ड स्प्रेड (अतीत–वर्तमान–भविष्य) पूरी तरह मुफ्त है — न कोई साइन-अप, न कोई छिपा शुल्क। आप जितनी बार चाहें कार्ड निकाल सकते हैं, और रीडिंग को PDF की तरह डाउनलोड भी कर सकते हैं। किसी एक सवाल का गहरा, व्यक्तिगत उत्तर चाहिए तो शिवानी जी से सीधे पूछने की सशुल्क सेवा (₹499) अलग से उपलब्ध है।",
+      hi: "हाँ, यह 3-कार्ड स्प्रेड (अतीत–वर्तमान–भविष्य) पूरी तरह मुफ्त है — न कोई साइन-अप, न कोई छिपा चार्ज। आप जितनी बार चाहें कार्ड निकाल सकते हैं, और रीडिंग को PDF की तरह डाउनलोड भी कर सकते हैं। किसी एक सवाल का गहरा, पर्सनल जवाब चाहिए तो शिवानी जी से सीधे पूछने की पेड सेवा (₹499) अलग से मिलती है।",
       en: "Yes, this 3-card spread (past–present–future) is completely free — no sign-up, no hidden charge. You can draw cards as often as you like and download the reading as a PDF too. If you want a deep, personal answer to one question, the paid service of asking Shivanii directly (₹499) is available separately.",
     },
   },
@@ -49,7 +49,7 @@ const FAQS: FaqItem[] = [
       en: "Is a reversed card a bad sign?",
     },
     a: {
-      hi: "नहीं, डरने की बात नहीं। उल्टे कार्ड का अर्थ है कि उसी कार्ड की ऊर्जा अवरुद्ध, विलंबित या भीतर की ओर मुड़ी हुई है — यह 'बुरा फल' नहीं, बल्कि ध्यान देने का संकेत है। रीडिंग में उल्टा कार्ड आने पर उसका अर्थ वहीं समझाया भी जाता है।",
+      hi: "नहीं, डरने की बात नहीं। उल्टे कार्ड का अर्थ है कि उसी कार्ड की ऊर्जा रुकी हुई, देर से आने वाली या भीतर की ओर मुड़ी हुई है — यह 'बुरा फल' नहीं, बल्कि ध्यान देने का संकेत है। रीडिंग में उल्टा कार्ड आने पर उसका अर्थ वहीं समझाया भी जाता है।",
       en: "No, there's nothing to fear. A reversed card means the energy of that same card is blocked, delayed or turned inward — not a 'bad outcome', but a sign to pay attention. When a reversed card comes up, its meaning is explained right there in the reading.",
     },
   },
@@ -59,7 +59,7 @@ const FAQS: FaqItem[] = [
       en: "Which tarot deck does this reading use?",
     },
     a: {
-      hi: "क्लासिक राइडर-वेट-स्मिथ डेक (1909) — टैरो की दुनिया का सबसे प्रचलित डेक, जिसमें 78 कार्ड होते हैं: 22 मेजर अर्काना (जीवन के बड़े मोड़) और 56 माइनर अर्काना (वैंड्स, कप्स, स्वॉर्ड्स, पेंटाकल्स)। फिलहाल यही एकमात्र डेक यहाँ उपलब्ध है।",
+      hi: "क्लासिक राइडर-वेट-स्मिथ डेक (1909) — टैरो की दुनिया का सबसे प्रचलित डेक, जिसमें 78 कार्ड होते हैं: 22 मेजर अर्काना (जीवन के बड़े मोड़) और 56 माइनर अर्काना (वैंड्स, कप्स, स्वॉर्ड्स, पेंटाकल्स)। फिलहाल यही एकमात्र डेक यहाँ है।",
       en: "The classic Rider-Waite-Smith deck (1909) — the most widely used deck in the tarot world, with 78 cards: 22 Major Arcana (life's big turning points) and 56 Minor Arcana (Wands, Cups, Swords and Pentacles). For now it is the only deck available here.",
     },
   },
@@ -69,7 +69,7 @@ const FAQS: FaqItem[] = [
       en: "Can tarot cards tell the future for certain?",
     },
     a: {
-      hi: "नहीं — और जो ऐसा दावा करे, उससे सावधान रहें। टैरो इस क्षण की ऊर्जा और संभावित दिशा की ओर इशारा करता है; कार्ड भाग्य तय नहीं करते, निर्णय आपके ही हाथ में रहते हैं। किसी सवाल का समयबद्ध, ज्योतिषीय उत्तर चाहिए तो जन्म कुंडली या प्रश्न ज्योतिष अधिक उपयुक्त है — जो वास्तविक खगोलीय गणना पर आधारित होता है।",
+      hi: "नहीं — और जो ऐसा दावा करे, उससे सावधान रहें। टैरो इस क्षण की ऊर्जा और संभावित दिशा की ओर इशारा करता है; कार्ड भाग्य तय नहीं करते, फ़ैसला आपके ही हाथ में रहते हैं। किसी सवाल का समयबद्ध, ज्योतिषीय जवाब चाहिए तो जन्म कुंडली या प्रश्न ज्योतिष ज़्यादा सही है — जो ग्रहों के असली कैलकुलेशन पर आधारित होता है।",
       en: "No — and be wary of anyone who claims they can. Tarot points to the energy of this moment and its likely direction; the cards don't decide your fate, the decisions stay in your hands. If you want a time-bound, astrological answer to a question, a birth chart or Prashna (horary) astrology is better suited — it rests on real astronomical calculation.",
     },
   },
@@ -91,7 +91,7 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container" style={{ maxWidth: "860px", paddingTop: "1rem" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Free Tools", nameHi: "निःशुल्क टूल्स", href: "/tools" }, { name: "Tarot Reading", nameHi: "टैरो कार्ड रीडिंग" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Free Tools", nameHi: "फ्री टूल्स", href: "/tools" }, { name: "Tarot Reading", nameHi: "टैरो कार्ड रीडिंग" }]} />
       </div>
       <TarotTool />
       <div className="container" style={{ maxWidth: "760px", margin: "-2rem auto 0", padding: "0 1rem 2.5rem", textAlign: "center" }}>

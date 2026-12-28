@@ -7,7 +7,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com"
 export const metadata: Metadata = {
   title: "शुभ मुहूर्त ₹51 — Personal Muhurta from Your Kundli",
   description:
-    "गाड़ी, ज़मीन, दुकान, गृह प्रवेश या यात्रा के लिए अगले 3 महीने के शुभ दिन, आपकी जन्म कुंडली से जांचकर। आपकी सबसे शुभ तारीख मुफ़्त, पूरी सूची ₹51 में।",
+    "गाड़ी, ज़मीन, दुकान, गृह प्रवेश या यात्रा के लिए अगले 3 महीने के शुभ दिन, आपकी जन्म कुंडली से जांचकर। आपकी सबसे शुभ तारीख मुफ़्त, पूरी लिस्ट ₹51 में।",
 };
 
 const appJsonLd = {

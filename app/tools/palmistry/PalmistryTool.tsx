@@ -287,7 +287,7 @@ export default function PalmistryTool() {
     if (!palmFile || !otherHandFile || !gender || palmBlocksContinue || otherBlocksContinue) return;
     if (timingAddon && !palmBirth) {
       setError(isHi
-        ? "₹51 वाले 'कब विशेष ध्यान रखें' के लिए जन्म-विवरण भरें — या ऊपर का checkbox हटा दें"
+        ? "₹51 वाले 'कब विशेष ध्यान रखें' के लिए जन्म की डिटेल भरें — या ऊपर का checkbox हटा दें"
         : "The ₹51 'when to take extra care' add-on needs birth details — or untick the box above");
       return;
     }
@@ -327,7 +327,7 @@ export default function PalmistryTool() {
       });
       const rzp = new window.Razorpay({
         key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id,
-        name: "Astrologer Shivanii", description: "हस्त रेखा विश्लेषण — Palmistry Reading",
+        name: "Astrologer Shivanii", description: "हस्त रेखा एनालिसिस — Palmistry Reading",
         prefill: { name: userName.trim(), contact: normalizePhone(payPhone), ...(getStoredUser()?.email ? { email: getStoredUser()!.email } : {}) }, theme: { color: "#6E1E2A" },
         handler: async (response: unknown) => {
           const r = response as { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
@@ -337,7 +337,7 @@ export default function PalmistryTool() {
             await handleAnalyze(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -347,20 +347,20 @@ export default function PalmistryTool() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -384,7 +384,7 @@ export default function PalmistryTool() {
       setStep("result");
     } catch (e) {
       setResultError(e instanceof SiteApiError ? e.message : (isHi
-        ? "विश्लेषण में समस्या हुई — Ref कोड के साथ WhatsApp पर संदेश करें"
+        ? "एनालिसिस में प्रॉब्लम हुई — Ref कोड के साथ WhatsApp पर मैसेज करें"
         : "Couldn't analyze the photo — message us on WhatsApp with your ref code"));
       setStep("paywall");
     }
@@ -393,7 +393,7 @@ export default function PalmistryTool() {
   const phase = step === "intake" ? 1 : step === "paywall" ? 2 : 3;
   const phases = [
     { n: 1, hi: "तस्वीरें लें", en: "Take photos" },
-    { n: 2, hi: `विश्लेषण पाएं (₹${PRICE})`, en: `Get analysis (₹${PRICE})` },
+    { n: 2, hi: `एनालिसिस पाएं (₹${PRICE})`, en: `Get analysis (₹${PRICE})` },
   ];
 
   /** Render **bold** narration spans as real highlights. */
@@ -461,7 +461,7 @@ export default function PalmistryTool() {
             </ul>
             <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.74rem", color: "var(--muted)", margin: "0.25rem 0 0" }}>
               {isHi
-                ? "नोट: उभार 3D होता है — एक सपाट तस्वीर से यह अनुमान ही है, इसलिए इन्हें रेखाओं जितना पक्का न मानें।"
+                ? "नोट: उभार 3D होता है — एक सपाट तस्वीर से यह अंदाज़ा ही है, इसलिए इन्हें रेखाओं जितना पक्का न मानें।"
                 : "Note: a bulge is 3D — from one flat photo this is an estimate, so weigh mounts more lightly than lines."}
             </p>
           </div>
@@ -489,14 +489,14 @@ export default function PalmistryTool() {
         />
       )}
       <div className="container" style={{ maxWidth: step === "result" ? "900px" : "720px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "हस्त रेखा विश्लेषण" : "Palmistry Reading"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Palmistry Reading (Hast Rekha Shastra)" : "हस्त रेखा विश्लेषण"} · ₹{PRICE}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "हस्त रेखा एनालिसिस" : "Palmistry Reading"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Palmistry Reading (Hast Rekha Shastra)" : "हस्त रेखा एनालिसिस"} · ₹{PRICE}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
           {isHi ? (
             <p className="devanagari">
               अपनी <span className="hl">हथेली की तस्वीर</span> भेजें — हाथ की बनावट, रेखाएं, पर्वत और विशेष चिह्नों का
-              वास्तविक विश्लेषण, हर खोज के साथ ईमानदार भरोसे का स्तर।
+              असली एनालिसिस, हर खोज के साथ ईमानदार भरोसे का लेवल।
             </p>
           ) : (
             <p>
@@ -528,7 +528,7 @@ export default function PalmistryTool() {
                     <li>{isHi ? "हाथ सीधा, सपाट, उंगलियां स्वाभाविक रूप से थोड़ी फैली हुई" : "Hand flat and open, fingers naturally spread"}</li>
                     <li>{isHi ? "हथेली सीधे कैमरे की ओर — कोई तिरछापन नहीं" : "Palm facing straight at the camera — not angled"}</li>
                     <li>{isHi ? "अच्छी, सम रोशनी — तेज़ परछाई से बचें" : "Even, good lighting — avoid harsh shadows"}</li>
-                    <li>{isHi ? "हथेली फ्रेम का अधिकतर हिस्सा भरे, पर पूरी तरह दिखे" : "Palm fills most of the frame, but stays fully visible"}</li>
+                    <li>{isHi ? "हथेली फ्रेम का ज़्यादातर हिस्सा भरे, पर पूरी तरह दिखे" : "Palm fills most of the frame, but stays fully visible"}</li>
                     <li>{isHi ? "तस्वीर फोकस में हो, धुंधली न हो" : "Photo is in focus, not blurry"}</li>
                   </ul>
                 </div>
@@ -536,11 +536,11 @@ export default function PalmistryTool() {
 
               <div className="form-group">
                 <label className="form-label" htmlFor="pm-palm-gallery">
-                  {isHi ? "हथेली की तस्वीर (आवश्यक)" : "Palm photo (required)"}
+                  {isHi ? "हथेली की तस्वीर (ज़रूरी)" : "Palm photo (required)"}
                 </label>
                 <span className="form-hint" style={{ display: "block", marginBottom: "0.55rem" }}>
                   {isHi
-                    ? "यह मुख्य तस्वीर है — इसी से रेखाएं, पर्वत और हाथ की बनावट पढ़ी जाती है। जितनी स्पष्ट तस्वीर, उतना भरोसेमंद विश्लेषण।"
+                    ? "यह मुख्य तस्वीर है — इसी से रेखाएं, पर्वत और हाथ की बनावट पढ़ी जाती है। जितनी साफ़ तस्वीर, उतना भरोसेमंद एनालिसिस।"
                     : "This is the main photo — lines, mounts and hand shape are all read from it. The clearer it is, the more confident the reading."}
                 </span>
                 <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
@@ -573,7 +573,7 @@ export default function PalmistryTool() {
 
               <div className="form-group">
                 <label className="form-label" htmlFor="pm-other-gallery">
-                  {isHi ? "दूसरे हाथ की तस्वीर (आवश्यक)" : "Other hand's photo (required)"}
+                  {isHi ? "दूसरे हाथ की तस्वीर (ज़रूरी)" : "Other hand's photo (required)"}
                 </label>
                 <span className="form-hint" style={{ display: "block", marginBottom: "0.55rem" }}>
                   {isHi
@@ -631,7 +631,7 @@ export default function PalmistryTool() {
                   <option value="male">{isHi ? "पुरुष" : "Male"}</option>
                 </select>
                 <span className="form-hint">
-                  {isHi ? "सही हिंदी वाक्य-रचना के लिए आवश्यक — यह पूर्वानुमान नहीं बदलता" : "Needed for grammatically correct Hindi phrasing — this doesn't change what's predicted"}
+                  {isHi ? "सही हिंदी वाक्य-रचना के लिए ज़रूरी — यह पूर्वानुमान नहीं बदलता" : "Needed for grammatically correct Hindi phrasing — this doesn't change what's predicted"}
                 </span>
               </div>
 
@@ -648,7 +648,7 @@ export default function PalmistryTool() {
                     </span>
                     <span className={`form-hint${isHi ? " devanagari" : ""}`} style={{ display: "block" }}>
                       {isHi
-                        ? "अधिक सटीकता के लिए जन्म-विवरण जोड़ें — रिपोर्ट में तारीख़-सहित सावधानी-अवधियां भी मिलेंगी (किन दिनों/दौरों में वाहन-यात्रा आदि में विशेष सतर्कता)।"
+                        ? "ज़्यादा एक्यूरेसी के लिए जन्म की डिटेल जोड़ें — रिपोर्ट में तारीख़-सहित सावधानी-अवधियां भी मिलेंगी (किन दिनों/दौरों में वाहन-यात्रा आदि में विशेष सतर्कता)।"
                         : "Add birth details for more accuracy — your report also gets dated caution periods (when to be extra careful with driving, journeys and risks)."}
                     </span>
                   </span>
@@ -680,10 +680,10 @@ export default function PalmistryTool() {
               <div className="tu-paywall">
                 <div className="tu-paywall-price">₹{PRICE + (timingAddon && palmBirth ? TIMING_ADDON_PRICE : 0)}</div>
                 <div className="tu-paywall-sub">
-                  {isHi ? "पूर्ण हस्त रेखा विश्लेषण — रेखाएं, पर्वत, बनावट, विशेष चिह्न" : "Full palmistry reading — lines, mounts, hand shape, special marks"}
+                  {isHi ? "पूरा हस्त रेखा एनालिसिस — रेखाएं, पर्वत, बनावट, विशेष चिह्न" : "Full palmistry reading — lines, mounts, hand shape, special marks"}
                   {timingAddon && palmBirth && (
                     <span style={{ display: "block", marginTop: "0.3rem" }}>
-                      {isHi ? `₹${PRICE} विश्लेषण + ₹${TIMING_ADDON_PRICE} कब विशेष ध्यान रखें` : `₹${PRICE} reading + ₹${TIMING_ADDON_PRICE} extra-care periods`}
+                      {isHi ? `₹${PRICE} एनालिसिस + ₹${TIMING_ADDON_PRICE} कब विशेष ध्यान रखें` : `₹${PRICE} reading + ₹${TIMING_ADDON_PRICE} extra-care periods`}
                     </span>
                   )}
                 </div>
@@ -692,7 +692,7 @@ export default function PalmistryTool() {
                   type="button" className="btn btn-primary" style={{ width: "100%", marginBottom: "0.75rem" }}
                   onClick={handlePayOnline} disabled={paying || !normalizePhone(payPhone)}
                 >
-                  {paying ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE + (timingAddon && palmBirth ? TIMING_ADDON_PRICE : 0)} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE + (timingAddon && palmBirth ? TIMING_ADDON_PRICE : 0)} — UPI / Card`)}
+                  {paying ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE + (timingAddon && palmBirth ? TIMING_ADDON_PRICE : 0)} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE + (timingAddon && palmBirth ? TIMING_ADDON_PRICE : 0)} — UPI / Card`)}
                 </button>
                 {payError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{payError}</p>}
                 {resultError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{pickMessageLang(resultError, isHi)}</p>}
@@ -714,7 +714,7 @@ export default function PalmistryTool() {
               <div className="tu-progress">
                 <div className="tu-chakra" aria-hidden="true" />
                 <p className="tu-progress-line">
-                  {isHi ? "आपकी हथेली का विश्लेषण किया जा रहा है…" : "Analyzing your palm…"}
+                  {isHi ? "आपकी हथेली का एनालिसिस किया जा रहा है…" : "Analyzing your palm…"}
                 </p>
               </div>
             </PatrikaFrame>
@@ -746,7 +746,7 @@ export default function PalmistryTool() {
                 </div>
               )}
               <div className="result-box" style={{ marginTop: result.topic_insight ? undefined : 0 }}>
-                <div className="result-label">{isHi ? "पूर्ण उत्तर" : "Full Reading"}</div>
+                <div className="result-label">{isHi ? "पूरा जवाब" : "Full Reading"}</div>
                 <div className={`tu-answer-body${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.5rem" }}>
                   <p className="tu-answer-opening">{boldText(result.opening)}</p>
                   {result.narrative.split(/\n{2,}|\n/).filter(Boolean).map((para, i) => <p key={i}>{boldText(para)}</p>)}
@@ -814,7 +814,7 @@ export default function PalmistryTool() {
 
               {result.tips.length > 0 && (
                 <div className="result-box">
-                  <div className="result-label" style={{ marginBottom: "0.6rem" }}>{isHi ? "व्यावहारिक सुझाव" : "Practical Tips"}</div>
+                  <div className="result-label" style={{ marginBottom: "0.6rem" }}>{isHi ? "प्रैक्टिकल सुझाव" : "Practical Tips"}</div>
                   <ol className={`tu-tips-list${isHi ? " devanagari" : ""}`}>
                     {result.tips.map((tp, i) => <li key={i}>{boldText(tp)}</li>)}
                   </ol>
@@ -823,7 +823,7 @@ export default function PalmistryTool() {
 
               <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.9rem" }}>
                 {isHi
-                  ? `कोई समस्या हो तो Ref कोड (${refCode}) के साथ WhatsApp पर संदेश करें।`
+                  ? `कोई प्रॉब्लम हो तो Ref कोड (${refCode}) के साथ WhatsApp पर मैसेज करें।`
                   : `Any issue? Message on WhatsApp with your ref code (${refCode}).`}
               </p>
 
@@ -832,7 +832,7 @@ export default function PalmistryTool() {
               <ResultCTA
                 hook={{
                   en: "This reading is from photo-based measurement and AI identification — a live session with Shivanii can examine your actual hand in far more depth.",
-                  hi: "यह रिपोर्ट तस्वीर-आधारित मापन और AI पहचान पर आधारित है — शिवानी जी के साथ लाइव सत्र में आपके असली हाथ की कहीं अधिक गहराई से जांच होती है।",
+                  hi: "यह रिपोर्ट तस्वीर-आधारित मापन और AI पहचान पर आधारित है — शिवानी जी के साथ लाइव सत्र में आपके असली हाथ की कहीं ज़्यादा गहराई से जांच होती है।",
                 }}
                 waText={`Namaste Shivanii ji! I got a palmistry reading on your website. I'd like a live reading for a deeper analysis.`}
                 reading={{ href: "/readings/live-consultation", labelEn: "Live Consultation", labelHi: "लाइव परामर्श" }}

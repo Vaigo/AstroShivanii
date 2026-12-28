@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = getRashifal2027((await params).rashi);
   if (!b) return {};
   const title = `${b.nameHi} राशिफल 2027 — ${b.spoken} Rashifal 2027 PDF`;
-  const description = `${b.nameHi} राशि के लिए 2027 कैसा रहेगा? करियर, धन, प्रेम, सेहत, साढ़े साती, 12 महीने का फल और शुभ तारीखें। ${b.pages} पन्नों की हिंदी PDF, ₹${EBOOK_PRICE}।`;
+  const description = `${b.nameHi} राशि के लिए 2027 कैसा रहेगा? करियर, धन, प्रेम, सेहत, साढ़े साती, 12 महीने का फल और शुभ तारीखें। ${b.pages} पेजों की हिंदी PDF, ₹${EBOOK_PRICE}।`;
   const url = `/rashifal-2027/${b.slug}/`;
-  const image = { url: `/rashifal-2027/${b.slug}-og.jpg`, width: 1200, height: 630, alt: `${b.nameHi} राशिफल 2027 PDF के पन्ने` };
+  const image = { url: `/rashifal-2027/${b.slug}-og.jpg`, width: 1200, height: 630, alt: `${b.nameHi} राशिफल 2027 PDF के पेज` };
   return {
     title, description, alternates: { canonical: url },
     openGraph: { title, description, url, images: [image] },
@@ -44,9 +44,9 @@ export default async function Page({ params }: Props) {
     { q: `${b.nameHi} राशि के लिए 2027 कैसा रहेगा?`, a: plain(b.overview[1]) },
     { q: `${b.nameHi} राशि के लिए 2027 का सबसे अच्छा समय कौन-सा है?`, a: plain(b.best[0]) },
     { q: `क्या ${b.nameHi} राशि पर 2027 में साढ़े साती या ढैया है?`, a: SHANI_2027[b.slug].text },
-    { q: "भुगतान के बाद PDF कैसे मिलेगी?", a: "भुगतान होते ही इसी पेज पर “PDF डाउनलोड करें” बटन आ जाता है। बाद में इसी फ़ोन से यह पेज खोलेंगे, तब भी बटन मिलेगा। कोई दिक़्क़त हो, तो WhatsApp पर बताएं।" },
+    { q: "पेमेंट के बाद PDF कैसे मिलेगी?", a: "पेमेंट होते ही इसी पेज पर “PDF डाउनलोड करें” बटन आ जाता है। बाद में इसी फ़ोन से यह पेज खोलेंगे, तब भी बटन मिलेगा। कोई दिक़्क़त हो, तो WhatsApp पर बताएं।" },
     { q: "क्या यह मेरी निजी कुंडली का फल है?", a: `नहीं। यह पूरी ${b.nameHi} राशि के लिए है। आपकी अपनी कुंडली में लग्न, दशा और ग्रहों की स्थिति से फल बदल सकता है।` },
-    { q: "क्या भुगतान वापस हो सकता है?", a: "नहीं, सभी भुगतान अंतिम हैं। इसलिए खरीदने से पहले ऊपर दिए नमूना पन्ने देख लें।" },
+    { q: "क्या पेमेंट वापस हो सकता है?", a: "नहीं, सभी पेमेंट अंतिम हैं। इसलिए खरीदने से पहले ऊपर दिए नमूना पेज देख लें।" },
   ];
 
   const product = {
@@ -89,16 +89,16 @@ export default async function Page({ params }: Props) {
             <h1 className="section-heading">{b.nameHi} राशिफल 2027</h1>
             <p className={css.lead}>{b.opener}</p>
             <ul className={css.facts}>
-              <li>{b.pages} पन्ने</li><li>सरल हिंदी</li><li>12 महीने अलग-अलग</li><li>{SHANI_2027[b.slug].short}</li>
+              <li>{b.pages} पेज</li><li>आसान हिंदी</li><li>12 महीने अलग-अलग</li><li>{SHANI_2027[b.slug].short}</li>
             </ul>
             <EbookBuy slug={b.slug} nameHi={b.nameHi} spoken={b.spoken} />
           </div>
         </div>
 
         <article className="guide-article" style={{ maxWidth: "none" }}>
-          <h2 className="guide-h2">अंदर के पन्ने देखें</h2>
+          <h2 className="guide-h2">अंदर के पेज देखें</h2>
           <div className={css.samples}>
-            {([["cover", "कवर"], ["saar", "साल का सार"], ["mahina", "जनवरी का पन्ना"]] as const).map(([f, label]) => (
+            {([["cover", "कवर"], ["saar", "साल का सार"], ["mahina", "जनवरी का पेज"]] as const).map(([f, label]) => (
               <figure key={f}>
                 <a href={`/rashifal-2027/${b.slug}-${f}.webp`} target="_blank" rel="noopener noreferrer">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,7 +142,7 @@ export default async function Page({ params }: Props) {
             {others.map((x, i) => <span key={x.slug}>{i > 0 && " · "}<Link href={`/rashifal-2027/${x.slug}/`}>{x.nameHi} राशिफल 2027</Link></span>)}
           </p>
           <p className="guide-p" style={{ textAlign: "center" }}>
-            अपनी चंद्र राशि पक्की नहीं पता? <Link href="/tools/kundli/">निःशुल्क कुंडली</Link> · <Link href={`/rashifal/${b.slug}/`}>आज का {b.nameHi} राशिफल</Link> · <Link href="/readings/birth-chart/">अपनी निजी कुंडली दिखवाएं</Link>
+            अपनी चंद्र राशि पक्की नहीं पता? <Link href="/tools/kundli/">फ्री कुंडली</Link> · <Link href={`/rashifal/${b.slug}/`}>आज का {b.nameHi} राशिफल</Link> · <Link href="/readings/birth-chart/">अपनी निजी कुंडली दिखवाएं</Link>
           </p>
         </article>
       </div>

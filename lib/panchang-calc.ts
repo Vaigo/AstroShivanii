@@ -128,13 +128,13 @@ export interface ActiveChogSlot {
 
 /** One-line meaning per classical Choghadiya name, for the redesigned grid. */
 export const CHOG_MEANING: Record<string, { en: string; hi: string }> = {
-  "अमृत": { en: "The best period — ideal for any auspicious activity.", hi: "सर्वश्रेष्ठ — सभी शुभ कार्यों हेतु उत्तम।" },
-  "शुभ": { en: "Good for auspicious and pious activities.", hi: "शुभ व मंगलकारी कार्यों के लिए अच्छा।" },
-  "लाभ": { en: "Excellent for profit, business & new ventures.", hi: "लाभ व व्यापार हेतु उत्तम।" },
-  "चल": { en: "Fine for travel and ongoing activities.", hi: "यात्रा व गतिमान कार्यों हेतु ठीक।" },
-  "उद्वेग": { en: "Anxious energy — avoid starting anything new.", hi: "तनाव व चिंता — नए कार्य टालें।" },
-  "काल": { en: "Inauspicious — postpone important tasks.", hi: "अशुभ — महत्वपूर्ण कार्य टालें।" },
-  "रोग": { en: "Illness-linked — be cautious with health matters.", hi: "रोग-कारक — स्वास्थ्य संबंधी कार्यों में सावधानी।" },
+  "अमृत": { en: "The best period — ideal for any auspicious activity.", hi: "बेस्ट — सभी शुभ कामों के लिए उत्तम।" },
+  "शुभ": { en: "Good for auspicious and pious activities.", hi: "शुभ और मंगलकारी कामों के लिए अच्छा।" },
+  "लाभ": { en: "Excellent for profit, business & new ventures.", hi: "लाभ और व्यापार के लिए उत्तम।" },
+  "चल": { en: "Fine for travel and ongoing activities.", hi: "यात्रा और गतिमान कामों के लिए ठीक।" },
+  "उद्वेग": { en: "Anxious energy — avoid starting anything new.", hi: "तनाव और चिंता — नए काम टालें।" },
+  "काल": { en: "Inauspicious — postpone important tasks.", hi: "अशुभ — ज़रूरी काम टालें।" },
+  "रोग": { en: "Illness-linked — be cautious with health matters.", hi: "रोग-कारक — स्वास्थ्य से जुड़े कामों में सावधानी।" },
 };
 
 /** Choghadiya names (the slots carry the Hindi name) as written in English. */

@@ -110,7 +110,7 @@ export const CHOGHADIYA_NAME_HI: Record<string, string> = {
   Kaal: "काल", Rog: "रोग", Udveg: "उद्वेग",
 };
 export const CHOGHADIYA_QUALITY_HI: Record<string, string> = {
-  Excellent: "सर्वश्रेष्ठ", Good: "शुभ", Neutral: "सामान्य", Bad: "अशुभ",
+  Excellent: "बेस्ट", Good: "शुभ", Neutral: "सामान्य", Bad: "अशुभ",
 };
 
 const win = (w: { start: string; end: string }) => `${w.start}–${w.end}`;
@@ -204,7 +204,7 @@ export const DOMAINS_HI: [keyof RashiPrediction["domain_stars"], string][] = [
 // them. There is deliberately NO combined "overall" star, sentence or weekly average: the API's overall is
 // the five scores added up and divided by 3, so most days read "5 stars, success everywhere" while one area
 // shows 1 star. These are the API's own words for each star level (backend _stars_label).
-const STAR_LABEL_HI: Record<number, string> = { 5: "उत्कृष्ट", 4: "बहुत अच्छा", 3: "ठीक", 2: "सतर्क", 1: "कठिन" };
+const STAR_LABEL_HI: Record<number, string> = { 5: "उत्कृष्ट", 4: "बहुत अच्छा", 3: "ठीक", 2: "सतर्क", 1: "मुश्किल" };
 const STAR_LABEL_EN: Record<number, string> = { 5: "Excellent", 4: "Good", 3: "Moderate", 2: "Cautious", 1: "Challenging" };
 const clampStar = (n: number) => Math.min(5, Math.max(1, Math.round(n)));
 

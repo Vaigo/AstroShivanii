@@ -52,10 +52,10 @@ def chog_api(date, where=JOD):
     return api("/v1/muhurta/full", {"date": date, **where})
 
 
-LABEL = {5: "उत्कृष्ट", 4: "बहुत अच्छा", 3: "ठीक", 2: "सतर्क", 1: "कठिन"}
+LABEL = {5: "उत्कृष्ट", 4: "बहुत अच्छा", 3: "ठीक", 2: "सतर्क", 1: "मुश्किल"}
 BAKED_RK_START = None  # set once the API helpers exist (below)
 NAME_HI = {"Amrit": "अमृत", "Shubh": "शुभ", "Labh": "लाभ", "Char": "चर", "Kaal": "काल", "Rog": "रोग", "Udveg": "उद्वेग"}
-QUAL_HI = {"Excellent": "सर्वश्रेष्ठ", "Good": "शुभ", "Neutral": "सामान्य", "Bad": "अशुभ"}
+QUAL_HI = {"Excellent": "बेस्ट", "Good": "शुभ", "Neutral": "सामान्य", "Bad": "अशुभ"}
 
 
 def mins(hm):
@@ -136,7 +136,7 @@ try:
             body = pg.inner_text("body")
             want = f"अभी: {NAME_HI[cur['name']]} ({QUAL_HI[cur['quality']]}) · {cur['start']}–{cur['end']}"
             check(f"B {hhmm}: headline is yesterday's night period ({cur['name']} {cur['start']}–{cur['end']})", want in body, True)
-            check(f"B {hhmm}: tells the visitor it is from last night's table", "कल रात की तालिका से" in body, True)
+            check(f"B {hhmm}: tells the visitor it is from last night's table", "कल रात की टेबल से" in body, True)
             hl = pg.eval_on_selector_all("td", "els => els.filter(e => e.innerText.includes('◄ अभी')).length")
             check(f"B {hhmm}: today's rows are NOT highlighted before sunrise", hl, 0)
             check(f"B {hhmm}: exactly one extra request (yesterday's table)", len(st["api"]), 1)
@@ -147,7 +147,7 @@ try:
         pg, st = open_page("choghadiya/jodhpur", f"{BAKED}T{hhmm}:00+05:30")
         body = pg.inner_text("body")
         check(f"B {hhmm} (after sunrise): normal headline from today's table, no yesterday fetch",
-              (f"अभी: {NAME_HI[cur['name']]} ({QUAL_HI[cur['quality']]}) · {cur['start']}–{cur['end']}" in body, "कल रात की तालिका से" in body, len(st["api"])), (True, False, 0))
+              (f"अभी: {NAME_HI[cur['name']]} ({QUAL_HI[cur['quality']]}) · {cur['start']}–{cur['end']}" in body, "कल रात की टेबल से" in body, len(st["api"])), (True, False, 0))
         # yesterday's table failing: no wrong highlight, no crash
         pg, st = open_page("choghadiya/jodhpur", f"{BAKED}T03:00:00+05:30", block_api=True, settle=2200)
         body = pg.inner_text("body")

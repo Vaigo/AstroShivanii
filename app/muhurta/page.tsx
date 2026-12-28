@@ -10,7 +10,7 @@ const YEARS = [...new Set(livePages.map((p) => p.year))].map((y, i) => (i ? Stri
 export const metadata: Metadata = {
   title: { absolute: `शुभ मुहूर्त ${YEARS} — गाड़ी, गृह प्रवेश, शादी, दुकान, ज़मीन | Shubh Muhurat` },
   description:
-    `शुभ मुहूर्त ${YEARS}: गाड़ी या बाइक लेने, गृह प्रवेश, शादी, ज़मीन-मकान, दुकान खोलने और नामकरण के शुभ दिन, हर दिन का समय राहु काल हटाकर। Shubh Muhurat ${YEARS}, हर रात नई सूची।`,
+    `शुभ मुहूर्त ${YEARS}: गाड़ी या बाइक लेने, गृह प्रवेश, शादी, ज़मीन-मकान, दुकान खोलने और नामकरण के शुभ दिन, हर दिन का समय राहु काल हटाकर। Shubh Muhurat ${YEARS}, हर रात नई लिस्ट।`,
   alternates: { canonical: "/muhurta/" },
 };
 
@@ -27,12 +27,12 @@ export default async function Page() {
         <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: `Muhurat ${YEARS}`, nameHi: `मुहूर्त ${YEARS}` }]} />
         <h1 className="section-heading">शुभ मुहूर्त {YEARS}</h1>
         <p className="section-heading-hi devanagari">
-          हर काम के लिए खगोलीय गणना से जांचे हुए शुभ दिन — अनुमान नहीं, गणना
+          हर काम के लिए ग्रहों के असली कैलकुलेशन से जांचे हुए शुभ दिन — अंदाज़ा नहीं, कैलकुलेशन
         </p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           <p className="devanagari" style={{ fontWeight: 600, color: "var(--maroon)" }}>
-            नीचे हर विषय की सूची में नक्षत्र-तिथि से जांची तारीखें और हर दिन के शुभ चौघड़िया समय मिलेंगे।
+            नीचे हर विषय की लिस्ट में नक्षत्र-तिथि से जांची तारीखें और हर दिन के शुभ चौघड़िया समय मिलेंगे।
           </p>
           <p>
             Every list is computed astronomically (Lahiri ayanamsa) and refreshed every night — never a
@@ -68,7 +68,7 @@ export default async function Page() {
         ))}
 
         <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "2rem" }}>
-          अपनी कुंडली से जांची व्यक्तिगत तारीखें: <Link href="/tools/shubh-muhurta/">शुभ मुहूर्त टूल</Link> · आज का
+          अपनी कुंडली से जांची पर्सनल तारीखें: <Link href="/tools/shubh-muhurta/">शुभ मुहूर्त टूल</Link> · आज का
           समय: <Link href="/rahu-kaal/">राहु काल</Link>
         </p>
       </div>

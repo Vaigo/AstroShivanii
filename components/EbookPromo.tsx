@@ -15,7 +15,7 @@ export default function EbookPromo({ price }: { price: number }) {
         <strong>{isHi ? "आपकी राशि का 2027 कैसा रहेगा?" : "How will 2027 be for your sign?"}</strong>
         <span>
           {isHi
-            ? `पूरे साल का राशिफल, हर महीने का अलग पन्ना। PDF ₹${price} में।`
+            ? `पूरे साल का राशिफल, हर महीने का अलग पेज। PDF ₹${price} में।`
             : `The whole year in simple Hindi, one page for each month. PDF, ₹${price}.`}
         </span>
       </span>

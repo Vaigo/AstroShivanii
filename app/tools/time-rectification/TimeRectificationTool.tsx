@@ -159,7 +159,7 @@ export default function TimeRectificationTool() {
       const opts = await fetchAscendantOptions({ dob: teaserDob, lat: birthDraft.lat, lon: birthDraft.lon, tz: birthDraft.tz });
       setAscOptions(opts);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : (isHi ? "कुछ गलत हो गया — पुनः प्रयास करें" : "Something went wrong — please try again"));
+      setError(e instanceof ApiError ? e.message : (isHi ? "कुछ गलत हो गया — फिर से कोशिश करें" : "Something went wrong — please try again"));
       setStep("birth");
     } finally {
       setTeaserLoading(false);
@@ -214,7 +214,7 @@ export default function TimeRectificationTool() {
             await handleCompute(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -224,20 +224,20 @@ export default function TimeRectificationTool() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -262,7 +262,7 @@ export default function TimeRectificationTool() {
       setStep("result");
     } catch (e) {
       setResultError(e instanceof SiteApiError ? e.message : (isHi
-        ? "परिणाम लाने में समस्या हुई — Ref कोड के साथ WhatsApp पर संदेश करें"
+        ? "रिज़ल्ट लाने में प्रॉब्लम हुई — Ref कोड के साथ WhatsApp पर मैसेज करें"
         : "Couldn't fetch the result — message us on WhatsApp with your ref code"));
       setStep("paywall");
     }
@@ -307,9 +307,9 @@ export default function TimeRectificationTool() {
 
   const phase = step === "birth" ? 1 : step === "teaser" || step === "events" ? 2 : 3;
   const phases = [
-    { n: 1, hi: "जन्म विवरण", en: "Birth details" },
+    { n: 1, hi: "जन्म की डिटेल", en: "Birth details" },
     { n: 2, hi: "जीवन-घटनाएं", en: "Life events" },
-    { n: 3, hi: `परिणाम पाएं (₹${PRICE})`, en: `Get result (₹${PRICE})` },
+    { n: 3, hi: `रिज़ल्ट पाएं (₹${PRICE})`, en: `Get result (₹${PRICE})` },
   ];
 
   return (
@@ -322,7 +322,7 @@ export default function TimeRectificationTool() {
           {isHi ? (
             <p className="devanagari">
               जन्म समय <span className="hl">ठीक से पता नहीं</span>? अपने जीवन की कुछ{" "}
-              <span className="hl">निश्चित घटनाएं</span> बताएं — हम दशा-गणना से आपका संभावित सही समय निकालते हैं।
+              <span className="hl">पक्की घटनाएं</span> बताएं — हम दशा-कैलकुलेशन से आपका संभावित सही समय निकालते हैं।
             </p>
           ) : (
             <p>
@@ -353,16 +353,16 @@ export default function TimeRectificationTool() {
                     onChange={(e) => { setDayUnknown(e.target.checked); setBirthDraft(null); }}
                   />
                   <span className="devanagari">
-                    {isHi ? "मुझे जन्म का सही दिन नहीं पता (केवल वर्ष व महीना)" : "I don't know the exact day of birth (only year & month)"}
+                    {isHi ? "मुझे जन्म का सही दिन नहीं पता (सिर्फ़ साल और महीना)" : "I don't know the exact day of birth (only year & month)"}
                   </span>
                 </label>
                 <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.4rem" }}>
                   {dayUnknown
                     ? (isHi
-                        ? "दिन अज्ञात होने पर हम पूरे महीने के हर दिन की जांच करेंगे — पर विश्वसनीय परिणाम हेतु कम से कम 7 जीवन-घटनाएं देनी होंगी (सामान्यतः 5)।"
+                        ? "दिन पता नहीं होने पर हम पूरे महीने के हर दिन की जांच करेंगे — पर भरोसेमंद रिज़ल्ट के लिए कम से कम 7 जीवन-घटनाएं देनी होंगी (आमतौर पर 5)।"
                         : "Since the day isn't known, we'll search every day of that month — but we'll need at least 7 life events (instead of the usual 5) for a confident result.")
                     : (isHi
-                        ? "अधिक सटीक परिणाम के लिए आगे कम से कम 5 ऐसी घटनाएं जोड़ें जिनकी तारीख आपको निश्चित रूप से याद है। यदि आपको कोई दुर्घटना, गंभीर बीमारी या सर्जरी याद है — उसे अवश्य शामिल करें: ये घटनाएं सीधे आपके लग्न (जन्म के समय उदय होने वाली राशि) से जुड़ी होती हैं, इसलिए विवाह या नौकरी-परिवर्तन जैसी घटनाओं से कहीं अधिक सटीकता से समय बताती हैं।"
+                        ? "ज़्यादा सही रिज़ल्ट के लिए आगे कम से कम 5 ऐसी घटनाएं जोड़ें जिनकी तारीख आपको पक्के तौर पर याद है। अगर आपको कोई दुर्घटना, गंभीर बीमारी या सर्जरी याद है — उसे ज़रूर शामिल करें: ये घटनाएं सीधे आपके लग्न (जन्म के समय उदय होने वाली राशि) से जुड़ी होती हैं, इसलिए विवाह या नौकरी-बदलाव जैसी घटनाओं से कहीं ज़्यादा एक्यूरेसी से समय बताती हैं।"
                         : "For the most accurate result, you'll add at least 5 events with dates you're certain of. If you've had an accident, a serious illness, or a surgery, include it — these are tied directly to your Ascendant (the sign rising at the exact moment of birth), so they pin down your birth time far more sharply than events like marriage or a job change.")}
                 </p>
               </div>
@@ -371,7 +371,7 @@ export default function TimeRectificationTool() {
 
               <div className="form-group">
                 <label className="form-label" htmlFor="rect-tob">
-                  {isHi ? "जन्म समय का अनुमान (वैकल्पिक)" : "Approximate birth time (optional)"}
+                  {isHi ? "जन्म समय का अंदाज़ा (ऑप्शनल)" : "Approximate birth time (optional)"}
                 </label>
                 <input
                   id="rect-tob"
@@ -382,13 +382,13 @@ export default function TimeRectificationTool() {
                 />
                 <span className="form-hint">
                   {isHi
-                    ? "जैसे \"रात करीब 10 बजे\" — बिल्कुल सही न भी पता हो तो चलेगा, और इससे सटीकता काफी बढ़ जाती है; कोई अनुमान न हो तो खाली छोड़ें (अगले चरण में एक और तरीका मिलेगा)"
+                    ? "जैसे \"रात करीब 10 बजे\" — बिल्कुल सही न भी पता हो तो चलेगा, और इससे एक्यूरेसी काफी बढ़ जाती है; कोई अंदाज़ा न हो तो खाली छोड़ें (अगले चरण में एक और तरीका मिलेगा)"
                     : "e.g. \"around 10pm\" — even a rough guess meaningfully improves accuracy; leave blank if you truly have no idea (you'll get one more way to narrow it down on the next step)"}
                 </span>
               </div>
 
               <div className="form-group">
-                <label className="form-label" htmlFor="rect-name">{isHi ? "आपका नाम (वैकल्पिक)" : "Your name (optional)"}</label>
+                <label className="form-label" htmlFor="rect-name">{isHi ? "आपका नाम (ऑप्शनल)" : "Your name (optional)"}</label>
                 <input
                   id="rect-name"
                   className="form-input"
@@ -427,16 +427,16 @@ export default function TimeRectificationTool() {
                   <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", marginBottom: "1rem" }}>
                     {hasOwnTobGuess
                       ? (isHi
-                          ? `आपने पहले ही एक अनुमानित समय (${approxTob}) दिया है, इसलिए खोज उसी के आसपास रहेगी — नीचे किसी लग्न पर क्लिक करना सिर्फ़ रुचि के लिए है, इससे आपका दिया समय नहीं बदलेगा।`
+                          ? `आपने पहले ही एक अंदाज़न समय (${approxTob}) दिया है, इसलिए खोज उसी के आसपास रहेगी — नीचे किसी लग्न पर क्लिक करना सिर्फ़ रुचि के लिए है, इससे आपका दिया समय नहीं बदलेगा।`
                           : `You've already given an approximate time (${approxTob}), so the search stays anchored to that — clicking an ascendant below is just for interest and won't change your search window.`)
                       : (isHi
-                          ? "जो लग्न आपसे सबसे मेल खाता लगे, उस पर क्लिक करें — चूंकि आपने कोई समय नहीं बताया, यही हमारा एकमात्र अनुमान होगा (वैकल्पिक, छोड़ भी सकते हैं)"
+                          ? "जो लग्न आपसे सबसे मेल खाता लगे, उस पर क्लिक करें — चूंकि आपने कोई समय नहीं बताया, यही हमारा एकमात्र अंदाज़ा होगा (ऑप्शनल, छोड़ भी सकते हैं)"
                           : "Click the ascendant that sounds most like you — since you gave no time at all, this becomes our only guess to narrow the search (optional, you can skip)")}
                   </p>
                   {dayUnknown && (
                     <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ textAlign: "center", marginBottom: "1rem" }}>
                       {isHi
-                        ? "दिन अज्ञात है, इसलिए ये खिड़कियां अनुमानित हैं — महीने के दौरान ~2 घंटे तक खिसक सकती हैं"
+                        ? "दिन पता नहीं है, इसलिए ये खिड़कियां अंदाज़न हैं — महीने के दौरान ~2 घंटे तक खिसक सकती हैं"
                         : "Since the day isn't known, these windows are approximate — they can shift by up to ~2 hours across the month"}
                     </p>
                   )}
@@ -490,7 +490,7 @@ export default function TimeRectificationTool() {
                       </strong>
                       <p className={isHi ? "devanagari" : undefined} style={{ margin: "0.4rem 0 0" }}>
                         {isHi
-                          ? "आपने न कोई अनुमानित समय दिया है, न ऊपर कोई लग्न चुना — इस स्थिति में खोज पूरे दिन में होगी। हमारी अपनी वास्तविक जांच में, ठीक इसी स्थिति में एल्गोरिथ्म ने गलत समय को शीर्ष परिणाम बताया — भले ही कई जीवन-घटनाएं दी गई हों। ऊपर सिर्फ एक लग्न चुनने मात्र से सटीकता में बड़ा सुधार होता है।"
+                          ? "आपने न कोई अंदाज़न समय दिया है, न ऊपर कोई लग्न चुना — इस स्थिति में खोज पूरे दिन में होगी। हमारी अपनी असली जांच में, ठीक इसी स्थिति में एल्गोरिथ्म ने गलत समय को शीर्ष रिज़ल्ट बताया — भले ही कई जीवन-घटनाएं दी गई हों। ऊपर सिर्फ एक लग्न चुनने मात्र से एक्यूरेसी में बड़ा सुधार होता है।"
                           : "You haven't given an approximate time, and you haven't picked an ascendant above either — in that exact situation, the search scans the entire day. In our own real testing, that specific combination led the algorithm to the WRONG top result, even with several life events. Picking just one ascendant above meaningfully improves your odds."}
                       </p>
                       <div style={{ display: "flex", gap: "0.6rem", marginTop: "0.7rem", flexWrap: "wrap" }}>
@@ -521,7 +521,7 @@ export default function TimeRectificationTool() {
                   onClick={() => { setShowSkipWarning(false); setStep("birth"); }}
                   style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.8rem", color: "var(--maroon)", fontWeight: 600, textDecoration: "underline" }}
                 >
-                  ← {isHi ? "जन्म विवरण बदलें" : "Edit birth details"}
+                  ← {isHi ? "जन्म की डिटेल बदलें" : "Edit birth details"}
                 </button>
               </p>
             )}
@@ -534,16 +534,16 @@ export default function TimeRectificationTool() {
             <PatrikaFrame>
               <div className="kaal-box" style={{ marginBottom: "1.1rem" }}>
                 <strong className={isHi ? "devanagari" : undefined}>
-                  {isHi ? "⚠ महत्वपूर्ण — कृपया ध्यान दें" : "⚠ Important — please read"}
+                  {isHi ? "⚠ ज़रूरी — ध्यान दें" : "⚠ Important — please read"}
                 </strong>
                 <p className={isHi ? "devanagari" : undefined} style={{ margin: "0.3rem 0 0" }}>
                   {isHi
-                    ? "परिणाम की सटीकता पूरी तरह आपके द्वारा दी गई जानकारी पर निर्भर करती है — जितनी अधिक और जितनी सटीक घटनाएं आप जोड़ेंगे, परिणाम उतना ही विश्वसनीय होगा। कृपया केवल वे घटनाएं चुनें जिनकी तारीख आपको पूरी तरह निश्चित याद है, और न्यूनतम से अधिक घटनाएं जोड़ने की कोशिश करें।"
+                    ? "रिज़ल्ट की एक्यूरेसी पूरी तरह आपकी दी हुई जानकारी पर डिपेंड करती है — जितनी ज़्यादा और जितनी सही घटनाएं आप जोड़ेंगे, रिज़ल्ट उतना ही भरोसेमंद होगा। सिर्फ़ वे घटनाएं चुनें जिनकी तारीख आपको पूरी तरह पक्की याद है, और ज़रूरी गिनती से ज़्यादा घटनाएं जोड़ने की कोशिश करें।"
                     : "The accuracy of your result depends entirely on the information you provide — the more events you add, and the more certain their dates, the more reliable the result. Please add only events whose dates you're fully certain of, and try to add more than the minimum."}
                 </p>
                 <p className={isHi ? "devanagari" : undefined} style={{ margin: "0.5rem 0 0", fontWeight: 600 }}>
                   {isHi
-                    ? "विशेष रूप से: यदि आपको कोई दुर्घटना, गंभीर बीमारी या सर्जरी की तारीख निश्चित याद है, तो उसे ज़रूर जोड़ें — भले ही आपके पास पहले से पर्याप्त घटनाएं हों। ये आपके सटीक जन्म-समय की पहचान की सबसे सशक्त कुंजी हैं।"
+                    ? "विशेष रूप से: अगर आपको कोई दुर्घटना, गंभीर बीमारी या सर्जरी की तारीख पक्की याद है, तो उसे ज़रूर जोड़ें — भले ही आपके पास पहले से काफ़ी घटनाएं हों। ये आपके सही जन्म-समय की पहचान की सबसे सशक्त कुंजी हैं।"
                     : "Specifically: if you're certain of the date of an accident, a serious illness, or a surgery, add it — even if you already have enough events. These are the single strongest markers we have for pinning down your exact birth time."}
                 </p>
               </div>
@@ -575,20 +575,20 @@ export default function TimeRectificationTool() {
           <div ref={stepRef}>
             <PatrikaFrame>
               <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", marginBottom: "1rem", fontWeight: 600 }}>
-                {isHi ? "भुगतान से पहले अपनी सभी जानकारी जांच लें" : "Review everything before you pay"}
+                {isHi ? "पेमेंट से पहले अपनी सभी जानकारी जांच लें" : "Review everything before you pay"}
               </p>
 
               <div className="result-box">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <div className="result-label">{isHi ? "जन्म विवरण" : "Birth details"}</div>
+                  <div className="result-label">{isHi ? "जन्म की डिटेल" : "Birth details"}</div>
                   <button type="button" onClick={() => setStep("birth")} className="btn btn-ghost btn-sm" style={{ padding: "0.2rem 0.6rem", fontSize: "0.75rem" }}>
                     {isHi ? "बदलें" : "Edit"}
                   </button>
                 </div>
                 <div style={{ fontSize: "0.9rem", marginTop: "0.4rem", lineHeight: 1.6 }}>
                   {userName.trim() && <div>{isHi ? "नाम" : "Name"}: {userName.trim()}</div>}
-                  <div>{isHi ? "जन्म तारीख" : "DOB"}: {birthDraft?.dob}{dayUnknown && (isHi ? " (केवल वर्ष-महीना, दिन अज्ञात)" : " (year-month only, day unknown)")}</div>
-                  <div>{isHi ? "अनुमानित समय" : "Approx. time"}: {approxTob || "—"} (± {timeRangeMinutes} {isHi ? "मिनट" : "min"})</div>
+                  <div>{isHi ? "जन्म तारीख" : "DOB"}: {birthDraft?.dob}{dayUnknown && (isHi ? " (सिर्फ़ साल-महीना, दिन पता नहीं)" : " (year-month only, day unknown)")}</div>
+                  <div>{isHi ? "अंदाज़न समय" : "Approx. time"}: {approxTob || "—"} (± {timeRangeMinutes} {isHi ? "मिनट" : "min"})</div>
                   <div>{isHi ? "स्थान (अक्षांश, देशांतर)" : "Location (lat, lon)"}: {birthDraft ? `${birthDraft.lat.toFixed(3)}, ${birthDraft.lon.toFixed(3)}` : "—"}</div>
                 </div>
               </div>
@@ -614,7 +614,7 @@ export default function TimeRectificationTool() {
                 </div>
                 <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.5rem" }}>
                   {isHi
-                    ? "याद रखें: परिणाम इन्हीं घटनाओं पर आधारित है — अभी भी \"बदलें\" दबाकर और निश्चित घटनाएं जोड़ सकते हैं, इससे सटीकता बढ़ती है।"
+                    ? "याद रखें: रिज़ल्ट इन्हीं घटनाओं पर आधारित है — अभी भी \"बदलें\" दबाकर और पक्की घटनाएं जोड़ सकते हैं, इससे एक्यूरेसी बढ़ती है।"
                     : "Remember: the result is built entirely from these events — you can still hit \"Edit\" to add more certain ones, which improves accuracy."}
                 </p>
               </div>
@@ -648,7 +648,7 @@ export default function TimeRectificationTool() {
                 <div className="tu-paywall-price">₹{PRICE}</div>
                 <div className="tu-paywall-sub devanagari">
                   {isHi
-                    ? `${validEventCount} घटनाओं के आधार पर पूर्ण दशा-विश्लेषण + KP सत्यापन`
+                    ? `${validEventCount} घटनाओं के आधार पर पूरा दशा-एनालिसिस + KP वेरिफ़िकेशन`
                     : `Full dasha analysis + KP cross-check, based on ${validEventCount} events`}
                 </div>
                 <PayPhoneField isHi={isHi} value={payPhone} onChange={setPayPhone} />
@@ -660,8 +660,8 @@ export default function TimeRectificationTool() {
                   disabled={paying || !normalizePhone(payPhone)}
                 >
                   {paying
-                    ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…")
-                    : (isHi ? `₹${PRICE} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
+                    ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…")
+                    : (isHi ? `₹${PRICE} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
                 </button>
                 {payError && (
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>
@@ -678,7 +678,7 @@ export default function TimeRectificationTool() {
                 </p>
                 <p className={`cta-note${isHi ? " devanagari" : ""}`} style={{ fontSize: "0.75rem", marginTop: "0.4rem", color: "var(--gold-pale)" }}>
                   {isHi
-                    ? "यह संभावना-आधारित परिणाम है, अंतिम प्रमाण नहीं — किसी योग्य ज्योतिषी से पुष्टि कराएं"
+                    ? "यह संभावना-आधारित रिज़ल्ट है, अंतिम प्रमाण नहीं — किसी योग्य ज्योतिषी से पक्का कराएं"
                     : "This is a probabilistic result, not final proof — please confirm with a qualified astrologer"}
                 </p>
               </div>
@@ -721,7 +721,7 @@ export default function TimeRectificationTool() {
                 <p className={isHi ? "devanagari" : undefined} style={{ marginTop: "0.3rem", color: "var(--muted)" }}>
                   {isHi
                     ? `${result.best_match.ascendant_hi} लग्न`
-                    : `${result.best_match.ascendant} ascendant`} · {isHi ? "विश्वास स्तर" : "Confidence"}: {result.best_match.confidence_pct}%
+                    : `${result.best_match.ascendant} ascendant`} · {isHi ? "भरोसे का लेवल" : "Confidence"}: {result.best_match.confidence_pct}%
                 </p>
                 <p className={isHi ? "devanagari" : undefined} style={{ marginTop: "0.2rem", color: "var(--muted)", fontSize: "0.85rem" }}>
                   {isHi ? "लग्नेश" : "Ascendant Lord"}: {isHi ? PLANET_HI[result.best_match.ascendant_lord] ?? result.best_match.ascendant_lord : result.best_match.ascendant_lord}
@@ -756,7 +756,7 @@ export default function TimeRectificationTool() {
               </div>
 
               <div className="result-box">
-                <div className="result-label">{isHi ? "अन्य संभावित समय" : "Other Candidate Times"}</div>
+                <div className="result-label">{isHi ? "दूसरे संभावित समय" : "Other Candidate Times"}</div>
                 <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.5rem" }}>
                   {result.top_candidates.slice(1).map((c, i) => (
                     <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", padding: "0.4rem 0", borderBottom: "1px dashed rgba(201,154,58,0.3)" }}>
@@ -769,7 +769,7 @@ export default function TimeRectificationTool() {
 
               <div className="tu-teaser-box" style={{ margin: "0.75rem 0" }}>
                 <div className="result-label" style={{ marginBottom: "0.35rem" }}>
-                  {isHi ? "KP शासक-ग्रह सत्यापन (स्वतंत्र संकेत)" : "KP Ruling-Planet Corroboration (independent signal)"}
+                  {isHi ? "KP शासक-ग्रह वेरिफ़िकेशन (स्वतंत्र संकेत)" : "KP Ruling-Planet Corroboration (independent signal)"}
                 </div>
                 {kpLoading ? (
                   <p className={isHi ? "devanagari" : undefined} style={{ margin: 0, color: "var(--muted)" }}>
@@ -779,10 +779,10 @@ export default function TimeRectificationTool() {
                   <p className={isHi ? "devanagari" : undefined} style={{ margin: 0 }}>
                     {kpResult.matched_windows.length > 0
                       ? (isHi
-                          ? `✓ यह समय KP शासक-ग्रह पद्धति से भी मेल खाता है — दोनों तरीकों में सहमति एक अच्छा संकेत है।`
+                          ? `✓ यह समय KP शासक-ग्रह के तरीक़े से भी मेल खाता है — दोनों तरीकों में सहमति एक अच्छा संकेत है।`
                           : `✓ This time also matches the KP ruling-planet method — agreement across both methods is a good sign.`)
                       : (isHi
-                          ? `KP पद्धति से पूर्ण मेल नहीं मिला — इसका मतलब यह गलत है, ऐसा नहीं; यह सिर्फ एक अतिरिक्त जांच है।`
+                          ? `KP सिस्टम से पूरा मेल नहीं मिला — इसका मतलब यह गलत है, ऐसा नहीं; यह सिर्फ एक अतिरिक्त जांच है।`
                           : `The KP method didn't fully match — this doesn't mean the result is wrong, it's just one extra check.`)}
                   </p>
                 ) : (
@@ -796,7 +796,7 @@ export default function TimeRectificationTool() {
 
               <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.9rem" }}>
                 {isHi
-                  ? `यह परिणाम इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो Ref कोड (${refCode}) के साथ WhatsApp पर संदेश करें।`
+                  ? `यह रिज़ल्ट इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई प्रॉब्लम हो तो Ref कोड (${refCode}) के साथ WhatsApp पर मैसेज करें।`
                   : `This result stays saved in this browser, even after refresh. Any issue? Message on WhatsApp with your ref code (${refCode}).`}
               </p>
 
@@ -806,7 +806,7 @@ export default function TimeRectificationTool() {
                   onClick={startNewRectification}
                   style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.8rem", color: "var(--maroon)", fontWeight: 600, textDecoration: "underline" }}
                 >
-                  {isHi ? "नई जांच शुरू करें (नया भुगतान आवश्यक)" : "Start a new rectification (new payment required)"}
+                  {isHi ? "नई जांच शुरू करें (नया पेमेंट ज़रूरी)" : "Start a new rectification (new payment required)"}
                 </button>
               </p>
 
@@ -815,10 +815,10 @@ export default function TimeRectificationTool() {
               <ResultCTA
                 hook={{
                   en: "This result comes from dasha-matching against your life events. A full Kundli PDF report reads your whole chart at this rectified time.",
-                  hi: "यह परिणाम आपकी जीवन-घटनाओं से दशा-मिलान पर आधारित है। पूर्ण कुंडली PDF रिपोर्ट इस शुद्ध समय पर आपकी पूरी कुंडली पढ़ती है।",
+                  hi: "यह रिज़ल्ट आपकी जीवन-घटनाओं से दशा-मिलान पर आधारित है। पूरी कुंडली PDF रिपोर्ट इस शुद्ध समय पर आपकी पूरी कुंडली पढ़ती है।",
                 }}
                 waText={`Namaste Shivanii ji! I got a rectified birth time (${result.best_match.date} ${result.best_match.tob}) on your website. I'd like the full Kundli PDF report at this time.`}
-                reading={{ href: "/readings/birth-chart", labelEn: "Full Kundli PDF Report ₹999", labelHi: "पूर्ण कुंडली PDF रिपोर्ट ₹999" }}
+                reading={{ href: "/readings/birth-chart", labelEn: "Full Kundli PDF Report ₹999", labelHi: "पूरी कुंडली PDF रिपोर्ट ₹999" }}
               />
             </PatrikaFrame>
           </div>

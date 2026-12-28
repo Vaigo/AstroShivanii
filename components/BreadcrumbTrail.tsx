@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Crumb } from "./Breadcrumbs";
 
 /** The words that open most trails, so that each page need not repeat them. */
-const HI: Record<string, string> = { Home: "होम", "Free Tools": "निःशुल्क टूल्स", Guides: "गाइड", Readings: "परामर्श" };
+const HI: Record<string, string> = { Home: "होम", "Free Tools": "फ्री टूल्स", Guides: "गाइड", Readings: "परामर्श" };
 
 /** The visible breadcrumb trail. In Hindi mode a crumb shows its `nameHi`, or the word above;
  *  any other crumb shows `name` in both languages. */

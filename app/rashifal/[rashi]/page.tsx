@@ -57,12 +57,12 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
         ]
       : []),
     {
-      q: `${r.name_hi} राशिफल किस गणना से बनता है?`,
-      a: `इस राशिफल के सितारे किसी छपे राशिफल से नहीं — आज की वास्तविक ग्रह-स्थितियों (गोचर) से गणना होते हैं: चंद्रमा ${r.name_hi} से किस भाव में है, ${r.lord_hi} (राशि-स्वामी) की स्थिति क्या है, और कौन-से ग्रह ${r.name_hi} पर दृष्टि डाल रहे हैं। इसीलिए सितारे रोज़ बदलते हैं और हर राशि के लिए अलग होते हैं। सितारों के स्तर के साथ दी गई टिप्पणी के शब्द पहले से लिखे हैं, इसलिए समान स्तर वाली राशियों की टिप्पणी मिलती-जुलती हो सकती है।`,
+      q: `${r.name_hi} राशिफल किस कैलकुलेशन से बनता है?`,
+      a: `इस राशिफल के सितारे किसी छपे राशिफल से नहीं — आज की असली ग्रह-स्थितियों (गोचर) से निकाले जाते हैं: चंद्रमा ${r.name_hi} से किस भाव में है, ${r.lord_hi} (राशि-स्वामी) की स्थिति क्या है, और कौन-से ग्रह ${r.name_hi} पर दृष्टि डाल रहे हैं। इसीलिए सितारे रोज़ बदलते हैं और हर राशि के लिए अलग होते हैं। सितारों के लेवल के साथ दी गई टिप्पणी के शब्द पहले से लिखे हैं, इसलिए समान लेवल वाली राशियों की टिप्पणी मिलती-जुलती हो सकती है।`,
     },
     {
       q: `मेरी राशि ${r.name_hi} है या नहीं, कैसे पता करूं?`,
-      a: `वैदिक राशिफल चंद्र-राशि से देखा जाता है — यानी जन्म के समय चंद्रमा जिस राशि में था (जन्म-तारीख वाली 'sun sign' नहीं)। अगर आपको अपनी चंद्र-राशि पक्की नहीं पता, तो हमारे निःशुल्क कुंडली टूल में जन्म-विवरण डालें — वह आपकी सही चंद्र-राशि और नक्षत्र दोनों बता देगा।`,
+      a: `वैदिक राशिफल चंद्र-राशि से देखा जाता है — यानी जन्म के समय चंद्रमा जिस राशि में था (जन्म-तारीख वाली 'sun sign' नहीं)। अगर आपको अपनी चंद्र-राशि पक्की नहीं पता, तो हमारे फ्री कुंडली टूल में जन्म की डिटेल डालें — वह आपकी सही चंद्र-राशि और नक्षत्र दोनों बता देगा।`,
     },
     {
       q: `${r.name_hi} राशि का स्वामी कौन है और शुभ दिन कौन-सा है?`,
@@ -93,12 +93,12 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
         />
         <h1 className="section-heading">आज का {r.name_hi} राशिफल</h1>
         <p className="section-heading-hi devanagari">
-          {r.name} Daily Horoscope · आज के वास्तविक गोचर से · रोज़ स्वतः अपडेट
+          {r.name} Daily Horoscope · आज के असली गोचर से · रोज़ अपने आप अपडेट
         </p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           <p className="devanagari" style={{ fontWeight: 600, color: "var(--maroon)" }}>
-            सितारे आज की असली ग्रह-स्थितियों से गणना होते हैं: चंद्र-गोचर, {r.lord_hi} की स्थिति और दृष्टियां।
+            सितारे आज की असली ग्रह-स्थितियों से निकाले जाते हैं: चंद्र-गोचर, {r.lord_hi} की स्थिति और दृष्टियां।
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
             ))}
           </div>
 
-          <h2 className="guide-h2 devanagari">अन्य राशियों का आज का राशिफल</h2>
+          <h2 className="guide-h2 devanagari">बाक़ी राशियों का आज का राशिफल</h2>
           <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
             {RASHIS.filter((x) => x.slug !== r.slug).map((x, i) => (
               <span key={x.slug}>
@@ -148,7 +148,7 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
 
           <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1.5rem" }}>
             सभी 12 राशियां एक साथ + साप्ताहिक राशिफल: <Link href="/tools/rashifal/">राशिफल टूल</Link> · अपनी सही
-            चंद्र-राशि जानें: <Link href="/tools/kundli/">निःशुल्क कुंडली</Link>
+            चंद्र-राशि जानें: <Link href="/tools/kundli/">फ्री कुंडली</Link>
           </p>
         </article>
       </div>

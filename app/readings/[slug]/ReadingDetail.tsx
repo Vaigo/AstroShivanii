@@ -30,14 +30,14 @@ export default function ReadingDetail({ reading }: Props) {
 
   const steps = isReport
     ? (isHi
-      ? ["बुक करें और जन्म विवरण भेजें", "रिपोर्ट बनती है और शिवानी जी उसे जांचती हैं", "48 घंटे में रिपोर्ट पाएं + 1 निःशुल्क फ़ॉलो-अप"]
+      ? ["बुक करें और जन्म की डिटेल भेजें", "रिपोर्ट बनती है और शिवानी जी उसे जांचती हैं", "48 घंटे में रिपोर्ट पाएं + 1 फ्री फ़ॉलो-अप"]
       : ["Book & share your birth details", "The report is made and Shivanii checks it", "Receive it within 48 hours + 1 free follow-up"])
     : isLive
     ? (isHi
-      ? ["बुक करें और जन्म विवरण भेजें", "WhatsApp पर समय तय होता है", "30 मिनट सीधी बात + 1 निःशुल्क फ़ॉलो-अप"]
+      ? ["बुक करें और जन्म की डिटेल भेजें", "WhatsApp पर समय तय होता है", "30 मिनट सीधी बात + 1 फ्री फ़ॉलो-अप"]
       : ["Book & share your birth details", "A time is fixed on WhatsApp", "A direct 30-minute talk + 1 free follow-up"])
     : isHi
-    ? ["बुक करें और जन्म विवरण भेजें", "शिवानी स्वयं आपकी कुंडली पढ़ती हैं", isAsk ? "24 घंटे में जवाब पाएं + 1 निःशुल्क फ़ॉलो-अप" : "48 घंटे में परामर्श पाएं + 1 निःशुल्क फ़ॉलो-अप"]
+    ? ["बुक करें और जन्म की डिटेल भेजें", "शिवानी ख़ुद आपकी कुंडली पढ़ती हैं", isAsk ? "24 घंटे में जवाब पाएं + 1 फ्री फ़ॉलो-अप" : "48 घंटे में परामर्श पाएं + 1 फ्री फ़ॉलो-अप"]
     : ["Book & share your birth details", "Shivanii personally reads your chart", isAsk ? "Get her answer within 24 hours + 1 free follow-up" : "Receive it within 48 hours + 1 free follow-up"];
 
   return (
@@ -105,28 +105,28 @@ export default function ReadingDetail({ reading }: Props) {
             <ul style={{ paddingLeft: "1.2rem", color: "var(--ink-light)", fontSize: "0.9rem", lineHeight: 1.8 }}>
               {isReport ? (
                 <>
-                  <li>{isHi ? "आपकी जन्म कुंडली की विस्तृत PDF रिपोर्ट, हिंदी में" : "A detailed PDF report of your birth chart, in Hindi"}</li>
+                  <li>{isHi ? "आपकी जन्म कुंडली की डिटेल्ड PDF रिपोर्ट, हिंदी में" : "A detailed PDF report of your birth chart, in Hindi"}</li>
                   <li>{isHi ? "Astro Shivanii AI की मदद से लिखी जाती है। शिवानी जी ख़ुद जांचती हैं, तभी आपको मिलती है" : "Written with the help of Astro Shivanii AI. It reaches you only after Shivanii has checked it herself"}</li>
                 </>
               ) : (
                 <li>{isHi ? "शिवानी जी ख़ुद आपकी कुंडली देखती हैं, कोई टेम्पलेट नहीं" : "Shivanii studies your chart herself, not a template"}</li>
               )}
               {isReport ? (
-                <li>{isHi ? "आपके अकाउंट में डाउनलोड। तैयार होते ही ईमेल और WhatsApp पर सूचना" : "A download in your account. We tell you by email and on WhatsApp when it is ready"}</li>
+                <li>{isHi ? "आपके अकाउंट में डाउनलोड। तैयार होते ही ईमेल और WhatsApp पर मैसेज" : "A download in your account. We tell you by email and on WhatsApp when it is ready"}</li>
               ) : isLive ? null : isAsk ? (
                 <li>{isHi ? "WhatsApp पर लिखित जवाब, 24 घंटे में" : "A written answer on WhatsApp within 24 hours"}</li>
               ) : (
                 <li>{isHi ? "लिखित परामर्श 48 घंटे में (शिवानी जी से सीधे पूछें — 24 घंटे में)" : "Written reading delivered within 48 hours (24 hours for Ask Shivanii Directly)"}</li>
               )}
-              <li>{isHi ? "WhatsApp पर एक फ़ॉलो-अप प्रश्न शामिल" : "One follow-up question via WhatsApp included"}</li>
+              <li>{isHi ? "WhatsApp पर एक फ़ॉलो-अप सवाल शामिल" : "One follow-up question via WhatsApp included"}</li>
               {isLive && (
                 <li>{isHi ? "बुकिंग के बाद Zoom / फ़ोन कॉल लिंक" : "Zoom / phone call link sent after booking confirmation"}</li>
               )}
               {reading.slug === "annual-forecast" && (
-                <li>{isHi ? "सभी प्रमुख जीवन क्षेत्रों के मासिक हाइलाइट" : "Month-by-month highlights for all major life areas"}</li>
+                <li>{isHi ? "सभी मुख्य जीवन क्षेत्रों के मासिक हाइलाइट" : "Month-by-month highlights for all major life areas"}</li>
               )}
               {reading.slug === "lal-kitab-remedies" && (
-                <li>{isHi ? "विशिष्ट, किफ़ायती उपाय — सामान्य सलाह नहीं" : "Specific, affordable remedies — not generic advice"}</li>
+                <li>{isHi ? "ख़ास, किफ़ायती उपाय — सामान्य सलाह नहीं" : "Specific, affordable remedies — not generic advice"}</li>
               )}
             </ul>
           </div>
@@ -171,7 +171,7 @@ export default function ReadingDetail({ reading }: Props) {
 
           <p style={{ textAlign: "center", fontSize: "0.8rem", color: "var(--muted)", marginTop: "1rem" }}>
             {isHi
-              ? "सुरक्षित ऑनलाइन भुगतान।"
+              ? "सुरक्षित ऑनलाइन पेमेंट।"
               : "Secure online payment."}
           </p>
         </PatrikaFrame>

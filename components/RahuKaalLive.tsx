@@ -63,7 +63,7 @@ export default function RahuKaalLive({ cityEn, cityHi, lat, lon, tz, initial }: 
   if (error) {
     return (
       <p className="devanagari" style={{ textAlign: "center", color: "var(--muted)" }}>
-        समय लोड नहीं हो पाया — कृपया पेज दोबारा खोलें।
+        समय लोड नहीं हो पाया — पेज दोबारा खोलें।
       </p>
     );
   }
@@ -79,7 +79,7 @@ export default function RahuKaalLive({ cityEn, cityHi, lat, lon, tz, initial }: 
             {`आज का राहु काल — ${cityHi}`}{first ? ` · ${fmtHi(first.date)}` : ""}
           </div>
           {!first ? (
-            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "7rem" }}>गणना हो रही है…</p>
+            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "7rem" }}>कैलकुलेट हो रहा है…</p>
           ) : first.data ? (
             <>
               <p
@@ -97,7 +97,7 @@ export default function RahuKaalLive({ cityEn, cityHi, lat, lon, tz, initial }: 
               </p>
             </>
           ) : (
-            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0" }}>आज का समय उपलब्ध नहीं।</p>
+            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0" }}>आज का समय अभी नहीं मिल रहा।</p>
           )}
         </div>
       </PatrikaFrame>
@@ -135,7 +135,7 @@ export default function RahuKaalLive({ cityEn, cityHi, lat, lon, tz, initial }: 
             </tbody>
           </table>
           <p className="devanagari" style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: "0.5rem", textAlign: "center" }}>
-            सभी समय {cityHi} ({cityEn}) के सूर्योदय-सूर्यास्त से खगोलीय गणना द्वारा — IST।
+            सभी समय {cityHi} ({cityEn}) के सूर्योदय-सूर्यास्त से ग्रहों के कैलकुलेशन से — IST।
           </p>
         </div>
       )}

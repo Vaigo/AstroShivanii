@@ -24,16 +24,16 @@ export default function ReadingsPage() {
       <div className="container">
         <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Readings", nameHi: "परामर्श" }]} />
 
-        <h1 className="section-heading"><Lang hi="परामर्श और मूल्य" en="Readings & Pricing" /></h1>
-        <p className="section-heading-hi devanagari"><Lang hi="हर कुंडली शिवानी जी स्वयं देखती हैं" en="परामर्श और मूल्य" /></p>
+        <h1 className="section-heading"><Lang hi="परामर्श और दाम" en="Readings & Pricing" /></h1>
+        <p className="section-heading-hi devanagari"><Lang hi="हर कुंडली शिवानी जी ख़ुद देखती हैं" en="परामर्श और दाम" /></p>
         <p style={{ textAlign: "center", color: "var(--muted)", maxWidth: "600px", margin: "0 auto 1rem" }}>
           <Lang
-            hi="आपकी अपनी कुंडली और आपके अपने सवालों के लिए। एक तय मूल्य, कोई छिपा शुल्क नहीं, हर मिनट का मीटर नहीं।"
+            hi="आपकी अपनी कुंडली और आपके अपने सवालों के लिए। एक तय दाम, कोई छिपा चार्ज नहीं, हर मिनट का मीटर नहीं।"
             en="Made for your own chart and your own questions. Shivanii looks at every chart herself. Flat pricing, no hidden fees, no per-minute meters."
           />
         </p>
         <p style={{ textAlign: "center", color: "var(--maroon)", fontWeight: 600, fontSize: "0.95rem", maxWidth: "620px", margin: "0 auto 3rem" }}>
-          <Lang hi="₹499 से शुरू। उत्तर सीधे आपके WhatsApp पर।" en="From ₹499. The answer comes straight to your WhatsApp." />
+          <Lang hi="₹499 से शुरू। जवाब सीधे आपके WhatsApp पर।" en="From ₹499. The answer comes straight to your WhatsApp." />
         </p>
 
         <div className="grid-3">

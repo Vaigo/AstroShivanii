@@ -166,14 +166,14 @@ export default function PlaceSearch({ value, onSelect, label, placeholder }: Pla
           {noResults && !searching && (
             <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ color: "#a93226" }}>
               {isHi
-                ? "कोई परिणाम नहीं — दूसरी वर्तनी आज़माएँ, या नीचे निर्देशांक स्वयं दर्ज करें।"
+                ? "कोई रिज़ल्ट नहीं — दूसरी स्पेलिंग आज़माएँ, या नीचे लैटिट्यूड-लॉन्गिट्यूड ख़ुद डालें।"
                 : "No results — try another spelling, or enter coordinates manually below."}
             </p>
           )}
           {failed && (
             <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ color: "#a93226" }}>
               {isHi
-                ? "स्थान खोज अभी उपलब्ध नहीं है — नीचे “निर्देशांक स्वयं दर्ज करें” चुनें।"
+                ? "जगह की खोज अभी नहीं चल रही — नीचे “लैटिट्यूड-लॉन्गिट्यूड ख़ुद डालें” चुनें।"
                 : "Place search is unreachable right now — use \"enter coordinates manually\" below."}
             </p>
           )}

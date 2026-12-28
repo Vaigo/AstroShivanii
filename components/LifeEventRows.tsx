@@ -88,7 +88,7 @@ export default function LifeEventRows({ rows, onChange, min, max = 10 }: LifeEve
           </div>
 
           <div className="form-group" style={{ flex: "2 1 200px", marginBottom: 0 }}>
-            {i === 0 && <label className="form-label">{isHi ? "टिप्पणी (वैकल्पिक)" : "Note (optional)"}</label>}
+            {i === 0 && <label className="form-label">{isHi ? "टिप्पणी (ऑप्शनल)" : "Note (optional)"}</label>}
             <input
               type="text"
               className="form-input"
@@ -125,7 +125,7 @@ export default function LifeEventRows({ rows, onChange, min, max = 10 }: LifeEve
         <span className={`form-hint${isHi ? " devanagari" : ""}`}>
           {validCount} / {max}
           {validCount < min
-            ? isHi ? ` — कम से कम ${min} आवश्यक` : ` — at least ${min} required`
+            ? isHi ? ` — कम से कम ${min} ज़रूरी` : ` — at least ${min} required`
             : ""}
         </span>
       </div>

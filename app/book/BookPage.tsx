@@ -155,7 +155,7 @@ function BookForm() {
         void err;
         throw new Error(
           isHi
-            ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें।"
+            ? "ऑनलाइन पेमेंट अभी चालू नहीं है। थोड़ी देर बाद फिर से कोशिश करें।"
             : "Online payment isn't available right now. Please try again in a moment."
         );
       }
@@ -181,7 +181,7 @@ function BookForm() {
             try { window.sessionStorage.setItem("book-success", JSON.stringify({ slug, at: Date.now(), email: to })); } catch { /* non-fatal */ }
           } catch (err) {
             setError(err instanceof SiteApiError ? err.message
-              : (isHi ? "भुगतान सत्यापन में समस्या — WhatsApp पर संपर्क करें" : "Verification issue — please contact us on WhatsApp"));
+              : (isHi ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — WhatsApp पर कॉन्टैक्ट करें" : "Verification issue — please contact us on WhatsApp"));
             setLoading(false);
           }
         },
@@ -189,7 +189,7 @@ function BookForm() {
           ondismiss: () => {
             setLoading(false);
             setError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
@@ -198,7 +198,7 @@ function BookForm() {
       rzp.on("payment.failed", () => {
         setError(
           isHi
-            ? "भुगतान विफल रहा। कृपया पुनः प्रयास करें।"
+            ? "पेमेंट फ़ेल रहा। फिर से कोशिश करें।"
             : "Payment failed. Please try again."
         );
         setLoading(false);
@@ -221,8 +221,8 @@ function BookForm() {
         </div>
         <h2 style={{ marginBottom: "0.75rem" }} className={isHi ? "devanagari" : undefined}>
           {isKundliReport
-            ? (isHi ? "भुगतान सफल — आपकी रिपोर्ट तैयार हो रही है" : "Payment successful — your report is being prepared")
-            : (isHi ? "बुकिंग की पुष्टि हो गई!" : "Booking Confirmed!")}
+            ? (isHi ? "पेमेंट सफल — आपकी रिपोर्ट तैयार हो रही है" : "Payment successful — your report is being prepared")
+            : (isHi ? "बुकिंग कन्फ़र्म हो गई!" : "Booking Confirmed!")}
         </h2>
         {!isKundliReport && (
           <p style={{ color: "var(--ink-light)", marginBottom: "1.25rem" }}>
@@ -242,8 +242,8 @@ function BookForm() {
           {isKundliReport ? (
             <>
               <li>{isHi ? "आपकी कुंडली के सभी 27 खंड अभी तैयार किए जा रहे हैं — इसमें कुछ मिनट लगेंगे।" : "All 27 sections of your kundli are being prepared now — this takes a few minutes."}</li>
-              <li>{isHi ? "तैयार होते ही शिवानी जी इसे अंतिम स्वीकृति देंगी।" : "Once ready, Shivanii gives it her final sign-off."}</li>
-              <li>{isHi ? "स्वीकृति मिलते ही आपके \"मेरा खाता\" पेज पर डाउनलोड बटन दिखेगा — हम आपको ईमेल और WhatsApp पर सूचित करेंगे।" : "As soon as it's approved, a download button appears on your Account page — we'll notify you by email and on WhatsApp."}</li>
+              <li>{isHi ? "तैयार होते ही शिवानी जी इसे आख़िरी मंज़ूरी देंगी।" : "Once ready, Shivanii gives it her final sign-off."}</li>
+              <li>{isHi ? "मंज़ूरी मिलते ही आपके \"मेरा अकाउंट\" पेज पर डाउनलोड बटन दिखेगा — हम आपको ईमेल और WhatsApp पर बता देंगे।" : "As soon as it's approved, a download button appears on your Account page — we'll notify you by email and on WhatsApp."}</li>
             </>
           ) : isAskQuestion ? (
             <>
@@ -253,14 +253,14 @@ function BookForm() {
           ) : (
             <>
               <li>{isHi ? "आपकी बुकिंग शिवानी जी तक पहुंच गई है।" : "Your booking has reached Shivanii."}</li>
-              <li>{isHi ? "वे 24 घंटे के भीतर आपके WhatsApp नंबर पर संदेश करेंगी।" : "She will message you on WhatsApp within 24 hours."}</li>
+              <li>{isHi ? "वे 24 घंटे के भीतर आपके WhatsApp नंबर पर मैसेज करेंगी।" : "She will message you on WhatsApp within 24 hours."}</li>
               <li>{isHi ? "परामर्श 24–48 घंटे में मिलेगा (लाइव कॉल का समय आपसी सहमति से तय होगा)।" : "Your reading arrives in 24–48 hours (live calls are scheduled together)."}</li>
             </>
           )}
         </ol>
         {isKundliReport && (
           <Link href="/account" className="btn btn-primary" style={{ marginBottom: "0.75rem" }}>
-            {isHi ? "मेरा खाता देखें" : "Go to My Account"}
+            {isHi ? "मेरा अकाउंट देखें" : "Go to My Account"}
           </Link>
         )}
         <Link href="/" className={isKundliReport ? "btn btn-ghost" : "btn btn-primary"}>{isHi ? "होम पर वापस जाएं" : "Back to Home"}</Link>
@@ -295,7 +295,7 @@ function BookForm() {
         maxLength={3000}
         placeholder={isAskQuestion
           ? (isHi
-              ? "जैसे: क्या मुझे यह नौकरी का ऑफर लेना चाहिए? / क्या यह रिश्ता आगे बढ़ाना ठीक रहेगा? — जितना खुलकर लिखेंगे, जवाब उतना सटीक मिलेगा"
+              ? "जैसे: क्या मुझे यह नौकरी का ऑफर लेना चाहिए? / क्या यह रिश्ता आगे बढ़ाना ठीक रहेगा? — जितना खुलकर लिखेंगे, जवाब उतना सही मिलेगा"
               : "e.g. Should I take this job offer? / Is this relationship right to move forward with? — the more openly you write, the more precise her answer")
           : (isHi ? "कोई खास विषय जिस पर शिवानी जी ध्यान दें?" : "Any specific area you want Shivanii to focus on?")}
         value={notes}
@@ -363,7 +363,7 @@ function BookForm() {
           <>
             <BirthForm keep="birth" embedded onChange={setBirthPlace} />
             <div className="form-group">
-              <label className="form-label" htmlFor="gender">{isHi ? "लिंग (सही व्याकरण एवं विश्लेषण हेतु)" : "Gender (for correct grammar & analysis in the report)"}</label>
+              <label className="form-label" htmlFor="gender">{isHi ? "लिंग (सही व्याकरण और एनालिसिस के लिए)" : "Gender (for correct grammar & analysis in the report)"}</label>
               <select id="gender" className="form-select" value={gender} onChange={(e) => setGender(e.target.value as "male" | "female" | "")}>
                 <option value="">{isHi ? "चुनें" : "Select"}</option>
                 <option value="male">{isHi ? "पुरुष" : "Male"}</option>
@@ -395,7 +395,7 @@ function BookForm() {
                     <input id="partnerDob" type="date" className="form-input" required value={partner.dob} onChange={(e) => setPartner({ ...partner, dob: e.target.value })} />
                   </div>
                   <div className="form-group">
-                    <label className="form-label" htmlFor="partnerTob">{isHi ? "दूसरे व्यक्ति का जन्म समय (वैकल्पिक)" : "Other person's time of birth (optional)"}</label>
+                    <label className="form-label" htmlFor="partnerTob">{isHi ? "दूसरे व्यक्ति का जन्म समय (ऑप्शनल)" : "Other person's time of birth (optional)"}</label>
                     <input id="partnerTob" type="time" className="form-input" value={partner.tob} onChange={(e) => setPartner({ ...partner, tob: e.target.value })} />
                   </div>
                 </div>
@@ -444,7 +444,7 @@ function BookForm() {
                 {isLive
                   ? (isHi ? "30 मिनट लाइव — बुकिंग के बाद समय तय होगा" : "30 min live — slot scheduled after booking")
                   : isKundliReport
-                  ? (isHi ? "भुगतान के कुछ ही मिनटों में तैयार, शिवानी जी की अंतिम स्वीकृति के साथ आपके अकाउंट में" : "Ready within minutes of payment, in your account after Shivanii's final sign-off")
+                  ? (isHi ? "पेमेंट के कुछ ही मिनटों में तैयार, शिवानी जी की आख़िरी मंज़ूरी के साथ आपके अकाउंट में" : "Ready within minutes of payment, in your account after Shivanii's final sign-off")
                   : isAskQuestion
                   ? (isHi ? "24 घंटे में WhatsApp पर" : "Answered on WhatsApp within 24 hours")
                   : (isHi ? "24–48 घंटे में WhatsApp/ईमेल पर" : "Delivered on WhatsApp/email in 24–48 hrs")}

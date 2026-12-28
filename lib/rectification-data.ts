@@ -35,9 +35,9 @@ export const EVENT_TYPES: EventTypeDef[] = [
   { key: "education", label: { en: "Education milestone", hi: "शिक्षा में उपलब्धि" } },
   { key: "business", label: { en: "Business", hi: "व्यापार / व्यवसाय" } },
   { key: "spiritual", label: { en: "Spiritual event", hi: "आध्यात्मिक अनुभव" } },
-  { key: "financial_gain", label: { en: "Financial gain", hi: "आर्थिक लाभ" } },
+  { key: "financial_gain", label: { en: "Financial gain", hi: "पैसों के फ़ायदे" } },
   { key: "financial_loss", label: { en: "Financial loss", hi: "आर्थिक हानि" } },
-  { key: "relocation", label: { en: "Relocation", hi: "स्थान परिवर्तन" } },
+  { key: "relocation", label: { en: "Relocation", hi: "स्थान बदलाव" } },
   { key: "legal_trouble", label: { en: "Legal trouble", hi: "कानूनी विवाद" } },
   { key: "award", label: { en: "Award / recognition", hi: "सम्मान / पुरस्कार" } },
 ];

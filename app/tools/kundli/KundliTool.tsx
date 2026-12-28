@@ -65,10 +65,10 @@ export default function KundliTool() {
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           {isHi ? (
             <p className="devanagari">
-              आपकी <span className="hl">कुंडली</span> आपके जन्म के क्षण आकाश का एक नक्शा है। जन्म-विवरण डालें
+              आपकी <span className="hl">कुंडली</span> आपके जन्म के क्षण आकाश का एक नक्शा है। जन्म की डिटेल डालें
               और देखें — आपकी <span className="hl">लग्न राशि</span> क्या है, हर <span className="hl">ग्रह</span> किस
               भाव में बैठा है, और आप इस समय जीवन की किस <span className="hl">दशा (ग्रह-काल)</span> से गुज़र रहे हैं
-              — सब कुछ सटीक गणना से, बिल्कुल निःशुल्क।{" "}
+              — सब कुछ सही कैलकुलेशन से, बिल्कुल फ्री।{" "}
               <Link href="/guides/what-is-kundli" style={{ color: "var(--maroon)", fontWeight: 600 }}>
                 नए हैं? पढ़ें &quot;कुंडली क्या है?&quot; →
               </Link>
@@ -113,16 +113,16 @@ export default function KundliTool() {
               onChartModeChange={setChartMode}
               cta={{
                 locked: [
-                  { en: "What your current dasha means for career & money", hi: "वर्तमान दशा का करियर-धन पर अर्थ" },
+                  { en: "What your current dasha means for career & money", hi: "अभी की दशा का करियर-धन पर अर्थ" },
                   { en: "Your next 3 dasha periods, decade by decade", hi: "आपकी अगली 3 दशाएँ — दशक-दर-दशक" },
                   { en: "Navamsa (D9) — marriage & inner strength", hi: "नवांश (D9) — विवाह और आंतरिक बल" },
                   { en: "Yoga-by-yoga interpretation for YOUR chart", hi: "हर योग का आपकी कुंडली में फल" },
-                  { en: "House-lord analysis (all 12 bhavas)", hi: "द्वादश भाव — स्वामी-विश्लेषण" },
-                  { en: "Personalised remedies (honest, no fear-selling)", hi: "व्यक्तिगत उपाय (बिना डर के)" },
+                  { en: "House-lord analysis (all 12 bhavas)", hi: "द्वादश भाव — स्वामी-एनालिसिस" },
+                  { en: "Personalised remedies (honest, no fear-selling)", hi: "पर्सनल उपाय (बिना डर के)" },
                 ],
                 hook: {
                   en: `This is the WHAT of your chart. What it means for your life — ${result.current_dasha?.mahadasha?.lord} Mahadasha and all — is a conversation.`,
-                  hi: `यह आपकी कुंडली का "क्या" है। "आपके जीवन के लिए इसका अर्थ" — ${PLANET_HI[result.current_dasha?.mahadasha?.lord] ?? result.current_dasha?.mahadasha?.lord} महादशा समेत — एक व्यक्तिगत संवाद है।`,
+                  hi: `यह आपकी कुंडली का "क्या" है। "आपके जीवन के लिए इसका अर्थ" — ${PLANET_HI[result.current_dasha?.mahadasha?.lord] ?? result.current_dasha?.mahadasha?.lord} महादशा समेत — एक पर्सनल संवाद है।`,
                 },
                 waText: `Namaste Shivanii ji! I calculated my kundli on your website — ${result.ascendant.sign} lagna, Moon in ${result.moon_nakshatra?.name} nakshatra, currently ${result.current_dasha?.mahadasha?.lord} Mahadasha. I would like a full personal reading.`,
                 reading: { href: "/readings/birth-chart", labelEn: "Full Kundli Report (PDF) ₹999", labelHi: "कुंडली की पूरी रिपोर्ट (PDF) ₹999" },
@@ -136,7 +136,7 @@ export default function KundliTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="planet" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "जन्म विवरण डालें — कुंडली नीचे दिखेगी" : "Enter your birth details — your chart will appear below"}</p>
+            <p>{isHi ? "जन्म की डिटेल डालें — कुंडली नीचे दिखेगी" : "Enter your birth details — your chart will appear below"}</p>
           </div>
         )}
       </div>

@@ -31,10 +31,10 @@ type Step = "intake" | "preview" | "computing" | "result";
 const PURPOSES: Array<{ key: MuhurtaPurpose; hi: string; en: string; emoji: string }> = [
   { key: "vehicle_purchase",  hi: "वाहन खरीद",       en: "Vehicle Purchase",  emoji: "🚗" },
   { key: "property_purchase", hi: "संपत्ति/भूमि खरीद", en: "Property / Land",   emoji: "🏠" },
-  { key: "business",          hi: "व्यापार आरंभ",     en: "Business Launch",   emoji: "🪙" },
+  { key: "business",          hi: "व्यापार शुरू करना",     en: "Business Launch",   emoji: "🪙" },
   { key: "griha_pravesh",     hi: "गृह प्रवेश",       en: "Griha Pravesh",     emoji: "🪔" },
   { key: "marriage",          hi: "विवाह",            en: "Marriage",          emoji: "💍" },
-  { key: "travel",            hi: "यात्रा आरंभ",      en: "Journey Start",     emoji: "🧳" },
+  { key: "travel",            hi: "यात्रा शुरू करना",      en: "Journey Start",     emoji: "🧳" },
   { key: "education",         hi: "विद्यारंभ",        en: "Education Start",   emoji: "📖" },
   { key: "naamkaran",         hi: "नामकरण",           en: "Naming Ceremony",   emoji: "🌸" },
 ];
@@ -50,7 +50,7 @@ const TARA_MEANING: Record<string, { hi: string; en: string }> = {
   Kshema: { hi: "कुशल-मंगल रखने वाला दिन", en: "a day that keeps things safe and well" },
   Sadhaka: { hi: "काम सफल करने वाला दिन", en: "a day that helps work succeed" },
   Mitra: { hi: "मित्र की तरह साथ देने वाला दिन", en: "a friendly, supportive day" },
-  "Parama Mitra": { hi: "आपके लिए सबसे अनुकूल दिन", en: "the most supportive kind of day for you" },
+  "Parama Mitra": { hi: "आपके लिए सबसे शुभ दिन", en: "the most supportive kind of day for you" },
 };
 const WEEKDAY_HI: Record<string, string> = {
   Sunday: "रविवार", Monday: "सोमवार", Tuesday: "मंगलवार", Wednesday: "बुधवार",
@@ -193,7 +193,7 @@ export default function ShubhMuhurtaTool() {
       return;
     }
     if (isMarriage && !birth2) {
-      setError(isHi ? "विवाह के लिए वर और वधू दोनों का जन्म-विवरण चाहिए" : "Marriage needs BOTH the groom's and the bride's birth details");
+      setError(isHi ? "विवाह के लिए वर और वधू दोनों की जन्म की डिटेल चाहिए" : "Marriage needs BOTH the groom's and the bride's birth details");
       return;
     }
     setBirth(b);
@@ -208,7 +208,7 @@ export default function ShubhMuhurtaTool() {
       setPreview(p);
       setStep("preview");
     } catch (e) {
-      setError(e instanceof SiteApiError ? e.message : (isHi ? "गणना में समस्या हुई — पुनः प्रयास करें" : "Something went wrong — please retry"));
+      setError(e instanceof SiteApiError ? e.message : (isHi ? "कैलकुलेशन में प्रॉब्लम हुई — फिर से कोशिश करें" : "Something went wrong — please retry"));
     } finally {
       setLoading(false);
     }
@@ -231,7 +231,7 @@ export default function ShubhMuhurtaTool() {
             await handleCompute(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -241,20 +241,20 @@ export default function ShubhMuhurtaTool() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -274,7 +274,7 @@ export default function ShubhMuhurtaTool() {
       setStep("result");
     } catch (e) {
       setPayError(e instanceof SiteApiError ? e.message : (isHi
-        ? "परिणाम लाने में समस्या हुई — Ref कोड के साथ WhatsApp पर संदेश करें"
+        ? "रिज़ल्ट लाने में प्रॉब्लम हुई — Ref कोड के साथ WhatsApp पर मैसेज करें"
         : "Couldn't fetch the result — message us on WhatsApp with your ref code"));
       setStep("preview");
     }
@@ -288,7 +288,7 @@ export default function ShubhMuhurtaTool() {
       <div className="result-box" style={{ border: "1px solid rgba(201,120,58,0.55)", background: "rgba(201,120,58,0.07)" }}>
         <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--maroon-deep)", margin: 0 }}>
           {isHi
-            ? "पारदर्शिता: इस अवधि में कोई तारीख सभी शर्तें पास नहीं कर पाई — विधि के अनुसार सबसे कम महत्व वाली शर्तें छोड़ी गईं:"
+            ? "ट्रांसपेरेंसी: इस समय में कोई तारीख सभी शर्तें पास नहीं कर पाई — विधि के अनुसार सबसे कम महत्व वाली शर्तें छोड़ी गईं:"
             : "Transparency: no date passed every condition in this window — per the method, the lowest-weight conditions were relaxed:"}
         </p>
         <ul className={isHi ? "devanagari" : undefined} style={{ paddingLeft: "1.1rem", fontSize: "0.8rem", color: "var(--ink-light)", lineHeight: 1.7, margin: "0.4rem 0 0" }}>
@@ -351,7 +351,7 @@ export default function ShubhMuhurtaTool() {
         </div>
         <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--ink-light)", margin: "0.4rem 0 0.4rem" }}>
           {isHi
-            ? <>{d.nakshatra} नक्षत्र · {d.tithi} ({d.paksha === "Shukla" ? "शुक्ल" : "कृष्ण"} पक्ष) · आपके लिए <strong>{TARA_HI[d.tara] ?? d.tara} तारा</strong>{d.chandrabala_good ? " · चंद्रबल अनुकूल" : ""}</>
+            ? <>{d.nakshatra} नक्षत्र · {d.tithi} ({d.paksha === "Shukla" ? "शुक्ल" : "कृष्ण"} पक्ष) · आपके लिए <strong>{TARA_HI[d.tara] ?? d.tara} तारा</strong>{d.chandrabala_good ? " · चंद्रबल अच्छा" : ""}</>
             : <>{d.nakshatra} nakshatra · {d.tithi} ({d.paksha} paksha) · <strong>{d.tara} tara</strong> for you{d.chandrabala_good ? " · chandrabala favorable" : ""}</>}
         </p>
         {d.yoga && (
@@ -364,7 +364,7 @@ export default function ShubhMuhurtaTool() {
         {d.partner && (
           <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "var(--ink-light)", margin: "0 0 0.4rem" }}>
             {isHi
-              ? <>दूसरी कुंडली से भी शुभ: <strong>{TARA_HI[d.partner.tara] ?? d.partner.tara} तारा</strong>{d.partner.chandrabala_good ? " · चंद्रबल अनुकूल" : ""} · अंक {Math.round(d.partner.score)}/100</>
+              ? <>दूसरी कुंडली से भी शुभ: <strong>{TARA_HI[d.partner.tara] ?? d.partner.tara} तारा</strong>{d.partner.chandrabala_good ? " · चंद्रबल अच्छा" : ""} · अंक {Math.round(d.partner.score)}/100</>
               : <>Auspicious for the second chart too: <strong>{d.partner.tara} tara</strong>{d.partner.chandrabala_good ? " · chandrabala favorable" : ""} · score {Math.round(d.partner.score)}/100</>}
           </p>
         )}
@@ -449,11 +449,11 @@ export default function ShubhMuhurtaTool() {
               {isMarriage ? (
                 <>
                   <p className={isHi ? "devanagari" : undefined} style={{ fontWeight: 700, color: "var(--maroon-deep)", margin: "0.4rem 0 0.6rem" }}>
-                    {isHi ? "वर का जन्म-विवरण" : "Groom's birth details"}
+                    {isHi ? "वर की जन्म की डिटेल" : "Groom's birth details"}
                   </p>
                   <BirthForm embedded onChange={setBirthDraft} />
                   <p className={isHi ? "devanagari" : undefined} style={{ fontWeight: 700, color: "var(--maroon-deep)", margin: "1rem 0 0.6rem" }}>
-                    {isHi ? "वधू का जन्म-विवरण" : "Bride's birth details"}
+                    {isHi ? "वधू की जन्म की डिटेल" : "Bride's birth details"}
                   </p>
                   <BirthForm embedded onChange={setBirth2} />
                   <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ margin: "0.4rem 0 0.9rem" }}>
@@ -466,7 +466,7 @@ export default function ShubhMuhurtaTool() {
                     disabled={loading || !birthDraft || !birth2}
                     onClick={() => birthDraft && handleBirthSubmit(birthDraft)}
                   >
-                    {loading ? (isHi ? "गणना हो रही है…" : "Calculating…") : (isHi ? "गणना करें" : "Calculate")}
+                    {loading ? (isHi ? "कैलकुलेट हो रहा है…" : "Calculating…") : (isHi ? "कैलकुलेट करें" : "Calculate")}
                   </button>
                 </>
               ) : (
@@ -504,7 +504,7 @@ export default function ShubhMuhurtaTool() {
                 <div className="result-box">
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.87rem", color: "var(--ink-light)", lineHeight: 1.7 }}>
                     {isHi
-                      ? "अगले 3 महीनों में इस काम के लिए हमारी सख्त जांच से कोई तारीख पास नहीं हुई — यह भी एक ईमानदार व उपयोगी उत्तर है। ऐसे में शिवानी जी से बात करें, वे आपकी पूरी कुंडली देखकर विकल्प निकाल सकती हैं।"
+                      ? "अगले 3 महीनों में इस काम के लिए हमारी सख्त जांच से कोई तारीख पास नहीं हुई — यह भी एक ईमानदार और काम का जवाब है। ऐसे में शिवानी जी से बात करें, वे आपकी पूरी कुंडली देखकर ऑप्शन निकाल सकती हैं।"
                       : "No date in the next 3 months cleared our strict screening for this purpose — an honest and useful answer in itself. Talk to Shivanii; from your full chart she can work out alternatives."}
                   </p>
                 </div>
@@ -562,7 +562,7 @@ export default function ShubhMuhurtaTool() {
                       type="button" className="btn btn-primary" style={{ width: "100%", marginBottom: "0.75rem" }}
                       onClick={handlePayOnline} disabled={paying || !normalizePhone(payPhone)}
                     >
-                      {paying ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
+                      {paying ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
                     </button>
                     {payError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{pickMessageLang(payError, isHi)}</p>}
                     <p className="cta-note" style={{ fontSize: "0.72rem", marginTop: "0.4rem", color: "var(--gold-pale)" }}>{isHi ? "संदर्भ कोड" : "Ref"}: {refCode}</p>
@@ -573,7 +573,7 @@ export default function ShubhMuhurtaTool() {
             <p style={{ textAlign: "center", marginTop: "0.75rem" }}>
               <button type="button" onClick={() => { setStep("intake"); setPreview(null); }}
                 style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.8rem", color: "var(--maroon)", fontWeight: 600, textDecoration: "underline" }}>
-                ← {isHi ? "विवरण बदलें" : "Change details"}
+                ← {isHi ? "डिटेल बदलें" : "Change details"}
               </button>
             </p>
           </div>
@@ -585,7 +585,7 @@ export default function ShubhMuhurtaTool() {
               <div className="tu-progress">
                 <div className="tu-chakra" aria-hidden="true" />
                 <p className="tu-progress-line">
-                  {isHi ? "आपकी पूरी तारीख-सूची तैयार की जा रही है…" : "Preparing your full date list…"}
+                  {isHi ? "आपकी पूरी तारीख-लिस्ट तैयार की जा रही है…" : "Preparing your full date list…"}
                 </p>
               </div>
             </PatrikaFrame>
@@ -621,7 +621,7 @@ export default function ShubhMuhurtaTool() {
               <ResultCTA
                 hook={{
                   en: "This screening covers the panchang and your chart's key factors — for a wedding or griha pravesh, Shivanii can fix the final lagna-shuddhi muhurta personally.",
-                  hi: "यह जांच पंचांग और आपकी कुंडली के मुख्य तत्वों तक है — विवाह या गृह प्रवेश के लिए शिवानी जी स्वयं लग्न-शुद्धि सहित अंतिम मुहूर्त निकाल सकती हैं।",
+                  hi: "यह जांच पंचांग और आपकी कुंडली के मुख्य तत्वों तक है — विवाह या गृह प्रवेश के लिए शिवानी जी ख़ुद लग्न-शुद्धि सहित अंतिम मुहूर्त निकाल सकती हैं।",
                 }}
                 waText={`Namaste Shivanii ji! I used the Shubh Muhurta tool (${purposeLabel?.en ?? ""}, ref ${refCode}). I'd like you to fix the final muhurta personally.`}
                 reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}

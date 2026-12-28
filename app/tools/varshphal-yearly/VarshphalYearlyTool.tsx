@@ -31,18 +31,18 @@ const varsheshaRole = (role: string, isHi: boolean) => (isHi ? VARSHESHA_ROLE_HI
 // bare house number (Muntha, etc.) into a one-word life area a non-astrologer
 // can place instantly.
 const HOUSE_MEANING: Record<number, { en: string; hi: string }> = {
-  1: { en: "self & health", hi: "स्वयं व स्वास्थ्य" },
-  2: { en: "money & family", hi: "धन व परिवार" },
-  3: { en: "effort & siblings", hi: "पुरुषार्थ व भाई-बहन" },
-  4: { en: "home & mother", hi: "घर व माता" },
-  5: { en: "children & creativity", hi: "संतान व रचनात्मकता" },
-  6: { en: "health issues & rivals", hi: "स्वास्थ्य बाधा व शत्रु" },
-  7: { en: "marriage & partnerships", hi: "विवाह व साझेदारी" },
-  8: { en: "sudden change & obstacles", hi: "अचानक परिवर्तन व बाधाएं" },
-  9: { en: "fortune & higher learning", hi: "भाग्य व उच्च शिक्षा" },
-  10: { en: "career & status", hi: "करियर व प्रतिष्ठा" },
-  11: { en: "income & gains", hi: "आय व लाभ" },
-  12: { en: "expenses & spirituality", hi: "व्यय व आध्यात्म" },
+  1: { en: "self & health", hi: "ख़ुद और स्वास्थ्य" },
+  2: { en: "money & family", hi: "धन और परिवार" },
+  3: { en: "effort & siblings", hi: "पुरुषार्थ और भाई-बहन" },
+  4: { en: "home & mother", hi: "घर और माता" },
+  5: { en: "children & creativity", hi: "संतान और रचनात्मकता" },
+  6: { en: "health issues & rivals", hi: "स्वास्थ्य बाधा और शत्रु" },
+  7: { en: "marriage & partnerships", hi: "विवाह और साझेदारी" },
+  8: { en: "sudden change & obstacles", hi: "अचानक बदलाव और बाधाएं" },
+  9: { en: "fortune & higher learning", hi: "भाग्य और उच्च शिक्षा" },
+  10: { en: "career & status", hi: "करियर और प्रतिष्ठा" },
+  11: { en: "income & gains", hi: "कमाई और लाभ" },
+  12: { en: "expenses & spirituality", hi: "ख़र्च और आध्यात्म" },
 };
 const houseMeaning = (house: number, isHi: boolean) => HOUSE_MEANING[house]?.[isHi ? "hi" : "en"] ?? "";
 
@@ -63,7 +63,7 @@ const PREDICTION_LABELS: Array<{ key: keyof VarshphalYearlyResult["predictions"]
   { key: "health", en: "Health", hi: "स्वास्थ्य" },
   { key: "relationships", en: "Relationships", hi: "रिश्ते" },
   { key: "spiritual", en: "Spiritual", hi: "आध्यात्म" },
-  { key: "year_lord_influence", en: "Year Lord's Influence", hi: "वर्षपति का प्रभाव" },
+  { key: "year_lord_influence", en: "Year Lord's Influence", hi: "वर्षपति का असर" },
 ];
 
 export default function VarshphalYearlyTool() {
@@ -150,7 +150,7 @@ export default function VarshphalYearlyTool() {
       const yl = await fetchVarshphalYearLord(birthDraft, year);
       setTeaser(yl);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : (isHi ? "कुछ गलत हो गया — पुनः प्रयास करें" : "Something went wrong — please try again"));
+      setError(e instanceof ApiError ? e.message : (isHi ? "कुछ गलत हो गया — फिर से कोशिश करें" : "Something went wrong — please try again"));
       setStep("birth");
     } finally {
       setTeaserLoading(false);
@@ -172,7 +172,7 @@ export default function VarshphalYearlyTool() {
         currency: order.currency,
         order_id: order.order_id,
         name: "Astrologer Shivanii",
-        description: `वार्षिक भविष्यफल ${year} — Yearly Horoscope`,
+        description: `सालाना भविष्यफल ${year} — Yearly Horoscope`,
         prefill: { name: userName.trim(), contact: normalizePhone(payPhone), ...(getStoredUser()?.email ? { email: getStoredUser()!.email } : {}) },
         theme: { color: "#6E1E2A" },
         handler: async (response: unknown) => {
@@ -183,7 +183,7 @@ export default function VarshphalYearlyTool() {
             await handleCompute(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -193,20 +193,20 @@ export default function VarshphalYearlyTool() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -226,7 +226,7 @@ export default function VarshphalYearlyTool() {
       setStep("result");
     } catch (e) {
       setResultError(e instanceof SiteApiError ? e.message : (isHi
-        ? "परिणाम लाने में समस्या हुई — Ref कोड के साथ WhatsApp पर संदेश करें"
+        ? "रिज़ल्ट लाने में प्रॉब्लम हुई — Ref कोड के साथ WhatsApp पर मैसेज करें"
         : "Couldn't fetch the result — message us on WhatsApp with your ref code"));
       setStep("paywall");
     }
@@ -234,21 +234,21 @@ export default function VarshphalYearlyTool() {
 
   const phase = step === "birth" ? 1 : step === "teaser" ? 2 : 3;
   const phases = [
-    { n: 1, hi: "जन्म विवरण", en: "Birth details" },
+    { n: 1, hi: "जन्म की डिटेल", en: "Birth details" },
     { n: 2, hi: "झलक", en: "Preview" },
-    { n: 3, hi: `पूर्ण भविष्यफल (₹${PRICE})`, en: `Full forecast (₹${PRICE})` },
+    { n: 3, hi: `पूरा भविष्यफल (₹${PRICE})`, en: `Full forecast (₹${PRICE})` },
   ];
 
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: step === "result" ? "900px" : "720px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "वार्षिक भविष्यफल" : "Yearly Horoscope (Varshphal)"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Yearly Horoscope (Varshphal)" : "वार्षिक भविष्यफल"} · ₹{PRICE}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "सालाना भविष्यफल" : "Yearly Horoscope (Varshphal)"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Yearly Horoscope (Varshphal)" : "सालाना भविष्यफल"} · ₹{PRICE}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
           {isHi ? (
             <p className="devanagari">
-              <span className="hl">वर्षफल</span> (सौर वापसी कुंडली) से आपके जन्मदिन से अगले जन्मदिन तक का वर्ष कैसा
+              <span className="hl">वर्षफल</span> (सौर वापसी कुंडली) से आपके जन्मदिन से अगले जन्मदिन तक का साल कैसा
               रहेगा — करियर, धन, स्वास्थ्य, रिश्ते और आध्यात्म — जानें।
             </p>
           ) : (
@@ -275,11 +275,11 @@ export default function VarshphalYearlyTool() {
               <BirthForm embedded onChange={setBirthDraft} />
               <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "-0.5rem", marginBottom: "1rem" }}>
                 {isHi
-                  ? "वर्षफल में वर्षेश (वर्ष स्वामी) और मुंथा भाव — दोनों आपके जन्म-लग्न पर निर्भर करते हैं, और लग्न सटीक जन्म-समय से ही सही बनता है। समय न देने पर हम सूर्योदय के अनुमान से गणना करते हैं, जो कम सटीक हो सकता है।"
+                  ? "वर्षफल में वर्षेश (वर्ष स्वामी) और मुंथा भाव — दोनों आपके जन्म-लग्न पर डिपेंड करते हैं, और लग्न सही जन्म-समय से ही सही बनता है। समय न देने पर हम सूर्योदय के अंदाज़े से कैलकुलेट करते हैं, जो कम सही हो सकता है।"
                   : "The Varshesha (year lord) and Muntha house both depend on your Ascendant, which needs an accurate birth time to place correctly. Without it, we fall back to a sunrise-based estimate, which can be less precise."}
               </p>
               <div className="form-group">
-                <label className="form-label" htmlFor="vy-year">{isHi ? "किस वर्ष के लिए?" : "For which year?"}</label>
+                <label className="form-label" htmlFor="vy-year">{isHi ? "किस साल के लिए?" : "For which year?"}</label>
                 <select
                   id="vy-year" className="form-input" value={year}
                   onChange={(e) => setYear(Number(e.target.value))}
@@ -290,19 +290,19 @@ export default function VarshphalYearlyTool() {
                 </select>
                 <span className="form-hint">
                   {isHi
-                    ? `यह कैलेंडर वर्ष नहीं है — यह आपके ${year} के जन्मदिन से अगले जन्मदिन तक का सौर-वापसी वर्ष है`
+                    ? `यह कैलेंडर साल नहीं है — यह आपके ${year} के जन्मदिन से अगले जन्मदिन तक का सौर-वापसी साल है`
                     : `This isn't the calendar year — it's your solar-return year, running from your ${year} birthday to your next one`}
                 </span>
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="vy-name">{isHi ? "आपका नाम (वैकल्पिक)" : "Your name (optional)"}</label>
+                <label className="form-label" htmlFor="vy-name">{isHi ? "आपका नाम (ऑप्शनल)" : "Your name (optional)"}</label>
                 <input
                   id="vy-name" className="form-input" type="text"
                   value={userName} onChange={(e) => setUserName(e.target.value)} maxLength={60}
                 />
                 <span className="form-hint">
                   {isHi
-                    ? "यह केवल भुगतान रसीद पर दिखेगा — भविष्यफल की गणना में इसका कोई उपयोग नहीं होता"
+                    ? "यह सिर्फ़ पेमेंट रसीद पर दिखेगा — भविष्यफल के कैलकुलेशन में इसका कोई इस्तेमाल नहीं होता"
                     : "This only appears on your payment receipt — it isn't used anywhere in the forecast calculation"}
                 </span>
               </div>
@@ -342,7 +342,7 @@ export default function VarshphalYearlyTool() {
                   </div>
                   <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "var(--ink-light)" }}>
                     {isHi
-                      ? `${teaser.varshesha} इस वर्ष आपके प्रमुख विषयों पर शासन करता है — पूर्ण भविष्यफल में करियर, धन, स्वास्थ्य, रिश्ते व आध्यात्म पर इसका पूरा असर देखें।`
+                      ? `${teaser.varshesha} इस साल आपके मुख्य विषयों पर शासन करता है — पूरे भविष्यफल में करियर, धन, स्वास्थ्य, रिश्ते और आध्यात्म पर इसका पूरा असर देखें।`
                       : `${teaser.varshesha} governs your dominant themes this year — see the full forecast for exactly what that means across career, finance, health, relationships and spirituality.`}
                   </p>
                   {!birthDraft?.tob && (
@@ -352,7 +352,7 @@ export default function VarshphalYearlyTool() {
                       </strong>
                       <p className={isHi ? "devanagari" : undefined} style={{ margin: "0.4rem 0 0" }}>
                         {isHi
-                          ? "ऊपर दिखाया गया वर्षेश सूर्योदय-अनुमानित लग्न पर आधारित है, आपके वास्तविक जन्म-समय पर नहीं — असली लग्न अलग निकलने पर वर्षेश व मुंथा भाव दोनों बदल सकते हैं। सटीक जन्म-समय जोड़कर सबसे भरोसेमंद परिणाम पाएं।"
+                          ? "ऊपर दिखाया गया वर्षेश सूर्योदय के अंदाज़े वाले लग्न पर आधारित है, आपके असली जन्म-समय पर नहीं — असली लग्न अलग निकलने पर वर्षेश और मुंथा भाव दोनों बदल सकते हैं। सही जन्म-समय जोड़कर सबसे भरोसेमंद रिज़ल्ट पाएं।"
                           : "The Varshesha shown above is based on a sunrise-estimated Ascendant, not your real birth time — if your true Ascendant differs, both the Varshesha and the Muntha house can change. Add your exact birth time for the most reliable result."}
                       </p>
                       <button
@@ -369,7 +369,7 @@ export default function VarshphalYearlyTool() {
                     type="button" className="btn btn-primary" style={{ width: "100%", marginTop: "1.1rem" }}
                     onClick={() => setStep("paywall")}
                   >
-                    {isHi ? `आगे बढ़ें — ₹${PRICE} में पूर्ण भविष्यफल पाएं` : `Continue — get the full forecast for ₹${PRICE}`}
+                    {isHi ? `आगे बढ़ें — ₹${PRICE} में पूरा भविष्यफल पाएं` : `Continue — get the full forecast for ₹${PRICE}`}
                   </button>
                 </>
               )}
@@ -392,14 +392,14 @@ export default function VarshphalYearlyTool() {
               <div className="tu-paywall">
                 <div className="tu-paywall-price">₹{PRICE}</div>
                 <div className="tu-paywall-sub devanagari">
-                  {isHi ? `${year} का पूर्ण वर्षफल विश्लेषण` : `Full ${year} Varshphal analysis`}
+                  {isHi ? `${year} का पूरा वर्षफल एनालिसिस` : `Full ${year} Varshphal analysis`}
                 </div>
                 <PayPhoneField isHi={isHi} value={payPhone} onChange={setPayPhone} />
                 <button
                   type="button" className="btn btn-primary" style={{ width: "100%", marginBottom: "0.75rem" }}
                   onClick={handlePayOnline} disabled={paying || !normalizePhone(payPhone)}
                 >
-                  {paying ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
+                  {paying ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
                 </button>
                 {payError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{payError}</p>}
                 {resultError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{pickMessageLang(resultError, isHi)}</p>}
@@ -434,13 +434,13 @@ export default function VarshphalYearlyTool() {
           <div ref={stepRef}>
             <PatrikaFrame>
               <div className="result-box" style={{ marginTop: 0, textAlign: "center" }}>
-                <div className="result-label">{isHi ? "समग्र वर्ष स्कोर" : "Overall Year Score"}</div>
+                <div className="result-label">{isHi ? "साल का कुल स्कोर" : "Overall Year Score"}</div>
                 <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "2rem", color: "var(--maroon-deep)", marginTop: "0.3rem" }}>
                   {result.overall_year_score}<span style={{ fontSize: "1rem", color: "var(--muted)" }}>/100</span>
                 </div>
                 <p className={isHi ? "devanagari" : undefined} style={{ marginTop: "0.2rem", color: "var(--muted)", fontSize: "0.82rem" }}>
                   {isHi
-                    ? "यह गुरु, शनि, मुंथा और वर्षेश की इस वर्ष की स्थिति को मिलाकर बना एक सार-स्कोर है — अधिक अंक यानी ग्रहों का साथ ज़्यादा है, पर कम स्कोर पर भी नीचे व्यावहारिक मार्गदर्शन मौजूद है"
+                    ? "यह गुरु, शनि, मुंथा और वर्षेश की इस साल की स्थिति को मिलाकर बना एक सार-स्कोर है — ज़्यादा अंक यानी ग्रहों का साथ ज़्यादा है, पर कम स्कोर पर भी नीचे प्रैक्टिकल गाइडेंस मौजूद है"
                     : "A composite of how favourably Jupiter, Saturn, Muntha, and the Varshesha are placed this year — higher means the planets lean more in your favour, but even a lower score comes with real guidance below, not just a verdict"}
                 </p>
                 <p className="devanagari" style={{ marginTop: "0.5rem", color: "var(--muted)" }}>
@@ -448,13 +448,13 @@ export default function VarshphalYearlyTool() {
                 </p>
                 <p className={isHi ? "devanagari" : undefined} style={{ marginTop: "0.2rem", color: "var(--muted)", fontSize: "0.82rem" }}>
                   {isHi
-                    ? `वर्षेश वह ग्रह है जो इस पूरे वर्ष आपकी प्रमुख घटनाओं पर छाप छोड़ता है। मुंथा हर वर्ष एक भाव आगे खिसकती है — इस वर्ष यह ${houseMeaning(result.muntha_house, true)} के भाव में है, यानी ध्यान व ऊर्जा स्वाभाविक रूप से यहीं केंद्रित रहेगी।`
+                    ? `वर्षेश वह ग्रह है जो इस पूरे साल आपकी मुख्य घटनाओं पर छाप छोड़ता है। मुंथा हर साल एक भाव आगे खिसकती है — इस साल यह ${houseMeaning(result.muntha_house, true)} के भाव में है, यानी ध्यान और ऊर्जा स्वाभाविक रूप से यहीं केंद्रित रहेगी।`
                     : `The Varshesha is the planet that colours this year's major events. Muntha advances one house every year — this year it sits in the house of ${houseMeaning(result.muntha_house, false)}, meaning your focus and energy naturally gravitate there.`}
                 </p>
               </div>
 
               <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", fontSize: "0.85rem", color: "var(--muted)", margin: "0 0 0.5rem" }}>
-                {isHi ? "पांच प्रमुख जीवन-क्षेत्रों में इस वर्ष का सार:" : "This year's outlook across five key life areas:"}
+                {isHi ? "पांच मुख्य जीवन-क्षेत्रों में इस साल का सार:" : "This year's outlook across five key life areas:"}
               </p>
               {PREDICTION_LABELS.map(({ key, en, hi }) => (
                 <div key={key} className="result-box">
@@ -473,7 +473,7 @@ export default function VarshphalYearlyTool() {
 
               <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.9rem" }}>
                 {isHi
-                  ? `यह परिणाम इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो Ref कोड (${refCode}) के साथ WhatsApp पर संदेश करें।`
+                  ? `यह रिज़ल्ट इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई प्रॉब्लम हो तो Ref कोड (${refCode}) के साथ WhatsApp पर मैसेज करें।`
                   : `This result stays saved in this browser, even after refresh. Any issue? Message on WhatsApp with your ref code (${refCode}).`}
               </p>
 
@@ -482,7 +482,7 @@ export default function VarshphalYearlyTool() {
               <ResultCTA
                 hook={{
                   en: "Varshphal shows the year's themes — a live consultation walks through exactly how to act on them, month by month.",
-                  hi: "वर्षफल वर्ष के विषय दिखाता है — लाइव परामर्श में महीने-दर-महीने बताया जाता है कि इन पर कैसे कार्य करें।",
+                  hi: "वर्षफल साल के विषय दिखाता है — लाइव परामर्श में महीने-दर-महीने बताया जाता है कि इन पर कैसे काम करें।",
                 }}
                 waText={`Namaste Shivanii ji! I got my ${year} Yearly Horoscope (Varshesha: ${result.varshesha}, score ${result.overall_year_score}/100) on your website. I'd like a live consultation.`}
                 reading={{ href: "/readings/live-consultation", labelEn: "Book Live Consultation ₹1,999", labelHi: "लाइव परामर्श बुक करें ₹1,999" }}

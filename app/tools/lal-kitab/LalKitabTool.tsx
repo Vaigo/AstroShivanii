@@ -29,39 +29,39 @@ function orderedPlanets(chart: Record<string, { house: number }>) {
 const DEBT_MEANING: Record<string, { en: string; hi: string }> = {
   "Swa Rin (Self Debt)": {
     en: "Classically about an imbalance with your OWN self — it can show up as self-doubt, over-working to prove yourself, or difficulty simply resting without guilt.",
-    hi: "यह पारंपरिक रूप से स्वयं के साथ असंतुलन का प्रतीक है — आत्म-संदेह, स्वयं को साबित करने हेतु अत्यधिक परिश्रम, या बिना अपराध-बोध के आराम न कर पाने के रूप में दिख सकता है।",
+    hi: "यह पारंपरिक रूप से ख़ुद के साथ असंतुलन का प्रतीक है — आत्म-संदेह, ख़ुद को साबित करने के लिए बहुत ज़्यादा मेहनत, या बिना अपराध-बोध के आराम न कर पाने के रूप में दिख सकता है।",
   },
   "Pitru Rin (Father's Debt)": {
     en: "Linked to your father or paternal lineage — often felt as a strained or distant relationship with your father, or a sense of unfinished duty toward the family line.",
-    hi: "पिता या पितृ-पक्ष से जुड़ा — प्रायः पिता के साथ दूरी या तनाव, अथवा परिवार के प्रति अधूरे कर्तव्य के भाव के रूप में महसूस होता है।",
+    hi: "पिता या पितृ-पक्ष से जुड़ा — अक्सर पिता के साथ दूरी या तनाव, या परिवार के प्रति अधूरे कर्तव्य के भाव के रूप में महसूस होता है।",
   },
   "Matru Rin (Mother's Debt)": {
     en: "Linked to your mother or maternal side — classically shows as guilt around not doing enough for your mother, or unmet emotional needs from childhood resurfacing later in life.",
-    hi: "माता या मातृ-पक्ष से जुड़ा — पारंपरिक रूप से माता के लिए पर्याप्त न कर पाने का अपराध-बोध, या बचपन की अधूरी भावनात्मक आवश्यकताओं के बाद में उभरने के रूप में दिखता है।",
+    hi: "माता या मातृ-पक्ष से जुड़ा — पारंपरिक रूप से माता के लिए पर्याप्त न कर पाने का अपराध-बोध, या बचपन की अधूरी भावनात्मक ज़रूरतों के बाद में उभरने के रूप में दिखता है।",
   },
   "Stri Rin (Wife's Debt)": {
     en: "About balance in how women in your life are treated — classically eases marriage and partnerships once honoured and respected consciously.",
-    hi: "जीवन की स्त्रियों के साथ व्यवहार के संतुलन से जुड़ा — सचेत सम्मान व आदर देने पर वैवाहिक व साझेदारी संबंध पारंपरिक रूप से सहज होते हैं।",
+    hi: "जीवन की स्त्रियों के साथ व्यवहार के संतुलन से जुड़ा — सचेत सम्मान और आदर देने पर वैवाहिक और साझेदारी संबंध पारंपरिक रूप से सहज होते हैं।",
   },
   "Rishtedari Rin (Relatives' Debt)": {
     en: "A debt toward the wider family circle — often shows as relatives repeatedly needing your help, or old unresolved friction among extended family.",
-    hi: "विस्तृत परिवार के प्रति ऋण — प्रायः रिश्तेदारों की बार-बार सहायता आवश्यकता, या परिवार में पुराने अनसुलझे मतभेद के रूप में दिखता है।",
+    hi: "बड़े परिवार के प्रति ऋण — अक्सर रिश्तेदारों की बार-बार मदद की ज़रूरत, या परिवार में पुराने अनसुलझे मतभेद के रूप में दिखता है।",
   },
   "Bahin-Putri Rin (Sister/Daughter's Debt)": {
     en: "Connected to sisters or daughters — classically felt as a strong pull of responsibility to protect and provide for the younger women in the family.",
-    hi: "बहनों या बेटियों से जुड़ा — पारंपरिक रूप से परिवार की युवा स्त्रियों की रक्षा व भरण-पोषण की प्रबल ज़िम्मेदारी के रूप में महसूस होता है।",
+    hi: "बहनों या बेटियों से जुड़ा — पारंपरिक रूप से परिवार की युवा स्त्रियों की रक्षा और भरण-पोषण की प्रबल ज़िम्मेदारी के रूप में महसूस होता है।",
   },
   "Jalim Rin (Cruelty Debt)": {
     en: "Traditionally tied to past harshness toward those with less power — softened, per Lal Kitab, through consistent kindness to workers, animals, and the vulnerable.",
-    hi: "पारंपरिक रूप से कमज़ोरों के प्रति अतीत की कठोरता से जुड़ा — लाल किताब के अनुसार कामगारों, पशुओं व असहायों के प्रति निरंतर दयालुता से इसका शमन होता है।",
+    hi: "पारंपरिक रूप से कमज़ोरों के प्रति अतीत की कठोरता से जुड़ा — लाल किताब के अनुसार कामगारों, पशुओं और असहायों के प्रति लगातार दयालुता से इसका शमन होता है।",
   },
   "Ajanma Rin (Unborn's Debt)": {
     en: "Traditionally linked to an unborn child in the family's past — addressed classically through supporting children's welfare and charitable giving.",
-    hi: "पारंपरिक रूप से परिवार के अतीत में किसी अजन्मे बालक से जुड़ा — शास्त्रानुसार बाल-कल्याण व दान द्वारा इसका निवारण होता है।",
+    hi: "पारंपरिक रूप से परिवार के अतीत में किसी अजन्मे बालक से जुड़ा — शास्त्रानुसार बाल-कल्याण और दान से इसका निवारण होता है।",
   },
   "Daiviya Rin (Divine Debt)": {
     en: "About gratitude and devotion toward the divine — classically felt as a restless, spiritually \"unsettled\" feeling until worship and selfless service become part of daily life.",
-    hi: "ईश्वर के प्रति कृतज्ञता व भक्ति से जुड़ा — जब तक पूजा व निःस्वार्थ सेवा जीवन का हिस्सा नहीं बनती, तब तक एक बेचैन, आध्यात्मिक रूप से अस्थिर भाव बना रहता है।",
+    hi: "ईश्वर के प्रति कृतज्ञता और भक्ति से जुड़ा — जब तक पूजा और निःस्वार्थ सेवा जीवन का हिस्सा नहीं बनती, तब तक एक बेचैन, आध्यात्मिक रूप से अस्थिर भाव बना रहता है।",
   },
 };
 
@@ -102,14 +102,14 @@ export default function LalKitabTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "860px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "लाल किताब गणना" : "Lal Kitab Calculator"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Lal Kitab Calculator" : "लाल किताब गणना"}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "लाल किताब कैलकुलेटर" : "Lal Kitab Calculator"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Lal Kitab Calculator" : "लाल किताब कैलकुलेटर"}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           {isHi ? (
             <p className="devanagari">
-              <span className="hl">लाल किताब</span> ग्रहों को घरों में देखने की एक व्यावहारिक, सरल-उपाय पद्धति है —
-              ऋण (कर्ज), पक्का घर और तुरंत करने योग्य उपाय। आपकी कुंडली से आपके ऋण व उपाय नीचे देखें।
+              <span className="hl">लाल किताब</span> ग्रहों को घरों में देखने का एक प्रैक्टिकल, आसान उपायों वाला तरीक़ा है —
+              ऋण (कर्ज), पक्का घर और तुरंत करने योग्य उपाय। आपकी कुंडली से आपके ऋण और उपाय नीचे देखें।
             </p>
           ) : (
             <p>
@@ -181,10 +181,10 @@ export default function LalKitabTool() {
                   </tbody>
                 </table>
               </div>
-              <p className="scroll-hint">{isHi ? "← अधिक देखने के लिए स्वाइप करें →" : "← Swipe to see more →"}</p>
+              <p className="scroll-hint">{isHi ? "← ज़्यादा देखने के लिए स्वाइप करें →" : "← Swipe to see more →"}</p>
               <p className={`result-explain${isHi ? " devanagari" : ""}`}>
                 {isHi
-                  ? <><span className="hl">पक्का घर</span> का अर्थ है &quot;स्थायी घर&quot; — हर ग्रह के 1-2 ऐसे भाव होते हैं जहां वह घर जैसा सहज महसूस करता है और अपना पूरा, स्थिर फल देता है। ✓ का मतलब है वह ग्रह अभी उसी स्थायी घर में बैठा है — नीचे पूरी तालिका में सभी ग्रहों के लिए यह देखा जा सकता है।</>
+                  ? <><span className="hl">पक्का घर</span> का अर्थ है &quot;स्थायी घर&quot; — हर ग्रह के 1-2 ऐसे भाव होते हैं जहां वह घर जैसा सहज महसूस करता है और अपना पूरा, स्थिर फल देता है। ✓ का मतलब है वह ग्रह अभी उसी स्थायी घर में बैठा है — नीचे पूरी टेबल में सभी ग्रहों के लिए यह देखा जा सकता है।</>
                   : <><span className="hl">Pakka Ghar</span> means &quot;permanent house&quot; — each planet has 1–2 houses where it feels naturally at home and gives its full, steady results. A ✓ means that planet is currently sitting in its own permanent house — see the full table further below for every planet.</>}
               </p>
 
@@ -197,7 +197,7 @@ export default function LalKitabTool() {
               </p>
               {activeDebts.length === 0 ? (
                 <div className="result-box" style={{ background: "rgba(26,122,58,0.05)", borderColor: "rgba(26,122,58,0.3)" }}>
-                  <span style={{ color: "#1a7a3a", fontWeight: 700 }}>✓ {isHi ? "कोई सक्रिय ऋण नहीं" : "No Active Debts"}</span>
+                  <span style={{ color: "#1a7a3a", fontWeight: 700 }}>✓ {isHi ? "कोई एक्टिव ऋण नहीं" : "No Active Debts"}</span>
                 </div>
               ) : (
                 activeDebts.map((d, i) => {
@@ -263,7 +263,7 @@ export default function LalKitabTool() {
                     <tr style={{ textAlign: "left", borderBottom: "1px solid rgba(201,154,58,0.3)" }}>
                       <th style={{ padding: "0.4rem 0.5rem" }}>{isHi ? "ग्रह" : "Planet"}</th>
                       <th style={{ padding: "0.4rem 0.5rem" }}>{isHi ? "पक्का घर" : "Pakka Ghar Houses"}</th>
-                      <th style={{ padding: "0.4rem 0.5rem" }}>{isHi ? "वर्तमान भाव" : "Placed In"}</th>
+                      <th style={{ padding: "0.4rem 0.5rem" }}>{isHi ? "अभी का भाव" : "Placed In"}</th>
                       <th style={{ padding: "0.4rem 0.5rem" }}>{isHi ? "पक्का घर में?" : "In Pakka Ghar?"}</th>
                     </tr>
                   </thead>
@@ -287,7 +287,7 @@ export default function LalKitabTool() {
                   </tbody>
                 </table>
               </div>
-              <p className="scroll-hint">{isHi ? "← अधिक देखने के लिए स्वाइप करें →" : "← Swipe to see more →"}</p>
+              <p className="scroll-hint">{isHi ? "← ज़्यादा देखने के लिए स्वाइप करें →" : "← Swipe to see more →"}</p>
 
               {/* ── Upayas ── */}
               {result.upayas.length > 0 && (
@@ -312,7 +312,7 @@ export default function LalKitabTool() {
               <Divider />
               <ResultCTA
                 locked={[
-                  { en: "Which debts/remedies are strongest for you right now", hi: "अभी आपके लिए सबसे प्रभावी ऋण/उपाय कौन-से हैं" },
+                  { en: "Which debts/remedies are strongest for you right now", hi: "अभी आपके लिए सबसे असरदार ऋण/उपाय कौन-से हैं" },
                   { en: "A prioritized, step-by-step remedy plan", hi: "प्राथमिकता क्रम में उपाय योजना" },
                   { en: "Cross-checked against your Vimshottari dasha timing", hi: "आपकी विंशोत्तरी दशा से मिलान" },
                 ]}
@@ -332,7 +332,7 @@ export default function LalKitabTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="book" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "जन्म विवरण डालें — परिणाम नीचे दिखेगा" : "Enter your birth details — the result will appear below"}</p>
+            <p>{isHi ? "जन्म की डिटेल डालें — रिज़ल्ट नीचे दिखेगा" : "Enter your birth details — the result will appear below"}</p>
           </div>
         )}
       </div>

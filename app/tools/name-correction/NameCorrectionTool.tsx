@@ -25,9 +25,9 @@ type Category = "personal" | "business" | "other";
 type Step = "intake" | "paywall" | "computing" | "result";
 
 const CATEGORY_LABEL: Record<Category, { en: string; hi: string }> = {
-  personal: { en: "Personal", hi: "व्यक्तिगत" },
+  personal: { en: "Personal", hi: "पर्सनल" },
   business: { en: "Business", hi: "व्यापार" },
-  other: { en: "Other", hi: "अन्य" },
+  other: { en: "Other", hi: "दूसरे" },
 };
 
 // The backend always needs A birth date to anchor the Life Path — only the
@@ -37,7 +37,7 @@ const CATEGORY_LABEL: Record<Category, { en: string; hi: string }> = {
 const DATE_LABEL: Record<Category, { en: string; hi: string }> = {
   personal: { en: "Your date of birth", hi: "आपकी जन्म तिथि" },
   business: { en: "Business owner's date of birth", hi: "व्यापार मालिक की जन्म तिथि" },
-  other: { en: "Related person's date of birth", hi: "संबंधित व्यक्ति की जन्म तिथि" },
+  other: { en: "Related person's date of birth", hi: "उस व्यक्ति की जन्म तिथि" },
 };
 
 const NAME_LABEL: Record<Category, { en: string; hi: string }> = {
@@ -49,43 +49,43 @@ const NAME_LABEL: Record<Category, { en: string; hi: string }> = {
 const NAME_PLACEHOLDER: Record<Category, { en: string; hi: string }> = {
   personal: { en: "As on birth certificate", hi: "जन्म प्रमाणपत्र अनुसार" },
   business: { en: "e.g., Shivanii Astro Services", hi: "जैसे, शिवानी एस्ट्रो सर्विसेज़" },
-  other: { en: "Brand, product, or any other name", hi: "ब्रांड, उत्पाद या कोई अन्य नाम" },
+  other: { en: "Brand, product, or any other name", hi: "ब्रांड, उत्पाद या कोई और नाम" },
 };
 
 // Category only relabels the two fields below it — the harmony calculation
 // itself never changes, so the hint says so up front to avoid confusion.
 const CATEGORY_HINT = {
   en: "This just changes what we ask for below — the calculation always checks a name's numbers against the birth date's Mulank and Bhagyank.",
-  hi: "इससे केवल नीचे मांगी जाने वाली जानकारी बदलती है — गणना हमेशा नाम के अंकों की तुलना जन्मतिथि के मूलांक व भाग्यांक से करती है।",
+  hi: "इससे सिर्फ़ नीचे मांगी जाने वाली जानकारी बदलती है — कैलकुलेशन हमेशा नाम के अंकों की तुलना जन्मतिथि के मूलांक और भाग्यांक से करती है।",
 };
 
 const DATE_HINT: Record<Category, { en: string; hi: string }> = {
   personal: {
     en: "We derive your Mulank (from the day alone) and Bhagyank (from the full date) — the name is checked for harmony against both.",
-    hi: "इससे आपका मूलांक (केवल जन्म-दिन से) और भाग्यांक (पूरी तारीख से) निकाला जाता है — नाम की जांच इन्हीं दोनों से होती है।",
+    hi: "इससे आपका मूलांक (सिर्फ़ जन्म-दिन से) और भाग्यांक (पूरी तारीख से) निकाला जाता है — नाम की जांच इन्हीं दोनों से होती है।",
   },
   business: {
     en: "Use the owner's/founder's actual birth date, not the registration or launch date — the business name is checked against the owner's own numbers.",
-    hi: "मालिक/संस्थापक की वास्तविक जन्मतिथि दें, पंजीकरण या लॉन्च तारीख नहीं — व्यापार के नाम की जांच मालिक के अपने अंकों से होती है।",
+    hi: "मालिक/संस्थापक की असली जन्मतिथि दें, रजिस्ट्रेशन या लॉन्च तारीख नहीं — व्यापार के नाम की जांच मालिक के अपने अंकों से होती है।",
   },
   other: {
     en: "Enter the birth date of the person this name belongs to — that date's Mulank and Bhagyank are what the name is checked against.",
-    hi: "इस नाम से जुड़े व्यक्ति की जन्मतिथि दर्ज करें — नाम की जांच इसी तारीख के मूलांक व भाग्यांक से की जाती है।",
+    hi: "इस नाम से जुड़े व्यक्ति की जन्मतिथि लिखें — नाम की जांच इसी तारीख के मूलांक और भाग्यांक से की जाती है।",
   },
 };
 
 const NAME_HINT: Record<Category, { en: string; hi: string }> = {
   personal: {
     en: "Type it exactly as spelled today, on your ID — numerology is calculated letter by letter, so even a small spelling change shifts the number.",
-    hi: "आज जैसा नाम पहचान-पत्र पर लिखा है वैसे ही दर्ज करें — अंक ज्योतिष अक्षर-दर-अक्षर गिनता है, इसलिए छोटी सी स्पेलिंग भी अंक बदल देती है।",
+    hi: "आज जैसा नाम पहचान-पत्र पर लिखा है वैसे ही लिखें — अंक ज्योतिष अक्षर-दर-अक्षर गिनता है, इसलिए छोटी सी स्पेलिंग भी अंक बदल देती है।",
   },
   business: {
     en: "Use the exact spelling shown on signage/branding today — that precise spelling is what gets scored.",
-    hi: "आज साइनेज/ब्रांडिंग में जो सटीक स्पेलिंग दिखती है वही दर्ज करें — उसी की गणना होती है।",
+    hi: "आज साइनेज/ब्रांडिंग में जो सही स्पेलिंग दिखती है वही लिखें — उसी से कैलकुलेशन होता है।",
   },
   other: {
     en: "Enter the exact current spelling of the name you want checked.",
-    hi: "जिस नाम की जांच करनी है, उसकी मौजूदा सटीक स्पेलिंग दर्ज करें।",
+    hi: "जिस नाम की जांच करनी है, उसकी मौजूदा सही स्पेलिंग लिखें।",
   },
 };
 
@@ -117,7 +117,7 @@ function mechanismLabel(mechanism: string, isHi: boolean): string {
 function familyVerdictChip(verdict: string, isHi: boolean): { label: string; bg: string; color: string } {
   switch (verdict) {
     case "same_frequency":
-      return { label: isHi ? "समान आवृत्ति" : "Same frequency", bg: "var(--gold)", color: "var(--maroon-deep)" };
+      return { label: isHi ? "एक जैसी फ़्रीक्वेंसी" : "Same frequency", bg: "var(--gold)", color: "var(--maroon-deep)" };
     case "harmonious":
       return { label: isHi ? "मैत्रीपूर्ण" : "Harmonious", bg: "rgba(26,122,58,0.12)", color: "#1a7a3a" };
     case "clashing":
@@ -238,7 +238,7 @@ export default function NameCorrectionTool() {
             await handleCompute(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -248,20 +248,20 @@ export default function NameCorrectionTool() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -285,7 +285,7 @@ export default function NameCorrectionTool() {
       setStep("result");
     } catch (e) {
       setResultError(e instanceof SiteApiError ? e.message : (isHi
-        ? "परिणाम लाने में समस्या हुई — Ref कोड के साथ WhatsApp पर संदेश करें"
+        ? "रिज़ल्ट लाने में प्रॉब्लम हुई — Ref कोड के साथ WhatsApp पर मैसेज करें"
         : "Couldn't fetch the result — message us on WhatsApp with your ref code"));
       setStep("paywall");
     }
@@ -293,9 +293,9 @@ export default function NameCorrectionTool() {
 
   const phase = step === "intake" ? 1 : step === "paywall" || step === "computing" ? 2 : 3;
   const phases = [
-    { n: 1, hi: "विवरण", en: "Details" },
-    { n: 2, hi: `परिणाम पाएं (₹${PRICE})`, en: `Get result (₹${PRICE})` },
-    { n: 3, hi: "परिणाम", en: "Result" },
+    { n: 1, hi: "डिटेल", en: "Details" },
+    { n: 2, hi: `रिज़ल्ट पाएं (₹${PRICE})`, en: `Get result (₹${PRICE})` },
+    { n: 3, hi: "रिज़ल्ट", en: "Result" },
   ];
 
   return (
@@ -308,7 +308,7 @@ export default function NameCorrectionTool() {
           {isHi ? (
             <p className="devanagari">
               हर नाम का एक <span className="hl">भाग्यांक (Destiny Number)</span> होता है। जांचें कि आपका, आपके व्यापार का,
-              या किसी अन्य नाम का अंक <span className="hl">मूलांक व भाग्यांक</span> से मेल खाता है या नहीं — और स्वाभाविक,
+              या किसी और नाम का अंक <span className="hl">मूलांक और भाग्यांक</span> से मेल खाता है या नहीं — और स्वाभाविक,
               उच्चारण में सही सुधार सुझाव पाएं।
             </p>
           ) : (
@@ -335,7 +335,7 @@ export default function NameCorrectionTool() {
             <PatrikaFrame>
               <form onSubmit={handleContinueFromIntake}>
                 <div className="form-group">
-                  <label className="form-label">{isHi ? "श्रेणी" : "Category"}</label>
+                  <label className="form-label">{isHi ? "कैटेगरी" : "Category"}</label>
                   <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                     {(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => (
                       <button
@@ -388,11 +388,11 @@ export default function NameCorrectionTool() {
                   <>
                     <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginBottom: "0.6rem" }}>
                       {isHi
-                        ? "वैकल्पिक: माता-पिता का नाम देने पर परिणाम में \"पारिवारिक तालमेल\" विश्लेषण भी जुड़ता है — उनके नाम के पहले अक्षर की आवृत्ति आपके नाम, मूलांक व भाग्यांक से कितनी मेल खाती है। न देना चाहें तो खाली छोड़ें, बाकी परिणाम पूरा ही मिलेगा।"
+                        ? "ऑप्शनल: माता-पिता का नाम देने पर रिज़ल्ट में \"पारिवारिक तालमेल\" एनालिसिस भी जुड़ता है — उनके नाम के पहले अक्षर की फ़्रीक्वेंसी आपके नाम, मूलांक और भाग्यांक से कितनी मेल खाती है। न देना चाहें तो खाली छोड़ें, बाकी रिज़ल्ट पूरा ही मिलेगा।"
                         : "Optional: adding a parent's name unlocks a \"family sync\" analysis in your result — how the first-letter frequency of their name sits with your own name, Mulank, and Bhagyank. Leave blank to skip; the rest of the result is complete either way."}
                     </p>
                     <div className="form-group">
-                      <label className="form-label">{isHi ? "पिता का नाम (वैकल्पिक)" : "Father's name (optional)"}</label>
+                      <label className="form-label">{isHi ? "पिता का नाम (ऑप्शनल)" : "Father's name (optional)"}</label>
                       <input
                         type="text"
                         className="form-input"
@@ -403,7 +403,7 @@ export default function NameCorrectionTool() {
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">{isHi ? "माता का नाम (वैकल्पिक)" : "Mother's name (optional)"}</label>
+                      <label className="form-label">{isHi ? "माता का नाम (ऑप्शनल)" : "Mother's name (optional)"}</label>
                       <input
                         type="text"
                         className="form-input"
@@ -422,7 +422,7 @@ export default function NameCorrectionTool() {
                   disabled={!dob || !name.trim()}
                   style={{ width: "100%" }}
                 >
-                  {isHi ? `आगे बढ़ें — ₹${PRICE} में परिणाम पाएं` : `Continue — get the result for ₹${PRICE}`}
+                  {isHi ? `आगे बढ़ें — ₹${PRICE} में रिज़ल्ट पाएं` : `Continue — get the result for ₹${PRICE}`}
                 </button>
                 {error && <p className="form-error" style={{ marginTop: "1rem" }}>{error}</p>}
               </form>
@@ -438,7 +438,7 @@ export default function NameCorrectionTool() {
                 <div className="tu-paywall-price">₹{PRICE}</div>
                 <div className="tu-paywall-sub devanagari">
                   {isHi
-                    ? `"${name}" के लिए मूलांक-भाग्यांक मेल जांच + 10 तक सुधारित नाम सुझाव${category === "personal" && (fatherName.trim() || motherName.trim()) ? " + पारिवारिक तालमेल विश्लेषण" : ""}`
+                    ? `"${name}" के लिए मूलांक-भाग्यांक मेल जांच + 10 तक सुधरे हुए नाम सुझाव${category === "personal" && (fatherName.trim() || motherName.trim()) ? " + पारिवारिक तालमेल एनालिसिस" : ""}`
                     : `Mulank-Bhagyank match check + up to 10 corrected name suggestions for "${name}"${category === "personal" && (fatherName.trim() || motherName.trim()) ? " + family sync analysis" : ""}`}
                 </div>
                 <PayPhoneField isHi={isHi} value={payPhone} onChange={setPayPhone} />
@@ -450,8 +450,8 @@ export default function NameCorrectionTool() {
                   disabled={paying || !normalizePhone(payPhone)}
                 >
                   {paying
-                    ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…")
-                    : (isHi ? `₹${PRICE} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
+                    ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…")
+                    : (isHi ? `₹${PRICE} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
                 </button>
                 {payError && (
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>
@@ -515,13 +515,13 @@ export default function NameCorrectionTool() {
               <div className="result-box">
                 <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--ink-light)", lineHeight: 1.6, margin: 0 }}>
                   {isHi
-                    ? "हर नाम के अक्षरों का जोड़ एक भाग्यांक (Destiny Number) बनाता है। यह नाम तभी सहायक माना जाता है जब यह भाग्यांक आपके मूलांक (जन्म-दिन से) और भाग्यांक (पूरी जन्मतिथि से) — दोनों के समान हो या उनका शास्त्रीय \"मित्र\" अंक हो, बिना किसी \"शत्रु\" अंक के टकराव के। नीचे यही तालमेल जांचा गया है।"
+                    ? "हर नाम के अक्षरों का जोड़ एक भाग्यांक (Destiny Number) बनाता है। यह नाम तभी मददगार माना जाता है जब यह भाग्यांक आपके मूलांक (जन्म-दिन से) और भाग्यांक (पूरी जन्मतिथि से) — दोनों के समान हो या उनका शास्त्रीय \"मित्र\" अंक हो, बिना किसी \"शत्रु\" अंक के टकराव के। नीचे यही तालमेल जांचा गया है।"
                     : "Every name's letters add up to one Destiny Number. A name is considered supportive when that number matches — or is a classical \"friend\" of — both your Mulank (from your birth day) and Bhagyank (from your full birth date), with no clash from an \"enemy\" number. That's the harmony check below."}
                 </p>
                 {result.ideal_destiny_numbers.length > 0 && (
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--muted)", margin: "0.5rem 0 0" }}>
                     {isHi
-                      ? `आपके लिए सबसे अनुकूल भाग्यांक: ${result.ideal_destiny_numbers.join(", ")}`
+                      ? `आपके लिए सबसे शुभ भाग्यांक: ${result.ideal_destiny_numbers.join(", ")}`
                       : `Destiny numbers that work best for you: ${result.ideal_destiny_numbers.join(", ")}`}
                   </p>
                 )}
@@ -530,7 +530,7 @@ export default function NameCorrectionTool() {
               {result.current_is_ideal ? (
                 <div className="result-box" style={{ background: "rgba(26,122,58,0.05)", borderColor: "rgba(26,122,58,0.3)" }}>
                   <span style={{ color: "#1a7a3a", fontWeight: 700 }}>
-                    ✓ {isHi ? "यह नाम पहले से ही मूलांक व भाग्यांक के अनुकूल है" : "This name already harmonises with both Mulank and Bhagyank"}
+                    ✓ {isHi ? "यह नाम पहले से ही मूलांक और भाग्यांक से मेल खाता है" : "This name already harmonises with both Mulank and Bhagyank"}
                   </span>
                 </div>
               ) : (
@@ -541,7 +541,7 @@ export default function NameCorrectionTool() {
                     </span>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--ink-light)", margin: "0.4rem 0 0" }}>
                       {isHi
-                        ? `"${result.original_name}" का भाग्यांक (${result.current_destiny_number}) आपके मूलांक व भाग्यांक से पूरी तरह मेल नहीं खाता — नीचे ऐसी वैकल्पिक स्पेलिंग दी गई हैं जो उच्चारण में लगभग वैसी ही रहें, पर नियमों को पूरा करें।`
+                        ? `"${result.original_name}" का भाग्यांक (${result.current_destiny_number}) आपके मूलांक और भाग्यांक से पूरी तरह मेल नहीं खाता — नीचे ऐसी ऑप्शनल स्पेलिंग दी गई हैं जो उच्चारण में लगभग वैसी ही रहें, पर नियमों को पूरा करें।`
                         : `"${result.original_name}"'s Destiny number (${result.current_destiny_number}) doesn't fully harmonise with your Mulank and Bhagyank — below are alternate spellings that sound nearly the same but satisfy the rules.`}
                     </p>
                   </div>
@@ -549,11 +549,11 @@ export default function NameCorrectionTool() {
                   {result.spelling_variants.length > 0 ? (
                     <div style={{ marginTop: "1rem" }}>
                       <div className="result-label" style={{ marginBottom: "0.4rem" }}>
-                        {isHi ? `${result.spelling_variants.length} सुधारित नाम — उच्चारण में स्वाभाविक` : `${result.spelling_variants.length} Corrected Names — Natural to Pronounce`}
+                        {isHi ? `${result.spelling_variants.length} सुधरे हुए नाम — उच्चारण में स्वाभाविक` : `${result.spelling_variants.length} Corrected Names — Natural to Pronounce`}
                       </div>
                       <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0 0 0.6rem" }}>
                         {isHi
-                          ? "श्रेष्ठ = आपके मूलांक/भाग्यांक से पूर्ण मेल · अच्छा = शास्त्रीय \"मित्र\" अंक · सामान्य = नियम पूरे करता है पर मेल हल्का है"
+                          ? "बेस्ट = आपके मूलांक/भाग्यांक से पूरा मेल · अच्छा = शास्त्रीय \"मित्र\" अंक · सामान्य = नियम पूरे करता है पर मेल हल्का है"
                           : "BEST = matches your numbers exactly · GOOD = a classical \"friend\" number · MODERATE = passes every rule, just a milder match"}
                       </p>
                       <div style={{ display: "grid", gap: "0.6rem" }}>
@@ -578,7 +578,7 @@ export default function NameCorrectionTool() {
                               }}
                             >
                               {isHi
-                                ? (v.rating === "best" ? "श्रेष्ठ" : v.rating === "good" ? "अच्छा" : "सामान्य")
+                                ? (v.rating === "best" ? "बेस्ट" : v.rating === "good" ? "अच्छा" : "सामान्य")
                                 : v.rating.toUpperCase()}
                             </span>
                           </div>
@@ -588,7 +588,7 @@ export default function NameCorrectionTool() {
                   ) : (
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--muted)", marginTop: "1rem" }}>
                       {isHi
-                        ? "इस नाम के लिए कोई ऐसा सुधार नहीं मिला जो सभी नियमों (मूलांक-भाग्यांक तालमेल, 4/8 से बचाव, उच्चारण सुरक्षा) को एक साथ पूरा करे — यह गणितीय रूप से एक ईमानदार सीमा है, बग नहीं। शिवानी से व्यक्तिगत सलाह लें।"
+                        ? "इस नाम के लिए कोई ऐसा सुधार नहीं मिला जो सभी नियमों (मूलांक-भाग्यांक तालमेल, 4/8 से बचाव, उच्चारण सुरक्षा) को एक साथ पूरा करे — यह गणितीय रूप से एक ईमानदार सीमा है, बग नहीं। शिवानी से पर्सनल सलाह लें।"
                         : "No correction was found that satisfies all the rules at once (Mulank-Bhagyank harmony, avoiding 4/8, safe pronunciation) — this is a genuine mathematical limit for this specific name, not a bug. Ask Shivanii for a personal recommendation."}
                     </p>
                   )}
@@ -598,11 +598,11 @@ export default function NameCorrectionTool() {
               {result.family_sync && (
                 <div style={{ marginTop: "1.25rem" }}>
                   <div className="result-label" style={{ marginBottom: "0.4rem" }}>
-                    {isHi ? "पारिवारिक तालमेल — नाम के पहले अक्षर की आवृत्ति" : "Family Sync — First-Letter Frequency"}
+                    {isHi ? "पारिवारिक तालमेल — नाम के पहले अक्षर की फ़्रीक्वेंसी" : "Family Sync — First-Letter Frequency"}
                   </div>
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--ink-light)", margin: "0 0 0.6rem" }}>
                     {isHi
-                      ? `आपका नाम ${result.family_sync.child_first_letter} से शुरू होता है (अंक ${result.family_sync.child_letter_value}) — नीचे देखें कि माता-पिता के नामों की आरंभिक आवृत्ति इससे कैसे जुड़ती है।`
+                      ? `आपका नाम ${result.family_sync.child_first_letter} से शुरू होता है (अंक ${result.family_sync.child_letter_value}) — नीचे देखें कि माता-पिता के नामों की शुरुआती गिनती इससे कैसे जुड़ती है।`
                       : `Your name opens with ${result.family_sync.child_first_letter} (vibration ${result.family_sync.child_letter_value}) — here's how your parents' opening letters relate to it.`}
                   </p>
                   <div style={{ display: "grid", gap: "0.6rem" }}>
@@ -648,7 +648,7 @@ export default function NameCorrectionTool() {
 
               <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.9rem" }}>
                 {isHi
-                  ? `यह परिणाम इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो Ref कोड (${refCode}) के साथ WhatsApp पर संदेश करें।`
+                  ? `यह रिज़ल्ट इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई प्रॉब्लम हो तो Ref कोड (${refCode}) के साथ WhatsApp पर मैसेज करें।`
                   : `This result stays saved in this browser, even after refresh. Any issue? Message on WhatsApp with your ref code (${refCode}).`}
               </p>
 
@@ -656,8 +656,8 @@ export default function NameCorrectionTool() {
               <Divider />
               <ResultCTA
                 locked={[
-                  { en: "Whether this number truly fits your actual birth chart, not just numerology alone", hi: "यह अंक आपकी वास्तविक कुंडली से कितना मेल खाता है" },
-                  { en: "A properly vetted corrected spelling before you commit to a legal/official change", hi: "कानूनी बदलाव से पहले सही जांचा-परखा सुधारित नाम" },
+                  { en: "Whether this number truly fits your actual birth chart, not just numerology alone", hi: "यह अंक आपकी असली कुंडली से कितना मेल खाता है" },
+                  { en: "A properly vetted corrected spelling before you commit to a legal/official change", hi: "कानूनी बदलाव से पहले सही जांचा-परखा सुधरे हुए नाम" },
                 ]}
                 hook={{
                   en: "Numerology gives a starting signal — a full reading cross-checks it against your actual chart before you change anything official.",

@@ -158,7 +158,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <MuhurtaCards dates={upcoming} purpose={def.purpose} year={def.year} keep={6} />
             </MuhurtaCity>
             <p className="mu-note" style={{ textAlign: "center" }}>
-              ★ = उत्तम दिन (उस दिन शुभ समय ज़्यादा हैं)। समय उस शहर के हैं जो ऊपर चुना है। सूची हर रात नए सिरे से बनती है (पिछली बार: {computedLabel})।
+              ★ = उत्तम दिन (उस दिन शुभ समय ज़्यादा हैं)। समय उस शहर के हैं जो ऊपर चुना है। लिस्ट हर रात नए सिरे से बनती है (पिछली बार: {computedLabel})।
             </p>
             <ShareOnWhatsApp
               heading={copy ? copy.hi : def.hiTitle}
@@ -170,7 +170,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               {!over && [...byMonth.entries()].filter(([, rows]) => !monthPage(rows)).map(([month, rows]) => (
                 <span key={month} data-mu-month={`m-${rows[0].date.slice(0, 7)}`}><a href={`#m-${rows[0].date.slice(0, 7)}`}>{month}</a></span>
               ))}
-              {nextYearPage && <Link href={`/muhurta/${nextYearPage.slug}/`}>{nextYearPage.year} की पूरी सूची</Link>}
+              {nextYearPage && <Link href={`/muhurta/${nextYearPage.slug}/`}>{nextYearPage.year} की पूरी लिस्ट</Link>}
             </p>
           </div>
         )}
@@ -180,7 +180,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <p style={{ margin: "0 0 0.8rem", lineHeight: 1.7 }}>
             ऊपर की तारीखें सबके लिए एक जैसी हैं। पर हर व्यक्ति का जन्म-नक्षत्र अलग होता है, इसलिए जो दिन एक के लिए
             शुभ है, वही दूसरे के लिए नहीं भी हो सकता। अपनी जन्म-तिथि डालें: <strong>आपकी सबसे शुभ तारीख मुफ़्त</strong>{" "}
-            दिखेगी। अगले 3 महीने की पूरी सूची, हर दिन का सही समय और कुंडली की जांच ₹51 में।
+            दिखेगी। अगले 3 महीने की पूरी लिस्ट, हर दिन का सही समय और कुंडली की जांच ₹51 में।
           </p>
           <Link href={`/tools/shubh-muhurta/?for=${def.purpose}`} className="btn btn-primary" style={{ display: "inline-block" }}>
             मेरी शुभ तारीख देखें — मुफ़्त →
@@ -196,13 +196,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               गुलिक का समय हटा दिया गया है।
             </p>
             <p>
-              नीचे की सूची के समय दिल्ली के सूर्योदय से निकले हैं। दूसरे शहरों में फ़र्क होता है: पटना और कोलकाता में यही समय आधे से एक घंटा पहले आता है,
+              नीचे की लिस्ट के समय दिल्ली के सूर्योदय से निकले हैं। दूसरे शहरों में फ़र्क होता है: पटना और कोलकाता में यही समय आधे से एक घंटा पहले आता है,
               मुंबई में आधे घंटे तक बाद में। ऊपर अपना शहर चुनकर सही समय देखें।
             </p>
             {kharmas.length > 0 && (
               <p>
                 <strong>खरमास</strong> ({kharmas.map((k) => spanHi(k.from, k.to)).join(", और ")}) में {WORK_HI[def.purpose] ?? "नया काम शुरू करने"} जैसे
-                शुभ काम नहीं किए जाते, इसलिए इन दिनों की कोई तारीख सूची में नहीं है। होलाष्टक और अधिक मास भी इसी कारण
+                शुभ काम नहीं किए जाते, इसलिए इन दिनों की कोई तारीख लिस्ट में नहीं है। होलाष्टक और अधिक मास भी इसी कारण
                 छोड़े गए हैं।
                 {!CHATURMAS_PURPOSES.has(def.purpose) &&
                   " कुछ कैलेंडर खरमास के दिन भी शुभ बताते हैं; अगर आपका परिवार खरमास नहीं मानता, तो अपने पंडित जी से पूछ लें।"}
@@ -211,19 +211,19 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             {CHATURMAS_PURPOSES.has(def.purpose) && (
               <p>
                 <strong>चातुर्मास</strong> (देवशयनी से देवउठनी एकादशी) में भी {WORK_HI[def.purpose]} नहीं किया जाता, इसलिए उन महीनों की
-                तारीखें भी सूची में नहीं हैं।
+                तारीखें भी लिस्ट में नहीं हैं।
               </p>
             )}
             <p>
-              चतुर्थी, नवमी और चतुर्दशी (रिक्ता तिथियां), अष्टमी और अमावस्या भी हम छोड़ देते हैं। इसीलिए हमारी सूची कुछ
-              दूसरी सूचियों से छोटी दिख सकती है।
+              चतुर्थी, नवमी और चतुर्दशी (रिक्ता तिथियां), अष्टमी और अमावस्या भी हम छोड़ देते हैं। इसीलिए हमारी लिस्ट कुछ
+              दूसरी लिस्टों से छोटी दिख सकती है।
             </p>
           </div>
         )}
 
         {byMonth.size === 0 ? (
           <p className="guide-p devanagari" style={{ textAlign: "center" }}>
-            सूची अभी अस्थायी रूप से उपलब्ध नहीं है — कृपया कुछ देर बाद देखें, या{" "}
+            लिस्ट अभी थोड़ी देर के लिए नहीं मिल रही है — कुछ देर बाद देखें, या{" "}
             <Link href="/tools/shubh-muhurta/">शुभ मुहूर्त टूल</Link> से अपनी तारीखें निकालें।
           </p>
         ) : (
@@ -266,7 +266,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
           {sameTopic.length > 0 && (
             <>
-              <h2 className="guide-h2 devanagari">इसी विषय के अन्य वर्ष</h2>
+              <h2 className="guide-h2 devanagari">इसी विषय के दूसरे साल</h2>
               <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
                 {sameTopic.map((p, i) => (
                   <span key={p.slug}>
@@ -278,7 +278,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </>
           )}
 
-          <h2 className="guide-h2 devanagari">अन्य मुहूर्त</h2>
+          <h2 className="guide-h2 devanagari">दूसरे मुहूर्त</h2>
           <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
             {livePages.filter((p) => p.purpose !== def.purpose).map((p, i) => (
               <span key={p.slug}>
@@ -288,7 +288,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ))}
           </p>
           <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1rem" }}>
-            आज का पंचांग व राहु काल: <Link href="/rahu-kaal/">राहु काल टूल</Link> ·{" "}
+            आज का पंचांग और राहु काल: <Link href="/rahu-kaal/">राहु काल टूल</Link> ·{" "}
             <Link href="/tools/panchang/">पंचांग</Link>
           </p>
         </article>

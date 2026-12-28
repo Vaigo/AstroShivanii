@@ -25,7 +25,7 @@ export default function FloatingWhatsApp() {
       <a
         href={waLink(
           isHi
-            ? "नमस्ते शिवानी जी! मुझे मार्गदर्शन चाहिए।"
+            ? "नमस्ते शिवानी जी! मुझे गाइडेंस चाहिए।"
             : "Namaste Shivanii ji! I would like some guidance."
         )}
         target="_blank"

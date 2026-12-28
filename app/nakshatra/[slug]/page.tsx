@@ -201,7 +201,7 @@ export default async function NakshatraPage({ params }: Props) {
           {/* CTA */}
           <div className="guide-cta">
             <p style={{ fontFamily: "var(--font-devanagari)", color: "var(--gold)", marginBottom: "0.75rem" }}>
-              {n.name_hi} आपका जन्म-नक्षत्र है? यह केवल परिचय है — कुंडली पूरी कहानी कहती है।
+              {n.name_hi} आपका जन्म-नक्षत्र है? यह सिर्फ़ परिचय है — कुंडली पूरी कहानी कहती है।
             </p>
             <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
               <Link href="/tools/kundli" className="btn btn-ghost" style={{ color: "var(--gold-bright)", borderColor: "var(--gold)" }}>

@@ -11,22 +11,22 @@ const PILLARS: Array<{
   {
     icon: "user",
     en: { label: "Read by Shivanii herself", desc: "Your chart is never handed off to a junior or churned out in bulk. She sits with it personally and answers for every word." },
-    hi: { label: "शिवानी जी स्वयं पढ़ती हैं", desc: "आपकी कुंडली किसी जूनियर को नहीं सौंपी जाती, न थोक में निपटाई जाती है। वे स्वयं उसका अध्ययन करती हैं और हर शब्द की ज़िम्मेदारी लेती हैं।" },
+    hi: { label: "शिवानी जी ख़ुद पढ़ती हैं", desc: "आपकी कुंडली किसी जूनियर को नहीं सौंपी जाती, न थोक में निपटाई जाती है। वे ख़ुद उसका अध्ययन करती हैं और हर शब्द की ज़िम्मेदारी लेती हैं।" },
   },
   {
     icon: "target",
     en: { label: "Exact calculations", desc: "Planet positions computed to the exact degree, using the same standard followed by Indian panchangs." },
-    hi: { label: "सटीक गणना", desc: "ग्रहों की स्थिति सटीक अंश तक — वही मानक जो भारतीय पंचांगों में उपयोग होता है।" },
+    hi: { label: "सही कैलकुलेशन", desc: "ग्रहों की स्थिति सही अंश तक — वही मानक जो भारतीय पंचांगों में इस्तेमाल होता है।" },
   },
   {
     icon: "eye",
     en: { label: "Honest about certainty", desc: "If something in your chart is unclear, she tells you so. No guessing dressed up as prophecy." },
-    hi: { label: "सटीकता में ईमानदारी", desc: "यदि कुंडली में कुछ अस्पष्ट है, तो वे साफ़ बताती हैं। अनुमान को भविष्यवाणी बनाकर नहीं बेचा जाता।" },
+    hi: { label: "एक्यूरेसी में ईमानदारी", desc: "अगर कुंडली में कुछ अस्पष्ट है, तो वे साफ़ बताती हैं। अंदाज़े को भविष्यवाणी बनाकर नहीं बेचा जाता।" },
   },
   {
     icon: "shield",
     en: { label: "No fear, no upselling", desc: "No scary doshas invented to sell you remedies. Guidance that respects you — never preys on you." },
-    hi: { label: "न डर, न दबाव", desc: "उपाय बेचने के लिए डरावने दोष नहीं गढ़े जाते। ऐसा मार्गदर्शन जो आपका सम्मान करे — डराए नहीं।" },
+    hi: { label: "न डर, न दबाव", desc: "उपाय बेचने के लिए डरावने दोष नहीं गढ़े जाते। ऐसी गाइडेंस जो आपका सम्मान करे — डराए नहीं।" },
   },
 ];
 
@@ -43,12 +43,12 @@ export default function GenuineStrip() {
           </p>
           <h2 className="genuine-headline">
             {isHi
-              ? "हर कुंडली पर व्यक्तिगत परामर्श। हर शब्द ईमानदार।"
+              ? "हर कुंडली पर पर्सनल परामर्श। हर शब्द ईमानदार।"
               : "Every chart read personally. Every word honest."}
           </h2>
           <p className="genuine-sub">
             {isHi
-              ? "वर्षों के गहन अभ्यास के साथ शिवानी जी कुंडलियां पढ़ती हैं — पूरी सटीकता से गणना, और फिर आपकी कुंडली, आपके प्रश्नों और आपकी परिस्थिति के अनुसार एक अनुभवी ज्योतिषी का व्यक्तिगत विश्लेषण।"
+              ? "सालों के गहरे अभ्यास के साथ शिवानी जी कुंडलियां पढ़ती हैं — पूरी एक्यूरेसी से कैलकुलेशन, और फिर आपकी कुंडली, आपके सवालों और आपकी परिस्थिति के अनुसार एक अनुभवी ज्योतिषी का पर्सनल एनालिसिस।"
               : "Shivanii is a deeply experienced astrologer. Your calculations are done with exact-degree precision — and the reading is shaped around your chart, your questions and your circumstances, with her name behind every word."}
           </p>
         </div>

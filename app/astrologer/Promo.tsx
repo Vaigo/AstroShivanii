@@ -93,7 +93,7 @@ export default function Promo({ hi, soon, top, children }: { hi: boolean; soon: 
           <div id="login" tabIndex={-1}><PatrikaFrame>
             {soon && <p className="wb-soon">{hi ? "शिवानी जी अभी डेस्क चेक कर रही हैं। जल्द ही यह सबके लिए खुलेगी। " : "Shivanii is trying out the desk now. It opens to everyone soon. "}<a href={TELL} target="_blank" rel="noopener noreferrer">{hi ? "खुलने पर WhatsApp पर मैसेज पाएँ" : "Get a WhatsApp message when it opens"}</a></p>}
             {children}
-            <p className="form-hint">{hi ? "astroshivanii.com का अकाउंट है तो उसी से लॉगिन करें। नया अकाउंट फ़्री बनता है, पेमेंट बाद में डेस्क के अंदर होता है। " : "An astroshivanii.com account works here too. A new account is free; you pay later, inside the desk. "}<Link href="/privacy/">{hi ? "प्राइवेसी पॉलिसी" : "Privacy policy"}</Link></p>
+            <p className="form-hint">{hi ? "astroshivanii.com का अकाउंट है तो उसी से लॉगिन करें। नया अकाउंट फ्री बनता है, पेमेंट बाद में डेस्क के अंदर होता है। " : "An astroshivanii.com account works here too. A new account is free; you pay later, inside the desk. "}<Link href="/privacy/">{hi ? "प्राइवेसी पॉलिसी" : "Privacy policy"}</Link></p>
           </PatrikaFrame></div>
         </div>
       </section>

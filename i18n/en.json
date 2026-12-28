@@ -10,7 +10,7 @@
   },
   "hero": {
     "invocation": "॥ श्री गणेशाय नमः ॥",
-    "taglineDevanagari": "आपके जीवन का मार्गदर्शन — सितारों की भाषा में",
+    "taglineDevanagari": "आपके जीवन की राह — सितारों की भाषा में",
     "tagline": "Guidance for your life — in the language of the stars",
     "name": "Astrologer Shivanii",
     "subtitle": "Vedic Astrology · Personal Readings · Hindi & English",
@@ -23,7 +23,7 @@
     "headingHi": "परामर्श और सेवाएं",
     "attract": "Starting ₹499 — one flat price, no hidden charges. Read personally by Shivanii, delivered on your WhatsApp.",
     "kundli": "Birth Chart Reading",
-    "kundliHi": "कुंडली विश्लेषण",
+    "kundliHi": "कुंडली एनालिसिस",
     "kundliDesc": "Deep dive into your Lagna, planets, yogas, and dasha periods.",
     "matching": "Marriage Matching",
     "matchingHi": "गुण मिलान",
@@ -44,7 +44,7 @@
     "liveHi": "लाइव परामर्श",
     "liveDesc": "30-minute video or phone call with Shivanii, personally.",
     "kp": "KP Precision Reading",
-    "kpHi": "केपी विश्लेषण",
+    "kpHi": "केपी एनालिसिस",
     "kpDesc": "Krishnamurti Paddhati for precise timing of events.",
     "bhrigu": "Bhrigu Nadi Deep",
     "bhriguHi": "भृगु नाड़ी",
@@ -52,7 +52,7 @@
   },
   "tools": {
     "heading": "Free Vedic Tools",
-    "headingHi": "निःशुल्क वैदिक गणनाएं",
+    "headingHi": "फ्री वैदिक कैलकुलेटर",
     "subheading": "Real calculations. No sign-up. Powered by the same engine Shivanii uses.",
     "attract": "The same calculations a pandit does by hand — here in one click, completely free. Try one now, no strings attached.",
     "panchang": "Panchang",
@@ -88,7 +88,7 @@
   },
   "pricing": {
     "heading": "Transparent Pricing",
-    "headingHi": "स्पष्ट मूल्य",
+    "headingHi": "साफ़ दाम",
     "subheading": "Flat rates. No surprises. No per-minute meters.",
     "bookNow": "Book Now",
     "whatsapp": "WhatsApp to Book",
@@ -114,7 +114,7 @@
   },
   "contact": {
     "heading": "Get in Touch",
-    "headingHi": "संपर्क करें",
+    "headingHi": "कॉन्टैक्ट करें",
     "whatsapp": "WhatsApp",
     "email": "Email",
     "discovery": "Book Free 10-min Call"

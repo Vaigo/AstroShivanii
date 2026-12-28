@@ -20,7 +20,7 @@ const nakHi = (name?: string) => (name ? NAKSHATRAS.find((n) => n.name === name)
 
 const KOOTAS = [
   { key: "varna",        name: "Varna",        nameHi: "वर्ण",        max: 1, en: "Spiritual compatibility & ego-fit",              hi: "आध्यात्मिक तालमेल और स्वभाव-अहं का मेल" },
-  { key: "vashya",       name: "Vashya",        nameHi: "वश्य",        max: 2, en: "Who naturally influences whom in the marriage",   hi: "विवाह में कौन किसे सहज रूप से प्रभावित करता है" },
+  { key: "vashya",       name: "Vashya",        nameHi: "वश्य",        max: 2, en: "Who naturally influences whom in the marriage",   hi: "विवाह में किसका असर किस पर आसानी से पड़ता है" },
   { key: "tara",         name: "Tara",          nameHi: "तारा",        max: 3, en: "General well-being & mutual luck",                hi: "समग्र स्वास्थ्य और आपसी सौभाग्य" },
   { key: "yoni",         name: "Yoni",          nameHi: "योनि",        max: 4, en: "Physical & intimate compatibility",              hi: "शारीरिक और अंतरंग तालमेल" },
   { key: "graha_maitri", name: "Graha Maitri",  nameHi: "ग्रह मैत्री",  max: 5, en: "Mental compatibility & friendship",               hi: "मानसिक तालमेल और मित्रता" },
@@ -197,7 +197,7 @@ function PlainSummary({ r, mangal, isHi }: { r: AshtakootResult; mangal: MangalD
     : !m1 && !m2 ? (isHi ? "मंगल दोष: किसी में नहीं।" : "Mangal dosha: neither has it.")
     : mangal.mutual_cancellation ? (isHi ? "मंगल दोष: दोनों में है, इसलिए आपस में कट जाता है।" : "Mangal dosha: both have it, so it cancels out.")
     : m1 && m2 ? (isHi ? "मंगल दोष: दोनों में है। फ़ैसले से पहले इसकी जांच कराएँ।" : "Mangal dosha: both have it; get it checked before deciding.")
-    : (isHi ? `मंगल दोष: केवल ${m1 ? "वर" : "वधू"} में है। फ़ैसले से पहले इसकी जांच कराएँ।` : `Mangal dosha: only the ${m1 ? "boy" : "girl"} has it; get it checked before deciding.`);
+    : (isHi ? `मंगल दोष: सिर्फ़ ${m1 ? "वर" : "वधू"} में है। फ़ैसले से पहले इसकी जांच कराएँ।` : `Mangal dosha: only the ${m1 ? "boy" : "girl"} has it; get it checked before deciding.`);
   return (
     <div className={`result-box${isHi ? " devanagari" : ""}`} style={{ border: "2px solid var(--gold)", background: "#fffaf0", fontSize: "0.92rem", lineHeight: 1.7, marginBottom: "1.25rem" }}>
       <div className="result-label" style={{ marginBottom: "0.3rem" }}>{isHi ? "सीधी बात" : "In plain words"}</div>
@@ -235,7 +235,7 @@ function ScoreDonut({ total, max, color, verdict, isHi }: {
   const R = 66, C = 2 * Math.PI * R;
   const frac = Math.max(0, Math.min(1, total / max));
   const ticks = [
-    { at: 18, hi: "18 स्वीकार्य", en: "18 fair" },
+    { at: 18, hi: "18 ठीक", en: "18 fair" },
     { at: 24, hi: "24 अच्छा", en: "24 good" },
     { at: 28, hi: "28 उत्तम", en: "28 great" },
   ];
@@ -345,8 +345,8 @@ export default function MatchingTool() {
             <p className="devanagari">
               यह पारंपरिक <span className="hl">वैदिक मिलान</span> दोनों कुंडलियों को वैवाहिक जीवन के{" "}
               <span className="hl">8 पहलुओं (अष्टकूट)</span> पर परखकर <span className="hl">36 में से</span> अंक
-              देता है। <span className="hl">18+</span> स्वीकार्य, <span className="hl">24+</span> अच्छा माना
-              जाता है। कम अंक का अर्थ अस्वीकृति नहीं — बल्कि गहराई से जांच का संकेत है।{" "}
+              देता है। <span className="hl">18+</span> ठीक, <span className="hl">24+</span> अच्छा माना
+              जाता है। कम अंक का मतलब “ना” नहीं — बल्कि गहराई से जांच का संकेत है।{" "}
               <Link href="/guides/kundli-matching-guna-milan" style={{ color: "var(--maroon)", fontWeight: 600 }}>
                 36 गुण कैसे काम करते हैं →
               </Link>
@@ -368,7 +368,7 @@ export default function MatchingTool() {
         <form onSubmit={handleCalculate}>
           <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ textAlign: "center", marginBottom: "0.75rem" }}>
             {isHi
-              ? "यह मिलान दोनों की चंद्र-राशि व नक्षत्र पर आधारित है — चंद्रमा तेज़ी से चलता है (लगभग 13° प्रतिदिन) और एक ही दिन में राशि या नक्षत्र बदल सकता है, इसलिए जितना सटीक जन्म-समय दोनों का होगा, उतना भरोसेमंद स्कोर मिलेगा।"
+              ? "यह मिलान दोनों की चंद्र-राशि और नक्षत्र पर आधारित है — चंद्रमा तेज़ी से चलता है (लगभग 13° रोज़) और एक ही दिन में राशि या नक्षत्र बदल सकता है, इसलिए जितना सही जन्म-समय दोनों का होगा, उतना भरोसेमंद स्कोर मिलेगा।"
               : "This match is built entirely from each person's Moon sign and nakshatra — and the Moon moves fast enough (about 13° a day) to change sign or nakshatra within a single day, so the more exact each birth time, the more reliable this score."}
           </p>
           <div className="form-2col-wide" style={{ marginBottom: "1.5rem" }}>
@@ -390,7 +390,7 @@ export default function MatchingTool() {
             </button>
             {(!p1 || !p2) && (
               <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>
-                {isHi ? "गणना के लिए दोनों की जन्म तिथि डालें" : "Enter both dates of birth to calculate"}
+                {isHi ? "कैलकुलेशन के लिए दोनों की जन्म तिथि डालें" : "Enter both dates of birth to calculate"}
               </p>
             )}
           </div>
@@ -422,14 +422,14 @@ export default function MatchingTool() {
                         : <>This is an <span className="hl">excellent match</span> — 28+ is rare. But the score is only half the story; which specific kootas are strong matters just as much.</>)
                     : result.total >= 21
                       ? (isHi
-                          ? <>यह <span className="hl">अच्छा मेल</span> है — पारंपरिक रूप से स्वीकार्य सीमा से ऊपर। कोई भी शेष <span className="hl">दोष</span> नीचे देखें और परिहार (निवारण) की जांच अवश्य कराएँ।</>
+                          ? <>यह <span className="hl">अच्छा मेल</span> है — परंपरा में ठीक मानी जाने वाली सीमा से ऊपर। कोई भी शेष <span className="hl">दोष</span> नीचे देखें और परिहार (निवारण) की जांच ज़रूर कराएँ।</>
                           : <>This is a <span className="hl">good match</span> — comfortably above the traditional acceptable line. Check for any remaining <span className="hl">dosha</span> below, and always verify cancellation (parihara).</>)
                       : result.total >= 18
                         ? (isHi
-                            ? <>यह <span className="hl">स्वीकार्य सीमा</span> पर है — निर्णय से पहले कौन-से कूट कमज़ोर हैं, यह गहराई से समझना ज़रूरी है।</>
+                            ? <>यह <span className="hl">ठीक मानी जाने वाली सीमा</span> पर है — फ़ैसले से पहले कौन-से कूट कमज़ोर हैं, यह गहराई से समझना ज़रूरी है।</>
                             : <>This sits right at the <span className="hl">acceptable threshold</span> — understanding exactly which kootas are weak matters before deciding.</>)
                         : (isHi
-                            ? <><span className="hl">18 से कम अंक</span> का अर्थ अस्वीकृति नहीं — बल्कि यह है कि निर्णय से पहले हर कूट, दोष-निवारण और नवांश की गहन जांच अनिवार्य है।</>
+                            ? <><span className="hl">18 से कम अंक</span> का मतलब “ना” नहीं — बल्कि यह है कि फ़ैसले से पहले हर कूट, दोष-निवारण और नवांश की गहरी जांच ज़रूरी है।</>
                             : <>A score <span className="hl">below 18</span> doesn&apos;t mean rejection — it means a careful, koota-by-koota review with dosha-cancellation and navamsa checks is essential before deciding.</>)}
                 </p>
               </div>
@@ -437,11 +437,11 @@ export default function MatchingTool() {
               {(!p1?.tob || !p2?.tob) && (
                 <div className="kaal-box" style={{ marginBottom: "1.25rem" }}>
                   <strong className={isHi ? "devanagari" : undefined}>
-                    {isHi ? "⚠ सटीक जन्म-समय अनुपलब्ध" : "⚠ Exact birth time missing"}
+                    {isHi ? "⚠ सही जन्म-समय नहीं है" : "⚠ Exact birth time missing"}
                   </strong>
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", marginTop: "0.3rem" }}>
                     {isHi
-                      ? `${!p1?.tob && !p2?.tob ? "वर और वधू दोनों के जन्म-विवरण" : !p1?.tob ? "वर के जन्म-विवरण" : "वधू के जन्म-विवरण"} में सही समय न होने से हमने सूर्योदय के समय का अनुमान इस्तेमाल किया है। चंद्रमा एक ही दिन में राशि या नक्षत्र बदल सकता है — जो नीचे के अधिकांश कूट तय करता है — इसलिए सटीक समय मिलते ही यह मिलान दोबारा जांच लें।`
+                      ? `${!p1?.tob && !p2?.tob ? "वर और वधू दोनों के जन्म की डिटेल" : !p1?.tob ? "वर के जन्म की डिटेल" : "वधू के जन्म की डिटेल"} में सही समय न होने से हमने सूर्योदय के समय का अंदाज़ा इस्तेमाल किया है। चंद्रमा एक ही दिन में राशि या नक्षत्र बदल सकता है — जो नीचे के ज़्यादातर कूट तय करता है — इसलिए सही समय मिलते ही यह मिलान दोबारा जांच लें।`
                       : `${!p1?.tob && !p2?.tob ? "Both birth details" : !p1?.tob ? "The boy's birth details" : "The girl's birth details"} had no exact time, so we used a sunrise-based estimate. The Moon — which drives most of the kootas below — can shift into a new sign or nakshatra within a single day, so it's worth rechecking this match once you have the exact time.`}
                   </p>
                 </div>
@@ -514,15 +514,15 @@ export default function MatchingTool() {
                       {!mangal.person1.has_mangal_dosha && !mangal.person2.has_mangal_dosha
                         ? (isHi ? "नहीं — दोनों में से कोई मांगलिक नहीं ✓" : "None — neither chart is Manglik ✓")
                         : mangal.mutual_cancellation
-                          ? (isHi ? "दोनों में है — परस्पर निरस्त ✓" : "Present in both — mutually cancelled ✓")
+                          ? (isHi ? "दोनों में है — आपस में कैंसल ✓" : "Present in both — mutually cancelled ✓")
                           : isHi
                             ? `वर: ${mangal.person1.has_mangal_dosha ? "है" : "नहीं"} · वधू: ${mangal.person2.has_mangal_dosha ? "है" : "नहीं"}`
                             : `Boy: ${mangal.person1.has_mangal_dosha ? "Yes" : "No"} · Girl: ${mangal.person2.has_mangal_dosha ? "Yes" : "No"}`}
                     </strong>
                     <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem" }}>
                       {!mangal.person1.has_mangal_dosha && !mangal.person2.has_mangal_dosha
-                        ? (isHi ? "मंगल दोष नहीं है — इस विषय में चिंता की आवश्यकता नहीं।" : "No Mangal dosha — nothing to worry about on this front.")
-                        : (isHi ? "दोष दिखा? रुकिए — कई दोष निवारण (परिहार) से कटते हैं। निर्णय से पहले पूरी जांच कराएँ।" : "Dosha showing? Pause — many doshas cancel through parihara. Get a full check before deciding.")}
+                        ? (isHi ? "मंगल दोष नहीं है — इस विषय में चिंता की ज़रूरत नहीं।" : "No Mangal dosha — nothing to worry about on this front.")
+                        : (isHi ? "दोष दिखा? रुकिए — कई दोष निवारण (परिहार) से कटते हैं। फ़ैसले से पहले पूरी जांच कराएँ।" : "Dosha showing? Pause — many doshas cancel through parihara. Get a full check before deciding.")}
                     </div>
                   </div>
                 )}
@@ -534,8 +534,8 @@ export default function MatchingTool() {
                   </strong>
                   <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem" }}>
                     {result.nadi.nadi_dosha
-                      ? (isHi ? "सबसे भारी कूट — पर इसके निवारण-नियम भी सबसे अधिक हैं। भयभीत न हों, जांच कराएँ।" : "The heaviest koota — but it also has the most cancellation rules. Don't panic; get it verified.")
-                      : (isHi ? "नाड़ी दोष नहीं है — स्वास्थ्य-संतान के इस प्रमुख कूट में मेल शुभ।" : "No Nadi dosha — this key health-and-progeny koota matches well.")}
+                      ? (isHi ? "सबसे भारी कूट — पर इसके निवारण-नियम भी सबसे ज़्यादा हैं। भयभीत न हों, जांच कराएँ।" : "The heaviest koota — but it also has the most cancellation rules. Don't panic; get it verified.")
+                      : (isHi ? "नाड़ी दोष नहीं है — स्वास्थ्य-संतान के इस मुख्य कूट में मेल शुभ।" : "No Nadi dosha — this key health-and-progeny koota matches well.")}
                   </div>
                 </div>
               </div>
@@ -547,14 +547,14 @@ export default function MatchingTool() {
                   { en: "Dosha cancellation (parihara) analysis", hi: "दोष-निवारण (परिहार) जांच" },
                   { en: "Navamsa (D9) compatibility", hi: "नवांश मिलान" },
                   { en: "Dasha-sync: how your life-periods align", hi: "दशा-संगति — जीवन-काल का तालमेल" },
-                  { en: "Rajju & Papasamyam checks", hi: "रज्जु एवं पाप-साम्य जांच" },
+                  { en: "Rajju & Papasamyam checks", hi: "रज्जु और पाप-साम्य जांच" },
                 ]}
                 hook={{
                   en: `${result.total}/36 — but scores don't marry, people do. Which points matter for you two, and what cancels out — that's the full matching.`,
-                  hi: `${result.total}/36 — पर अंक विवाह नहीं करते, लोग करते हैं। कौन-से अंक आपके लिए मायने रखते हैं और क्या कटता है — यही पूर्ण मिलान है।`,
+                  hi: `${result.total}/36 — पर अंक विवाह नहीं करते, लोग करते हैं। कौन-से अंक आपके लिए मायने रखते हैं और क्या कटता है — यही पूरा मिलान है।`,
                 }}
                 waText={`Namaste Shivanii ji! We checked our kundli match on your website — score ${result.total}/36 (${pickField(result, "verdict", false)}). We would like the full matching analysis before deciding.`}
-                reading={{ href: "/readings/marriage-matching", labelEn: "Book Full Matching ₹1,299", labelHi: "पूर्ण मिलान बुक करें ₹1,299" }}
+                reading={{ href: "/readings/marriage-matching", labelEn: "Book Full Matching ₹1,299", labelHi: "पूरा मिलान बुक करें ₹1,299" }}
               />
             </PatrikaFrame>
           </div>

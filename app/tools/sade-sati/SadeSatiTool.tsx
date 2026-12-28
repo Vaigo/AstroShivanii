@@ -60,9 +60,9 @@ export default function SadeSatiTool() {
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           {isHi ? (
             <p className="devanagari">
-              <span className="hl">साढ़े साती</span> शनि ग्रह से जुड़ी लगभग <span className="hl">7.5 वर्ष</span> की
-              अवधि है, जिससे अधिकांश लोग जीवन में 2–3 बार गुज़रते हैं। इसकी छवि डरावनी है — पर कई लोगों के लिए यह
-              उनके सबसे उत्पादक वर्ष साबित होते हैं। नीचे जांचें कि क्या यह अभी आपके लिए सक्रिय है।{" "}
+              <span className="hl">साढ़े साती</span> शनि ग्रह से जुड़ी लगभग <span className="hl">7.5 साल</span> की
+              अवधि है, जिससे ज़्यादातर लोग जीवन में 2–3 बार गुज़रते हैं। इसकी छवि डरावनी है — पर कई लोगों के लिए यह
+              उनके सबसे उत्पादक साल साबित होते हैं। नीचे जांचें कि क्या यह अभी आपके लिए एक्टिव है।{" "}
               <Link href="/guides/sade-sati-meaning" style={{ color: "var(--maroon)", fontWeight: 600 }}>
                 साढ़े साती का असली अर्थ जानें →
               </Link>
@@ -127,10 +127,10 @@ export default function SadeSatiTool() {
                   }}
                 >
                   {result.in_sade_sati
-                    ? (isHi ? "साढ़े साती सक्रिय है" : "Sade Sati is ACTIVE")
+                    ? (isHi ? "साढ़े साती एक्टिव है" : "Sade Sati is ACTIVE")
                     : result.in_dhaiya
-                      ? (isHi ? `ढैया सक्रिय है (${result.dhaiya_hi ?? result.dhaiya_type ?? ""})` : `Dhaiya is active (${result.dhaiya_type ?? "2.5-year Saturn transit"})`)
-                      : (isHi ? "साढ़े साती सक्रिय नहीं है" : "Sade Sati is NOT Active")}
+                      ? (isHi ? `ढैया एक्टिव है (${result.dhaiya_hi ?? result.dhaiya_type ?? ""})` : `Dhaiya is active (${result.dhaiya_type ?? "2.5-year Saturn transit"})`)
+                      : (isHi ? "साढ़े साती एक्टिव नहीं है" : "Sade Sati is NOT Active")}
                 </h2>
                 {result.current_phase && (
                   <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
@@ -143,14 +143,14 @@ export default function SadeSatiTool() {
                 <p className={`result-explain${isHi ? " devanagari" : ""}`} style={{ maxWidth: "520px", margin: "0.85rem auto 0", textAlign: "center", borderTop: "none", paddingTop: 0 }}>
                   {result.in_sade_sati
                     ? (isHi
-                        ? <>शनि इस समय आपकी चंद्र राशि ({result.natal_moon_sign_hi}) के प्रभाव-क्षेत्र से गुज़र रहा है। साढ़े साती का अर्थ दंड नहीं — यह <span className="hl">अनुशासन, ज़िम्मेदारी और छँटाई</span> का दौर है: जो चीज़ें कमज़ोर नींव पर हैं, वे दबाव में आती हैं, और जो मेहनत ईमानदारी से होती है, वह स्थायी फल बनाती है। इस दौर में बड़े निर्णय सोच-समझकर लें, स्वास्थ्य-दिनचर्या नियमित रखें, और नीचे दिए चरण-विवरण से समझें कि अभी कौन-सा भाग चल रहा है।</>
+                        ? <>शनि इस समय आपकी चंद्र राशि ({result.natal_moon_sign_hi}) के असर-क्षेत्र से गुज़र रहा है। साढ़े साती का अर्थ दंड नहीं — यह <span className="hl">अनुशासन, ज़िम्मेदारी और छँटाई</span> का दौर है: जो चीज़ें कमज़ोर नींव पर हैं, वे दबाव में आती हैं, और जो मेहनत ईमानदारी से होती है, वह स्थायी फल बनाती है। इस दौर में बड़े फ़ैसले सोच-समझकर लें, स्वास्थ्य-रूटीन नियमित रखें, और नीचे दिए चरणों से समझें कि अभी कौन-सा भाग चल रहा है।</>
                         : <>Saturn is currently moving through the influence zone of your Moon sign ({result.natal_moon_sign}). Sade Sati is not a punishment — it is a period of <span className="hl">discipline, responsibility and pruning</span>: whatever rests on weak foundations comes under pressure, while honest sustained effort builds lasting results. Take big decisions deliberately, keep health routines steady, and use the phase table below to see exactly which part you are in.</>)
                     : result.in_dhaiya
                       ? (isHi
-                          ? <>यह साढ़े साती नहीं, <span className="hl">ढैया (लगभग 2.5 वर्ष)</span> है — {result.dhaiya_hi ?? ""}. चौथे भाव का शनि (कंटक) घर-मन-सुख की परीक्षा लेता है, आठवें भाव का शनि (अष्टम) अचानक बदलावों से जुड़ा है। प्रभाव साढ़े साती से हल्का, पर दिनचर्या व धैर्य वही माँगता है।</>
+                          ? <>यह साढ़े साती नहीं, <span className="hl">ढैया (लगभग 2.5 साल)</span> है — {result.dhaiya_hi ?? ""}. चौथे भाव का शनि (कंटक) घर-मन-सुख की परीक्षा लेता है, आठवें भाव का शनि (अष्टम) अचानक बदलावों से जुड़ा है। असर साढ़े साती से हल्का, पर रूटीन और धैर्य वही माँगता है।</>
                           : <>This is not Sade Sati but <span className="hl">Dhaiya (≈ 2.5 years)</span> — {result.dhaiya_type ?? ""} Saturn. The 4th-house transit (Kantaka) tests home, mind and comfort; the 8th-house transit (Ashtama) is linked to sudden changes. Lighter than Sade Sati, but it asks for the same steady routine and patience.</>)
                       : (isHi
-                          ? <>अभी शनि आपकी चंद्र राशि ({result.natal_moon_sign_hi}) से साढ़े साती बनाने वाले भावों में नहीं है — <span className="hl">यह दौर आपके लिए सक्रिय नहीं है</span>। नीचे दी गई अगली अवधि नोट कर लें: साढ़े साती अचानक नहीं आती, शनि की धीमी चाल से वर्षों पहले उसकी तिथि निश्चित होती है — यही तैयारी का लाभ है।</>
+                          ? <>अभी शनि आपकी चंद्र राशि ({result.natal_moon_sign_hi}) से साढ़े साती बनाने वाले भावों में नहीं है — <span className="hl">यह दौर आपके लिए एक्टिव नहीं है</span>। नीचे दी गई अगली अवधि नोट कर लें: साढ़े साती अचानक नहीं आती, शनि की धीमी चाल से सालों पहले उसकी तिथि पक्की होती है — यही तैयारी का लाभ है।</>
                           : <>Saturn is currently not in the houses that form Sade Sati from your Moon sign ({result.natal_moon_sign}) — <span className="hl">this period is not active for you</span>. Note the next window below: Sade Sati never arrives unannounced; Saturn&apos;s slow motion fixes its dates years in advance — which is exactly what makes preparation possible.</>)}
                 </p>
               </div>
@@ -166,7 +166,7 @@ export default function SadeSatiTool() {
               </div>
 
               <div className="result-box">
-                <div className="result-label">{isHi ? "शनि वर्तमान में" : "Saturn Currently In"}</div>
+                <div className="result-label">{isHi ? "शनि अभी" : "Saturn Currently In"}</div>
                 <div className="result-value">
                   {isHi ? result.saturn_current_sign_hi : result.saturn_current_sign}{" "}
                   <span className="devanagari" style={{ fontSize: "0.9em" }}>
@@ -214,7 +214,7 @@ export default function SadeSatiTool() {
                   </table>
                   <p className="devanagari" style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.5rem", lineHeight: 1.5 }}>
                     {isHi ? (
-                      <><span className="hl">आरम्भिक (Rising)</span> — शनि 12वें भाव में, समायोजन और आंतरिक तैयारी का समय ·{" "}
+                      <><span className="hl">शुरुआती (Rising)</span> — शनि 12वें भाव में, समायोजन और आंतरिक तैयारी का समय ·{" "}
                       <span className="hl">शिखर (Peak)</span> — शनि राशि पर, सबसे भारी पर सबसे परिवर्तनकारी चरण ·{" "}
                       <span className="hl">अवसान (Setting)</span> — शनि दूसरे भाव में, फल मिलने और स्थिरता का समय</>
                     ) : (
@@ -243,7 +243,7 @@ export default function SadeSatiTool() {
                   </div>
                   <p className={`result-explain${isHi ? " devanagari" : ""}`}>
                     {isHi
-                      ? "इन वर्षों को याद कीजिए — उस दौर में जीवन कैसा रहा, यही सबसे ईमानदार संकेत है कि आपका शनि आपसे कैसा व्यवहार करता है।"
+                      ? "इन सालों को याद कीजिए — उस दौर में जीवन कैसा रहा, यही सबसे ईमानदार संकेत है कि आपका शनि आपसे कैसा व्यवहार करता है।"
                       : "Think back to these years — how life actually felt then is the most honest indicator of how your Saturn treats you."}
                   </p>
                 </div>
@@ -286,7 +286,7 @@ export default function SadeSatiTool() {
                     ? "Whether Sade Sati trains you or troubles you depends on your natal Saturn's strength — that's a personal reading, not a calculator."
                     : "No Sade Sati now — but knowing how your Saturn behaves prepares you before the next one arrives.",
                   hi: result.in_sade_sati
-                    ? "साढ़े साती प्रशिक्षण देगी या परेशानी — यह आपके जन्म-शनि के बल पर निर्भर है। यह सिर्फ़ गणना से नहीं, व्यक्तिगत परामर्श से पता चलता है।"
+                    ? "साढ़े साती प्रशिक्षण देगी या परेशानी — यह आपके जन्म-शनि के बल पर डिपेंड करता है। यह सिर्फ़ कैलकुलेशन से नहीं, पर्सनल परामर्श से पता चलता है।"
                     : "अभी साढ़े साती नहीं — पर अपने शनि का स्वभाव जानना अगली साढ़े साती से पहले की तैयारी है।",
                 }}
                 waText={`Namaste Shivanii ji! I checked Sade Sati on your website — Moon sign ${result.natal_moon_sign}, status: ${result.in_sade_sati ? `ACTIVE (${result.current_phase} phase)` : "not active"}. I want to know how my Saturn will treat me.`}
@@ -301,7 +301,7 @@ export default function SadeSatiTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="planet" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "जन्म विवरण डालें — परिणाम नीचे दिखेगा" : "Enter your birth details — the result will appear below"}</p>
+            <p>{isHi ? "जन्म की डिटेल डालें — रिज़ल्ट नीचे दिखेगा" : "Enter your birth details — the result will appear below"}</p>
           </div>
         )}
       </div>

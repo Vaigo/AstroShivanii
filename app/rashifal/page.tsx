@@ -25,12 +25,12 @@ export default async function Page() {
         <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Rashifal" }]} />
         <h1 className="section-heading">आज का राशिफल — Aaj Ka Rashifal</h1>
         <p className="section-heading-hi devanagari">
-          अपनी राशि चुनें — आज के वास्तविक गोचर से बना राशिफल, रोज़ स्वतः अपडेट
+          अपनी राशि चुनें — आज के असली गोचर से बना राशिफल, रोज़ अपने आप अपडेट
         </p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           <p className="devanagari" style={{ fontWeight: 600, color: "var(--maroon)" }}>
-            हर राशि के सितारे आज की असली ग्रह-स्थितियों से गणना होते हैं — किसी छपे राशिफल की नक़ल नहीं।
+            हर राशि के सितारे आज की असली ग्रह-स्थितियों से निकाले जाते हैं — किसी छपे राशिफल की नक़ल नहीं।
           </p>
           <p>
             The stars for each rashi are computed from today&apos;s actual transits over your Moon sign (Lahiri
@@ -44,7 +44,7 @@ export default async function Page() {
           <strong>नया साल:</strong> <Link href="/rashifal-2027/">राशिफल 2027</Link>, हर राशि की अलग PDF, ₹28
         </p>
         <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1rem" }}>
-          अपनी सही चंद्र-राशि नहीं पता? <Link href="/tools/kundli/">निःशुल्क कुंडली</Link> से जानें · साप्ताहिक
+          अपनी सही चंद्र-राशि नहीं पता? <Link href="/tools/kundli/">फ्री कुंडली</Link> से जानें · साप्ताहिक
           राशिफल: <Link href="/tools/rashifal/">राशिफल टूल</Link>
         </p>
       </div>

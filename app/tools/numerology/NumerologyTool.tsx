@@ -126,7 +126,7 @@ export default function NumerologyTool() {
         {/* ── Page header ── */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <Link href="/tools" style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-            ← {isHi ? "सभी उपकरण" : "All Tools"}
+            ← {isHi ? "सभी टूल" : "All Tools"}
           </Link>
           <h1 style={{ marginTop: "0.75rem", marginBottom: "0.4rem" }}>
             {isHi ? "अंक ज्योतिष" : "Numerology"}
@@ -162,7 +162,7 @@ export default function NumerologyTool() {
               />
               <span className={`form-hint${isHi ? " devanagari" : ""}`}>
                 {isHi
-                  ? "नाम अंक चाल्डियन पद्धति से निकलता है — वर्तनी मायने रखती है, एक भी अक्षर बदलने से अंक बदल जाता है, इसलिए उपनाम नहीं, पूरा नाम ठीक उसी वर्तनी में लिखें जो जांचनी है"
+                  ? "नाम अंक चाल्डियन सिस्टम से निकलता है — स्पेलिंग मायने रखती है, एक भी अक्षर बदलने से अंक बदल जाता है, इसलिए उपनाम नहीं, पूरा नाम ठीक उसी स्पेलिंग में लिखें जो जांचनी है"
                   : "Name Number uses the Chaldean system — spelling matters, since changing even one letter changes the number. Use your full name in the exact spelling you want checked, not a nickname."}
               </span>
             </div>
@@ -198,7 +198,7 @@ export default function NumerologyTool() {
           </div>
           <div style={{ textAlign: "center", marginTop: "1.25rem" }}>
             <button className="btn btn-primary btn-lg" onClick={calculate} disabled={!dob || !name.trim() || !gender}>
-              {isHi ? "गणना करें" : "Calculate"}
+              {isHi ? "कैलकुलेट करें" : "Calculate"}
             </button>
           </div>
         </div>
@@ -228,14 +228,14 @@ export default function NumerologyTool() {
                   <CoreCard
                     label="Bhagyank" labelHi="भाग्यांक"
                     number={r.bhagyank.value}
-                    sub={isHi ? "पूर्ण जन्म तिथि से" : `From full DOB`}
+                    sub={isHi ? "पूरी जन्म तिथि से" : `From full DOB`}
                     isHi={isHi}
                   />
                   {r.nameNum.value > 0 && (
                     <CoreCard
                       label="Name Number" labelHi="नाम अंक"
                       number={r.nameNum.value}
-                      sub={isHi ? "चाल्डियन पद्धति" : "Chaldean system"}
+                      sub={isHi ? "चाल्डियन सिस्टम" : "Chaldean system"}
                       isHi={isHi}
                     />
                   )}
@@ -317,7 +317,7 @@ export default function NumerologyTool() {
                   </div>
                   <p className={`result-explain${isHi ? " devanagari" : ""}`}>
                     {isHi
-                      ? "आपका कुआ अंक बताता है कि बैठक, पढ़ाई की मेज़ और बिस्तर के लिए कौन-सी दिशाएँ आपके लिए अधिक शुभ मानी जाती हैं। नीचे आपके समूह की अनुकूल दिशाएँ दी गई हैं:"
+                      ? "आपका कुआ अंक बताता है कि बैठक, पढ़ाई की मेज़ और बिस्तर के लिए कौन-सी दिशाएँ आपके लिए ज़्यादा शुभ मानी जाती हैं। नीचे आपके समूह की शुभ दिशाएँ दी गई हैं:"
                       : "Your Kua Number indicates which directions are traditionally more favorable for your desk, main door, and bed. Your group's favorable directions:"}
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.5rem" }}>
@@ -336,8 +336,8 @@ export default function NumerologyTool() {
                 <p className={`num-section-sub${isHi ? " devanagari" : ""}`}>
                   {isHi
                     ? <>आपकी जन्म तिथि के अंकों के साथ <span className="hl">मूलांक, भाग्यांक, नामांक और कुआ अंक</span> भी इस{" "}
-                      <span className="hl">3×3 जादुई वर्ग</span> में रखे जाते हैं (सम्पूर्ण-ग्रिड पद्धति)। जो अंक{" "}
-                      <span className="hl">उपस्थित</span> हैं वे आपकी शक्ति हैं — जो <span className="hl">अनुपस्थित</span> हैं
+                      <span className="hl">3×3 जादुई वर्ग</span> में रखे जाते हैं (पूरे ग्रिड वाला तरीक़ा)। जो अंक{" "}
+                      <span className="hl">मौजूद</span> हैं वे आपकी शक्ति हैं — जो <span className="hl">मिसिंग</span> हैं
                       वे आपके कार्मिक पाठ।</>
                     : <>The digits of your birth date — together with your <span className="hl">Mulank, Bhagyank, Name
                       Number and Kua</span> (the complete-grid method) — are placed in this{" "}
@@ -386,9 +386,9 @@ export default function NumerologyTool() {
 
                     {/* Legend */}
                     <div className="lo-shu-legend">
-                      <span><span className="lo-shu-leg present" />  {isHi ? "उपस्थित" : "Present"}</span>
+                      <span><span className="lo-shu-leg present" />  {isHi ? "मौजूद" : "Present"}</span>
                       <span><span className="lo-shu-leg strong" />   {isHi ? "शक्तिशाली (×2+)" : "Strong (×2+)"}</span>
-                      <span><span className="lo-shu-leg missing" />  {isHi ? "अनुपस्थित" : "Missing"}</span>
+                      <span><span className="lo-shu-leg missing" />  {isHi ? "मिसिंग" : "Missing"}</span>
                       <span><span className="lsb lsb-m" />  {isHi ? "मूलांक" : "Mulank"}</span>
                       <span><span className="lsb lsb-b" />  {isHi ? "भाग्यांक" : "Bhagyank"}</span>
                       <span><span className="lsb lsb-n" />  {isHi ? "नामांक" : "Name No."}</span>
@@ -418,7 +418,7 @@ export default function NumerologyTool() {
                             </td>
                             <td>
                               {r.loShu.planes[pl.key]
-                                ? <span className="comp-yes">✓ <span className="comp-yes-text">{isHi ? "पूर्ण" : "Yes"}</span></span>
+                                ? <span className="comp-yes">✓ <span className="comp-yes-text">{isHi ? "पूरा" : "Yes"}</span></span>
                                 : <span className="comp-no">✗ <span className="comp-no-text">{isHi ? "अपूर्ण" : "No"}</span></span>}
                             </td>
                           </tr>
@@ -439,11 +439,11 @@ export default function NumerologyTool() {
                 {r.loShu.karmicLessons.length > 0 ? (
                   <>
                     <h3 className="num-sub-heading">
-                      {isHi ? "कार्मिक पाठ (अनुपस्थित अंक)" : "Karmic Lessons — Missing Numbers"}
+                      {isHi ? "कार्मिक पाठ (मिसिंग अंक)" : "Karmic Lessons — Missing Numbers"}
                     </h3>
                     <p className={`num-section-sub${isHi ? " devanagari" : ""}`} style={{ marginBottom: "1rem" }}>
                       {isHi
-                        ? <>ये अंक आपकी जन्म तिथि में <span className="hl">अनुपस्थित</span> हैं। इनके विषय आपके जीवन में
+                        ? <>ये अंक आपकी जन्म तिथि में <span className="hl">मिसिंग</span> हैं। इनके विषय आपके जीवन में
                           बार-बार चुनौती बनकर आते हैं — पिछले जन्मों के <span className="hl">अधूरे सबक</span>।</>
                         : <>These numbers are absent from your birth date. Their themes keep appearing as life&apos;s
                           recurring challenges — <span className="hl">unfinished lessons</span> from past lives.</>}
@@ -470,7 +470,7 @@ export default function NumerologyTool() {
                   <div className="result-box" style={{ textAlign: "center" }}>
                     <span style={{ color: "var(--gold)", display: "inline-flex" }}><Icon name="sparkle" size={28} /></span>
                     <p style={{ marginTop: "0.5rem" }}>
-                      {isHi ? "कोई कार्मिक पाठ नहीं — आपकी जन्म तिथि में सभी अंक उपस्थित हैं। यह दुर्लभ और शुभ है।"
+                      {isHi ? "कोई कार्मिक पाठ नहीं — आपकी जन्म तिथि में सभी अंक मौजूद हैं। यह दुर्लभ और शुभ है।"
                              : "No missing numbers — all 9 digits present in your birth date. This is rare and auspicious."}
                     </p>
                   </div>
@@ -484,7 +484,7 @@ export default function NumerologyTool() {
                     </h3>
                     <p className={`num-section-sub${isHi ? " devanagari" : ""}`} style={{ marginBottom: "1rem" }}>
                       {isHi
-                        ? <><span className="hl">कार्मिक ऋण</span> कार्मिक पाठ से अधिक गहरा है — यह पिछले जन्मों की
+                        ? <><span className="hl">कार्मिक ऋण</span> कार्मिक पाठ से ज़्यादा गहरा है — यह पिछले जन्मों की
                           गलतियों का भार है जो इस जीवन में अनुभव के रूप में आता है।</>
                         : <><span className="hl">Karmic debt</span> goes deeper than a lesson — it carries the weight
                           of past-life actions that must be consciously worked through in this lifetime.</>}
@@ -513,7 +513,7 @@ export default function NumerologyTool() {
                 </p>
                 <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--ink-light)", lineHeight: 1.65, margin: "0 0 0.9rem" }}>
                   {isHi
-                    ? "इन्हें ऐसे इस्तेमाल करें — कोई ज़रूरी काम हो तो अपने शुभ दिन या शुभ तिथि पर रखें; इंटरव्यू या परीक्षा में शुभ रंग पहनें; नई शुरुआत शुभ दिशा की ओर मुंह करके करें। ये सब आपके मूलांक के स्वामी ग्रह को बल देने के छोटे-छोटे, परंपरागत तरीके हैं।"
+                    ? "इन्हें ऐसे इस्तेमाल करें — कोई ज़रूरी काम हो तो अपने शुभ दिन या शुभ तिथि पर रखें; इंटरव्यू या परीक्षा में शुभ रंग पहनें; नई शुरुआत शुभ दिशा की ओर मुंह करके करें। ये सब आपके मूलांक के स्वामी ग्रह को बल देने के छोटे-छोटे, पारंपरिक तरीके हैं।"
                     : "How to actually use these — schedule important work on your favorable day or dates; wear your favorable colors to an interview or exam; face your favorable direction when starting something new. Each is a small traditional way of strengthening your Mulank's ruling planet."}
                 </p>
 
@@ -522,7 +522,7 @@ export default function NumerologyTool() {
                     { icon: "planet",   label: isHi ? "शासक ग्रह" : "Ruling Planet",   val: isHi ? mulankProfile.planet.en : mulankProfile.planet.en },
                     { icon: "star",     label: isHi ? "शुभ राशि" : "Favorable Sign",    val: isHi ? mulankProfile.sign.hi : mulankProfile.sign.en },
                     { icon: "gem",      label: isHi ? "रत्न" : "Gemstone",             val: isHi ? mulankProfile.gemstone.hi : mulankProfile.gemstone.en },
-                    { icon: "gem",      label: isHi ? "वैकल्पिक रत्न" : "Alternate Gem",  val: isHi ? mulankProfile.alternateGem.hi : mulankProfile.alternateGem.en },
+                    { icon: "gem",      label: isHi ? "दूसरा रत्न" : "Alternate Gem",  val: isHi ? mulankProfile.alternateGem.hi : mulankProfile.alternateGem.en },
                     { icon: "calendar", label: isHi ? "शुभ दिन" : "Favorable Day",     val: isHi ? mulankProfile.favorableDay.hi : mulankProfile.favorableDay.en },
                     { icon: "compass",  label: isHi ? "शुभ दिशा" : "Direction",        val: isHi ? mulankProfile.direction.hi : mulankProfile.direction.en },
                     { icon: "droplet",  label: isHi ? "शुभ रंग" : "Favorable Colors",  val: isHi ? mulankProfile.colors.hi.join(", ") : mulankProfile.colors.en.join(", ") },
@@ -557,14 +557,14 @@ export default function NumerologyTool() {
                 }}
               >
                 <p style={{ color: "var(--gold)", fontFamily: "var(--font-devanagari)", fontSize: "1.1rem", marginBottom: "0.5rem" }}>
-                  {isHi ? "इन अंकों का आपके जीवन पर क्या प्रभाव है?" : "What do these numbers mean for YOUR life?"}
+                  {isHi ? "इन अंकों का आपके जीवन पर क्या असर है?" : "What do these numbers mean for YOUR life?"}
                 </p>
                 <h3 style={{ color: "var(--gold-bright)", marginBottom: "0.75rem" }}>
-                  {isHi ? "शिवानी जी से व्यक्तिगत विश्लेषण पाएं" : "Get a personal reading from Shivanii"}
+                  {isHi ? "शिवानी जी से पर्सनल एनालिसिस पाएं" : "Get a personal reading from Shivanii"}
                 </h3>
                 <p style={{ color: "var(--gold-pale)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
                   {isHi
-                    ? "अंक आपकी कुंडली और जीवन की परिस्थितियों के साथ मिलकर एक पूरी तस्वीर बनाते हैं — जो केवल एक अनुभवी ज्योतिषी ही देख सकते हैं।"
+                    ? "अंक आपकी कुंडली और जीवन की परिस्थितियों के साथ मिलकर एक पूरी तस्वीर बनाते हैं — जो सिर्फ़ एक अनुभवी ज्योतिषी ही देख सकते हैं।"
                     : "Numbers combined with your birth chart and life circumstances paint a complete picture — one only an experienced astrologer can interpret personally."}
                 </p>
                 <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>

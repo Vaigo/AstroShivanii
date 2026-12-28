@@ -128,7 +128,7 @@ function DayStrip({ sunrise, sunset, kaal, abhijit, isToday, nowMinInPlace, isHi
       </div>
       <div className={`day-strip-labels${isHi ? " devanagari" : ""}`}>
         <span>☀ {sunrise} {isHi ? "सूर्योदय" : "Sunrise"}</span>
-        <span>{isHi ? "लाल = टालें · हरा = श्रेष्ठ" : "Red = avoid · Green = best"}</span>
+        <span>{isHi ? "लाल = टालें · हरा = बेस्ट" : "Red = avoid · Green = best"}</span>
         <span>{isHi ? "सूर्यास्त" : "Sunset"} {sunset} ☾</span>
       </div>
     </div>
@@ -295,7 +295,7 @@ function MonthCalendar({ year, month, festivals, dayInfos, masaStart, masaEnd, i
 
       <div className="pcal-legend">
         {([
-          ["major", isHi ? "✦ प्रमुख त्यौहार" : "✦ Major festival", MAJOR_COLOR],
+          ["major", isHi ? "✦ मुख्य त्यौहार" : "✦ Major festival", MAJOR_COLOR],
           ["Ekadashi", isHi ? "एकादशी" : "Ekadashi", categoryColor("Ekadashi")],
           ["Pradosh", isHi ? "प्रदोष" : "Pradosh", categoryColor("Pradosh")],
           ["Chaturthi", isHi ? "चतुर्थी" : "Chaturthi", categoryColor("Chaturthi")],
@@ -316,7 +316,7 @@ function MonthCalendar({ year, month, festivals, dayInfos, masaStart, masaEnd, i
       {majorFests.length > 0 && (
         <div style={{ marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px dashed rgba(201,154,58,0.35)" }}>
           <h4 className={isHi ? "devanagari" : undefined} style={{ fontSize: "1.05rem", color: MAJOR_COLOR, marginBottom: "0.6rem" }}>
-            {isHi ? `✦ ${MONTH_HI[month]} ${year} के प्रमुख त्यौहार` : `✦ Major Festivals — ${MONTH_EN[month]} ${year}`}
+            {isHi ? `✦ ${MONTH_HI[month]} ${year} के मुख्य त्यौहार` : `✦ Major Festivals — ${MONTH_EN[month]} ${year}`}
           </h4>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
             {majorFests.map((f, i) => <FestRow key={`m${i}`} f={f} />)}
@@ -326,7 +326,7 @@ function MonthCalendar({ year, month, festivals, dayInfos, masaStart, masaEnd, i
       {vratFests.length > 0 && (
         <div style={{ marginTop: "1.25rem" }}>
           <h4 className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.95rem", color: "var(--maroon-deep)", marginBottom: "0.6rem" }}>
-            {isHi ? "व्रत एवं अन्य तिथियाँ" : "Vrats & Other Tithis"}
+            {isHi ? "व्रत और दूसरी तिथियाँ" : "Vrats & Other Tithis"}
           </h4>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
             {vratFests.map((f, i) => <FestRow key={`v${i}`} f={f} />)}
@@ -411,7 +411,7 @@ export default function PanchangTool() {
       // Both languages, picked at render time (pickMessageLang): the first,
       // automatic load runs before a stored English preference is applied,
       // so t() here would still answer in Hindi.
-      setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again. | कुछ गलत हो गया। कृपया पुनः प्रयास करें।");
+      setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again. | कुछ गलत हो गया। फिर से कोशिश करें।");
     } finally {
       setLoading(false);
     }
@@ -489,14 +489,14 @@ export default function PanchangTool() {
           // one line each: when the tithi began, when it ends (date and time), how much has passed
           sub: panchang.tithi.start_time
             ? (isHi
-              ? `आरंभ: ${tithiMoment(panchang.tithi.start_date, panchang.tithi.start_time, true)}\n`
-                + `समाप्ति: ${tithiMoment(panchang.tithi.end_date, panchang.tithi.end_time, true)}\n`
+              ? `शुरू: ${tithiMoment(panchang.tithi.start_date, panchang.tithi.start_time, true)}\n`
+                + `ख़त्म: ${tithiMoment(panchang.tithi.end_date, panchang.tithi.end_time, true)}\n`
                 + `${Math.round(panchang.tithi.completion * 100)}% बीती`
               : `Began: ${tithiMoment(panchang.tithi.start_date, panchang.tithi.start_time, false)}\n`
                 + `Ends: ${tithiMoment(panchang.tithi.end_date, panchang.tithi.end_time, false)}\n`
                 + `${Math.round(panchang.tithi.completion * 100)}% elapsed`)
             : isHi
-            ? `${Math.round(panchang.tithi.completion * 100)}% बीती · समाप्ति ${panchang.tithi.end_time}`
+            ? `${Math.round(panchang.tithi.completion * 100)}% बीती · ख़त्म: ${panchang.tithi.end_time}`
             : `${Math.round(panchang.tithi.completion * 100)}% elapsed · ends ${panchang.tithi.end_time}`,
           meaning: isHi
             ? "चांद के हिसाब से आज की तारीख — हर व्रत-त्योहार (एकादशी, पूर्णिमा, अमावस्या…) अंग्रेज़ी तारीख से नहीं, इसी से तय होता है"
@@ -508,18 +508,18 @@ export default function PanchangTool() {
             : "Each day of the week has an owner planet — Thursday belongs to Jupiter, for example, so study and money matters go well that day" },
         { label: isHi ? "नक्षत्र" : "Nakshatra", value: isHi ? panchang.nakshatra.name_hi : panchang.nakshatra.name,
           sub: isHi
-            ? `पाद ${panchang.nakshatra.pada} · स्वामी ${PLANET_HI[panchang.nakshatra.lord] ?? panchang.nakshatra.lord} · समाप्ति ${panchang.nakshatra.end_time}`
+            ? `पाद ${panchang.nakshatra.pada} · स्वामी ${PLANET_HI[panchang.nakshatra.lord] ?? panchang.nakshatra.lord} · ख़त्म: ${panchang.nakshatra.end_time}`
             : `pada ${panchang.nakshatra.pada} · lord ${panchang.nakshatra.lord} · ends ${panchang.nakshatra.end_time}`,
           meaning: isHi
             ? "आसमान के 27 तारा-समूहों में से आज चांद जहां है — शुभ काम का समय (मुहूर्त) और बच्चों के नाम इसी से चुने जाते हैं"
             : "Where the Moon sits today among the sky's 27 star-groups — auspicious timings (muhurta) and babies' names are chosen from this" },
         { label: isHi ? "योग" : "Yoga", value: isHi ? yogaNameHi(panchang.yoga.name) : panchang.yoga.name,
-          sub: isHi ? `समाप्ति ${panchang.yoga.end_time}` : `ends ${panchang.yoga.end_time}`,
+          sub: isHi ? `ख़त्म: ${panchang.yoga.end_time}` : `ends ${panchang.yoga.end_time}`,
           meaning: isHi
             ? "सूरज और चांद की जोड़ी से बनने वाला दिन का मिज़ाज — कुछ दिन नरम होते हैं, कुछ सख्त; बड़े काम से पहले यही देखा जाता है"
             : "The day's mood, set by the Sun-Moon pairing — some days run gentle, some harsh; it's checked before big undertakings" },
         { label: isHi ? "करण" : "Karana", value: isHi ? karanaNameHi(panchang.karana.name) : panchang.karana.name,
-          sub: isHi ? `समाप्ति ${panchang.karana.end_time}` : `ends ${panchang.karana.end_time}`,
+          sub: isHi ? `ख़त्म: ${panchang.karana.end_time}` : `ends ${panchang.karana.end_time}`,
           meaning: isHi
             ? "तिथि का आधा हिस्सा — रोज़मर्रा के छोटे कामों (लेन-देन, कोई नई शुरुआत) के लिए और बारीक जांच"
             : "Half of a tithi — a finer check for small everyday actions like transactions or starting something new" },
@@ -625,7 +625,7 @@ export default function PanchangTool() {
             </p>
           )}
           <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.85rem", marginBottom: "0.75rem" }}>
-            {isHi ? "लाहिरी अयनांश · वास्तविक खगोलीय गणना" : "Lahiri ayanamsa · real astronomical calculation"}
+            {isHi ? "लाहिरी अयनांश · ग्रहों के असली कैलकुलेशन" : "Lahiri ayanamsa · real astronomical calculation"}
           </p>
 
           {/* ── Heavenly Pulse — quick-glance strip, additive to the detailed grid below ── */}
@@ -667,7 +667,7 @@ export default function PanchangTool() {
                   <div className="result-box" style={{ textAlign: "center", margin: 0 }}>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.82rem", color: "var(--muted)", margin: 0 }}>
                       {isHi
-                        ? "यह किसी अन्य तिथि का पंचांग है — \"अभी सक्रिय\" स्थिति केवल आज के लिए दिखाई जाती है।"
+                        ? "यह किसी और तिथि का पंचांग है — \"अभी एक्टिव\" स्थिति सिर्फ़ आज के लिए दिखाई जाती है।"
                         : "This is another date's panchang — \"Currently Active\" status only shows for today."}
                     </p>
                   </div>
@@ -713,7 +713,7 @@ export default function PanchangTool() {
             <div className="kaal-box good" style={{ marginBottom: "0.6rem", marginTop: "0.9rem" }}>
               <strong>{isHi ? "अभिजीत मुहूर्त" : "Abhijit Muhurta"}: {abhijit.start} – {abhijit.end}</strong>
               <div style={{ fontSize: "0.78rem" }}>
-                {isHi ? "दिन का सर्वश्रेष्ठ सामान्य मुहूर्त — शुभ कार्य आरम्भ के लिए उत्तम।" : "The day's best general muhurta — ideal for beginning auspicious work."}
+                {isHi ? "दिन का बेस्ट सामान्य मुहूर्त — शुभ काम शुरू करने के लिए उत्तम।" : "The day's best general muhurta — ideal for beginning auspicious work."}
               </div>
             </div>
           )}
@@ -722,7 +722,7 @@ export default function PanchangTool() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.6rem" }}>
               <div className="kaal-box">
                 <strong>{isHi ? "राहु काल" : "Rahu Kaal"}: {kaal.rahu_kaal.start} – {kaal.rahu_kaal.end}</strong>
-                <div style={{ fontSize: "0.78rem" }}>{isHi ? "शुभ कार्य आरम्भ न करें" : "Don't begin auspicious work"}</div>
+                <div style={{ fontSize: "0.78rem" }}>{isHi ? "शुभ काम शुरू न करें" : "Don't begin auspicious work"}</div>
               </div>
               <div className="kaal-box">
                 <strong>{isHi ? "गुलिक काल" : "Gulika Kaal"}: {kaal.gulika_kaal.start} – {kaal.gulika_kaal.end}</strong>
@@ -730,7 +730,7 @@ export default function PanchangTool() {
               </div>
               <div className="kaal-box">
                 <strong>{isHi ? "यमगण्ड" : "Yamaganda"}: {kaal.yamaganda.start} – {kaal.yamaganda.end}</strong>
-                <div style={{ fontSize: "0.78rem" }}>{isHi ? "यात्रा व नए कार्य टालें" : "Avoid journeys and new ventures"}</div>
+                <div style={{ fontSize: "0.78rem" }}>{isHi ? "यात्रा और नए काम टालें" : "Avoid journeys and new ventures"}</div>
               </div>
             </div>
           )}
@@ -742,12 +742,12 @@ export default function PanchangTool() {
                 <div className="kaal-box">
                   <strong>
                     {isHi
-                      ? `भद्रा (विष्टि करण) चल रही है — समाप्ति ${panchang.karana.end_time}`
+                      ? `भद्रा (विष्टि करण) चल रही है — ख़त्म होगी ${panchang.karana.end_time}`
                       : `Bhadra (Vishti karana) is running — ends ${panchang.karana.end_time}`}
                   </strong>
                   <div style={{ fontSize: "0.78rem" }}>
                     {isHi
-                      ? "रक्षाबंधन, गृह-प्रवेश जैसे शुभ आरम्भ भद्रा के बाद करें।"
+                      ? "रक्षाबंधन, गृह-प्रवेश जैसे शुभ काम भद्रा के बाद करें।"
                       : "Hold auspicious beginnings such as Raksha Bandhan or griha pravesh until Bhadra is over."}
                   </div>
                 </div>
@@ -757,7 +757,7 @@ export default function PanchangTool() {
                   <strong>{isHi ? "पंचक चल रहा है" : "Panchak is running"}</strong>
                   <div style={{ fontSize: "0.78rem" }}>
                     {isHi
-                      ? "दक्षिण-यात्रा, छत डालना, शय्या-निर्माण आदि परम्परा में टाले जाते हैं। भयभीत न हों — पूजा-पाठ व नित्य कर्म शुभ हैं।"
+                      ? "दक्षिण-यात्रा, छत डालना, शय्या-निर्माण आदि परम्परा में टाले जाते हैं। भयभीत न हों — पूजा-पाठ और नित्य कर्म शुभ हैं।"
                       : "Tradition avoids journeys to the south, laying a roof, making a bed and the like. Nothing to fear — worship and daily duties are auspicious."}
                   </div>
                 </div>
@@ -781,7 +781,7 @@ export default function PanchangTool() {
               />
               <p style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.5rem" }}>
                 {isHi
-                  ? "हरा = शुभ (अमृत, शुभ, लाभ) · पीला = सामान्य (चल — यात्रा हेतु ठीक) · लाल = टालें (उद्वेग, काल, रोग)"
+                  ? "हरा = शुभ (अमृत, शुभ, लाभ) · पीला = सामान्य (चल — यात्रा के लिए ठीक) · लाल = टालें (उद्वेग, काल, रोग)"
                   : "Green = good (Amrit, Shubh, Labh) · Yellow = neutral (Char — fine for travel) · Red = avoid (Udveg, Kaal, Rog)"}
               </p>
             </div>
@@ -802,7 +802,7 @@ export default function PanchangTool() {
               </div>
               <p style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.4rem" }}>
                 {isHi
-                  ? "गुरु/शुक्र होरा — शुभ आरम्भ · बुध — व्यापार-लेखन · चंद्र — यात्रा-मेल · सूर्य — सरकारी कार्य · शनि/मंगल होरा में नए शुभ कार्य टालें"
+                  ? "गुरु/शुक्र होरा — शुभ शुरुआत · बुध — व्यापार-लेखन · चंद्र — यात्रा-मेल · सूर्य — सरकारी काम · शनि/मंगल होरा में नए शुभ काम टालें"
                   : "Jupiter/Venus hora — good beginnings · Mercury — business and writing · Moon — travel and meetings · Sun — government work · avoid new auspicious work in a Saturn/Mars hora"}
               </p>
             </div>
@@ -812,7 +812,7 @@ export default function PanchangTool() {
           {festivals.length > 0 && (
             <div style={{ marginTop: "1.25rem" }}>
               <h3 style={{ fontSize: "1.05rem", color: "var(--maroon-deep)", marginBottom: "0.5rem" }}>
-                {isHi ? "आगामी व्रत एवं त्यौहार" : "Upcoming Vrats & Festivals"}
+                {isHi ? "आने वाले व्रत और त्यौहार" : "Upcoming Vrats & Festivals"}
               </h3>
               <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
                 {festivals.map((f, i) => (

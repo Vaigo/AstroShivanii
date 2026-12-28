@@ -108,7 +108,7 @@ export const COLOR_HI: Record<string, string> = {
   Blue: "नीला", "Dark Blue": "गहरा नीला", "Electric Blue": "चमकीला नीला", Black: "काला",
   Navy: "नेवी नीला", "Navy Blue": "नेवी नीला",
   "Dark Grey": "गहरा स्लेटी", "Multi-coloured": "बहुरंगी", "Smoky Grey": "धुएँ-सा स्लेटी",
-  Brown: "भूरा", "Dark/muddy tones": "गहरे व मटमैले रंग",
+  Brown: "भूरा", "Dark/muddy tones": "गहरे और मटमैले रंग",
   Coral: "मूंगा रंग", Maroon: "मैरून", Purple: "बैंगनी", Lavender: "हल्का बैंगनी",
 };
 export const colorHi = (name: string) => COLOR_HI[name] ?? name;
@@ -167,7 +167,7 @@ export function dignityHi(dignity: string): string {
 export function strengthHi(strength: string): string {
   if (strength.includes("Strong")) return "प्रबल";
   if (strength.includes("Moderate")) return "मध्यम";
-  if (strength.includes("Weak") || strength.includes("Partial")) return "आंशिक";
+  if (strength.includes("Weak") || strength.includes("Partial")) return "अधूरा";
   return strength;
 }
 
@@ -180,7 +180,7 @@ export const LAGNA_HI: Record<number, string> = {
   4:  "सिंह लग्न — गरिमामय, उदार, स्वाभिमानी। सूर्य-शासित: नेतृत्व आपके लिए सहज है।",
   5:  "कन्या लग्न — विश्लेषक, सेवा-भावी, परिष्कार-प्रिय। बुध-शासित: बारीकी आपकी कला है।",
   6:  "तुला लग्न — संतुलित, न्यायप्रिय, सौम्य। शुक्र-शासित: संबंध और सौंदर्य-बोध आपकी पूँजी हैं।",
-  7:  "वृश्चिक लग्न — गहन, दृढ़, रहस्य-भेदक। मंगल-शासित: रूपांतरण आपकी शक्ति है।",
+  7:  "वृश्चिक लग्न — गहरा, दृढ़, रहस्य-भेदक। मंगल-शासित: रूपांतरण आपकी शक्ति है।",
   8:  "धनु लग्न — आशावादी, धर्म-बुद्धि, स्पष्टवादी। गुरु-शासित: अर्थ की खोज आपका पथ है।",
   9:  "मकर लग्न — कर्मठ, अनुशासित, दीर्घ-दृष्टा। शनि-शासित: धैर्य से शिखर तक।",
   10: "कुम्भ लग्न — मौलिक, मानवतावादी, तंत्र-दृष्टा। शनि-शासित: समाज-हित आपकी दिशा है।",

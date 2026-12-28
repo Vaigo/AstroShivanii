@@ -117,7 +117,7 @@ export default function NumerologySuiteTool() {
         currency: order.currency,
         order_id: order.order_id,
         name: "Astrologer Shivanii",
-        description: "अंक ज्योतिष संगतता सूट — Numerology Compatibility Suite",
+        description: "अंक ज्योतिष मैचिंग सूट — Numerology Compatibility Suite",
         prefill: { name: userName.trim(), contact: normalizePhone(payPhone), ...(getStoredUser()?.email ? { email: getStoredUser()!.email } : {}) },
         theme: { color: "#6E1E2A" },
         handler: async (response: unknown) => {
@@ -128,7 +128,7 @@ export default function NumerologySuiteTool() {
             await handleCompute(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -138,20 +138,20 @@ export default function NumerologySuiteTool() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -169,7 +169,7 @@ export default function NumerologySuiteTool() {
       setStep("result");
     } catch (e) {
       setResultError(e instanceof SiteApiError ? e.message : (isHi
-        ? "परिणाम लाने में समस्या हुई — Ref कोड के साथ WhatsApp पर संदेश करें"
+        ? "रिज़ल्ट लाने में प्रॉब्लम हुई — Ref कोड के साथ WhatsApp पर मैसेज करें"
         : "Couldn't fetch the result — message us on WhatsApp with your ref code"));
       setStep("paywall");
     }
@@ -185,14 +185,14 @@ export default function NumerologySuiteTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: step === "result" ? "900px" : "720px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "अंक ज्योतिष संगतता सूट" : "Numerology Compatibility Suite"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Numerology Compatibility Suite" : "अंक ज्योतिष संगतता सूट"} · ₹{PRICE}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "अंक ज्योतिष मैचिंग सूट" : "Numerology Compatibility Suite"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Numerology Compatibility Suite" : "अंक ज्योतिष मैचिंग सूट"} · ₹{PRICE}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
           {isHi ? (
             <p className="devanagari">
-              एक ही रिपोर्ट में <span className="hl">प्रेम, करियर, व्यापार और विवाह</span> — आपके मूलांक व भाग्यांक से
-              चार-आयामी अंक ज्योतिष विश्लेषण, एक साथ जोड़कर।
+              एक ही रिपोर्ट में <span className="hl">प्रेम, करियर, व्यापार और विवाह</span> — आपके मूलांक और भाग्यांक से
+              चार-आयामी अंक ज्योतिष एनालिसिस, एक साथ जोड़कर।
             </p>
           ) : (
             <p>
@@ -224,19 +224,19 @@ export default function NumerologySuiteTool() {
                 />
                 <span className="form-hint">
                   {isHi
-                    ? "इससे आपका मूलांक (जन्म-दिन से, व्यक्तित्व का अंक) और भाग्यांक (पूरी तारीख से, जीवन-पथ का अंक) निकाला जाता है — पूरी रिपोर्ट इन्हीं दो अंकों पर आधारित है (चाल्डियन पद्धति)"
+                    ? "इससे आपका मूलांक (जन्म-दिन से, व्यक्तित्व का अंक) और भाग्यांक (पूरी तारीख से, जीवन-पथ का अंक) निकाला जाता है — पूरी रिपोर्ट इन्हीं दो अंकों पर आधारित है (चाल्डियन सिस्टम)"
                     : "We derive your Mulank (from the day alone — your core personality) and Bhagyank (from the full date — your life path) — the whole report is built from these two numbers (Chaldean system)"}
                 </span>
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="ns-name">{isHi ? "आपका नाम (वैकल्पिक)" : "Your name (optional)"}</label>
+                <label className="form-label" htmlFor="ns-name">{isHi ? "आपका नाम (ऑप्शनल)" : "Your name (optional)"}</label>
                 <input
                   id="ns-name" className="form-input" type="text"
                   value={userName} onChange={(e) => setUserName(e.target.value)} maxLength={60}
                 />
                 <span className="form-hint">
                   {isHi
-                    ? "नाम देने पर विवाह खंड में सोल-अर्ज (नाम के स्वरों से निकला अंक) विश्लेषण भी जुड़ता है — न दें तो बाकी तीनों खंड पूरे ही मिलेंगे"
+                    ? "नाम देने पर विवाह खंड में सोल-अर्ज (नाम के स्वरों से निकला अंक) एनालिसिस भी जुड़ता है — न दें तो बाकी तीनों खंड पूरे ही मिलेंगे"
                     : "Adding your name enables the Soul Urge analysis (a number from the vowels in your name) in the marriage section — the other three sections are complete either way"}
                 </span>
               </div>
@@ -302,7 +302,7 @@ export default function NumerologySuiteTool() {
                   type="button" className="btn btn-primary" style={{ width: "100%", marginBottom: "0.75rem" }}
                   onClick={handlePayOnline} disabled={paying || !normalizePhone(payPhone)}
                 >
-                  {paying ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
+                  {paying ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…") : (isHi ? `₹${PRICE} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
                 </button>
                 {payError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{payError}</p>}
                 {resultError && <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>{pickMessageLang(resultError, isHi)}</p>}
@@ -355,7 +355,7 @@ export default function NumerologySuiteTool() {
                 {result.love.compatible_numbers.length > 0 && (
                   <>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0.6rem 0 0.3rem" }}>
-                      {isHi ? "प्रेम में सबसे अनुकूल साथी अंक — मूलांक/भाग्यांक इन अंकों वाले लोगों के साथ स्वाभाविक तालमेल बैठता है" : "Most compatible partner numbers in love — people whose own Mulank/Bhagyank is one of these tend to click naturally with you"}
+                      {isHi ? "प्रेम में सबसे शुभ साथी अंक — मूलांक/भाग्यांक इन अंकों वाले लोगों के साथ स्वाभाविक तालमेल बैठता है" : "Most compatible partner numbers in love — people whose own Mulank/Bhagyank is one of these tend to click naturally with you"}
                     </p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                       {result.love.compatible_numbers.map((n) => <span key={n} className="trait-chip">{n}</span>)}
@@ -372,7 +372,7 @@ export default function NumerologySuiteTool() {
                 {result.career.strongest_careers && (
                   <>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0.6rem 0 0.3rem" }}>
-                      {isHi ? "आपके मूलांक व भाग्यांक — दोनों में सशक्त करियर, इसलिए ये सबसे प्रबल विकल्प हैं" : "Careers favoured by both your Mulank and Bhagyank — that overlap makes these your strongest bets"}
+                      {isHi ? "आपके मूलांक और भाग्यांक — दोनों में सशक्त करियर, इसलिए ये सबसे प्रबल ऑप्शन हैं" : "Careers favoured by both your Mulank and Bhagyank — that overlap makes these your strongest bets"}
                     </p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                       {result.career.strongest_careers.map((c) => <span key={c} className="trait-chip">{c}</span>)}
@@ -387,7 +387,7 @@ export default function NumerologySuiteTool() {
                   {isHi ? result.business.interpretation_hi : result.business.interpretation_en}
                 </p>
                 <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.4rem" }}>
-                  {isHi ? "सर्वोत्तम साझेदार अंक" : "Best partner numbers"}: {result.business.best_business_partners.join(", ")}
+                  {isHi ? "बेस्ट साझेदार अंक" : "Best partner numbers"}: {result.business.best_business_partners.join(", ")}
                 </div>
               </div>
 
@@ -398,14 +398,14 @@ export default function NumerologySuiteTool() {
                 </p>
                 {result.marriage.favourable_years_for_marriage.length > 0 && (
                   <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.4rem" }}>
-                    {isHi ? "शुभ वर्ष" : "Favourable years"}: {result.marriage.favourable_years_for_marriage.join(", ")}
+                    {isHi ? "शुभ साल" : "Favourable years"}: {result.marriage.favourable_years_for_marriage.join(", ")}
                   </div>
                 )}
               </div>
 
               <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.9rem" }}>
                 {isHi
-                  ? `यह परिणाम इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो Ref कोड (${refCode}) के साथ WhatsApp पर संदेश करें।`
+                  ? `यह रिज़ल्ट इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई प्रॉब्लम हो तो Ref कोड (${refCode}) के साथ WhatsApp पर मैसेज करें।`
                   : `This result stays saved in this browser, even after refresh. Any issue? Message on WhatsApp with your ref code (${refCode}).`}
               </p>
 
@@ -414,7 +414,7 @@ export default function NumerologySuiteTool() {
               <ResultCTA
                 hook={{
                   en: "This report reads your numbers — a personal reading combines them with your actual birth chart.",
-                  hi: "यह रिपोर्ट आपके अंक पढ़ती है — व्यक्तिगत परामर्श इन्हें आपकी असली कुंडली से जोड़ता है।",
+                  hi: "यह रिपोर्ट आपके अंक पढ़ती है — पर्सनल परामर्श इन्हें आपकी असली कुंडली से जोड़ता है।",
                 }}
                 waText={`Namaste Shivanii ji! I got my Numerology Compatibility Suite report (Mulank ${result.mulank}, Bhagyank ${result.bhagyank}) on your website. I'd like a personal reading.`}
                 reading={{ href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}

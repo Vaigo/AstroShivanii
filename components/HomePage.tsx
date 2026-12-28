@@ -37,13 +37,13 @@ const READINGS: Array<{
   { slug: "live-consultation",  icon: "phone",     price: "₹1,999", key: "live",
     tag: { en: "Live Call", hi: "लाइव संवाद" } },
   { slug: "annual-forecast",    icon: "calendar",  price: "₹1,499", key: "varshphal",
-    tag: { en: "Full Year", hi: "पूरे वर्ष का" } },
+    tag: { en: "Full Year", hi: "पूरे साल का" } },
   { slug: "lal-kitab-remedies", icon: "book",      price: "₹899",   key: "lalkitab",
     tag: { en: "Remedy-Focused", hi: "उपाय-केंद्रित" } },
   { slug: "kp-precision",       icon: "target",    price: "₹1,499", key: "kp",
-    tag: { en: "Precise Timing", hi: "सटीक समय" } },
+    tag: { en: "Precise Timing", hi: "सही समय" } },
   { slug: "bhrigu-nadi-deep",   icon: "leaf",      price: "₹3,999", key: "bhrigu",
-    tag: { en: "Most In-Depth", hi: "सबसे गहन" } },
+    tag: { en: "Most In-Depth", hi: "सबसे गहरा" } },
 ];
 
 const FREE_TOOLS: Array<{ slug: ToolIconName; key: string }> = [
@@ -218,7 +218,7 @@ export default function HomePage() {
                 </h2>
                 <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
                   {isHi
-                    ? "अपना प्रश्न चुनें — आपकी वास्तविक कुंडली से गणना, उत्तर मिनटों में"
+                    ? "अपना सवाल चुनें — आपकी असली कुंडली से कैलकुलेशन, जवाब मिनटों में"
                     : "Pick your question — computed from your real chart, answered in minutes"}
                 </p>
               </div>
@@ -237,7 +237,7 @@ export default function HomePage() {
               </div>
               <p style={{ textAlign: "center", marginTop: "0.75rem" }}>
                 <Link href="/tools/turant-uttar" style={{ fontSize: "0.85rem", color: "var(--maroon)", fontWeight: 600 }}>
-                  {isHi ? "सभी प्रश्न देखें या अपना प्रश्न लिखें →" : "See all questions or ask your own →"}
+                  {isHi ? "सभी सवाल देखें या अपना सवाल लिखें →" : "See all questions or ask your own →"}
                 </Link>
               </p>
             </PatrikaFrame>
@@ -262,7 +262,7 @@ export default function HomePage() {
                   </h2>
                   <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
                     {isHi
-                      ? "आपके मूलांक व भाग्यांक से चार-आयामी अंक ज्योतिष रिपोर्ट, एक साथ"
+                      ? "आपके मूलांक और भाग्यांक से चार-आयामी अंक ज्योतिष रिपोर्ट, एक साथ"
                       : "A 4-in-1 numerology report from your Mulank and Bhagyank, instantly"}
                   </p>
                   <Link href="/tools/numerology-suite" className="btn btn-primary" style={{ width: "100%" }}>
@@ -274,14 +274,14 @@ export default function HomePage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                   <div className="service-card-icon tool-card-icon"><ToolIcon name="varshphal" size={36} /></div>
                   <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
-                    ₹1,499 · वार्षिक भविष्यफल
+                    ₹1,499 · सालाना भविष्यफल
                   </span>
                   <h2 style={{ fontSize: "1.15rem", margin: 0 }}>
-                    {isHi ? "आपका आने वाला वर्ष कैसा रहेगा?" : "What does your coming year hold?"}
+                    {isHi ? "आपका आने वाला साल कैसा रहेगा?" : "What does your coming year hold?"}
                   </h2>
                   <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
                     {isHi
-                      ? "वर्षफल (सौर वापसी कुंडली) से करियर, धन, स्वास्थ्य व रिश्तों का पूर्ण विश्लेषण"
+                      ? "वर्षफल (सौर वापसी कुंडली) से करियर, धन, स्वास्थ्य और रिश्तों का पूरा एनालिसिस"
                       : "A full Varshphal (solar-return) forecast — career, finance, health & relationships"}
                   </p>
                   <Link href="/tools/varshphal-yearly" className="btn btn-primary" style={{ width: "100%" }}>
@@ -296,11 +296,11 @@ export default function HomePage() {
                     ₹501 · नाम सुधार
                   </span>
                   <h2 style={{ fontSize: "1.15rem", margin: 0 }}>
-                    {isHi ? "आपका नाम भाग्य के अनुकूल है?" : "Does your name match your fortune?"}
+                    {isHi ? "आपका नाम भाग्य से मेल खाता है?" : "Does your name match your fortune?"}
                   </h2>
                   <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
                     {isHi
-                      ? "व्यक्तिगत, व्यापार या अन्य नाम — भाग्यांक-जीवन पथ मेल जांच व स्वाभाविक सुधार सुझाव"
+                      ? "पर्सनल, व्यापार या दूसरे नाम — भाग्यांक-जीवन पथ मेल जांच और स्वाभाविक सुधार सुझाव"
                       : "Personal, business, or other name — Destiny-Life Path match check with natural correction suggestions"}
                   </p>
                   <Link href="/tools/name-correction" className="btn btn-primary" style={{ width: "100%" }}>
@@ -319,7 +319,7 @@ export default function HomePage() {
                   </h2>
                   <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
                     {isHi
-                      ? "आपकी कुंडली से जांचकर अगले 3 महीने की सबसे शुभ तारीखें — ताराबल, चंद्राष्टम व कारक ग्रह सहित"
+                      ? "आपकी कुंडली से जांचकर अगले 3 महीने की सबसे शुभ तारीखें — ताराबल, चंद्राष्टम और कारक ग्रह सहित"
                       : "The best dates in the next 3 months, screened against your own chart — tarabala, chandrashtama and karaka strength included"}
                   </p>
                   <Link href="/tools/shubh-muhurta" className="btn btn-primary" style={{ width: "100%" }}>
@@ -331,14 +331,14 @@ export default function HomePage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                   <div className="service-card-icon tool-card-icon"><ToolIcon name="palmistry" size={36} /></div>
                   <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
-                    ₹299 · हस्त रेखा विश्लेषण
+                    ₹299 · हस्त रेखा एनालिसिस
                   </span>
                   <h2 style={{ fontSize: "1.15rem", margin: 0 }}>
                     {isHi ? "आपकी हथेली क्या कहती है?" : "What does your palm say?"}
                   </h2>
                   <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
                     {isHi
-                      ? "तस्वीर से वास्तविक हस्त रेखा विश्लेषण — रेखाएं, पर्वत, बनावट, हर खोज के साथ ईमानदार भरोसे का स्तर"
+                      ? "तस्वीर से असली हस्त रेखा एनालिसिस — रेखाएं, पर्वत, बनावट, हर खोज के साथ ईमानदार भरोसे का लेवल"
                       : "Real palmistry analysis from a photo — lines, mounts, hand shape, each finding with an honest confidence score"}
                   </p>
                   <Link href="/tools/palmistry" className="btn btn-primary" style={{ width: "100%" }}>
@@ -395,7 +395,7 @@ export default function HomePage() {
                         ? (isHi ? "24 घंटे में" : "in 24 hrs")
                         : (isHi ? "24–48 घंटे में" : "in 24–48 hrs")}
                     </span>
-                    <span className="reading-chip">{isHi ? "शिवानी स्वयं" : "By Shivanii herself"}</span>
+                    <span className="reading-chip">{isHi ? "शिवानी ख़ुद" : "By Shivanii herself"}</span>
                   </div>
                   <div
                     style={{
@@ -501,10 +501,10 @@ export default function HomePage() {
         <div className="container" style={{ maxWidth: "900px" }}>
           <Reveal>
             <h2 className="section-heading">
-              {isHi ? "सरल भाषा में ज्योतिष सीखें" : "Learn Astrology, Plainly"}
+              {isHi ? "आसान भाषा में ज्योतिष सीखें" : "Learn Astrology, Plainly"}
             </h2>
             <p className="section-heading-hi devanagari">
-              {isHi ? "बिना डर, बिना शब्दजाल" : "सरल भाषा में ज्योतिष"}
+              {isHi ? "बिना डर, बिना शब्दजाल" : "आसान भाषा में ज्योतिष"}
             </p>
           </Reveal>
           <div className="guide-grid">
@@ -539,10 +539,10 @@ export default function HomePage() {
         <div className="container" style={{ maxWidth: "760px" }}>
           <Reveal>
             <h2 className="section-heading">
-              {isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Common Questions"}
+              {isHi ? "अक्सर पूछे जाने वाले सवाल" : "Common Questions"}
             </h2>
             <p className="section-heading-hi devanagari">
-              {isHi ? "ईमानदार जवाब" : "अक्सर पूछे जाने वाले प्रश्न"}
+              {isHi ? "ईमानदार जवाब" : "अक्सर पूछे जाने वाले सवाल"}
             </p>
           </Reveal>
           <div className="faq-list">
@@ -561,7 +561,7 @@ export default function HomePage() {
           <Reveal delay={100}>
             <div style={{ textAlign: "center", marginTop: "1.75rem" }}>
               <Link href="/faq" className="btn btn-ghost">
-                {isHi ? "सभी प्रश्न देखें →" : "See All Questions →"}
+                {isHi ? "सभी सवाल देखें →" : "See All Questions →"}
               </Link>
             </div>
           </Reveal>
@@ -582,7 +582,7 @@ export default function HomePage() {
           className="devanagari"
           style={{ color: "var(--gold-pale)", marginBottom: "0.5rem", fontSize: "1.1rem" }}
         >
-          व्यक्तिगत मार्गदर्शन के लिए
+          पर्सनल गाइडेंस के लिए
         </p>
         <h2
           className={isHi ? "devanagari" : undefined}

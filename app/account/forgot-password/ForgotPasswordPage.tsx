@@ -11,8 +11,8 @@ import { waLink } from "@/lib/config";
 
 // Messages are kept as "English | Hindi", like the API's, so a language
 // switch after an error still shows the right half (pickMessageLang).
-const GENERIC_ERROR = "Something went wrong — please try again | कुछ गलत हो गया — पुनः प्रयास करें";
-const BAD_EMAIL = "Please enter a valid email address | कृपया सही ईमेल पता डालें";
+const GENERIC_ERROR = "Something went wrong — please try again | कुछ गलत हो गया — फिर से कोशिश करें";
+const BAD_EMAIL = "Please enter a valid email address | सही ईमेल पता डालें";
 
 /**
  * /account/forgot-password/ — asks for the account's email. The API gives the
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
 
   if (answer?.delivery === "support") {
     const chat = waLink(isHi
-      ? `नमस्ते, मुझे astroshivanii.com पर अपने खाते का पासवर्ड रीसेट करना है। खाते का ईमेल: ${email.trim()}`
+      ? `नमस्ते, मुझे astroshivanii.com पर अपने अकाउंट का पासवर्ड रीसेट करना है। खाते का ईमेल: ${email.trim()}`
       : `Namaste, I need help resetting the password of my astroshivanii.com account. Account email: ${email.trim()}`);
     return (
       <AuthShell title={title}>
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
           <p role="status" style={{ overflowWrap: "anywhere" }}>{pickMessageLang(answer.message, isHi)}</p>
         </AuthStatus>
         <a href={chat} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ width: "100%", whiteSpace: "normal" }}>
-          {isHi ? "WhatsApp पर संदेश करें" : "Message us on WhatsApp"}
+          {isHi ? "WhatsApp पर मैसेज करें" : "Message us on WhatsApp"}
         </a>
         <BackToLogin isHi={isHi} />
       </AuthShell>
@@ -111,7 +111,7 @@ export default function ForgotPasswordPage() {
       <form onSubmit={handleSubmit}>
         <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--ink-light)", fontSize: "0.92rem", lineHeight: 1.6, marginBottom: "1.1rem" }}>
           {isHi
-            ? "पासवर्ड रीसेट करने के लिए अपने astroshivanii.com खाते का ईमेल डालें।"
+            ? "पासवर्ड रीसेट करने के लिए अपने astroshivanii.com अकाउंट का ईमेल डालें।"
             : "Enter the email of your astroshivanii.com account to reset its password."}
         </p>
         <div className="form-group">

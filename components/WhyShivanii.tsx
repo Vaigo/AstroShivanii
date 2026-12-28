@@ -14,55 +14,55 @@ const DIFF_CARDS: Array<{
   {
     icon: "user",
     en: { title: "A Real, Named Astrologer", desc: "Every reading carries Shivanii's name and years of dedicated practice behind it. You know exactly who read your chart — and she answers for it." },
-    hi: { title: "एक वास्तविक, नामित ज्योतिषी", desc: "हर परामर्श के पीछे शिवानी जी का नाम और वर्षों का समर्पित अभ्यास है। आपको पता होता है कि आपकी कुंडली किसने पढ़ी — और वे उसकी ज़िम्मेदारी लेती हैं।" },
+    hi: { title: "एक असली, नामित ज्योतिषी", desc: "हर परामर्श के पीछे शिवानी जी का नाम और सालों का समर्पित अभ्यास है। आपको पता होता है कि आपकी कुंडली किसने पढ़ी — और वे उसकी ज़िम्मेदारी लेती हैं।" },
   },
   {
     icon: "diya",
     en: { title: "Hindi First. Always.", desc: "Readings, support, and remedies explained in natural Hindi — not awkward translations. NRI clients welcomed in English too." },
-    hi: { title: "हिंदी सबसे पहले। हमेशा।", desc: "परामर्श, सहायता और उपाय — सब सहज हिंदी में। NRI ग्राहकों के लिए अंग्रेज़ी में भी।" },
+    hi: { title: "हिंदी सबसे पहले। हमेशा।", desc: "परामर्श, मदद और उपाय — सब सहज हिंदी में। NRI ग्राहकों के लिए अंग्रेज़ी में भी।" },
   },
   {
     icon: "eye",
     en: { title: "Honest About Accuracy", desc: "No birth time? We say so, mark results approximate, and use Bhrigu Nadi — not a fake precise chart from guessed data." },
-    hi: { title: "सटीकता में ईमानदारी", desc: "जन्म समय नहीं? हम स्पष्ट बताते हैं, परिणाम को 'अनुमानित' चिह्नित करते हैं — भृगु नाड़ी पद्धति से काम करते हैं।" },
+    hi: { title: "एक्यूरेसी में ईमानदारी", desc: "जन्म समय नहीं? हम साफ़ बताते हैं, रिज़ल्ट को 'अंदाज़न' चिह्नित करते हैं — भृगु नाड़ी के तरीक़े से काम करते हैं।" },
   },
   {
     icon: "message",
     en: { title: "WhatsApp Direct Access", desc: "Message Shivanii directly — no support tickets, no chatbots, no 48-hour wait for a reply from a stranger." },
-    hi: { title: "WhatsApp पर सीधा संपर्क", desc: "सीधे WhatsApp पर संदेश करें — कोई टिकट नहीं, कोई बॉट नहीं, किसी अजनबी से 48 घंटे का इंतज़ार नहीं।" },
+    hi: { title: "WhatsApp पर सीधा कॉन्टैक्ट", desc: "सीधे WhatsApp पर मैसेज करें — कोई टिकट नहीं, कोई बॉट नहीं, किसी अजनबी से 48 घंटे का इंतज़ार नहीं।" },
   },
 ];
 
 const COMPARE_ROWS = [
   {
     feature: { en: "Reading done by a real astrologer", hi: "असली ज्योतिषी से परामर्श" },
-    shivanii: { en: "Shivanii personally", hi: "शिवानी जी व्यक्तिगत रूप से", yes: true },
+    shivanii: { en: "Shivanii personally", hi: "शिवानी जी ख़ुद", yes: true },
     others: { en: "Anonymous / random staff", hi: "गुमनाम / कोई भी स्टाफ़", yes: false },
   },
   {
-    feature: { en: "Hindi-first support", hi: "हिंदी-प्रथम सहायता" },
+    feature: { en: "Hindi-first support", hi: "हिंदी-प्रथम मदद" },
     shivanii: { en: "Native — truly fluent", hi: "मूल हिंदी — पूरी तरह धाराप्रवाह", yes: true },
-    others: { en: "Mostly English only", hi: "अधिकतर केवल अंग्रेज़ी", yes: false },
+    others: { en: "Mostly English only", hi: "ज़्यादातर सिर्फ़ अंग्रेज़ी", yes: false },
   },
   {
-    feature: { en: "Direct WhatsApp access", hi: "सीधा WhatsApp संपर्क" },
-    shivanii: { en: "Replies from Shivanii herself", hi: "उत्तर शिवानी स्वयं देती हैं", yes: true },
+    feature: { en: "Direct WhatsApp access", hi: "सीधा WhatsApp कॉन्टैक्ट" },
+    shivanii: { en: "Replies from Shivanii herself", hi: "जवाब शिवानी ख़ुद देती हैं", yes: true },
     others: { en: "Email tickets (days)", hi: "ईमेल टिकट (कई दिन)", yes: false },
   },
   {
-    feature: { en: "Transparency on accuracy", hi: "सटीकता में पारदर्शिता" },
-    shivanii: { en: "Confidence level always shown", hi: "सटीकता स्तर हमेशा दिखाया जाता है", yes: true },
+    feature: { en: "Transparency on accuracy", hi: "एक्यूरेसी में ट्रांसपेरेंसी" },
+    shivanii: { en: "Confidence level always shown", hi: "एक्यूरेसी लेवल हमेशा दिखाया जाता है", yes: true },
     others: { en: "No disclosure", hi: "कोई खुलासा नहीं", yes: false },
   },
   {
-    feature: { en: "Works without birth time", hi: "जन्म समय के बिना भी कार्य" },
-    shivanii: { en: "Yes — Bhrigu Nadi method", hi: "हाँ — भृगु नाड़ी पद्धति", yes: true },
-    others: { en: "Usually not possible", hi: "प्रायः संभव नहीं", yes: false },
+    feature: { en: "Works without birth time", hi: "जन्म समय के बिना भी काम" },
+    shivanii: { en: "Yes — Bhrigu Nadi method", hi: "हाँ — भृगु नाड़ी", yes: true },
+    others: { en: "Usually not possible", hi: "अक्सर संभव नहीं", yes: false },
   },
   {
     feature: { en: "No subscription required", hi: "कोई सब्सक्रिप्शन नहीं" },
-    shivanii: { en: "Pay per reading only", hi: "केवल परामर्श का भुगतान", yes: true },
-    others: { en: "Often monthly fee plans", hi: "अक्सर मासिक शुल्क योजनाएं", yes: false },
+    shivanii: { en: "Pay per reading only", hi: "सिर्फ़ परामर्श का पेमेंट", yes: true },
+    others: { en: "Often monthly fee plans", hi: "अक्सर हर महीने के पैसे वाले प्लान", yes: false },
   },
 ];
 
@@ -80,8 +80,8 @@ export default function WhyShivanii({ freeToolsCount }: WhyShivaniiProps) {
   /* Every number here must be VERIFIABLE on the site itself — a visitor
      burned by fake "10,000+ happy clients" claims elsewhere will check. */
   const STATS = [
-    { end: freeToolsCount, en: "Free Tools — try before you pay", hi: "निःशुल्क टूल्स — पहले परखें" },
-    { end: 100, suffix: "%", en: "Personal — by Shivanii", hi: "व्यक्तिगत — शिवानी द्वारा" },
+    { end: freeToolsCount, en: "Free Tools — try before you pay", hi: "फ्री टूल्स — पहले परखें" },
+    { end: 100, suffix: "%", en: "Personal — by Shivanii", hi: "पर्सनल — ख़ुद शिवानी से" },
     { end: 499, prefix: "₹", en: "Readings Start At", hi: "परामर्श की शुरुआत" },
   ];
 
@@ -95,7 +95,7 @@ export default function WhyShivanii({ freeToolsCount }: WhyShivaniiProps) {
           </h2>
           <p className="section-heading-hi devanagari">
             {isHi
-              ? "स्वचालित नहीं। सामान्य नहीं। एक वास्तविक ज्योतिषी द्वारा।"
+              ? "स्वचालित नहीं। सामान्य नहीं। एक असली ज्योतिषी द्वारा।"
               : "Not automated. Not generic. Personally read by a real Vedic astrologer."}
           </p>
         </Reveal>
@@ -185,7 +185,7 @@ export default function WhyShivanii({ freeToolsCount }: WhyShivaniiProps) {
               {isHi ? "अभी बुक करें" : "Book a Reading"}
             </a>
             <p style={{ color: "var(--muted)", fontSize: "0.82rem", fontStyle: "italic" }}>
-              {isHi ? "शुरुआत ₹499 से — कोई छिपा हुआ शुल्क नहीं" : "Starting ₹499 · Flat rate · No per-minute meter"}
+              {isHi ? "शुरुआत ₹499 से — कोई छिपा हुआ चार्ज नहीं" : "Starting ₹499 · Flat rate · No per-minute meter"}
             </p>
           </div>
         </Reveal>

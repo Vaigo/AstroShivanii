@@ -27,7 +27,7 @@ export default function LoginForm({ onDone }: { onDone: (user: SiteUser) => void
         : await siteRegister(email.trim(), password, name.trim());
       onDone(u);
     } catch (err) {
-      setError(err instanceof SiteApiError ? err.message : (isHi ? "कुछ गलत हो गया — पुनः प्रयास करें" : "Something went wrong — please try again"));
+      setError(err instanceof SiteApiError ? err.message : (isHi ? "कुछ गलत हो गया — फिर से कोशिश करें" : "Something went wrong — please try again"));
     } finally {
       setBusy(false);
     }
@@ -41,7 +41,7 @@ export default function LoginForm({ onDone }: { onDone: (user: SiteUser) => void
             className={`btn btn-sm ${mode === m ? "btn-secondary" : "btn-ghost"}`}
             style={{ flex: 1 }}
             onClick={() => { setMode(m); setError(""); }}>
-            {m === "login" ? (isHi ? "लॉगिन" : "Login") : (isHi ? "नया खाता" : "Sign Up")}
+            {m === "login" ? (isHi ? "लॉगिन" : "Login") : (isHi ? "नया अकाउंट" : "Sign Up")}
           </button>
         ))}
       </div>
@@ -74,7 +74,7 @@ export default function LoginForm({ onDone }: { onDone: (user: SiteUser) => void
         {error && <p className="form-error" style={{ marginBottom: "0.75rem" }}>{pickMessageLang(error, isHi)}</p>}
 
         <button type="submit" className="btn btn-primary" disabled={busy} style={{ width: "100%" }}>
-          {busy ? "…" : mode === "login" ? (isHi ? "लॉगिन करें" : "Log In") : (isHi ? "खाता बनाएं" : "Create Account")}
+          {busy ? "…" : mode === "login" ? (isHi ? "लॉगिन करें" : "Log In") : (isHi ? "अकाउंट बनाएं" : "Create Account")}
         </button>
       </form>
     </>

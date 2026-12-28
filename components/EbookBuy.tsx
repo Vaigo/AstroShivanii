@@ -73,7 +73,7 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
             setMailTo(accountReceiptEmail());
           } catch {
             if (!(await check(r.razorpay_order_id))) {
-              setError(say("भुगतान की पुष्टि नहीं हो पाई। थोड़ी देर में यह पेज दोबारा खोलें, या WhatsApp पर बताएं।",
+              setError(say("पेमेंट कन्फ़र्म नहीं हो पाया। थोड़ी देर में यह पेज दोबारा खोलें, या WhatsApp पर बताएं।",
                 "We couldn't confirm the payment. Open this page again in a moment, or tell us on WhatsApp."));
             }
           } finally {
@@ -85,18 +85,18 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
             const paid = await check(order.order_id);
             setPaying(false);
             if (!paid) {
-              setError(say("भुगतान पूरा नहीं हुआ। पैसे कट गए हों, तो थोड़ी देर में यह पेज दोबारा खोलें।",
+              setError(say("पेमेंट पूरा नहीं हुआ। पैसे कट गए हों, तो थोड़ी देर में यह पेज दोबारा खोलें।",
                 "The payment wasn't completed. If money was deducted, open this page again in a moment."));
             }
           },
         },
       });
-      rzp.on("payment.failed", () => setError(say("भुगतान विफल रहा — कृपया पुनः प्रयास करें", "Payment failed — please try again")));
+      rzp.on("payment.failed", () => setError(say("पेमेंट फ़ेल रहा — फिर से कोशिश करें", "Payment failed — please try again")));
       remember(slug, order.order_id);
       rzp.open();
     } catch {
       setPaying(false);
-      setError(say("ऑनलाइन भुगतान अभी नहीं खुल पाया — थोड़ी देर बाद प्रयास करें", "Payment couldn't open right now — please try again in a moment"));
+      setError(say("ऑनलाइन पेमेंट अभी नहीं खुल पाया — थोड़ी देर बाद कोशिश करें", "Payment couldn't open right now — please try again in a moment"));
     }
   }
 
@@ -122,17 +122,17 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
     <div className={`tu-paywall ${css.buy}`}>
       <div className="tu-paywall-price">₹{EBOOK_PRICE}</div>
       <div className={`tu-paywall-sub${isHi ? " devanagari" : ""}`}>
-        {say(`${nameHi} राशि की पूरी PDF · भुगतान के तुरंत बाद डाउनलोड`, `The full ${spoken} PDF (in Hindi) · download right after payment`)}
+        {say(`${nameHi} राशि की पूरी PDF · पेमेंट के तुरंत बाद डाउनलोड`, `The full ${spoken} PDF (in Hindi) · download right after payment`)}
       </div>
       <PayPhoneField isHi={isHi} value={phone} onChange={setPhone} idPrefix={idPrefix} />
       <button type="button" className="btn btn-primary" style={{ width: "100%" }} onClick={pay}
         disabled={paying || !normalizePhone(phone)}>
-        {paying ? say("भुगतान खुल रहा है…", "Opening payment…") : say(`₹${EBOOK_PRICE} में PDF पाएं — UPI / कार्ड`, `Get the PDF for ₹${EBOOK_PRICE} — UPI / Card`)}
+        {paying ? say("पेमेंट खुल रहा है…", "Opening payment…") : say(`₹${EBOOK_PRICE} में PDF पाएं — UPI / कार्ड`, `Get the PDF for ₹${EBOOK_PRICE} — UPI / Card`)}
       </button>
       {error && (
         <p className={hiClass} role="alert" style={{ fontSize: ".85rem", color: "#ffd7c9", margin: ".7rem 0 0" }}>
           {error}{" "}
-          <a href={waLink(`नमस्ते, ${nameHi} राशिफल 2027 PDF के भुगतान में मदद चाहिए।`)} target="_blank" rel="noopener noreferrer"
+          <a href={waLink(`नमस्ते, ${nameHi} राशिफल 2027 PDF के पेमेंट में मदद चाहिए।`)} target="_blank" rel="noopener noreferrer"
             style={{ color: "var(--gold-bright)", textDecoration: "underline" }}>WhatsApp</a>
         </p>
       )}

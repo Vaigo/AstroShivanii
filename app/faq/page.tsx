@@ -4,7 +4,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqList from "./FaqList";
 
 export const metadata: Metadata = {
-  title: "आम सवाल: बुकिंग, दाम, सही जन्म समय, गोपनीयता — FAQ",
+  title: "आम सवाल: बुकिंग, दाम, सही जन्म समय, प्राइवेसी — FAQ",
   description:
     "परामर्श से जुड़े आम सवाल: बुकिंग कैसे होती है, जन्म समय न पता हो तो क्या करें, जवाब कब मिलता है, पैसे वापसी का नियम और आपकी जानकारी की सुरक्षा।",
   alternates: { canonical: "/faq/" },

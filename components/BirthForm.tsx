@@ -111,7 +111,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
 
       <div className="form-group">
         <label className="form-label">
-          {dayUnknown ? (isHi ? "जन्म वर्ष व महीना" : "Birth year & month") : t("form.dob")}
+          {dayUnknown ? (isHi ? "जन्म का साल और महीना" : "Birth year & month") : t("form.dob")}
         </label>
         <input
           type={dayUnknown ? "month" : "date"}
@@ -136,7 +136,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
           <span className={`form-hint${isHi ? " devanagari" : ""}`}>
             {requireTime
               ? (isHi
-                  ? "यह ज़रूरी है — यही तय करता है कि आपका लग्न (उदय राशि) व सभी भाव कौन-से हैं। जन्म प्रमाण-पत्र, अस्पताल की पर्ची या माता-पिता से जांचकर सबसे सटीक समय भरें — कुछ मिनट का अंतर भी लग्न बदल सकता है।"
+                  ? "यह ज़रूरी है — यही तय करता है कि आपका लग्न (उदय राशि) व सभी भाव कौन-से हैं। जन्म प्रमाण-पत्र, अस्पताल की पर्ची या माता-पिता से जांचकर सबसे सही समय भरें — कुछ मिनट का अंतर भी लग्न बदल सकता है।"
                   : "This is required — it's what determines your ascendant (rising sign) and all 12 houses. Use the time from a birth certificate, hospital record, or parents' memory for best accuracy — even a few minutes' difference can change the ascendant.")
               : t("form.noTimeTip")}
           </span>
@@ -159,7 +159,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
               className={isHi ? "devanagari" : undefined}
               style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.78rem", color: "var(--maroon)", fontWeight: 600, textDecoration: "underline", padding: 0 }}
             >
-              {isHi ? "अपना स्थान नहीं मिल रहा? निर्देशांक स्वयं दर्ज करें" : "Can't find your place? Enter coordinates manually"}
+              {isHi ? "अपना स्थान नहीं मिल रहा? लैटिट्यूड-लॉन्गिट्यूड ख़ुद डालें" : "Can't find your place? Enter coordinates manually"}
             </button>
           </p>
         </>

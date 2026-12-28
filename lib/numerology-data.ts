@@ -33,7 +33,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः",
     luckyNumbers: [1, 2, 4],
     luckyAlphabets: ["A", "E", "I", "O", "U"],
-    description:  { en: "Ruled by the Sun — natural leader, courageous, and ambitious. Number 1 people shine when given independence and authority.", hi: "सूर्य द्वारा शासित — प्राकृतिक नेता, साहसी और महत्वाकांक्षी। मूलांक 1 के लोग स्वतंत्रता में सबसे चमकते हैं।" },
+    description:  { en: "Ruled by the Sun — natural leader, courageous, and ambitious. Number 1 people shine when given independence and authority.", hi: "स्वामी सूर्य — प्राकृतिक नेता, साहसी और महत्वाकांक्षी। मूलांक 1 के लोग स्वतंत्रता में सबसे चमकते हैं।" },
     traits:       { en: ["Leadership", "Confidence", "Creativity", "Independence"], hi: ["नेतृत्व", "आत्मविश्वास", "रचनात्मकता", "स्वतंत्रता"] },
   },
   2: {
@@ -51,7 +51,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ श्रां श्रीं श्रौं सः चंद्रमसे नमः",
     luckyNumbers: [2, 7],
     luckyAlphabets: ["B", "K", "R"],
-    description:  { en: "Ruled by the Moon — intuitive, sensitive, and deeply emotional. Number 2 people have a gift for relationships and diplomacy.", hi: "चंद्रमा द्वारा शासित — सहज, संवेदनशील और भावनात्मक। मूलांक 2 संबंधों और कूटनीति में कुशल होते हैं।" },
+    description:  { en: "Ruled by the Moon — intuitive, sensitive, and deeply emotional. Number 2 people have a gift for relationships and diplomacy.", hi: "स्वामी चंद्रमा — सहज, संवेदनशील और भावनात्मक। मूलांक 2 संबंधों और कूटनीति में कुशल होते हैं।" },
     traits:       { en: ["Intuition", "Diplomacy", "Sensitivity", "Patience"], hi: ["अंतर्ज्ञान", "कूटनीति", "संवेदनशीलता", "धैर्य"] },
   },
   3: {
@@ -69,7 +69,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः",
     luckyNumbers: [3, 6, 9],
     luckyAlphabets: ["C", "G", "L", "S"],
-    description:  { en: "Ruled by Jupiter — wise, generous, and philosophical. Number 3 people are teachers, speakers, and optimists who uplift everyone around them.", hi: "गुरु द्वारा शासित — बुद्धिमान, उदार और दार्शनिक। मूलांक 3 शिक्षक, वक्ता और आशावादी होते हैं।" },
+    description:  { en: "Ruled by Jupiter — wise, generous, and philosophical. Number 3 people are teachers, speakers, and optimists who uplift everyone around them.", hi: "स्वामी गुरु — बुद्धिमान, उदार और दार्शनिक। मूलांक 3 शिक्षक, वक्ता और आशावादी होते हैं।" },
     traits:       { en: ["Wisdom", "Optimism", "Communication", "Generosity"], hi: ["बुद्धि", "आशावाद", "संचार", "उदारता"] },
   },
   4: {
@@ -87,8 +87,8 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः",
     luckyNumbers: [1, 4, 8],
     luckyAlphabets: ["D", "M", "T"],
-    description:  { en: "Ruled by Rahu — unconventional, hardworking, and often misunderstood. Number 4 people build strong foundations but must guard against stubbornness.", hi: "राहु द्वारा शासित — अपरंपरागत, मेहनती और अक्सर गलत समझे गए। मूलांक 4 मजबूत नींव बनाते हैं।" },
-    traits:       { en: ["Discipline", "Reliability", "Hard Work", "Practicality"], hi: ["अनुशासन", "विश्वसनीयता", "परिश्रम", "व्यावहारिकता"] },
+    description:  { en: "Ruled by Rahu — unconventional, hardworking, and often misunderstood. Number 4 people build strong foundations but must guard against stubbornness.", hi: "स्वामी राहु — अपरंपरागत, मेहनती और अक्सर गलत समझे गए। मूलांक 4 मजबूत नींव बनाते हैं।" },
+    traits:       { en: ["Discipline", "Reliability", "Hard Work", "Practicality"], hi: ["अनुशासन", "विश्वसनीयता", "मेहनत", "व्यावहारिकता"] },
   },
   5: {
     number: 5,
@@ -105,7 +105,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः",
     luckyNumbers: [5, 6],
     luckyAlphabets: ["E", "H", "N", "X"],
-    description:  { en: "Ruled by Mercury — quick-witted, adaptable, and curious. Number 5 people crave freedom and excel in communication, business, and travel.", hi: "बुध द्वारा शासित — चतुर, अनुकूलनशील और जिज्ञासु। मूलांक 5 स्वतंत्रता और संचार में उत्कृष्ट हैं।" },
+    description:  { en: "Ruled by Mercury — quick-witted, adaptable, and curious. Number 5 people crave freedom and excel in communication, business, and travel.", hi: "स्वामी बुध — चतुर, अनुकूलनशील और जिज्ञासु। मूलांक 5 स्वतंत्रता और संचार में उत्कृष्ट हैं।" },
     traits:       { en: ["Adaptability", "Intelligence", "Curiosity", "Freedom"], hi: ["अनुकूलनशीलता", "बुद्धि", "जिज्ञासा", "स्वतंत्रता"] },
   },
   6: {
@@ -123,7 +123,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ द्रां द्रीं द्रौं सः शुक्राय नमः",
     luckyNumbers: [3, 6, 9],
     luckyAlphabets: ["F", "O", "U", "V", "W", "X"],
-    description:  { en: "Ruled by Venus — artistic, harmonious, and loving. Number 6 people are natural nurturers who create beauty in everything they touch.", hi: "शुक्र द्वारा शासित — कलात्मक, सामंजस्यपूर्ण और प्रेमपूर्ण। मूलांक 6 प्राकृतिक पोषक और सौंदर्य के निर्माता हैं।" },
+    description:  { en: "Ruled by Venus — artistic, harmonious, and loving. Number 6 people are natural nurturers who create beauty in everything they touch.", hi: "स्वामी शुक्र — कलात्मक, सामंजस्यपूर्ण और प्रेमपूर्ण। मूलांक 6 प्राकृतिक पोषक और सौंदर्य के निर्माता हैं।" },
     traits:       { en: ["Nurturing", "Harmony", "Artistry", "Responsibility"], hi: ["पोषण", "सामंजस्य", "कला", "जिम्मेदारी"] },
   },
   7: {
@@ -141,8 +141,8 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ स्रां स्रीं स्रौं सः केतवे नमः",
     luckyNumbers: [2, 7],
     luckyAlphabets: ["G", "O", "P", "Y", "Z"],
-    description:  { en: "Ruled by Ketu — deeply spiritual, analytical, and mysterious. Number 7 people are seekers of truth who need solitude to recharge and discover deeper meaning.", hi: "केतु द्वारा शासित — गहराई से आध्यात्मिक, विश्लेषणात्मक और रहस्यमय। मूलांक 7 सत्य के साधक हैं।" },
-    traits:       { en: ["Spirituality", "Analysis", "Intuition", "Wisdom"], hi: ["आध्यात्मिकता", "विश्लेषण", "अंतर्ज्ञान", "बुद्धि"] },
+    description:  { en: "Ruled by Ketu — deeply spiritual, analytical, and mysterious. Number 7 people are seekers of truth who need solitude to recharge and discover deeper meaning.", hi: "स्वामी केतु — गहराई से आध्यात्मिक, एनालिटिकल और रहस्यमय। मूलांक 7 सत्य के साधक हैं।" },
+    traits:       { en: ["Spirituality", "Analysis", "Intuition", "Wisdom"], hi: ["आध्यात्मिकता", "एनालिसिस", "अंतर्ज्ञान", "बुद्धि"] },
   },
   8: {
     number: 8,
@@ -159,7 +159,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः",
     luckyNumbers: [4, 8],
     luckyAlphabets: ["F", "H", "P", "Q", "Z"],
-    description:  { en: "Ruled by Saturn — powerful, ambitious, and karmic. Number 8 is the number of power, material success, and destiny. Success comes late but lasts forever.", hi: "शनि द्वारा शासित — शक्तिशाली, महत्वाकांक्षी और कार्मिक। मूलांक 8 शक्ति और भाग्य का अंक है।" },
+    description:  { en: "Ruled by Saturn — powerful, ambitious, and karmic. Number 8 is the number of power, material success, and destiny. Success comes late but lasts forever.", hi: "स्वामी शनि — शक्तिशाली, महत्वाकांक्षी और कार्मिक। मूलांक 8 शक्ति और भाग्य का अंक है।" },
     traits:       { en: ["Ambition", "Perseverance", "Authority", "Karma"], hi: ["महत्वाकांक्षा", "दृढ़ता", "अधिकार", "कर्म"] },
   },
   9: {
@@ -177,7 +177,7 @@ export const PROFILES: Record<number, NumProfile> = {
     mantra:       "ॐ क्रां क्रीं क्रौं सः भौमाय नमः",
     luckyNumbers: [3, 6, 9],
     luckyAlphabets: ["I", "R"],
-    description:  { en: "Ruled by Mars — courageous, energetic, and humanitarian. Number 9 is the number of completion and universal love. These people live to serve.", hi: "मंगल द्वारा शासित — साहसी, ऊर्जावान और मानवतावादी। मूलांक 9 पूर्णता और सार्वभौमिक प्रेम का अंक है।" },
+    description:  { en: "Ruled by Mars — courageous, energetic, and humanitarian. Number 9 is the number of completion and universal love. These people live to serve.", hi: "स्वामी मंगल — साहसी, ऊर्जावान और मानवतावादी। मूलांक 9 पूर्णता और सार्वभौमिक प्रेम का अंक है।" },
     traits:       { en: ["Courage", "Compassion", "Leadership", "Humanitarianism"], hi: ["साहस", "करुणा", "नेतृत्व", "मानवता"] },
   },
 };
@@ -194,7 +194,7 @@ export const KARMIC_DEBT: Record<number, {
     theme: { en: "Laziness & Shortcuts", hi: "आलस्य और शॉर्टकट" },
     meaning: {
       en: "In a past life, you avoided hard work and took shortcuts. This life demands consistent effort, discipline, and building things that last. Nothing will come easy — and that is the point.",
-      hi: "पिछले जन्म में आपने परिश्रम से बचाव किया और शॉर्टकट लिए। इस जीवन में निरंतर मेहनत और अनुशासन अनिवार्य है।",
+      hi: "पिछले जन्म में आपने मेहनत से बचाव किया और शॉर्टकट लिए। इस जीवन में लगातार मेहनत और अनुशासन ज़रूरी है।",
     },
     remedy: {
       en: "Worship Lord Hanuman every Tuesday. Chant 'Om Hanumate Namah' 108 times. Never leave work unfinished.",
@@ -210,7 +210,7 @@ export const KARMIC_DEBT: Record<number, {
     },
     remedy: {
       en: "Worship Lord Ganesha every Wednesday. Avoid all intoxicants. Practice daily meditation for 15 minutes.",
-      hi: "हर बुधवार गणेश जी की पूजा करें। सभी नशे से बचें। प्रतिदिन 15 मिनट ध्यान करें।",
+      hi: "हर बुधवार गणेश जी की पूजा करें। सभी नशे से बचें। रोज़ 15 मिनट ध्यान करें।",
     },
   },
   16: {
@@ -218,7 +218,7 @@ export const KARMIC_DEBT: Record<number, {
     theme: { en: "Ego & Shattered Pride", hi: "अहंकार और टूटा हुआ अभिमान" },
     meaning: {
       en: "In a past life, ego and arrogance destroyed important relationships and opportunities. This life brings sudden falls and unexpected losses to teach humility, surrender, and letting go.",
-      hi: "पिछले जन्म में अहंकार ने महत्वपूर्ण रिश्ते और अवसर नष्ट किए। इस जीवन में विनम्रता और समर्पण सीखना है।",
+      hi: "पिछले जन्म में अहंकार ने ज़रूरी रिश्ते और अवसर नष्ट किए। इस जीवन में विनम्रता और समर्पण सीखना है।",
     },
     remedy: {
       en: "Worship Goddess Kali every Saturday. Donate to temples or the underprivileged anonymously. Practice 'I am a servant, not a master.'",
@@ -248,7 +248,7 @@ export const KARMIC_LESSONS: Record<number, {
   1: {
     theme:  { en: "Independence & Leadership", hi: "स्वतंत्रता और नेतृत्व" },
     lesson: { en: "You shy away from taking initiative and leading. Your life lesson is to develop confidence, self-reliance, and the courage to stand alone when needed.", hi: "आप नेतृत्व से बचते हैं। आपका कर्म-पाठ है — आत्मविश्वास और स्वावलंबन विकसित करना।" },
-    remedy: { en: "Take on one leadership role. Make decisions on your own — even small ones.", hi: "एक नेतृत्व की भूमिका लें। अपने निर्णय स्वयं लें — चाहे छोटे हों।" },
+    remedy: { en: "Take on one leadership role. Make decisions on your own — even small ones.", hi: "एक नेतृत्व की भूमिका लें। अपने फ़ैसले ख़ुद लें — चाहे छोटे हों।" },
   },
   2: {
     theme:  { en: "Relationships & Sensitivity", hi: "संबंध और संवेदनशीलता" },
@@ -263,7 +263,7 @@ export const KARMIC_LESSONS: Record<number, {
   4: {
     theme:  { en: "Order & Discipline", hi: "व्यवस्था और अनुशासन" },
     lesson: { en: "Structure feels restrictive. Your lesson is to embrace discipline, routine, and building things step by step with patience.", hi: "व्यवस्था बंधनकारी लगती है। आपका पाठ है — अनुशासन और धैर्य से चीजें बनाना।" },
-    remedy: { en: "Keep a fixed daily routine for 21 days. Organize one space in your home first.", hi: "21 दिन के लिए एक निश्चित दिनचर्या बनाएं। पहले घर की एक जगह व्यवस्थित करें।" },
+    remedy: { en: "Keep a fixed daily routine for 21 days. Organize one space in your home first.", hi: "21 दिन के लिए एक फ़िक्स रूटीन बनाएं। पहले घर की एक जगह व्यवस्थित करें।" },
   },
   5: {
     theme:  { en: "Freedom & Adaptability", hi: "स्वतंत्रता और अनुकूलनशीलता" },
@@ -277,18 +277,18 @@ export const KARMIC_LESSONS: Record<number, {
   },
   7: {
     theme:  { en: "Trust & Spiritual Faith", hi: "विश्वास और आत्मिक आस्था" },
-    lesson: { en: "You rely only on logic and distrust the unseen. Your lesson is to develop inner knowing, spiritual faith, and trust that the universe is supporting you.", hi: "आप केवल तर्क पर निर्भर हैं। आपका पाठ है — आंतरिक ज्ञान और ईश्वर पर विश्वास विकसित करना।" },
-    remedy: { en: "Meditate for 10 minutes daily. Spend time in nature. Pray even when answers aren't clear.", hi: "प्रतिदिन 10 मिनट ध्यान करें। प्रकृति में समय बिताएं। उत्तर न मिलने पर भी प्रार्थना करें।" },
+    lesson: { en: "You rely only on logic and distrust the unseen. Your lesson is to develop inner knowing, spiritual faith, and trust that the universe is supporting you.", hi: "आप सिर्फ़ लॉजिक पर चलते हैं। आपका पाठ है — आंतरिक ज्ञान और ईश्वर पर विश्वास विकसित करना।" },
+    remedy: { en: "Meditate for 10 minutes daily. Spend time in nature. Pray even when answers aren't clear.", hi: "रोज़ 10 मिनट ध्यान करें। प्रकृति में समय बिताएं। जवाब न मिलने पर भी प्रार्थना करें।" },
   },
   8: {
     theme:  { en: "Material Power & Wisdom", hi: "भौतिक शक्ति और बुद्धि" },
-    lesson: { en: "Money, authority, and ambition feel uncomfortable. Your lesson is financial wisdom, healthy ambition, and learning that power can be used for good.", hi: "धन, अधिकार और महत्वाकांक्षा असहज लगती है। आपका पाठ है — वित्तीय बुद्धि और सकारात्मक शक्ति का उपयोग।" },
-    remedy: { en: "Set a financial goal. Track your spending. Accept that abundance is not a sin.", hi: "एक वित्तीय लक्ष्य निर्धारित करें। खर्च ट्रैक करें। समझें कि समृद्धि पाप नहीं है।" },
+    lesson: { en: "Money, authority, and ambition feel uncomfortable. Your lesson is financial wisdom, healthy ambition, and learning that power can be used for good.", hi: "धन, अधिकार और महत्वाकांक्षा असहज लगती है। आपका पाठ है — फ़ाइनेंशियल बुद्धि और सकारात्मक शक्ति का इस्तेमाल।" },
+    remedy: { en: "Set a financial goal. Track your spending. Accept that abundance is not a sin.", hi: "एक फ़ाइनेंशियल लक्ष्य तय करें। खर्च ट्रैक करें। समझें कि समृद्धि पाप नहीं है।" },
   },
   9: {
     theme:  { en: "Compassion & Completion", hi: "करुणा और पूर्णता" },
     lesson: { en: "Letting go and serving without expectation is your deepest challenge. Your lesson is universal love, forgiveness, and completing what you begin.", hi: "जाने देना और निस्वार्थ सेवा आपकी गहरी चुनौती है। आपका पाठ है — विश्वव्यापी प्रेम और क्षमा।" },
-    remedy: { en: "Forgive someone this week — even if only in your heart. Complete one unfinished project.", hi: "इस सप्ताह किसी को माफ करें — चाहे केवल मन में। एक अधूरा प्रोजेक्ट पूरा करें।" },
+    remedy: { en: "Forgive someone this week — even if only in your heart. Complete one unfinished project.", hi: "इस सप्ताह किसी को माफ करें — चाहे सिर्फ़ मन में। एक अधूरा प्रोजेक्ट पूरा करें।" },
   },
 };
 
@@ -328,10 +328,10 @@ export const KUA_GROUP_INFO: Record<"east" | "west", { label: { en: string; hi: 
 export const PLANES = [
   { key: "mental",    label: { en: "Mental Plane",    hi: "मानसिक समतल" },    numbers: [4, 9, 2], desc: { en: "Intellect, imagination, memory",  hi: "बुद्धि, कल्पना, स्मृति" } },
   { key: "emotional", label: { en: "Emotional Plane",  hi: "भावनात्मक समतल" }, numbers: [3, 5, 7], desc: { en: "Feelings, sensitivity, intuition", hi: "भावनाएं, संवेदनशीलता, अंतर्ज्ञान" } },
-  { key: "practical", label: { en: "Practical Plane",  hi: "व्यावहारिक समतल" }, numbers: [8, 1, 6], desc: { en: "Material success, action, stability", hi: "भौतिक सफलता, कार्य, स्थिरता" } },
-  { key: "vision",    label: { en: "Vision Plane",     hi: "दृष्टि समतल" },    numbers: [4, 3, 8], desc: { en: "Long-range vision, perception",     hi: "दीर्घकालिक दृष्टि, धारणा" } },
+  { key: "practical", label: { en: "Practical Plane",  hi: "प्रैक्टिकल समतल" }, numbers: [8, 1, 6], desc: { en: "Material success, action, stability", hi: "भौतिक सफलता, काम, स्थिरता" } },
+  { key: "vision",    label: { en: "Vision Plane",     hi: "दृष्टि समतल" },    numbers: [4, 3, 8], desc: { en: "Long-range vision, perception",     hi: "लंबे समय की दृष्टि, धारणा" } },
   { key: "will",      label: { en: "Will Plane",       hi: "इच्छाशक्ति समतल" }, numbers: [9, 5, 1], desc: { en: "Determination, willpower, drive",   hi: "दृढ़ता, इच्छाशक्ति, प्रेरणा" } },
-  { key: "action",    label: { en: "Action Plane",     hi: "क्रिया समतल" },    numbers: [2, 7, 6], desc: { en: "Execution, practicality, results",  hi: "क्रियान्वयन, व्यावहारिकता, परिणाम" } },
+  { key: "action",    label: { en: "Action Plane",     hi: "क्रिया समतल" },    numbers: [2, 7, 6], desc: { en: "Execution, practicality, results",  hi: "क्रियान्वयन, व्यावहारिकता, रिज़ल्ट" } },
   { key: "golden",    label: { en: "Rajyog (Golden)",  hi: "राजयोग (स्वर्ण)" }, numbers: [4, 5, 6], desc: { en: "Artistic success and prosperity",   hi: "कलात्मक सफलता और समृद्धि" } },
   { key: "silver",    label: { en: "Rajyog (Silver)",  hi: "राजयोग (रजत)" },   numbers: [2, 5, 8], desc: { en: "Material power and authority",      hi: "भौतिक शक्ति और अधिकार" } },
 ];

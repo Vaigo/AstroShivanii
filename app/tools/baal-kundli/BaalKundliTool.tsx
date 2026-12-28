@@ -72,8 +72,8 @@ export default function BaalKundliTool() {
           {isHi ? (
             <p className="devanagari">
               अपने <span className="hl">बच्चे</span> की जन्म-कुंडली बनाएं — <span className="hl">नामकरण के लिए
-              शुभ अक्षर</span>, लग्न, ग्रह-स्थिति और वर्तमान दशा देखें, बिल्कुल निःशुल्क। स्वभाव, स्वास्थ्य व
-              शिक्षा की गहराई से व्याख्या नीचे व्यक्तिगत परामर्श के रूप में उपलब्ध है।{" "}
+              शुभ अक्षर</span>, लग्न, ग्रह-स्थिति और अभी की दशा देखें, बिल्कुल फ्री। स्वभाव, स्वास्थ्य व
+              शिक्षा की गहराई से व्याख्या नीचे पर्सनल परामर्श के रूप में मिलती है।{" "}
               <Link href="/guides/what-is-baal-kundli" style={{ color: "var(--maroon)", fontWeight: 600 }}>
                 बाल कुंडली क्या है? →
               </Link>
@@ -96,7 +96,7 @@ export default function BaalKundliTool() {
           <PatrikaFrame>
             <div className="form-2col">
               <div className="form-group">
-                <label className="form-label" htmlFor="bk-name">{isHi ? "बच्चे का नाम (वैकल्पिक)" : "Child's name (optional)"}</label>
+                <label className="form-label" htmlFor="bk-name">{isHi ? "बच्चे का नाम (ऑप्शनल)" : "Child's name (optional)"}</label>
                 <input
                   id="bk-name"
                   className="form-input"
@@ -108,7 +108,7 @@ export default function BaalKundliTool() {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="bk-gender">{isHi ? "लिंग (वैकल्पिक)" : "Gender (optional)"}</label>
+                <label className="form-label" htmlFor="bk-gender">{isHi ? "लिंग (ऑप्शनल)" : "Gender (optional)"}</label>
                 <select
                   id="bk-gender"
                   className="form-select"
@@ -152,11 +152,11 @@ export default function BaalKundliTool() {
               <div className="tu-teaser-box" style={{ marginBottom: "1rem" }}>
                 <p className={isHi ? "devanagari" : undefined}>
                   {isHi
-                    ? "यह टूल विशेष रूप से बच्चों के लिए बनाया गया है — वयस्क के लिए हमारा पूर्ण कुंडली टूल देखें।"
+                    ? "यह टूल विशेष रूप से बच्चों के लिए बनाया गया है — वयस्क के लिए हमारा पूरा कुंडली टूल देखें।"
                     : "This tool is built specifically for children — for an adult, try our regular Kundli tool."}
                 </p>
                 <Link href="/tools/kundli" className="btn btn-ghost btn-sm" style={{ marginTop: "0.5rem", display: "inline-block" }}>
-                  {isHi ? "पूर्ण कुंडली टूल पर जाएं →" : "Go to the full Kundli tool →"}
+                  {isHi ? "पूरे कुंडली टूल पर जाएं →" : "Go to the full Kundli tool →"}
                 </Link>
               </div>
             )}
@@ -175,16 +175,16 @@ export default function BaalKundliTool() {
               cta={{
                 hideTurantUttar: true,
                 locked: [
-                  { en: "Your child's temperament & learning style — in depth", hi: "बच्चे का स्वभाव व सीखने की शैली — विस्तार से" },
-                  { en: "Health tendencies to watch (awareness, not diagnosis)", hi: "स्वास्थ्य की मूल प्रवृत्तियाँ (सावधानी हेतु, निदान नहीं)" },
-                  { en: "Direction for education & natural interests", hi: "शिक्षा व प्राकृतिक रुचियों की दिशा" },
+                  { en: "Your child's temperament & learning style — in depth", hi: "बच्चे का स्वभाव और सीखने की शैली — विस्तार से" },
+                  { en: "Health tendencies to watch (awareness, not diagnosis)", hi: "स्वास्थ्य की मूल प्रवृत्तियाँ (सावधानी के लिए, निदान नहीं)" },
+                  { en: "Direction for education & natural interests", hi: "शिक्षा और प्राकृतिक रुचियों की दिशा" },
                   { en: "Next 3 dasha chapters — childhood through teenage years", hi: "अगले 3 दशा-चरण — बचपन से किशोरावस्था तक" },
-                  { en: "Guidance for naming, Mundan & other samskaras", hi: "नामकरण, मुंडन व अन्य संस्कारों के लिए मार्गदर्शन" },
-                  { en: "Personalised remedies — for parents, on the child's behalf", hi: "व्यक्तिगत उपाय — माता-पिता के लिए (बच्चे की ओर से)" },
+                  { en: "Guidance for naming, Mundan & other samskaras", hi: "नामकरण, मुंडन और दूसरे संस्कारों के लिए गाइडेंस" },
+                  { en: "Personalised remedies — for parents, on the child's behalf", hi: "पर्सनल उपाय — माता-पिता के लिए (बच्चे की ओर से)" },
                 ],
                 hook: {
                   en: "This is the WHAT of your child's chart. What it means — temperament, health, education — is a personal conversation.",
-                  hi: "यह आपके बच्चे की कुंडली का \"क्या\" है। स्वभाव, स्वास्थ्य व शिक्षा में इसका वास्तविक अर्थ एक व्यक्तिगत संवाद है।",
+                  hi: "यह आपके बच्चे की कुंडली का \"क्या\" है। स्वभाव, स्वास्थ्य और शिक्षा में इसका असली अर्थ एक पर्सनल संवाद है।",
                 },
                 waText: `Namaste Shivanii ji! I made my child${childFirstName ? ` (${childFirstName})` : ""}'s Baal Kundli on your website — ${result.ascendant.sign} lagna, Moon in ${result.moon_nakshatra?.name} nakshatra. I would like a full personal reading for my child.`,
                 reading: { href: "/readings/ask-one-question", labelEn: "Ask Shivanii Directly ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" },
@@ -199,7 +199,7 @@ export default function BaalKundliTool() {
               <Icon name="leaf" size={40} strokeWidth={1.3} />
             </div>
             <p className={isHi ? "devanagari" : undefined}>
-              {isHi ? "जन्म विवरण डालें — बाल कुंडली नीचे दिखेगी" : "Enter birth details — the Baal Kundli will appear below"}
+              {isHi ? "जन्म की डिटेल डालें — बाल कुंडली नीचे दिखेगी" : "Enter birth details — the Baal Kundli will appear below"}
             </p>
           </div>
         )}

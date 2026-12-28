@@ -47,14 +47,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     {
       q: `${def.hi} 2026 में कब है?`,
       a: c.date
-        ? `${def.hi} 2026 में ${fmtHi(c.date)}${c.weekday ? ` (${WEEKDAY_HI[c.weekday] ?? c.weekday})` : ""} को है। यह तारीख वास्तविक खगोलीय गणना (लाहिरी अयनांश, सूर्योदय-व्यापिनी तिथि परम्परा) से निकाली गई है — स्थानीय पंचांग से एक दिन का अंतर संभव है।`
-        : `${def.hi} की सटीक तारीख इस समय लोड नहीं हो पाई — ऊपर का पेज अगली गणना पर स्वतः अपडेट हो जाएगा। हमारा पंचांग टूल भी देख सकते हैं।`,
+        ? `${def.hi} 2026 में ${fmtHi(c.date)}${c.weekday ? ` (${WEEKDAY_HI[c.weekday] ?? c.weekday})` : ""} को है। यह तारीख ग्रहों के असली कैलकुलेशन (लाहिरी अयनांश, सूर्योदय-व्यापिनी तिथि परम्परा) से निकाली गई है — स्थानीय पंचांग से एक दिन का अंतर संभव है।`
+        : `${def.hi} की सही तारीख इस समय लोड नहीं हो पाई — ऊपर का पेज अगले कैलकुलेशन पर अपने आप अपडेट हो जाएगा। हमारा पंचांग टूल भी देख सकते हैं।`,
     },
     {
       q: `${def.hi} पर पूजा का शुभ समय क्या रहेगा?`,
       a: c.shubhSlots.length
-        ? `उस दिन के शुभ चौघड़िया (दिल्ली सूर्योदय से): ${c.shubhSlots.map((s) => `${CHOG_HI[s.name] ?? s.name} ${s.start}–${s.end}`).join(", ")}${c.abhijit ? `; अभिजीत मुहूर्त ${c.abhijit.start}–${c.abhijit.end}` : ""}। आपके शहर में कुछ मिनट का अंतर होगा — अपने शहर का सटीक चौघड़िया हमारे चौघड़िया टूल में देखें।`
-        : "उस दिन के शुभ चौघड़िया हमारे चौघड़िया टूल में देखें — हर शहर के सूर्योदय से सटीक समय मिलेगा। साथ में राहु काल अवश्य टालें।",
+        ? `उस दिन के शुभ चौघड़िया (दिल्ली सूर्योदय से): ${c.shubhSlots.map((s) => `${CHOG_HI[s.name] ?? s.name} ${s.start}–${s.end}`).join(", ")}${c.abhijit ? `; अभिजीत मुहूर्त ${c.abhijit.start}–${c.abhijit.end}` : ""}। आपके शहर में कुछ मिनट का अंतर होगा — अपने शहर का सही चौघड़िया हमारे चौघड़िया टूल में देखें।`
+        : "उस दिन के शुभ चौघड़िया हमारे चौघड़िया टूल में देखें — हर शहर के सूर्योदय से सही समय मिलेगा। साथ में राहु काल ज़रूर टालें।",
     },
     ...(c.next ? [{ q: `${def.hi} 2027 में कब है?`, a: `${def.hi} ${fmtHi(c.next)} (${weekdayHi(c.next)}) को है।` }] : []),
     {
@@ -102,7 +102,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <div className="container" style={{ maxWidth: "860px" }}>
         <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Festivals 2026", nameHi: "व्रत-त्योहार 2026", href: "/festivals-2026" }, { name: def.hi }]} />
         <h1 className="section-heading">{def.hi} 2026 — कब है, शुभ मुहूर्त</h1>
-        <p className="section-heading-hi devanagari">{def.en} · तारीख खगोलीय गणना से, अनुमान से नहीं</p>
+        <p className="section-heading-hi devanagari">{def.en} · तारीख ग्रहों के कैलकुलेशन से, अंदाज़े से नहीं</p>
 
         <div
           className="result-box devanagari"
@@ -129,12 +129,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </p>
               )}
               <p style={{ fontSize: "0.75rem", color: "var(--muted)", margin: "0.6rem 0 0" }}>
-                समय दिल्ली सूर्योदय से — अपने शहर का सटीक समय <Link href="/choghadiya/">चौघड़िया टूल</Link> में देखें
+                समय दिल्ली सूर्योदय से — अपने शहर का सही समय <Link href="/choghadiya/">चौघड़िया टूल</Link> में देखें
               </p>
             </>
           ) : (
             <p style={{ fontSize: "1rem", color: "var(--muted)", margin: 0 }}>
-              तारीख अस्थायी रूप से उपलब्ध नहीं — <Link href="/festivals-2026/">पूरा त्योहार कैलेंडर</Link> देखें।
+              तारीख अभी नहीं मिल रही — <Link href="/festivals-2026/">पूरा त्योहार कैलेंडर</Link> देखें।
             </p>
           )}
         </div>
@@ -161,7 +161,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ))}
           </div>
 
-          <h2 className="guide-h2 devanagari">2026 के अन्य व्रत-त्योहार</h2>
+          <h2 className="guide-h2 devanagari">2026 के दूसरे व्रत-त्योहार</h2>
           <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
             {FESTIVAL_PAGES.filter((f) => f.slug !== def.slug).map((f, i) => (
               <span key={f.slug}>

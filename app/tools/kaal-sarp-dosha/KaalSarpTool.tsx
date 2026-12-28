@@ -105,8 +105,8 @@ export default function KaalSarpTool() {
                 </div>
                 <h2 style={{ fontSize: "1.3rem", color: kaalSarp ? "var(--maroon)" : "#1a7a3a", marginBottom: "0.25rem" }}>
                   {kaalSarp
-                    ? (isHi ? "काल सर्प दोष उपस्थित है" : "Kaal Sarp Dosha is PRESENT")
-                    : (isHi ? "काल सर्प दोष उपस्थित नहीं है" : "Kaal Sarp Dosha is NOT Present")}
+                    ? (isHi ? "काल सर्प दोष है" : "Kaal Sarp Dosha is PRESENT")
+                    : (isHi ? "काल सर्प दोष नहीं है" : "Kaal Sarp Dosha is NOT Present")}
                 </h2>
               </div>
 
@@ -125,7 +125,7 @@ export default function KaalSarpTool() {
                     </p>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--ink-light)", lineHeight: 1.7, margin: "0.6rem 0 0" }}>
                       {isHi
-                        ? "और एक राहत की बात — यह पूरी ज़िंदगी असर नहीं करता। ज़्यादातर समय यह सोया रहता है और कुछ खास वर्षों में ही महसूस होता है। कई कुंडलियों में तो कुछ शर्तें पूरी होने पर यह अपने-आप लगभग बेअसर (भंग) भी हो जाता है — यह आपकी पूरी कुंडली देखकर ही पता चलता है।"
+                        ? "और एक राहत की बात — यह पूरी ज़िंदगी असर नहीं करता। ज़्यादातर समय यह सोया रहता है और कुछ खास सालों में ही महसूस होता है। कई कुंडलियों में तो कुछ शर्तें पूरी होने पर यह अपने-आप लगभग बेअसर (भंग) भी हो जाता है — यह आपकी पूरी कुंडली देखकर ही पता चलता है।"
                         : "And here's the reassuring part — it doesn't act your whole life. Most of the time it stays dormant, felt only during certain specific years. In many charts, certain conditions even cancel it out almost entirely (called 'Bhang') — that can only be confirmed by looking at your full chart."}
                     </p>
                   </div>
@@ -138,7 +138,7 @@ export default function KaalSarpTool() {
                     </div>
                     <p className={`result-explain${isHi ? " devanagari" : ""}`}>
                       {isHi
-                        ? "यह सिर्फ यह बताता है कि आपके सातों ग्रह राहु से केतु की ओर बंधे हैं या केतु से राहु की ओर — दिशा से उपाय नहीं बदलते, यह केवल आपकी कुंडली की बनावट पहचानने के लिए है।"
+                        ? "यह सिर्फ यह बताता है कि आपके सातों ग्रह राहु से केतु की ओर बंधे हैं या केतु से राहु की ओर — दिशा से उपाय नहीं बदलते, यह सिर्फ़ आपकी कुंडली की बनावट पहचानने के लिए है।"
                         : "This just tells you which of the two nodes your seven planets are hemmed behind — Rahu leading toward Ketu, or Ketu leading toward Rahu. It doesn't change the remedies; it's simply how this pattern is identified in your chart."}
                     </p>
                   </div>
@@ -178,7 +178,7 @@ export default function KaalSarpTool() {
                     </ul>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.5rem" }}>
                       {isHi
-                        ? "ये सामान्य, गैर-कुंडली-विशेष उपाय हैं। दोष की वास्तविक तीव्रता और सही उपाय आपकी पूर्ण कुंडली देखकर ही तय किए जा सकते हैं।"
+                        ? "ये सामान्य, गैर-कुंडली-विशेष उपाय हैं। दोष की असली ताक़त और सही उपाय आपकी पूरी कुंडली देखकर ही तय किए जा सकते हैं।"
                         : "These are general, not chart-specific. This dosha's real intensity and the right remedy for you can only be judged from your full chart."}
                     </p>
                   </div>
@@ -205,7 +205,7 @@ export default function KaalSarpTool() {
                     <div className="result-label">{isHi ? "आगे क्या जांचें" : "What to Check Next"}</div>
                     <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.85rem", color: "var(--ink-light)", lineHeight: 1.7, margin: "0.4rem 0 0" }}>
                       {isHi
-                        ? <>काल सर्प तो साफ़ निकला — पर कुंडली में देखने योग्य और भी स्थितियां हैं। हमारे निःशुल्क टूल से <a href="/tools/sade-sati" style={{ color: "var(--maroon)", fontWeight: 600 }}>साढ़े साती</a> जांचें (क्या शनि की 7.5 वर्षीय अवधि चल रही है?), या <a href="/tools/matching" style={{ color: "var(--maroon)", fontWeight: 600 }}>गुण मिलान</a> में मंगल दोष देखें।</>
+                        ? <>काल सर्प तो साफ़ निकला — पर कुंडली में देखने लायक और भी स्थितियां हैं। हमारे फ्री टूल से <a href="/tools/sade-sati" style={{ color: "var(--maroon)", fontWeight: 600 }}>साढ़े साती</a> जांचें (क्या शनि के साढ़े सात साल अभी चल रहे हैं?), या <a href="/tools/matching" style={{ color: "var(--maroon)", fontWeight: 600 }}>गुण मिलान</a> में मंगल दोष देखें।</>
                         : <>Kaal Sarp came back clear — but there are other patterns worth checking. Use our free tools to check <a href="/tools/sade-sati" style={{ color: "var(--maroon)", fontWeight: 600 }}>Sade Sati</a> (is Saturn&apos;s 7.5-year period active for you?), or <a href="/tools/matching" style={{ color: "var(--maroon)", fontWeight: 600 }}>Marriage Matching</a> which includes a Mangal Dosha check.</>}
                     </p>
                   </div>
@@ -215,7 +215,7 @@ export default function KaalSarpTool() {
               <Divider />
               <ResultCTA
                 locked={[
-                  { en: "Exact strength & timing of this dosha's effects in your life", hi: "इस दोष के प्रभाव की सटीक ताकत व समय" },
+                  { en: "Exact strength & timing of this dosha's effects in your life", hi: "इस दोष के असर की सही ताकत और समय" },
                   { en: "Whether any cancellation (Kaal Sarp Bhang) applies to you", hi: "क्या कोई भंग योग आप पर लागू होता है" },
                   { en: "Chart-specific remedies, not generic ones", hi: "सामान्य नहीं, कुंडली-विशेष उपाय" },
                 ]}
@@ -224,7 +224,7 @@ export default function KaalSarpTool() {
                     ? "Presence alone doesn't tell the whole story — its real strength depends on your full chart."
                     : "No Kaal Sarp Dosha — but a full reading checks every other dosha too.",
                   hi: kaalSarp
-                    ? "केवल उपस्थिति पूरी कहानी नहीं बताती — इसकी वास्तविक ताकत पूरी कुंडली पर निर्भर करती है।"
+                    ? "सिर्फ़ उपस्थिति पूरी कहानी नहीं बताती — इसकी असली ताकत पूरी कुंडली पर डिपेंड करती है।"
                     : "काल सर्प दोष नहीं है — पर पूरे परामर्श में बाकी सभी दोष भी जांचे जाते हैं।",
                 }}
                 waText={`Namaste Shivanii ji! I checked Kaal Sarp Dosha on your website — result: ${kaalSarp ? `PRESENT (${kaalSarp.direction ?? ""})` : "not present"}. I want to know more.`}
@@ -239,7 +239,7 @@ export default function KaalSarpTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="shield" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "जन्म विवरण डालें — परिणाम नीचे दिखेगा" : "Enter your birth details — the result will appear below"}</p>
+            <p>{isHi ? "जन्म की डिटेल डालें — रिज़ल्ट नीचे दिखेगा" : "Enter your birth details — the result will appear below"}</p>
           </div>
         )}
       </div>

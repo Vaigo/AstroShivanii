@@ -52,16 +52,16 @@ export default function FavorableAlphabetTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "780px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "शुभ अक्षर गणना" : "Favorable Alphabet Calculator"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Favorable Alphabet Calculator" : "शुभ अक्षर गणना"}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "शुभ अक्षर कैलकुलेटर" : "Favorable Alphabet Calculator"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Favorable Alphabet Calculator" : "शुभ अक्षर कैलकुलेटर"}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           {isHi ? (
             <p className="devanagari">
               आपके नाम का <span className="hl">पहला अक्षर (Cornerstone)</span> और{" "}
               <span className="hl">अंतिम अक्षर (Capstone)</span> बताते हैं कि आप जीवन को कैसे शुरू करते हैं और कैसे
-              पूरा करते हैं — करियर की दिशा सहित। केवल आपका नाम चाहिए, जन्म तिथि की ज़रूरत नहीं — गणना{" "}
-              <span className="hl">चाल्डियन पद्धति</span> (परंपरागत व सर्वाधिक अनुशंसित) से होती है।
+              पूरा करते हैं — करियर की दिशा सहित। सिर्फ़ आपका नाम चाहिए, जन्म तिथि की ज़रूरत नहीं — कैलकुलेशन{" "}
+              <span className="hl">चाल्डियन सिस्टम</span> (पुराना और सबसे ज़्यादा माना जाने वाला) से होता है।
             </p>
           ) : (
             <p>
@@ -83,7 +83,7 @@ export default function FavorableAlphabetTool() {
               hideDob
               nameHint={{
                 en: "This tool reads only the first and last letters (Cornerstone and Capstone) — enter your name exactly as you want it read. A nickname or short form will give a different Cornerstone/Capstone than your full legal name.",
-                hi: "यह उपकरण केवल पहले और अंतिम अक्षर (Cornerstone और Capstone) को पढ़ता है — नाम ठीक वैसे ही लिखें जैसा जांचना है। उपनाम या छोटा नाम आपके पूरे कानूनी नाम से अलग Cornerstone/Capstone देगा।",
+                hi: "यह टूल सिर्फ़ पहले और अंतिम अक्षर (Cornerstone और Capstone) को पढ़ता है — नाम ठीक वैसे ही लिखें जैसा जांचना है। उपनाम या छोटा नाम आपके पूरे कानूनी नाम से अलग Cornerstone/Capstone देगा।",
               }}
             />
             {error && <p className="form-error" style={{ marginTop: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
@@ -166,7 +166,7 @@ export default function FavorableAlphabetTool() {
               <ResultCTA
                 locked={[
                   { en: "Whether your name's vibration truly matches your birth chart", hi: "क्या आपके नाम का कंपन आपकी कुंडली से मेल खाता है" },
-                  { en: "A name-correction suggestion, if genuinely needed", hi: "यदि आवश्यक हो तो नाम-सुधार का सुझाव" },
+                  { en: "A name-correction suggestion, if genuinely needed", hi: "अगर ज़रूरी हो तो नाम-सुधार का सुझाव" },
                 ]}
                 hook={{
                   en: "Letters are one layer of numerology — a full reading checks whether your name actually supports your birth chart.",
@@ -184,7 +184,7 @@ export default function FavorableAlphabetTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="type" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "अपना नाम डालें — परिणाम नीचे दिखेगा" : "Enter your name — the result will appear below"}</p>
+            <p>{isHi ? "अपना नाम डालें — रिज़ल्ट नीचे दिखेगा" : "Enter your name — the result will appear below"}</p>
           </div>
         )}
       </div>

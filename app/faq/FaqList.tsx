@@ -12,14 +12,14 @@ export default function FaqList() {
   return (
     <div className="container" style={{ maxWidth: "760px" }}>
       <h1 className="section-heading">
-        {isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently Asked Questions"}
+        {isHi ? "अक्सर पूछे जाने वाले सवाल" : "Frequently Asked Questions"}
       </h1>
       <p className="section-heading-hi devanagari">
-        {isHi ? "आपके हर सवाल का ईमानदार जवाब" : "अक्सर पूछे जाने वाले प्रश्न"}
+        {isHi ? "आपके हर सवाल का ईमानदार जवाब" : "अक्सर पूछे जाने वाले सवाल"}
       </p>
       <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: "2.5rem", fontSize: "0.95rem" }}>
         {isHi
-          ? "बुकिंग, सटीकता, गोपनीयता और मूल्य के बारे में सब कुछ — साफ़ शब्दों में।"
+          ? "बुकिंग, एक्यूरेसी, प्राइवेसी और दाम के बारे में सब कुछ — साफ़ शब्दों में।"
           : "Everything about bookings, accuracy, privacy, and pricing — in plain words."}
       </p>
 

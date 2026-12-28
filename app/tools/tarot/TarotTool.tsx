@@ -58,7 +58,7 @@ export default function TarotTool() {
   // The asked question, or the API's "General guidance" label when none was asked.
   const asked = pickField(result, "question", isHi);
   const positionMeaning = isHi
-    ? ["जो ऊर्जा इस स्थिति को यहाँ तक लाई", "अभी आपके इर्द-गिर्द क्या सक्रिय है", "यही रुख रहा तो संभावित दिशा"]
+    ? ["जो ऊर्जा इस स्थिति को यहाँ तक लाई", "अभी आपके इर्द-गिर्द क्या एक्टिव है", "यही रुख रहा तो संभावित दिशा"]
     : ["The energy that brought this here", "What is active around you now", "The likely direction if this course holds"];
   const suitHi: Record<string, string> = {
     major: "मेजर अर्काना — जीवन के बड़े मोड़",
@@ -97,7 +97,7 @@ export default function TarotTool() {
           )}
           <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.5rem" }}>
             {isHi
-              ? "यह रीडिंग क्लासिक राइडर-वेट-स्मिथ डेक (1909) के 78 कार्डों से की जाती है — यह अभी एकमात्र उपलब्ध डेक है।"
+              ? "यह रीडिंग क्लासिक राइडर-वेट-स्मिथ डेक (1909) के 78 कार्डों से की जाती है — यह अभी यहाँ का एकमात्र डेक है।"
               : "This reading draws from the classic Rider-Waite-Smith deck (1909), 78 cards — the only deck currently available here."}
           </p>
         </div>
@@ -106,20 +106,20 @@ export default function TarotTool() {
           <form onSubmit={handleDraw}>
             <div className="form-group">
               <label className="form-label" htmlFor="question">
-                {isHi ? "आपका प्रश्न (वैकल्पिक)" : "Your Question (optional)"}
+                {isHi ? "आपका सवाल (ऑप्शनल)" : "Your Question (optional)"}
               </label>
               <input
                 id="question"
                 type="text"
                 className="form-input"
-                placeholder={isHi ? "किस विषय में मार्गदर्शन चाहिए?" : "What do you seek guidance on?"}
+                placeholder={isHi ? "किस विषय में गाइडेंस चाहिए?" : "What do you seek guidance on?"}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 maxLength={200}
               />
               <span className="form-hint">
                 {isHi
-                  ? "पारंपरिक तरीके के अनुसार, कार्ड निकालते समय यह प्रश्न मन में रखें — इससे नीचे के अर्थ आपकी स्थिति से जोड़ना आसान होगा। खाली छोड़ने पर सामान्य रीडिंग मिलेगी।"
+                  ? "पारंपरिक तरीके के अनुसार, कार्ड निकालते समय यह सवाल मन में रखें — इससे नीचे के अर्थ आपकी स्थिति से जोड़ना आसान होगा। खाली छोड़ने पर सामान्य रीडिंग मिलेगी।"
                   : "In classic tarot practice, holding this question in mind while the cards are drawn makes the meanings below easier to relate to your situation. Leave it blank for a general reading."}
               </span>
             </div>
@@ -196,7 +196,7 @@ export default function TarotTool() {
                 <strong className={isHi ? "devanagari" : undefined}>{isHi ? "उल्टा कार्ड क्या होता है?" : "What does a reversed card mean?"}</strong>
                 <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem" }}>
                   {isHi
-                    ? "डरने की बात नहीं — उल्टे कार्ड का अर्थ है वही ऊर्जा अवरुद्ध, विलंबित या भीतर की ओर मुड़ी हुई है। यह 'बुरा फल' नहीं, ध्यान देने का संकेत है।"
+                    ? "डरने की बात नहीं — उल्टे कार्ड का अर्थ है वही ऊर्जा रुकी हुई, देर से आने वाली या भीतर की ओर मुड़ी हुई है। यह 'बुरा फल' नहीं, ध्यान देने का संकेत है।"
                     : "Nothing to fear — a reversed card means the same energy is blocked, delayed, or turned inward. It is a point of attention, not a 'bad omen'."}
                 </div>
               </div>
@@ -263,9 +263,9 @@ export default function TarotTool() {
                   {isHi ? (
                     <>
                       <span className="hl">{result.cards[0].name_hi}</span> ने जो नींव रखी, वह{" "}
-                      <span className="hl">{result.cards[1].name_hi}</span> में आपके वर्तमान अनुभव के रूप में
+                      <span className="hl">{result.cards[1].name_hi}</span> में आपके अभी के अनुभव के रूप में
                       दिख रही है — और यह ऊर्जा <span className="hl">{result.cards[2].name_hi}</span> की दिशा में
-                      बढ़ रही है, यदि आप वर्तमान का यही रुख बनाए रखें।
+                      बढ़ रही है, अगर आप अभी का यही रुख बनाए रखें।
                     </>
                   ) : (
                     <>

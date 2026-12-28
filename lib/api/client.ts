@@ -55,7 +55,7 @@ async function request<T>(
     throw new ApiError(
       503,
       "SETUP",
-      "This tool is being set up — please try again a little later. | यह टूल अभी तैयार हो रहा है — कृपया थोड़ी देर बाद आज़माएं।"
+      "This tool is being set up — please try again a little later. | यह टूल अभी तैयार हो रहा है — थोड़ी देर बाद आज़माएं।"
     );
   }
 

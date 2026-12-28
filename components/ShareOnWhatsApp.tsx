@@ -12,7 +12,7 @@ export default function ShareOnWhatsApp({ heading, dates, path }: { heading: str
   const text = [
     `*${heading}*`,
     ...next.map((d) => `• ${fmtHi(d.date)}, ${weekdayHi(d.date)}: ${d.time}`),
-    `समय दिल्ली के हैं। अपने शहर का समय और पूरी सूची: https://astroshivanii.com${path}`,
+    `समय दिल्ली के हैं। अपने शहर का समय और पूरी लिस्ट: https://astroshivanii.com${path}`,
   ].join("\n");
   return (
     <a className="wa-share devanagari" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">

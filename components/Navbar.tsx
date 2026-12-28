@@ -44,7 +44,7 @@ export default function Navbar() {
     if (toThisPage(e)) toggleMenu(); else setMenuOpen(false);
   }
 
-  const PAGES = [["/", t("nav.home")], ["/tools", t("nav.tools")], ["/readings", t("nav.readings")], ["/guides", t("nav.guides")], ["/about", t("nav.about")], ["/contact", t("nav.contact")], ["/account", lang === "hi" ? "मेरा खाता" : "My Account"]];
+  const PAGES = [["/", t("nav.home")], ["/tools", t("nav.tools")], ["/readings", t("nav.readings")], ["/guides", t("nav.guides")], ["/about", t("nav.about")], ["/contact", t("nav.contact")], ["/account", lang === "hi" ? "मेरा अकाउंट" : "My Account"]];
   const links = (inMenu: boolean) => PAGES.map(([href, name]) => <li key={href}><Link href={href} replace={inMenu}>{name}</Link></li>);
 
   return (

@@ -49,7 +49,7 @@ export default function AccountPage() {
     try {
       await downloadMyReport(bookingId);
     } catch {
-      setDownloadError(isHi ? "डाउनलोड में समस्या — कृपया पुनः प्रयास करें" : "Couldn't download — please try again");
+      setDownloadError(isHi ? "डाउनलोड में प्रॉब्लम — फिर से कोशिश करें" : "Couldn't download — please try again");
     } finally {
       setDownloadingId(null);
     }
@@ -88,15 +88,15 @@ export default function AccountPage() {
     return (
       <section className="section">
         <div className="container" style={{ maxWidth: "460px" }}>
-          <h1 className="section-heading">{isHi ? "मेरा खाता" : "My Account"}</h1>
-          <p className="section-heading-hi devanagari">{isHi ? "My Account" : "मेरा खाता"}</p>
+          <h1 className="section-heading">{isHi ? "मेरा अकाउंट" : "My Account"}</h1>
+          <p className="section-heading-hi devanagari">{isHi ? "My Account" : "मेरा अकाउंट"}</p>
 
           <PatrikaFrame>
             <LoginForm onDone={setUser} />
 
             <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "1rem" }}>
               {isHi
-                ? "खाता बनाने से आपके सभी प्रश्न, बुकिंग और भुगतान एक जगह सुरक्षित रहते हैं।"
+                ? "अकाउंट बनाने से आपके सभी सवाल, बुकिंग और पेमेंट एक जगह सुरक्षित रहते हैं।"
                 : "An account keeps all your questions, bookings and payments in one place."}
             </p>
           </PatrikaFrame>
@@ -117,21 +117,21 @@ export default function AccountPage() {
   ].sort((a, b) => b.when - a.when);
 
   const tabs: Array<{ key: Tab; hi: string; en: string; count: number }> = [
-    { key: "orders", hi: "मेरे प्रश्न", en: "My Questions", count: orders.length },
+    { key: "orders", hi: "मेरे सवाल", en: "My Questions", count: orders.length },
     { key: "bookings", hi: "मेरी बुकिंग", en: "My Bookings", count: bookings.length },
     // Time Rectification is unpublished (not being sold) — only show this
     // tab to customers who already have a past order, never as a new-purchase prompt.
     ...(rectifications.length > 0
       ? [{ key: "rectifications" as Tab, hi: "समय शुद्धिकरण", en: "Time Rectification", count: rectifications.length }]
       : []),
-    { key: "payments", hi: "भुगतान", en: "Payments", count: payments.length },
+    { key: "payments", hi: "पेमेंट", en: "Payments", count: payments.length },
   ];
 
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "820px" }}>
-        <h1 className="section-heading">{isHi ? "मेरा खाता" : "My Account"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "My Account" : "मेरा खाता"}</p>
+        <h1 className="section-heading">{isHi ? "मेरा अकाउंट" : "My Account"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "My Account" : "मेरा अकाउंट"}</p>
 
         {/* Profile header */}
         <PatrikaFrame style={{ marginBottom: "1.5rem" }}>
@@ -150,7 +150,7 @@ export default function AccountPage() {
                 ₹{totalSpent.toLocaleString("en-IN")}
               </div>
               <div className="devanagari" style={{ fontSize: "0.72rem", color: "var(--muted)" }}>
-                {isHi ? "कुल भुगतान" : "total spent"}
+                {isHi ? "कुल पेमेंट" : "total spent"}
               </div>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
@@ -177,10 +177,10 @@ export default function AccountPage() {
           orders.length === 0 ? (
             <PatrikaFrame style={{ textAlign: "center" }}>
               <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)", marginBottom: "1rem" }}>
-                {isHi ? "अभी तक कोई प्रश्न नहीं पूछा।" : "No questions asked yet."}
+                {isHi ? "अभी तक कोई सवाल नहीं पूछा।" : "No questions asked yet."}
               </p>
               <Link href="/tools/turant-uttar" className="btn btn-primary btn-sm">
-                {isHi ? "पहला प्रश्न पूछें ₹149" : "Ask your first question ₹149"}
+                {isHi ? "पहला सवाल पूछें ₹149" : "Ask your first question ₹149"}
               </Link>
             </PatrikaFrame>
           ) : (
@@ -197,7 +197,7 @@ export default function AccountPage() {
                     <span>{fmtDate(o.created_at, isHi)}</span>
                     <span className="devanagari">{(CATEGORY_HI[o.category] ?? { hi: o.category, en: o.category })[isHi ? "hi" : "en"]}</span>
                     {o.ref_code && <span>Ref: {o.ref_code}</span>}
-                    <span style={{ color: "#1a7a3a", fontWeight: 700 }}>{isHi ? "उत्तर दिया गया ✓" : "Answered ✓"}</span>
+                    <span style={{ color: "#1a7a3a", fontWeight: 700 }}>{isHi ? "जवाब दिया गया ✓" : "Answered ✓"}</span>
                   </div>
                 </PatrikaFrame>
               ))}
@@ -238,14 +238,14 @@ export default function AccountPage() {
                         {b.report_status === "ready" && "✓ "}
                         {b.report_status === "queued" && (isHi ? "रिपोर्ट तैयार होने वाली है…" : "Report queued to start…")}
                         {b.report_status === "generating" && (isHi ? "रिपोर्ट तैयार हो रही है…" : "Preparing your report…")}
-                        {b.report_status === "pending_review" && (isHi ? "शिवानी जी की अंतिम स्वीकृति बाकी है" : "Awaiting Shivanii's final sign-off")}
-                        {b.report_status === "failed" && (isHi ? "समस्या हुई — कृपया WhatsApp पर संपर्क करें" : "Something went wrong — please contact us on WhatsApp")}
-                        {b.report_status === "rejected" && (isHi ? "पुनः तैयार की जा रही है" : "Being redone")}
+                        {b.report_status === "pending_review" && (isHi ? "शिवानी जी की आख़िरी मंज़ूरी बाकी है" : "Awaiting Shivanii's final sign-off")}
+                        {b.report_status === "failed" && (isHi ? "प्रॉब्लम हुई — WhatsApp पर कॉन्टैक्ट करें" : "Something went wrong — please contact us on WhatsApp")}
+                        {b.report_status === "rejected" && (isHi ? "फिर से तैयार की जा रही है" : "Being redone")}
                         {b.report_status === "ready" && (isHi ? "रिपोर्ट तैयार है" : "Report ready")}
                       </span>
                     ) : (
                       <span className="devanagari" style={{ fontWeight: 700, color: b.status === "paid" ? "#1a7a3a" : "var(--saffron)" }}>
-                        {b.status === "paid" ? (isHi ? "भुगतान हुआ ✓" : "Paid ✓") : (isHi ? "प्रक्रिया में — WhatsApp पर पूर्ण करें" : "In progress — complete on WhatsApp")}
+                        {b.status === "paid" ? (isHi ? "पेमेंट हुआ ✓" : "Paid ✓") : (isHi ? "चल रहा है — WhatsApp पर पूरा करें" : "In progress — complete on WhatsApp")}
                       </span>
                     )}
                     {b.report_status === "ready" && (
@@ -282,7 +282,7 @@ export default function AccountPage() {
                 <PatrikaFrame key={r.id} style={{ padding: "1.1rem 1.35rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap", alignItems: "baseline" }}>
                     <span className="devanagari" style={{ fontWeight: 700, color: "var(--maroon-deep)", fontSize: "1.02rem" }}>
-                      {r.dob}{r.day_unknown ? (isHi ? " (दिन अज्ञात)" : " (day unknown)") : ""}
+                      {r.dob}{r.day_unknown ? (isHi ? " (दिन पता नहीं)" : " (day unknown)") : ""}
                     </span>
                     <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, color: "var(--maroon-deep)" }}>₹{r.amount_inr}</span>
                   </div>
@@ -291,13 +291,13 @@ export default function AccountPage() {
                     <span>{isHi ? `${r.events_count} घटनाएं` : `${r.events_count} events`}</span>
                     {r.status === "paid" && r.best_date && r.best_tob ? (
                       <span className="devanagari" style={{ color: "#1a7a3a", fontWeight: 700 }}>
-                        {isHi ? "परिणाम: " : "Result: "}
+                        {isHi ? "रिज़ल्ट: " : "Result: "}
                         <strong>{r.best_date} · {r.best_tob}</strong>
                         {r.confidence_pct != null && ` (${r.confidence_pct}%)`}
                       </span>
                     ) : (
                       <span className="devanagari" style={{ fontWeight: 700, color: "var(--saffron)" }}>
-                        {isHi ? "प्रक्रिया में — WhatsApp पर पूर्ण करें" : "In progress — complete on WhatsApp"}
+                        {isHi ? "चल रहा है — WhatsApp पर पूरा करें" : "In progress — complete on WhatsApp"}
                       </span>
                     )}
                   </div>
@@ -312,7 +312,7 @@ export default function AccountPage() {
           payments.length === 0 ? (
             <PatrikaFrame style={{ textAlign: "center" }}>
               <p className={isHi ? "devanagari" : undefined} style={{ color: "var(--muted)" }}>
-                {isHi ? "कोई भुगतान रिकॉर्ड नहीं।" : "No payment records."}
+                {isHi ? "कोई पेमेंट रिकॉर्ड नहीं।" : "No payment records."}
               </p>
             </PatrikaFrame>
           ) : (

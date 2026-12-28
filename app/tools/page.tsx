@@ -32,31 +32,31 @@ const TOOLS: Array<{ slug: ToolIconName; name: string; nameHi: string; desc: str
     descHi: "क्या शनि की साढ़े साती अभी आप पर चल रही है?" },
   { slug: "tarot",       name: "Tarot Reading",         nameHi: "टैरो कार्ड रीडिंग",       desc: "3-card Vedic tarot spread for your question",
     descHi: "आपके सवाल के लिए 3 कार्ड का टैरो" },
-  { slug: "lal-kitab",          name: "Lal Kitab Calculator",         nameHi: "लाल किताब गणना",             desc: "Planetary houses, debts (karz), pakka ghar & remedies",
+  { slug: "lal-kitab",          name: "Lal Kitab Calculator",         nameHi: "लाल किताब कैलकुलेटर",             desc: "Planetary houses, debts (karz), pakka ghar & remedies",
     descHi: "ग्रहों के भाव, ऋण, पक्का घर और उपाय" },
-  { slug: "lucky-colors",       name: "Lucky Color Calculator",       nameHi: "शुभ रंग गणना",               desc: "Auspicious colors from your Lagna and Nakshatra lord",
+  { slug: "lucky-colors",       name: "Lucky Color Calculator",       nameHi: "शुभ रंग कैलकुलेटर",               desc: "Auspicious colors from your Lagna and Nakshatra lord",
     descHi: "लग्न और नक्षत्र स्वामी से आपके शुभ रंग" },
   { slug: "kaal-sarp-dosha",    name: "Kaal Sarp Dosha Checker",      nameHi: "काल सर्प दोष जांच",           desc: "Is Kaal Sarp Dosha present in your birth chart?",
     descHi: "क्या आपकी कुंडली में काल सर्प दोष है?" },
-  { slug: "favorable-alphabet", name: "Favorable Alphabet",           nameHi: "शुभ अक्षर गणना",             desc: "Cornerstone & Capstone letter numerology from your name",
+  { slug: "favorable-alphabet", name: "Favorable Alphabet",           nameHi: "शुभ अक्षर कैलकुलेटर",             desc: "Cornerstone & Capstone letter numerology from your name",
     descHi: "आपके नाम के पहले और आख़िरी अक्षर का अर्थ" },
-  { slug: "personal-year",      name: "Personal Year Number",         nameHi: "व्यक्तिगत वर्षांक",           desc: "This year's dominant theme, ruling planet & gemstone",
+  { slug: "personal-year",      name: "Personal Year Number",         nameHi: "पर्सनल ईयर नंबर",           desc: "This year's dominant theme, ruling planet & gemstone",
     descHi: "इस साल का मुख्य विषय, ग्रह और रत्न" },
-  { slug: "karmic-debt",        name: "Karmic Debt & Missing Numbers", nameHi: "कार्मिक ऋण व अनुपस्थित अंक", desc: "Karmic debt numbers plus missing & repeated number lessons",
-    descHi: "कार्मिक ऋण, और नाम व जन्म-तिथि में छूटे या दोहराए अंक" },
+  { slug: "karmic-debt",        name: "Karmic Debt & Missing Numbers", nameHi: "कार्मिक ऋण और मिसिंग अंक", desc: "Karmic debt numbers plus missing & repeated number lessons",
+    descHi: "कार्मिक ऋण, और नाम और जन्म-तिथि में छूटे या दोहराए अंक" },
 ];
 
 export default function ToolsPage() {
   return (
     <section className="section">
       <div className="container">
-        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Free Tools", nameHi: "निःशुल्क टूल्स" }]} />
+        <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Free Tools", nameHi: "फ्री टूल्स" }]} />
 
-        <h1 className="section-heading"><Lang hi="निःशुल्क वैदिक गणनाएं" en="Free Vedic Tools" /></h1>
-        <p className="section-heading-hi devanagari"><Lang hi="बिना रजिस्ट्रेशन, हमेशा मुफ़्त" en="निःशुल्क वैदिक गणनाएं" /></p>
+        <h1 className="section-heading"><Lang hi="फ्री वैदिक कैलकुलेटर" en="Free Vedic Tools" /></h1>
+        <p className="section-heading-hi devanagari"><Lang hi="बिना रजिस्ट्रेशन, हमेशा मुफ़्त" en="फ्री वैदिक कैलकुलेटर" /></p>
         <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: "2rem", fontSize: "0.95rem" }}>
           <Lang
-            hi="असली गणनाएं, उसी इंजन से जो शिवानी जी ख़ुद इस्तेमाल करती हैं।"
+            hi="असली कैलकुलेशन, उसी इंजन से जो शिवानी जी ख़ुद इस्तेमाल करती हैं।"
             en="Real calculations from the same engine Shivanii uses. No sign-up needed. Free forever."
           />
         </p>
@@ -70,9 +70,9 @@ export default function ToolsPage() {
             }}
           >
             {[
-              { tag: "मुफ़्त", title: "निःशुल्क टूल्स", desc: "अपनी कुंडली में क्या है, यह देखें — बिना पैसे, बिना रजिस्ट्रेशन", tagEn: "Free", titleEn: "Free Tools", descEn: "See what's in your chart — no cost, no sign-up" },
-              { tag: "₹149", title: "तुरंत उत्तर", desc: "एक खास सवाल का तुरंत, कुंडली-आधारित उत्तर", tagEn: "₹149", titleEn: "Turant Uttar", descEn: "One specific question, answered instantly from your chart" },
-              { tag: "₹499+", title: "व्यक्तिगत परामर्श", desc: "शिवानी जी स्वयं आपकी पूरी स्थिति का गहन विश्लेषण करती हैं", tagEn: "₹499+", titleEn: "Personal Reading", descEn: "Shivanii herself studies your full situation in depth" },
+              { tag: "मुफ़्त", title: "फ्री टूल्स", desc: "अपनी कुंडली में क्या है, यह देखें — बिना पैसे, बिना रजिस्ट्रेशन", tagEn: "Free", titleEn: "Free Tools", descEn: "See what's in your chart — no cost, no sign-up" },
+              { tag: "₹149", title: "तुरंत उत्तर", desc: "एक खास सवाल का तुरंत, कुंडली-आधारित जवाब", tagEn: "₹149", titleEn: "Turant Uttar", descEn: "One specific question, answered instantly from your chart" },
+              { tag: "₹499+", title: "पर्सनल परामर्श", desc: "शिवानी जी ख़ुद आपकी पूरी स्थिति का डीप एनालिसिस करती हैं", tagEn: "₹499+", titleEn: "Personal Reading", descEn: "Shivanii herself studies your full situation in depth" },
             ].map((t, i) => (
               <div key={i} style={{ textAlign: "center", padding: "1rem", background: "rgba(201,154,58,0.06)", border: "1px solid rgba(201,154,58,0.25)", borderRadius: "2px" }}>
                 <span style={{ display: "inline-block", fontSize: "0.7rem", fontWeight: 700, color: "var(--maroon)", background: "rgba(201,154,58,0.15)", padding: "0.15rem 0.5rem", borderRadius: "2px", marginBottom: "0.5rem" }}>
@@ -96,7 +96,7 @@ export default function ToolsPage() {
               </span>
               <h2 style={{ fontSize: "1.4rem", marginBottom: "0.2rem" }}>तुरंत उत्तर पाएं</h2>
               <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-                अपना प्रश्न चुनें — वास्तविक कुंडली-आधारित उत्तर मिनटों में
+                अपना सवाल चुनें — असली कुंडली-आधारित जवाब मिनटों में
               </p>
             </div>
 
@@ -116,7 +116,7 @@ export default function ToolsPage() {
 
             <p style={{ textAlign: "center", marginTop: "0.5rem" }}>
               <Link href="/tools/turant-uttar" style={{ fontSize: "0.85rem", color: "var(--maroon)", fontWeight: 600 }}>
-                या अपना प्रश्न लिखें →
+                या अपना सवाल लिखें →
               </Link>
             </p>
           </PatrikaFrame>
@@ -133,7 +133,7 @@ export default function ToolsPage() {
                 </span>
                 <h2 style={{ fontSize: "1.15rem", margin: 0 }}>प्रेम, करियर, व्यापार, विवाह</h2>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
-                  आपके मूलांक व भाग्यांक से चार-आयामी अंक ज्योतिष रिपोर्ट, एक साथ
+                  आपके मूलांक और भाग्यांक से चार-आयामी अंक ज्योतिष रिपोर्ट, एक साथ
                 </p>
                 <Link href="/tools/numerology-suite" className="btn btn-primary" style={{ width: "100%" }}>
                   शुरू करें →
@@ -144,11 +144,11 @@ export default function ToolsPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                 <div className="service-card-icon tool-card-icon"><ToolIcon name="varshphal" size={36} /></div>
                 <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
-                  ₹1,499 · वार्षिक भविष्यफल
+                  ₹1,499 · सालाना भविष्यफल
                 </span>
-                <h2 style={{ fontSize: "1.15rem", margin: 0 }}>आपका आने वाला वर्ष कैसा रहेगा?</h2>
+                <h2 style={{ fontSize: "1.15rem", margin: 0 }}>आपका आने वाला साल कैसा रहेगा?</h2>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
-                  वर्षफल (सौर वापसी कुंडली) से करियर, धन, स्वास्थ्य व रिश्तों का पूर्ण विश्लेषण
+                  वर्षफल (सौर वापसी कुंडली) से करियर, धन, स्वास्थ्य और रिश्तों का पूरा एनालिसिस
                 </p>
                 <Link href="/tools/varshphal-yearly" className="btn btn-primary" style={{ width: "100%" }}>
                   शुरू करें →
@@ -161,9 +161,9 @@ export default function ToolsPage() {
                 <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
                   ₹501 · नाम सुधार
                 </span>
-                <h2 style={{ fontSize: "1.15rem", margin: 0 }}>आपका नाम भाग्य के अनुकूल है?</h2>
+                <h2 style={{ fontSize: "1.15rem", margin: 0 }}>आपका नाम भाग्य से मेल खाता है?</h2>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
-                  व्यक्तिगत, व्यापार या अन्य नाम — भाग्यांक-जीवन पथ मेल जांच व स्वाभाविक सुधार सुझाव
+                  पर्सनल, व्यापार या दूसरे नाम — भाग्यांक-जीवन पथ मेल जांच और स्वाभाविक सुधार सुझाव
                 </p>
                 <Link href="/tools/name-correction" className="btn btn-primary" style={{ width: "100%" }}>
                   शुरू करें →
@@ -178,7 +178,7 @@ export default function ToolsPage() {
                 </span>
                 <h2 style={{ fontSize: "1.15rem", margin: 0 }}>गाड़ी, घर, नई शुरुआत — कब करें?</h2>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
-                  आपकी कुंडली से जांचकर अगले 3 महीने की सबसे शुभ तारीखें — ताराबल, चंद्राष्टम व कारक ग्रह सहित
+                  आपकी कुंडली से जांचकर अगले 3 महीने की सबसे शुभ तारीखें — ताराबल, चंद्राष्टम और कारक ग्रह सहित
                 </p>
                 <Link href="/tools/shubh-muhurta" className="btn btn-primary" style={{ width: "100%" }}>
                   शुरू करें →
@@ -189,11 +189,11 @@ export default function ToolsPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                 <div className="service-card-icon tool-card-icon"><ToolIcon name="palmistry" size={36} /></div>
                 <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
-                  ₹299 · हस्त रेखा विश्लेषण
+                  ₹299 · हस्त रेखा एनालिसिस
                 </span>
                 <h2 style={{ fontSize: "1.15rem", margin: 0 }}>आपकी हथेली क्या कहती है?</h2>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>
-                  तस्वीर से वास्तविक हस्त रेखा विश्लेषण — रेखाएं, पर्वत, बनावट, हर खोज के साथ ईमानदार भरोसे का स्तर
+                  तस्वीर से असली हस्त रेखा एनालिसिस — रेखाएं, पर्वत, बनावट, हर खोज के साथ ईमानदार भरोसे का लेवल
                 </p>
                 <Link href="/tools/palmistry" className="btn btn-primary" style={{ width: "100%" }}>
                   शुरू करें →
@@ -231,7 +231,7 @@ export default function ToolsPage() {
                 en={<>A free tool shows you <em>what</em> is in your chart. A personal reading tells you <em>what it means for your life</em>.</>}
               />
             </p>
-            <Link href="/book" className="btn btn-primary"><Lang hi="व्यक्तिगत परामर्श बुक करें" en="Book a Personal Reading" /></Link>
+            <Link href="/book" className="btn btn-primary"><Lang hi="पर्सनल परामर्श बुक करें" en="Book a Personal Reading" /></Link>
           </div>
         </Reveal>
       </div>

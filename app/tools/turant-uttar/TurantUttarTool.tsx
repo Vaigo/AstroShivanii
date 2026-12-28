@@ -35,8 +35,8 @@ const PRICE = 149;
 /** Hindi label for the house each category reads, used only in the
  *  progress-animation status lines. */
 const HOUSE_LABEL_HI: Record<CategoryKey, string> = {
-  love: "शुक्र व सप्तम भाव", breakup: "सप्तम व द्वादश भाव", marriage: "सप्तम भाव",
-  career: "दशम भाव", govtJob: "सूर्य व दशम भाव", finance: "एकादश भाव", health: "षष्ठ भाव",
+  love: "शुक्र और सप्तम भाव", breakup: "सप्तम और द्वादश भाव", marriage: "सप्तम भाव",
+  career: "दशम भाव", govtJob: "सूर्य और दशम भाव", finance: "एकादश भाव", health: "षष्ठ भाव",
   children: "पंचम भाव", foreign: "द्वादश भाव",
 };
 
@@ -79,9 +79,9 @@ function TurantUttarHeader() {
       <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
         {isHi ? (
           <p className="devanagari">
-            आपका <span className="hl">प्रश्न</span> चुनें — हम आपकी कुंडली से{" "}
-            <span className="hl">वास्तविक गणना</span> करते हैं और तुरंत एक संक्षिप्त उत्तर देते हैं।
-            गहन विश्लेषण चाहिए? शिवानी जी से परामर्श बुक करें।
+            आपका <span className="hl">सवाल</span> चुनें — हम आपकी कुंडली से{" "}
+            <span className="hl">असली कैलकुलेशन</span> करते हैं और तुरंत एक छोटा सा जवाब देते हैं।
+            डीप एनालिसिस चाहिए? शिवानी जी से परामर्श बुक करें।
           </p>
         ) : (
           <p>
@@ -299,7 +299,7 @@ function TurantUttarInner() {
             await handleUnlock(r.razorpay_order_id);
           } catch {
             setPayError(isHi
-              ? "भुगतान सत्यापन में समस्या — Ref कोड के साथ WhatsApp पर संदेश करें, हम तुरंत सुलझाएंगे"
+              ? "पेमेंट वेरिफ़ाई करने में प्रॉब्लम — Ref कोड के साथ WhatsApp पर मैसेज करें, हम तुरंत सुलझाएंगे"
               : "Verification issue — message us on WhatsApp with your ref code, we'll fix it right away");
           } finally {
             setPaying(false);
@@ -313,20 +313,20 @@ function TurantUttarInner() {
           ondismiss: () => {
             setPaying(false);
             setPayError(isHi
-              ? "Checkout बंद हो गया। यदि आपने भुगतान पूरा किया है और वह यहां नहीं दिख रहा, तो कृपया WhatsApp पर संदेश करें, हम इसे सुलझा देंगे।"
+              ? "Checkout बंद हो गया। अगर आपने पेमेंट पूरा किया है और वह यहां नहीं दिख रहा, तो WhatsApp पर मैसेज करें, हम इसे सुलझा देंगे।"
               : "Checkout closed. If you completed a payment and it isn't reflected here, message us on WhatsApp and we'll sort it out.");
           },
         },
       });
       rzp.on("payment.failed", () => {
-        setPayError(isHi ? "भुगतान विफल रहा — कृपया पुनः प्रयास करें" : "Payment failed — please try again");
+        setPayError(isHi ? "पेमेंट फ़ेल रहा — फिर से कोशिश करें" : "Payment failed — please try again");
         setPaying(false);
       });
       rzp.open();
     } catch {
       setPaying(false);
       setPayError(isHi
-        ? "ऑनलाइन भुगतान अभी उपलब्ध नहीं — कृपया थोड़ी देर बाद पुनः प्रयास करें"
+        ? "ऑनलाइन पेमेंट अभी चालू नहीं — थोड़ी देर बाद फिर से कोशिश करें"
         : "Online payment unavailable right now — please try again in a moment");
     }
   }
@@ -358,9 +358,9 @@ function TurantUttarInner() {
 
   const progressLines = category ? [
     isHi ? "आपकी कुंडली पढ़ी जा रही है…" : "Reading your birth chart…",
-    isHi ? "वर्तमान दशा की जांच हो रही है…" : "Checking your current dasha…",
-    isHi ? `${HOUSE_LABEL_HI[category]} का विश्लेषण…` : "Analysing the relevant house & planet…",
-    isHi ? "उत्तर तैयार किया जा रहा है…" : "Preparing your answer…",
+    isHi ? "अभी की दशा की जांच हो रही है…" : "Checking your current dasha…",
+    isHi ? `${HOUSE_LABEL_HI[category]} का एनालिसिस…` : "Analysing the relevant house & planet…",
+    isHi ? "जवाब तैयार किया जा रहा है…" : "Preparing your answer…",
   ] : [];
 
   const content = category && tier ? CONTENT[category][tier] : null;
@@ -370,9 +370,9 @@ function TurantUttarInner() {
   // hold in their head: choose the question, give birth details, get the answer.
   const phase = step === "pick" ? 1 : step === "birth" ? 2 : 3;
   const phases = [
-    { n: 1, hi: "प्रश्न चुनें", en: "Choose question" },
-    { n: 2, hi: "जन्म विवरण", en: "Birth details" },
-    { n: 3, hi: `उत्तर पाएं (₹${PRICE})`, en: `Get answer (₹${PRICE})` },
+    { n: 1, hi: "सवाल चुनें", en: "Choose question" },
+    { n: 2, hi: "जन्म की डिटेल", en: "Birth details" },
+    { n: 3, hi: `जवाब पाएं (₹${PRICE})`, en: `Get answer (₹${PRICE})` },
   ];
 
   return (
@@ -412,13 +412,13 @@ function TurantUttarInner() {
             <PatrikaFrame className="tu-custom-box">
               <form onSubmit={submitCustom}>
                 <div className="form-group">
-                  <label className="form-label">{isHi ? "या अपना प्रश्न लिखें" : "Or type your own question"}</label>
+                  <label className="form-label">{isHi ? "या अपना सवाल लिखें" : "Or type your own question"}</label>
                   <input
                     className="form-input"
                     type="text"
                     value={customText}
                     onChange={(e) => { setCustomText(e.target.value); setNotice(null); }}
-                    placeholder={isHi ? "अपना प्रश्न यहां लिखें…" : "Type your question here…"}
+                    placeholder={isHi ? "अपना सवाल यहां लिखें…" : "Type your question here…"}
                     maxLength={200}
                   />
                 </div>
@@ -439,7 +439,7 @@ function TurantUttarInner() {
                       {isHi ? notice.redirect.label.hi : notice.redirect.label.en}
                     </Link>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => proceedWithCustom(customText.trim())}>
-                      {isHi ? "नहीं, यह प्रश्न यहीं पूछना है" : "No, ask this here anyway"}
+                      {isHi ? "नहीं, यह सवाल यहीं पूछना है" : "No, ask this here anyway"}
                     </button>
                   </div>
                 </div>
@@ -449,15 +449,15 @@ function TurantUttarInner() {
                 <div className="tu-teaser-box" style={{ marginTop: "0.9rem" }}>
                   <p className={isHi ? "devanagari" : undefined}>
                     {isHi
-                      ? "तुरंत उत्तर आपकी अपनी जन्म-कुंडली पर आधारित व्यक्तिगत उत्तर है — यह हमारे बारे में सामान्य सवालों का जवाब नहीं देता। हमारे कुछ उत्तर लिखने में Astro Shivanii AI सहायता करती है, पर हर तथ्य आपकी असली कुंडली की गणना से ही आता है।"
+                      ? "तुरंत उत्तर आपकी अपनी जन्म-कुंडली पर आधारित पर्सनल जवाब है — यह हमारे बारे में सामान्य सवालों का जवाब नहीं देता। हमारे कुछ जवाब लिखने में Astro Shivanii AI मदद करती है, पर हर तथ्य आपकी असली कुंडली के कैलकुलेशन से ही आता है।"
                       : "तुरंत उत्तर gives a personal answer from your own birth chart — it isn't built to answer general questions about us. Astro Shivanii AI helps write some answers, but every fact still comes from your real chart's calculation."}
                   </p>
                   <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center", flexWrap: "wrap", marginTop: "0.5rem" }}>
                     <Link href="/faq" className="btn btn-ghost btn-sm">
-                      {isHi ? "अधिक जानें — FAQ" : "Learn more — FAQ"}
+                      {isHi ? "ज़्यादा जानें — FAQ" : "Learn more — FAQ"}
                     </Link>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => proceedWithCustom(customText.trim())}>
-                      {isHi ? "नहीं, यही मेरा प्रश्न है — आगे बढ़ें" : "No, this really is my question — continue"}
+                      {isHi ? "नहीं, यही मेरा सवाल है — आगे बढ़ें" : "No, this really is my question — continue"}
                     </button>
                   </div>
                 </div>
@@ -471,7 +471,7 @@ function TurantUttarInner() {
           <div ref={stepRef}>
             <p style={{ textAlign: "center", marginBottom: "1rem" }}>
               <strong className={isHi ? "devanagari" : undefined}>
-                {isHi ? "आपका प्रश्न: " : "Your question: "}
+                {isHi ? "आपका सवाल: " : "Your question: "}
               </strong>
               {questionText}
             </p>
@@ -480,7 +480,7 @@ function TurantUttarInner() {
                   gendered Hindi. Optional — never a wall. */}
               <div className="form-2col">
                 <div className="form-group">
-                  <label className="form-label" htmlFor="tu-name">{isHi ? "आपका नाम (वैकल्पिक)" : "Your name (optional)"}</label>
+                  <label className="form-label" htmlFor="tu-name">{isHi ? "आपका नाम (ऑप्शनल)" : "Your name (optional)"}</label>
                   <input
                     id="tu-name"
                     className="form-input"
@@ -488,11 +488,11 @@ function TurantUttarInner() {
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
                     maxLength={60}
-                    placeholder={isHi ? "उत्तर में इसी नाम से संबोधन होगा" : "We'll address you by this name"}
+                    placeholder={isHi ? "जवाब में इसी नाम से बुलाएंगे" : "We'll address you by this name"}
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label" htmlFor="tu-gender">{isHi ? "लिंग (वैकल्पिक)" : "Gender (optional)"}</label>
+                  <label className="form-label" htmlFor="tu-gender">{isHi ? "लिंग (ऑप्शनल)" : "Gender (optional)"}</label>
                   <select
                     id="tu-gender"
                     className="form-select"
@@ -505,7 +505,7 @@ function TurantUttarInner() {
                   </select>
                   <span className="form-hint">
                     {isHi
-                      ? "इससे केवल उत्तर में सही व्याकरण (जैसे \"किया\"/\"किया\") के लिए संबोधन तय होता है — कुंडली की गणना पर कोई असर नहीं, न देना चाहें तो छोड़ सकते हैं"
+                      ? "इससे सिर्फ़ जवाब में सही व्याकरण (जैसे \"किया\"/\"किया\") के लिए संबोधन तय होता है — कुंडली के कैलकुलेशन पर कोई असर नहीं, न देना चाहें तो छोड़ सकते हैं"
                       : "This only sets how we address you grammatically in the answer text — it has no effect on the chart calculation, so feel free to skip it"}
                   </span>
                 </div>
@@ -521,20 +521,20 @@ function TurantUttarInner() {
                 <div className="form-group" style={{ borderTop: "1px dashed var(--gold)", paddingTop: "1rem", marginTop: "0.5rem" }}>
                   <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginBottom: "0.75rem" }}>
                     {isHi
-                      ? "यदि दिया जाए, तो हम एक वास्तविक जोड़ी-अनुकूलता जांच भी उत्तर में शामिल करेंगे — न देना चाहें तो छोड़ सकते हैं।"
+                      ? "अगर दिया जाए, तो हम जोड़ी के मेल की असली जांच भी जवाब में शामिल करेंगे — न देना चाहें तो छोड़ सकते हैं।"
                       : "If given, we'll include a real pair-compatibility check in your answer — feel free to skip if you don't have their details."}
                   </p>
                   <BirthForm
                     embedded
                     onChange={setPartnerDraft}
-                    label={isHi ? "जिनके बारे में पूछ रहे हैं — उनका विवरण (वैकल्पिक)" : "Their details — the person this is about (optional)"}
+                    label={isHi ? "जिनके बारे में पूछ रहे हैं — उनकी डिटेल (ऑप्शनल)" : "Their details — the person this is about (optional)"}
                   />
                 </div>
               )}
 
               <div className="form-group">
                 <label className="form-label" htmlFor="tu-situation">
-                  {isHi ? "चाहें तो अपनी स्थिति 2–3 पंक्तियों में बताइए (वैकल्पिक)" : "Share your situation in 2–3 lines (optional)"}
+                  {isHi ? "चाहें तो अपनी स्थिति 2–3 पंक्तियों में बताइए (ऑप्शनल)" : "Share your situation in 2–3 lines (optional)"}
                 </label>
                 <textarea
                   id="tu-situation"
@@ -548,7 +548,7 @@ function TurantUttarInner() {
                 />
                 <span className="form-hint">
                   {isHi
-                    ? "इससे उत्तर आपकी परिस्थिति से जुड़ता है — गणना कुंडली से ही होती है"
+                    ? "इससे जवाब आपकी परिस्थिति से जुड़ता है — कैलकुलेशन कुंडली से ही होती है"
                     : "This shapes the answer to your life — the calculation still comes only from your chart"}
                 </span>
               </div>
@@ -577,7 +577,7 @@ function TurantUttarInner() {
                 onClick={() => setStep("pick")}
                 style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.8rem", color: "var(--maroon)", fontWeight: 600, textDecoration: "underline" }}
               >
-                ← {isHi ? "प्रश्न बदलें" : "Change question"}
+                ← {isHi ? "सवाल बदलें" : "Change question"}
               </button>
             </p>
           </div>
@@ -604,7 +604,7 @@ function TurantUttarInner() {
               </div>
               {partnerData && (
                 <p className={`devanagari`} style={{ textAlign: "center", fontSize: "0.8rem", color: "var(--saffron)", fontWeight: 700, marginBottom: "0.5rem" }}>
-                  {isHi ? "✓ जोड़ी-अनुकूलता जांच सहित" : "✓ Includes pair-compatibility check"}
+                  {isHi ? "✓ जोड़ी के मेल की जांच सहित" : "✓ Includes pair-compatibility check"}
                 </p>
               )}
               <div className="tu-teaser-box">
@@ -614,7 +614,7 @@ function TurantUttarInner() {
               <div className="tu-paywall">
                 <div className="tu-paywall-price">₹{PRICE}</div>
                 <div className="tu-paywall-sub">
-                  {isHi ? "पूर्ण उत्तर + आवश्यक होने पर उपाय" : "Full answer + remedy if relevant"}
+                  {isHi ? "पूरा जवाब + ज़रूरी होने पर उपाय" : "Full answer + remedy if relevant"}
                 </div>
                 {/* Primary: real Razorpay checkout (UPI/card/netbanking) —
                     the answer unlocks the moment payment verifies */}
@@ -627,8 +627,8 @@ function TurantUttarInner() {
                   disabled={paying || !normalizePhone(payPhone)}
                 >
                   {paying
-                    ? (isHi ? "भुगतान खुल रहा है…" : "Opening payment…")
-                    : (isHi ? `₹${PRICE} भुगतान करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
+                    ? (isHi ? "पेमेंट खुल रहा है…" : "Opening payment…")
+                    : (isHi ? `₹${PRICE} पेमेंट करें — UPI / कार्ड` : `Pay ₹${PRICE} — UPI / Card`)}
                 </button>
                 {payError && (
                   <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "#ffd7c9", marginBottom: "0.6rem" }}>
@@ -640,7 +640,7 @@ function TurantUttarInner() {
                 </p>
                 <p className={`cta-note${isHi ? " devanagari" : ""}`} style={{ fontSize: "0.75rem", marginTop: "0.4rem", color: "var(--gold-pale)" }}>
                   {isHi
-                    ? "उत्तर न मिले तो Ref कोड के साथ WhatsApp पर संदेश करें — हम इसे पूरा करेंगे (भुगतान रिफंड नहीं होता)"
+                    ? "जवाब न मिले तो Ref कोड के साथ WhatsApp पर मैसेज करें — हम इसे पूरा करेंगे (पेमेंट रिफंड नहीं होता)"
                     : "No answer yet? Message us on WhatsApp with your ref code and we'll get it completed (payment itself is non-refundable)"}
                 </p>
               </div>
@@ -655,7 +655,7 @@ function TurantUttarInner() {
               <div className="tu-progress">
                 <div className="tu-chakra" aria-hidden="true" />
                 <p className="tu-progress-line">
-                  {isHi ? "आपका विस्तृत उत्तर तैयार किया जा रहा है…" : "Preparing your detailed answer…"}
+                  {isHi ? "आपका डिटेल्ड जवाब तैयार किया जा रहा है…" : "Preparing your detailed answer…"}
                 </p>
               </div>
             </PatrikaFrame>
@@ -672,7 +672,7 @@ function TurantUttarInner() {
 
               {/* The question, echoed — a paid answer must visibly address THE question */}
               <div className="tu-question-echo">
-                <span className="q-label">{isHi ? "आपका प्रश्न" : "Your Question"}</span>
+                <span className="q-label">{isHi ? "आपका सवाल" : "Your Question"}</span>
                 <span className="q-text">{questionText}</span>
               </div>
 
@@ -688,7 +688,7 @@ function TurantUttarInner() {
                 />
                 <p className="devanagari" style={{ fontSize: "0.75rem", color: "var(--saffron)", fontWeight: 700, marginTop: "0.4rem" }}>
                   {isHi
-                    ? `◆ सुनहरा भाग = आपके प्रश्न से जुड़ा ${ORDINAL_HI[facts.house]} भाव`
+                    ? `◆ सुनहरा भाग = आपके सवाल से जुड़ा ${ORDINAL_HI[facts.house]} भाव`
                     : `◆ Shaded area = the ${facts.house}th house your question is read from`}
                 </p>
               </div>
@@ -712,7 +712,7 @@ function TurantUttarInner() {
                     </span>
                   </span>
                   <span>
-                    <strong style={{ color: "var(--muted)" }}>{isHi ? "वर्तमान महादशा" : "Current Mahadasha"}:</strong>{" "}
+                    <strong style={{ color: "var(--muted)" }}>{isHi ? "अभी की महादशा" : "Current Mahadasha"}:</strong>{" "}
                     {isHi ? PLANET_HI[facts.dashaLord] ?? facts.dashaLord : facts.dashaLord}
                     {facts.dashaEnd && (
                       <span style={{ whiteSpace: "nowrap" }}>
@@ -722,7 +722,7 @@ function TurantUttarInner() {
                   </span>
                   {narration?.dossier?.partner_compatibility && (
                     <span>
-                      <strong style={{ color: "var(--muted)" }}>{isHi ? "जोड़ी-अनुकूलता" : "Pair compatibility"}:</strong>{" "}
+                      <strong style={{ color: "var(--muted)" }}>{isHi ? "जोड़ी का मेल" : "Pair compatibility"}:</strong>{" "}
                       <span style={{ color: COMPAT_COLOR[narration.dossier.partner_compatibility.compatibility], fontWeight: 700 }}>
                         {isHi
                           ? COMPAT_HI[narration.dossier.partner_compatibility.compatibility] ?? narration.dossier.partner_compatibility.compatibility
@@ -747,7 +747,7 @@ function TurantUttarInner() {
               )}
 
               <div className="result-box">
-                <div className="result-label">{isHi ? "पूर्ण उत्तर" : "Full Answer"}</div>
+                <div className="result-label">{isHi ? "पूरा जवाब" : "Full Answer"}</div>
                 <div className={`tu-answer-body${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.5rem" }}>
                   {narration ? (
                     <>
@@ -763,8 +763,8 @@ function TurantUttarInner() {
                       <p>
                         {isHi
                           ? (tier! >= 3 && facts.dashaEnd
-                              ? `यह प्रभाव सामान्यतः वर्तमान महादशा (${facts.dashaEnd.slice(0, 10)} तक) के दौरान बना रहेगा — दशा बदलने पर स्थिति में स्पष्ट परिवर्तन की संभावना है।`
-                              : `यह विश्लेषण आपके ${ORDINAL_HI[facts.house]} भाव और वर्तमान महादशा पर आधारित है — यही दो कारक इस उत्तर का आधार हैं।`)
+                              ? `यह असर आमतौर पर अभी की महादशा (${facts.dashaEnd.slice(0, 10)} तक) के दौरान बना रहेगा — दशा बदलने पर स्थिति में साफ़ बदलाव की संभावना है।`
+                              : `यह एनालिसिस आपके ${ORDINAL_HI[facts.house]} भाव और अभी की महादशा पर आधारित है — यही दो कारक इस जवाब का आधार हैं।`)
                           : (tier! >= 3 && facts.dashaEnd
                               ? `This influence is likely to hold through the current Mahadasha (until ${facts.dashaEnd.slice(0, 10)}) — expect a real shift once it changes.`
                               : `This reading is based on your ${facts.house}th house and current Mahadasha — those two factors are what this answer rests on.`)}
@@ -798,7 +798,7 @@ function TurantUttarInner() {
               {(narration?.tips?.length ?? 0) > 0 && (
                 <div className="result-box">
                   <div className="result-label" style={{ marginBottom: "0.6rem" }}>
-                    {isHi ? "व्यावहारिक सुझाव" : "Practical Tips"}
+                    {isHi ? "प्रैक्टिकल सुझाव" : "Practical Tips"}
                   </div>
                   <ol className={`tu-tips-list${isHi ? " devanagari" : ""}`}>
                     {narration!.tips.map((tp, i) => <li key={i}>{tp}</li>)}
@@ -810,7 +810,7 @@ function TurantUttarInner() {
                   ref code is the user's proof of payment on WhatsApp. */}
               <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.9rem" }}>
                 {isHi
-                  ? `यह उत्तर इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई समस्या हो तो Ref कोड (${refCode}) के साथ WhatsApp पर संदेश करें।`
+                  ? `यह जवाब इस ब्राउज़र में सुरक्षित है — पेज रीफ़्रेश करने पर भी। कोई प्रॉब्लम हो तो Ref कोड (${refCode}) के साथ WhatsApp पर मैसेज करें।`
                   : `This answer stays saved in this browser, even after refresh. Any issue? Message on WhatsApp with your ref code (${refCode}).`}
               </p>
 
@@ -820,7 +820,7 @@ function TurantUttarInner() {
                 hideTurantUttar
                 hook={{
                   en: "This quick-take reads two chart factors. A full Prashna reading examines your whole chart, divisional charts, and every relevant dasha layer.",
-                  hi: "यह त्वरित उत्तर दो कारकों पर आधारित है। शिवानी जी से सीधे पूछने पर वे आपकी पूरी कुंडली, वर्ग-कुंडली और सभी दशा-स्तर ख़ुद देखती हैं।",
+                  hi: "यह झटपट जवाब दो कारकों पर आधारित है। शिवानी जी से सीधे पूछने पर वे आपकी पूरी कुंडली, वर्ग-कुंडली और सभी दशा-लेवल ख़ुद देखती हैं।",
                 }}
                 waText={`Namaste Shivanii ji! I got a quick-take answer on your website about "${questionText}". I'd like a full Prashna reading for a deeper answer.`}
                 reading={{ href: "/readings/ask-one-question", labelEn: "Full Prashna Reading ₹499", labelHi: "शिवानी जी से सीधे पूछें ₹499" }}

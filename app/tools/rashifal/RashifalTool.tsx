@@ -114,8 +114,8 @@ export default function RashifalTool() {
           {isHi ? (
             <p className="devanagari">
               राशिफल आपकी <span className="hl">चंद्र राशि</span> पर आधारित है — आज ग्रहों का <span className="hl">गोचर (transit)</span> उस
-              राशि के लिए जीवन के हर क्षेत्र को कैसे प्रभावित करता है, इसका सामान्य संकेत। यह सबके लिए एक-जैसा है;
-              आपकी अपनी कुंडली का बारीक प्रभाव अलग हो सकता है।
+              राशि के लिए जीवन के हर क्षेत्र पर कैसे असर डालता है, इसका सामान्य संकेत। यह सबके लिए एक-जैसा है;
+              आपकी अपनी कुंडली का बारीक असर अलग हो सकता है।
             </p>
           ) : (
             <p>
@@ -242,7 +242,7 @@ export default function RashifalTool() {
             </div>
             <p style={{ fontSize: "0.78rem", color: "var(--muted)", textAlign: "center", marginTop: "0.5rem" }} className={isHi ? "devanagari" : undefined}>
               {isHi
-                ? <>ये चारों आज के लिए <span className="hl">सहायक ऊर्जा</span> बढ़ाने के सरल, पारंपरिक उपाय हैं — निर्णय इन पर निर्भर नहीं होने चाहिए।</>
+                ? <>ये चारों आज के लिए <span className="hl">मददगार ऊर्जा</span> बढ़ाने के आसान, पारंपरिक उपाय हैं — फ़ैसले इन पर टिके नहीं होने चाहिए।</>
                 : <>These four are simple, traditional ways to lean into <span className="hl">today&apos;s supportive energy</span> — not things your decisions should hinge on.</>}
             </p>
 
@@ -254,7 +254,7 @@ export default function RashifalTool() {
                 </div>
                 <p className={`result-explain${isHi ? " devanagari" : ""}`}>
                   {isHi
-                    ? <>इन घंटों में <span className="hl">नया काम शुरू करना</span>, महत्वपूर्ण बातचीत या निर्णय लेना शुभ माना जाता है। बड़े निर्णयों (विवाह, गृह-प्रवेश) के लिए पूर्ण मुहूर्त परामर्श लें।</>
+                    ? <>इन घंटों में <span className="hl">नया काम शुरू करना</span>, ज़रूरी बातचीत या फ़ैसला लेना शुभ माना जाता है। बड़े फ़ैसलों (विवाह, गृह-प्रवेश) के लिए पूरे मुहूर्त परामर्श लें।</>
                     : <>These are windows favorable for <span className="hl">starting something new</span> — a conversation, a task, a decision. For major life events (wedding, griha-pravesh), get a proper muhurta consultation.</>}
                 </p>
               </div>
@@ -326,7 +326,7 @@ export default function RashifalTool() {
                 </tbody>
               </table>
             </div>
-            <p className="scroll-hint">{isHi ? "← अधिक देखने के लिए स्वाइप करें →" : "← Swipe to see more →"}</p>
+            <p className="scroll-hint">{isHi ? "← ज़्यादा देखने के लिए स्वाइप करें →" : "← Swipe to see more →"}</p>
 
             <Divider />
             <ResultCTA

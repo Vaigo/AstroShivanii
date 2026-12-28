@@ -26,14 +26,14 @@ export default function Footer() {
           <p>
             <strong className="footer-brand-lead devanagari">सत्यं शिवं सुन्दरम्।</strong>{" "}
             {isHi
-              ? "हिंदी और अंग्रेज़ी में व्यक्तिगत वैदिक ज्योतिष परामर्श — सच्चा, पारदर्शी, बिना डराए।"
+              ? "हिंदी और अंग्रेज़ी में पर्सनल वैदिक ज्योतिष परामर्श — सच्चा, साफ़, बिना डराए।"
               : "Personal Vedic astrology readings in Hindi & English — genuine, transparent, no fear-selling."}
           </p>
           <Link href="/about" className="footer-why">
             {isHi ? "शिवानी जी से मिलिए →" : "Meet Shivanii →"}
           </Link>
 
-          <p className={`footer-connect-head${isHi ? " devanagari" : ""}`}>{isHi ? "संपर्क करें" : "Connect"}</p>
+          <p className={`footer-connect-head${isHi ? " devanagari" : ""}`}>{isHi ? "कॉन्टैक्ट करें" : "Connect"}</p>
           <div className="footer-connect">
             <a
               href={waLink("Namaste! I found you via astroshivanii.com")}
@@ -69,7 +69,7 @@ export default function Footer() {
         </nav>
 
         <nav className="footer-links" aria-label="Paid tools">
-          <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "सशुल्क टूल्स" : "Paid Tools"}</h4>
+          <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "पेड टूल्स" : "Paid Tools"}</h4>
           <ul>
             {/* Badge shares a nowrap span with the price — an inline-block
                 ignores a no-break space, so nowrap is what actually prevents
@@ -80,12 +80,12 @@ export default function Footer() {
             <li><Link href="/tools/numerology-suite">{isHi ? "अंक ज्योतिष सूट — ₹299" : "Numerology Suite — ₹299"}</Link></li>
             <li><Link href="/tools/palmistry">{isHi ? "हस्त रेखा" : "Palmistry (हस्त रेखा)"} — <span style={{ whiteSpace: "nowrap" }}>₹299 <NewBadge isHi={isHi} /></span></Link></li>
             <li><Link href="/tools/name-correction">{isHi ? "नाम सुधार — ₹501" : "Name Correction — ₹501"}</Link></li>
-            <li><Link href="/tools/varshphal-yearly">{isHi ? "वार्षिक भविष्यफल — ₹1,499" : "Yearly Horoscope — ₹1,499"}</Link></li>
+            <li><Link href="/tools/varshphal-yearly">{isHi ? "सालाना भविष्यफल — ₹1,499" : "Yearly Horoscope — ₹1,499"}</Link></li>
           </ul>
         </nav>
 
         <nav className="footer-links" aria-label="Free tools">
-          <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "निःशुल्क टूल्स" : "Free Tools"}</h4>
+          <h4 className={isHi ? "devanagari" : undefined}>{isHi ? "फ्री टूल्स" : "Free Tools"}</h4>
           <ul>
             <li><Link href="/tools/kundli">{isHi ? "कुंडली / जन्म चार्ट" : "Kundli / Birth Chart"}</Link></li>
             <li><Link href="/tools/matching">{isHi ? "विवाह मिलान" : "Marriage Matching"}</Link></li>
@@ -131,7 +131,7 @@ export default function Footer() {
         <nav className="footer-info-row" aria-label="Information">
           <Link href="/about">{isHi ? "शिवानी जी के बारे में" : "About Shivanii"}</Link>
           <Link href="/faq">{isHi ? "आम सवाल" : "FAQ"}</Link>
-          <Link href="/contact">{isHi ? "संपर्क" : "Contact"}</Link>
+          <Link href="/contact">{isHi ? "कॉन्टैक्ट" : "Contact"}</Link>
           <Link href="/privacy">{t("footer.privacy")}</Link>
           <Link href="/terms">{t("footer.terms")}</Link>
         </nav>

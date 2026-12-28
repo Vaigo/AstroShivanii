@@ -163,7 +163,7 @@ export default function KundliResultView({
     <PatrikaFrame>
       <div style={{ marginBottom: "1rem" }}>
         <span className="accuracy-badge accuracy-reliable">
-          {isHi ? "✓ विश्वसनीय गणना" : "✓ Reliable"}
+          {isHi ? "✓ भरोसेमंद कैलकुलेशन" : "✓ Reliable"}
         </span>
       </div>
 
@@ -248,7 +248,7 @@ export default function KundliResultView({
         {isHi ? (
           <>
             {chartMode === "moon" ? "चन्द्र कुंडली — भाव चंद्र राशि से गिने गए · " : ""}
-            (व)=वक्री · ↑=उच्च · ↓=नीच · (अ)=अस्त · ★=वर्गोत्तम · ल=लग्न · अंक = राशि संख्या · astroshivanii.com
+            (व)=वक्री · ↑=उच्च · ↓=नीच · (अ)=अस्त · ★=वर्गोत्तम · ल=लग्न · अंक = राशि नंबर · astroshivanii.com
           </>
         ) : (
           // The chart itself keeps the traditional Hindi labels, so the key spells them out
@@ -280,7 +280,7 @@ export default function KundliResultView({
             </div>
             <p className={`result-explain${isHi ? " devanagari" : ""}`}>
               {isHi
-                ? "उच्च ग्रह अपनी सर्वाधिक शक्ति में फल देता है; नीच ग्रह का फल संघर्षपूर्ण रहता है; अस्त ग्रह सूर्य के तेज़ में दबकर कमज़ोर फल देता है — विस्तृत अर्थ नीचे शब्दावली में।"
+                ? "उच्च ग्रह अपनी सबसे ज़्यादा शक्ति में फल देता है; नीच ग्रह का फल संघर्षपूर्ण रहता है; अस्त ग्रह सूर्य के तेज़ में दबकर कमज़ोर फल देता है — डिटेल्ड अर्थ नीचे शब्दावली में।"
                 : "An exalted planet gives its strongest results; a debilitated one struggles; a combust planet is muted by the Sun's glare — full meanings in the glossary below."}
             </p>
           </div>
@@ -320,7 +320,7 @@ export default function KundliResultView({
               जहाँ आपकी <span className="hl">राशि</span> आपके स्वभाव की बड़ी तस्वीर बताती है, वहीं आपका{" "}
               <span className="hl">नक्षत्र</span> उसकी बारीक बुनावट — आपकी सहज प्रवृत्तियाँ, प्रतिक्रियाएँ
               और अवचेतन पैटर्न — दिखाता है। इसका <span className="hl">स्वामी ग्रह</span> यह तय करता है कि
-              आपकी दशा-प्रणाली किस ग्रह से आरम्भ होती है।
+              आपकी दशा किस ग्रह से शुरू होती है।
             </>
           ) : (
             <>
@@ -345,7 +345,7 @@ export default function KundliResultView({
 
       {/* Current Dasha */}
       <div className="result-box">
-        <div className="result-label">{isHi ? "वर्तमान दशा" : "Current Dasha"}</div>
+        <div className="result-label">{isHi ? "अभी की दशा" : "Current Dasha"}</div>
         <div className="result-value">
           {isHi
             ? `${PLANET_HI[result.current_dasha?.mahadasha?.lord] ?? result.current_dasha?.mahadasha?.lord} महादशा`
@@ -367,9 +367,9 @@ export default function KundliResultView({
           {isHi ? (
             <>
               <span className="hl">महादशा</span> आपके जीवन के एक बड़े अध्याय की दिशा तय करती है — कौन-सा
-              ग्रह अभी सबसे अधिक प्रभावी है। इसके भीतर चल रही <span className="hl">अंतर्दशा</span> उस
+              ग्रह अभी सबसे ज़्यादा असरदार है। इसके भीतर चल रही <span className="hl">अंतर्दशा</span> उस
               अध्याय को महीने-दर-महीने बारीक आकार देती है। दोनों ग्रह मिलकर बताते हैं कि अभी आपके लिए
-              कौन-से क्षेत्र (करियर, धन, रिश्ते, स्वास्थ्य) अधिक सक्रिय हैं।
+              कौन-से क्षेत्र (करियर, धन, रिश्ते, स्वास्थ्य) ज़्यादा एक्टिव हैं।
             </>
           ) : (
             <>
@@ -448,7 +448,7 @@ export default function KundliResultView({
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "0.55rem", fontSize: "0.78rem", color: "var(--ink-light)" }} className={isHi ? "devanagari" : undefined}>
               <div><strong style={{ color: "var(--maroon-deep)" }}>℞ {isHi ? "वक्री (Retrograde)" : "Retrograde"}:</strong> {isHi
-                ? "ग्रह पृथ्वी से देखने पर आकाश में पीछे जाता दिखता है — इसका फल सीधा नहीं, भीतर की ओर, पुनर्विचार व देरी से जुड़ा माना जाता है।"
+                ? "ग्रह पृथ्वी से देखने पर आकाश में पीछे जाता दिखता है — इसका फल सीधा नहीं, भीतर की ओर, पुनर्विचार और देरी से जुड़ा माना जाता है।"
                 : "The planet appears to move backward as seen from Earth — its effect tends to be introspective, delayed, or asking for a second attempt rather than a straightforward result."}
               </div>
               <div><strong style={{ color: "var(--maroon-deep)" }}>★ {isHi ? "वर्गोत्तम (Vargottama)" : "Vargottama"}:</strong> {isHi
@@ -456,7 +456,7 @@ export default function KundliResultView({
                 : "The planet sits in the same sign in both the birth chart (D1) and the Navamsa (D9) — this significantly strengthens it, as if firmly anchored in its own house."}
               </div>
               <div><strong style={{ color: "var(--maroon-deep)" }}>{isHi ? "उच्च (Exalted)" : "Exalted"}:</strong> {isHi
-                ? "ग्रह उस राशि में है जहाँ उसे सर्वाधिक शक्ति और शुभता प्राप्त होती है — बहुत अच्छा फल देने वाली स्थिति।"
+                ? "ग्रह उस राशि में है जहाँ उसे सबसे ज़्यादा शक्ति और शुभता मिलती है — बहुत अच्छा फल देने वाली स्थिति।"
                 : "The planet is in the sign where it functions at its highest strength and gives its most favorable results."}
               </div>
               <div><strong style={{ color: "var(--maroon-deep)" }}>{isHi ? "नीच (Debilitated)" : "Debilitated"}:</strong> {isHi
@@ -468,7 +468,7 @@ export default function KundliResultView({
                 : "The planet sits too close to the Sun, so its own light and independent strength are overpowered by the Sun's glare — its results can feel muted or hidden."}
               </div>
               <div><strong style={{ color: "var(--maroon-deep)" }}>{isHi ? "मूल त्रिकोण / स्वराशि" : "Mool Trikona / Own Sign"}:</strong> {isHi
-                ? "ग्रह अपनी ही राशि में या उसकी एक विशेष उप-स्थिति में बैठा है — यह भी एक बलवान, आरामदायक स्थिति है, उच्च जितनी प्रबल नहीं पर स्थिर व भरोसेमंद।"
+                ? "ग्रह अपनी ही राशि में या उसकी एक विशेष उप-स्थिति में बैठा है — यह भी एक बलवान, आरामदायक स्थिति है, उच्च जितनी प्रबल नहीं पर स्थिर और भरोसेमंद।"
                 : "The planet is in a sign it rules, or a special sub-position within it — a strong, comfortable placement, a notch below exaltation but stable and dependable."}
               </div>
             </div>
@@ -499,7 +499,7 @@ export default function KundliResultView({
             hi: "हर नक्षत्र का एक प्रतीक-जानवर है (घोड़ा, हाथी, सांप…)। दो लोगों के जानवर आपस में दोस्त हैं या दुश्मन — इसी से सहज तालमेल देखा जाता है। मिलान में 4 अंक।",
             en: "Every nakshatra has a symbolic animal (horse, elephant, serpent…). Whether two people's animals are friends or foes shows their instinctive comfort together. Worth 4 matching points." },
           { term: isHi ? "गण" : "Gana", value: isHi ? av.gana : av.en.gana,
-            hi: "स्वभाव की तीन किस्में — सौम्य (देव), व्यावहारिक (मनुष्य), तेज़-तर्रार और निडर (राक्षस — नाम से न घबराएं, इसका मतलब बुरा इंसान बिल्कुल नहीं)। मिलान में 6 अंक।",
+            hi: "स्वभाव की तीन किस्में — सौम्य (देव), प्रैक्टिकल (मनुष्य), तेज़-तर्रार और निडर (राक्षस — नाम से न घबराएं, इसका मतलब बुरा इंसान बिल्कुल नहीं)। मिलान में 6 अंक।",
             en: "Three temperament families — gentle (Deva), practical (Manushya), bold and fearless (Rakshasa — don't mind the name, it does NOT mean a bad person). Worth 6 matching points." },
           { term: isHi ? "नाड़ी" : "Nadi", value: isHi ? av.nadi : av.en.nadi,
             hi: "शरीर की मूल प्रकृति — जैसे आयुर्वेद में वात-पित्त-कफ। शादी में दोनों की नाड़ी अलग-अलग होनी चाहिए, इसीलिए मिलान में इसके सबसे ज़्यादा — पूरे 8 अंक।",
@@ -518,7 +518,7 @@ export default function KundliResultView({
             </div>
             <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", color: "var(--ink-light)", lineHeight: 1.6, margin: "0 0 0.75rem" }}>
               {isHi
-                ? "इसे अपनी कुंडली का आधार-कार्ड समझिए — शादी की कुंडली मिलाने या बच्चे का नाम रखने से पहले पंडित जी सबसे पहले यही तालिका बनाते हैं। यह पूरी तरह जन्म के समय चांद की स्थिति से बनती है।"
+                ? "इसे अपनी कुंडली का आधार-कार्ड समझिए — शादी की कुंडली मिलाने या बच्चे का नाम रखने से पहले पंडित जी सबसे पहले यही टेबल बनाते हैं। यह पूरी तरह जन्म के समय चांद की स्थिति से बनती है।"
                 : "Think of this as your chart's Aadhaar card — it's the first table a traditional astrologer prepares before matching charts for marriage or naming a child. It's built entirely from where the Moon was when you were born."}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
@@ -536,7 +536,7 @@ export default function KundliResultView({
             </div>
             <p className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: "0.6rem" }}>
               {isHi
-                ? <>इन्हीं तत्वों से विवाह के 36 गुण मिलाए जाते हैं — <a href="/tools/matching" style={{ color: "var(--maroon)", fontWeight: 600 }}>निःशुल्क गुण मिलान</a> में आज़माएं।</>
+                ? <>इन्हीं तत्वों से विवाह के 36 गुण मिलाए जाते हैं — <a href="/tools/matching" style={{ color: "var(--maroon)", fontWeight: 600 }}>फ्री गुण मिलान</a> में आज़माएं।</>
                 : <>These are the exact ingredients of the 36-point marriage match — try them in the <a href="/tools/matching" style={{ color: "var(--maroon)", fontWeight: 600 }}>free matching tool</a>.</>}
             </p>
           </div>
@@ -547,18 +547,18 @@ export default function KundliResultView({
       {lastBirth && (
         <div className="result-box">
           <div className="result-label" style={{ marginBottom: "0.5rem" }}>
-            {isHi ? "जन्म विवरण (गणना-आधार)" : "Birth Details (calculation basis)"}
+            {isHi ? "जन्म की डिटेल (कैलकुलेशन इसी से हुआ)" : "Birth Details (calculation basis)"}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0.4rem", fontSize: "0.82rem" }}>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "तिथि" : "Date"}:</strong> {lastBirth.dob}</span>
-            <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय" : "Time"}:</strong> {lastBirth.tob ?? (isHi ? "सूर्योदय (अनुमानित)" : "sunrise (approx.)")}</span>
+            <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय" : "Time"}:</strong> {lastBirth.tob ?? (isHi ? "सूर्योदय (अंदाज़न)" : "sunrise (approx.)")}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "स्थान" : "Place"}:</strong> {lastBirth.lat.toFixed(4)}°N, {lastBirth.lon.toFixed(4)}°E</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "समय-क्षेत्र" : "Timezone"}:</strong> {formatUtcOffset(lastBirth.tz)}</span>
             <span><strong style={{ color: "var(--muted)" }}>{isHi ? "अयनांश" : "Ayanamsa"}:</strong> {isHi ? "लाहिरी" : "Lahiri"} {result.ascendant.ayanamsa.toFixed(4)}°</span>
           </div>
           <p style={{ fontSize: "0.72rem", color: "var(--muted)", marginTop: "0.4rem" }}>
             {isHi
-              ? "हम अपनी हर गणना का आधार खुलकर दिखाते हैं — यही हमारी पहचान है।"
+              ? "हम अपने हर कैलकुलेशन का आधार खुलकर दिखाते हैं — यही हमारी पहचान है।"
               : "We show exactly what every calculation was based on — that transparency is the brand."}
           </p>
         </div>
@@ -572,7 +572,7 @@ export default function KundliResultView({
           </div>
           <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: "0.75rem" }} className={isHi ? "devanagari" : undefined}>
             {isHi
-              ? <><span className="hl">योग</span> दो या अधिक ग्रहों की विशेष स्थिति से बनने वाला संयोजन है — कुछ आपको बल देते हैं, कुछ सावधानी का संकेत। नीचे आपकी कुंडली में मिले योग हैं, अपनी वास्तविक शक्ति (नीचे दी गई) के साथ।</>
+              ? <><span className="hl">योग</span> दो या ज़्यादा ग्रहों की विशेष स्थिति से बनने वाला संयोजन है — कुछ आपको बल देते हैं, कुछ सावधानी का संकेत। नीचे आपकी कुंडली में मिले योग हैं, अपनी असली शक्ति (नीचे दी गई) के साथ।</>
               : <>A <span className="hl">yoga</span> is a special combination formed by two or more planets — some strengthen your chart, others signal a caution. Here are the ones present in your chart, with their actual strength below.</>}
           </p>
           {result.yogas.map((y) => (

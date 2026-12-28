@@ -40,17 +40,17 @@ interface DobNameFormProps {
 
 const DEFAULT_DOB_HINT: Bilingual = {
   en: "Used exactly as entered — every digit of this date feeds the calculation below.",
-  hi: "इसे ठीक वैसे ही उपयोग किया जाता है जैसा दर्ज किया गया है — इस तारीख का हर अंक नीचे की गणना में इस्तेमाल होता है।",
+  hi: "इसे ठीक वैसे ही इस्तेमाल किया जाता है जैसा लिखा गया है — इस तारीख का हर अंक नीचे के कैलकुलेशन में इस्तेमाल होता है।",
 };
 
 const DEFAULT_NAME_HINT_REQUIRED: Bilingual = {
   en: "Spelling matters — changing even one letter changes the numbers below. Enter it exactly as you'd like it read (a nickname will not give the same result as your full legal name).",
-  hi: "वर्तनी मायने रखती है — एक भी अक्षर बदलने से नीचे के अंक बदल जाते हैं। जो नाम जांचना है उसे ठीक उसी वर्तनी में लिखें (उपनाम/छोटा नाम पूरे कानूनी नाम जैसा परिणाम नहीं देगा)।",
+  hi: "स्पेलिंग मायने रखती है — एक भी अक्षर बदलने से नीचे के अंक बदल जाते हैं। जो नाम जांचना है उसे ठीक उसी स्पेलिंग में लिखें (उपनाम/छोटा नाम पूरे कानूनी नाम जैसा रिज़ल्ट नहीं देगा)।",
 };
 
 const DEFAULT_NAME_HINT_OPTIONAL: Bilingual = {
   en: "Optional — add it to also check name-based numbers. If you do, spelling matters: even one letter can change the result, so use the exact name you want checked.",
-  hi: "वैकल्पिक — जोड़ने पर नाम-आधारित अंकों की भी जांच होती है। ध्यान रहे, वर्तनी मायने रखती है — एक अक्षर बदलने से भी परिणाम बदल सकता है, इसलिए वही नाम लिखें जिसकी जांच करनी है।",
+  hi: "ऑप्शनल — जोड़ने पर नाम-आधारित अंकों की भी जांच होती है। ध्यान रहे, स्पेलिंग मायने रखती है — एक अक्षर बदलने से भी रिज़ल्ट बदल सकता है, इसलिए वही नाम लिखें जिसकी जांच करनी है।",
 };
 
 /** Shared form for numerology tools that need only dob (+ optional name) —

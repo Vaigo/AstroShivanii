@@ -59,14 +59,14 @@ export default function KarmicDebtTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "820px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "कार्मिक ऋण व अनुपस्थित अंक" : "Karmic Debt & Missing Numbers"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Karmic Debt & Missing Numbers" : "कार्मिक ऋण व अनुपस्थित अंक"}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "कार्मिक ऋण और मिसिंग अंक" : "Karmic Debt & Missing Numbers"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Karmic Debt & Missing Numbers" : "कार्मिक ऋण और मिसिंग अंक"}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           {isHi ? (
             <p className="devanagari">
               <span className="hl">कार्मिक ऋण</span> पिछले जन्मों की गलतियों का भार है, जबकि{" "}
-              <span className="hl">अनुपस्थित अंक</span> इस जीवन में सीखे जाने वाले पाठ बताते हैं। नाम वैकल्पिक है —
+              <span className="hl">मिसिंग अंक</span> इस जीवन में सीखे जाने वाले पाठ बताते हैं। नाम ऑप्शनल है —
               देने पर नाम-आधारित जांच भी जुड़ जाती है।
             </p>
           ) : (
@@ -86,7 +86,7 @@ export default function KarmicDebtTool() {
               nameRequired={false}
               dobHint={{
                 en: "Checked digit by digit — your exact birth day and full date decide which numbers (13, 14, 16, 19) show up as karmic debt, and which 1–9 digits are missing from your Lo Shu grid.",
-                hi: "अंक-दर-अंक जांचा जाता है — आपका जन्म दिन और पूरी जन्म तिथि ही तय करते हैं कि कौन-से अंक (13, 14, 16, 19) कार्मिक ऋण के रूप में मिलते हैं, और लो शु ग्रिड में कौन-से 1–9 अंक अनुपस्थित हैं।",
+                hi: "अंक-दर-अंक जांचा जाता है — आपका जन्म दिन और पूरी जन्म तिथि ही तय करते हैं कि कौन-से अंक (13, 14, 16, 19) कार्मिक ऋण के रूप में मिलते हैं, और लो शु ग्रिड में कौन-से 1–9 अंक मिसिंग हैं।",
               }}
             />
             {error && <p className="form-error" style={{ marginTop: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
@@ -134,20 +134,20 @@ export default function KarmicDebtTool() {
 
             {/* ── Section B: Missing & Repeated Numbers ── */}
             <PatrikaFrame>
-              <h2 style={{ fontSize: "1.2rem", marginBottom: "0.75rem" }}>{isHi ? "अनुपस्थित व दोहराए गए अंक" : "Missing & Repeated Numbers"}</h2>
+              <h2 style={{ fontSize: "1.2rem", marginBottom: "0.75rem" }}>{isHi ? "मिसिंग और दोहराए गए अंक" : "Missing & Repeated Numbers"}</h2>
               <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "-0.4rem", marginBottom: "0.9rem" }}>
                 {isHi
-                  ? "यह केवल आपकी जन्म तिथि के अंकों पर आधारित है (शास्त्रीय पद्धति)। हमारे मुख्य अंक ज्योतिष कैलकुलेटर में दिखने वाला लो शु ग्रिड इसमें मूलांक, भाग्यांक, नामांक और कुआ अंक भी जोड़ता है (सम्पूर्ण-ग्रिड पद्धति) — इसलिए वहां अनुपस्थित अंक यहां से अलग दिख सकते हैं; दोनों ही मान्य पद्धतियां हैं।"
+                  ? "यह सिर्फ़ आपकी जन्म तिथि के अंकों पर आधारित है (शास्त्रीय तरीक़ा)। हमारे मुख्य अंक ज्योतिष कैलकुलेटर में दिखने वाला लो शु ग्रिड इसमें मूलांक, भाग्यांक, नामांक और कुआ अंक भी जोड़ता है (पूरे ग्रिड वाला तरीक़ा) — इसलिए वहां मिसिंग अंक यहां से अलग दिख सकते हैं; दोनों ही माने हुए तरीक़े हैं।"
                   : "This is based purely on the digits of your date of birth (the classical method). The Lo Shu grid in our main Numerology Calculator also folds in your Mulank, Bhagyank, Name Number, and Kua (the complete-grid method) — so the missing numbers can differ between the two. Both are legitimate methods; they simply answer slightly different questions."}
               </p>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
                 {/* Missing numbers — full cards with remedy + colour */}
                 <div>
-                  <div className="result-label" style={{ marginBottom: "0.4rem" }}>{isHi ? "अनुपस्थित अंक (कार्मिक पाठ)" : "Missing Numbers (Karmic Lessons)"}</div>
+                  <div className="result-label" style={{ marginBottom: "0.4rem" }}>{isHi ? "मिसिंग अंक (कार्मिक पाठ)" : "Missing Numbers (Karmic Lessons)"}</div>
                   {result.missing.missing_numbers.length === 0 ? (
                     <div className="result-box" style={{ background: "rgba(26,122,58,0.05)", borderColor: "rgba(26,122,58,0.3)" }}>
-                      <span style={{ color: "#1a7a3a", fontWeight: 700 }}>✓ {isHi ? "कोई अनुपस्थित अंक नहीं" : "No Missing Numbers"}</span>
+                      <span style={{ color: "#1a7a3a", fontWeight: 700 }}>✓ {isHi ? "कोई मिसिंग अंक नहीं" : "No Missing Numbers"}</span>
                     </div>
                   ) : (
                     result.missing.missing_numbers.map((n) => {
@@ -207,7 +207,7 @@ export default function KarmicDebtTool() {
               <Divider />
               <ResultCTA
                 locked={[
-                  { en: "How these numbers combine with your actual birth chart", hi: "यह अंक आपकी वास्तविक कुंडली से कैसे जुड़ते हैं" },
+                  { en: "How these numbers combine with your actual birth chart", hi: "यह अंक आपकी असली कुंडली से कैसे जुड़ते हैं" },
                   { en: "Chart-specific remedies, not generic ones", hi: "सामान्य नहीं, कुंडली-विशेष उपाय" },
                 ]}
                 hook={{
@@ -226,7 +226,7 @@ export default function KarmicDebtTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="eye" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "जन्म तिथि डालें — परिणाम नीचे दिखेगा" : "Enter your date of birth — the result will appear below"}</p>
+            <p>{isHi ? "जन्म तिथि डालें — रिज़ल्ट नीचे दिखेगा" : "Enter your date of birth — the result will appear below"}</p>
           </div>
         )}
       </div>

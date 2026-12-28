@@ -39,7 +39,7 @@ export default function ConfirmationEmailNote({
     >
       <Icon name="mail" size={16} style={{ verticalAlign: "-0.2em", marginRight: "0.4rem", color: "var(--gold-deep)" }} />
       {isHi
-        ? <>पुष्टि का ईमेल {address} पर भेजा जा रहा है — न दिखे तो स्पैम फ़ोल्डर भी देखें।</>
+        ? <>कन्फ़र्मेशन ईमेल {address} पर भेजा जा रहा है — न दिखे तो स्पैम फ़ोल्डर भी देखें।</>
         : <>A confirmation email is on its way to {address} — if you don&apos;t see it, check your spam folder.</>}
     </p>
   );

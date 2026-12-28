@@ -47,14 +47,14 @@ export default function PersonalYearTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "760px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "व्यक्तिगत वर्षांक" : "Personal Year Number"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Personal Year Number" : "व्यक्तिगत वर्षांक"}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "पर्सनल ईयर नंबर" : "Personal Year Number"}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? "Personal Year Number" : "पर्सनल ईयर नंबर"}</p>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "2rem" }}>
           {isHi ? (
             <p className="devanagari">
-              <span className="hl">व्यक्तिगत वर्षांक</span> बताता है कि इस वर्ष का मुख्य विषय क्या है — नई शुरुआत,
-              विश्राम, संबंध या सफलता। यह अंक 1 से 9 के बीच बदलता रहता है और हर 9 वर्ष में चक्र दोहराता है।
+              <span className="hl">पर्सनल ईयर नंबर</span> बताता है कि इस साल का मुख्य विषय क्या है — नई शुरुआत,
+              विश्राम, संबंध या सफलता। यह अंक 1 से 9 के बीच बदलता रहता है और हर 9 साल में चक्र दोहराता है।
             </p>
           ) : (
             <p>
@@ -72,7 +72,7 @@ export default function PersonalYearTool() {
               hideName
               dobHint={{
                 en: "Your Personal Year is calculated purely from this date and today's calendar year — no name needed for this one.",
-                hi: "आपका व्यक्तिगत वर्षांक केवल इस तारीख और चालू कैलेंडर वर्ष से निकाला जाता है — इसके लिए नाम की ज़रूरत नहीं।",
+                hi: "आपका पर्सनल ईयर नंबर सिर्फ़ इस तारीख और चालू कैलेंडर साल से निकाला जाता है — इसके लिए नाम की ज़रूरत नहीं।",
               }}
             />
             {error && <p className="form-error" style={{ marginTop: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
@@ -93,7 +93,7 @@ export default function PersonalYearTool() {
               <div className="num-core-grid" style={{ maxWidth: "260px", margin: "0 auto 1.5rem" }}>
                 <div className="num-core-card">
                   <div className="num-core-num">{result.personal_year}</div>
-                  <div className="num-core-label">{isHi ? `वर्ष ${result.current_year}` : `Year ${result.current_year}`}</div>
+                  <div className="num-core-label">{isHi ? `साल ${result.current_year}` : `Year ${result.current_year}`}</div>
                   <div className="num-core-planet">{pickLang(result.theme, isHi)}</div>
                   <div className="num-core-sub">{isHi ? result.ruling_planet_hi : result.ruling_planet}</div>
                 </div>
@@ -191,16 +191,16 @@ export default function PersonalYearTool() {
               <Divider />
               <ResultCTA
                 locked={[
-                  { en: "How this year's number interacts with your actual birth chart", hi: "यह वर्षांक आपकी वास्तविक कुंडली से कैसे मेल खाता है" },
-                  { en: "Month-by-month breakdown for the year", hi: "महीने-दर-महीने विश्लेषण" },
-                  { en: "Chart-specific timing for big decisions", hi: "बड़े निर्णयों के लिए कुंडली-विशेष समय" },
+                  { en: "How this year's number interacts with your actual birth chart", hi: "यह वर्षांक आपकी असली कुंडली से कैसे मेल खाता है" },
+                  { en: "Month-by-month breakdown for the year", hi: "महीने-दर-महीने एनालिसिस" },
+                  { en: "Chart-specific timing for big decisions", hi: "बड़े फ़ैसलों के लिए कुंडली-विशेष समय" },
                 ]}
                 hook={{
                   en: `Your Personal Year ${result.personal_year} sets the theme — a full reading maps it onto your actual planetary periods (dasha).`,
                   hi: `आपका वर्षांक ${result.personal_year} साल का विषय तय करता है — पूरा परामर्श इसे आपकी असली दशा से जोड़ता है।`,
                 }}
                 waText={`Namaste Shivanii ji! My Personal Year Number for ${result.current_year} is ${result.personal_year} (${pickLang(result.theme, false)}). I'd like to know how this year looks for me in detail.`}
-                reading={{ href: "/readings/annual-forecast", labelEn: "Book Annual Forecast ₹1,499", labelHi: "वार्षिक भविष्यफल बुक करें ₹1,499" }}
+                reading={{ href: "/readings/annual-forecast", labelEn: "Book Annual Forecast ₹1,499", labelHi: "सालाना भविष्यफल बुक करें ₹1,499" }}
               />
             </PatrikaFrame>
           </div>
@@ -211,7 +211,7 @@ export default function PersonalYearTool() {
             <div style={{ color: "var(--gold)", marginBottom: "0.75rem", display: "flex", justifyContent: "center" }}>
               <Icon name="calendar" size={40} strokeWidth={1.3} />
             </div>
-            <p>{isHi ? "जन्म तिथि डालें — परिणाम नीचे दिखेगा" : "Enter your date of birth — the result will appear below"}</p>
+            <p>{isHi ? "जन्म तिथि डालें — रिज़ल्ट नीचे दिखेगा" : "Enter your date of birth — the result will appear below"}</p>
           </div>
         )}
       </div>
