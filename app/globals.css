@@ -53,6 +53,8 @@ html {
      rendering crash). */
   overflow-x: hidden;
   width: 100%;
+  /* what the page moves to (a result, a month) stops below the top bar, not under it */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -66,6 +68,9 @@ body {
   width: 100%;
   position: relative;
   overflow-x: hidden;
+  /* clip cuts off what is too wide as hidden does, but does not make the body a scroller of its own: with
+     hidden alone the top bar never stayed at the top. Browsers without clip keep the line above. */
+  overflow-x: clip;
   line-height: 1.6;
 }
 
@@ -559,9 +564,8 @@ a:hover { color: var(--saffron); }
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(81, 19, 32, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* solid, no blur: the page moves under it, and blurring that on every frame is heavy for a cheap phone */
+  background: #591d28;
   border-bottom: 1.5px solid var(--gold);
   box-shadow: 0 2px 16px rgba(110, 30, 42, 0.3);
 }
@@ -2635,6 +2639,13 @@ a:hover { color: var(--saffron); }
   flex-shrink: 0;
 }
 .nav-mobile-menu {
+  /* over the page, so opening it moves nothing; on a short screen it scrolls by itself */
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100vh - 8rem);
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: linear-gradient(180deg, var(--maroon-deep), var(--maroon));
   border-top: 1px solid rgba(201, 154, 58, 0.35);
   padding: 0.75rem 1.25rem 1.25rem;
