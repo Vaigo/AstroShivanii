@@ -2,6 +2,7 @@
 /** Pieces every tool shares: one look for headings, switches, downloads and waiting. */
 import { useEffect, useRef, useState } from "react";
 import Chart from "./Chart";
+import DeskIcon from "./DeskIcon";
 import { saveCsv, savePng, stampOf, type Cell } from "./download";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { birthOf, GRAHA, HERE_TZ, nowAt, SIGNS, type Client, type DeskOptions, type Graha, type Two } from "./data";
@@ -70,15 +71,20 @@ export function PageHead({ title, sub, term, children }: { title: string; sub?: 
   return <header className="wb-pagehead"><div><h1>{title}{term && <Term id={term} chip />}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="wb-actions">{children}</div>}</header>;
 }
 
-export function Switch<T extends string>({ value, set, options, label }: { value: T; set: (v: T) => void; options: Array<[T, string]>; label: string }) {
-  return <div className="wb-switch" role="group" aria-label={label}>{options.map(([v, t]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => set(v)}>{t}</button>)}</div>;
+export function Switch<T extends string>({ value, set, options, label, className }: { value: T; set: (v: T) => void; options: Array<[T, string]>; label: string; className?: string }) {
+  return <div className={`wb-switch ${className ?? ""}`} role="group" aria-label={label}>{options.map(([v, t]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => set(v)}>{t}</button>)}</div>;
 }
+/** On a phone it stands under the main chart only: the choice holds for every tool. */
 export const StyleSwitch = ({ hi, style, setStyle }: { hi: boolean; style: Style; setStyle: (s: Style) => void }) =>
-  <Switch value={style} set={setStyle} label={hi ? "कुंडली की शैली" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"], ["east", hi ? "पूर्व" : "East"]]} />;
+  <Switch className="wb-style" value={style} set={setStyle} label={hi ? "कुंडली की शैली" : "Chart style"} options={[["north", hi ? "उत्तर" : "North"], ["south", hi ? "दक्षिण" : "South"], ["east", hi ? "पूर्व" : "East"]]} />;
+
+/** A button that saves something: its whole name on a wide screen, a mark and one word on a phone. */
+const Take = ({ kind, full, brief, press }: { kind: string; full: string; brief: string; press: () => void }) =>
+  <button type="button" className={`wb-get ${kind}`} aria-label={full} onClick={press}><DeskIcon name="save" size={16} stroke={2} /><span className="full">{full}</span><span className="brief">{brief}</span></button>;
 
 export function Csv({ hi, name, rows }: { hi: boolean; name: string; rows: () => Cell[][] }) {
   const mark = useMark();
-  return <button type="button" className="wb-get" onClick={() => saveCsv(name, rows(), stampOf(mark))}>{hi ? "एक्सेल में लें" : "Save for Excel"}</button>;
+  return <Take kind="xls" full={hi ? "एक्सेल में लें" : "Save for Excel"} brief={hi ? "एक्सेल" : "Excel"} press={() => saveCsv(name, rows(), stampOf(mark))} />;
 }
 
 export const bornOf = (c: Client) => `${c.dob}, ${c.tob}, ${c.place.split(",")[0]}`;
@@ -87,7 +93,7 @@ export function ChartCard({ title, note, small, client, hi, className, extra, ch
   const box = useRef<HTMLElement>(null), mark = useMark();
   return (
     <section className={`wb-card wb-charts ${className ?? ""}`} ref={box}>
-      <header><h2><Word>{title}</Word></h2>{extra}<button type="button" className="wb-get" onClick={() => { const svg = box.current?.querySelector("svg"); if (svg) void savePng(svg, saved?.title ?? `${client.name} ${title}${note ? ` ${note}` : ""}`, saved?.title ?? `${client.name} · ${title}${note ? `, ${note}` : ""}`, saved?.sub ?? bornOf(client), stampOf(mark)); }}>{hi ? "चित्र लें" : "Picture"}</button></header>
+      <header><h2><Word>{title}</Word></h2>{extra}<Take kind="pic" full={hi ? "चित्र लें" : "Picture"} brief={hi ? "चित्र" : "Picture"} press={() => { const svg = box.current?.querySelector<SVGSVGElement>("svg:not(.wb-ic)"); if (svg) void savePng(svg, saved?.title ?? `${client.name} ${title}${note ? ` ${note}` : ""}`, saved?.title ?? `${client.name} · ${title}${note ? `, ${note}` : ""}`, saved?.sub ?? bornOf(client), stampOf(mark)); }} /></header>
       {draw ?? <Chart {...chart} small={small} hi={hi} />}
       {children}
     </section>

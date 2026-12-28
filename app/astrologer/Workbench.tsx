@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import DeskIcon from "./DeskIcon";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 import { useI18n } from "@/lib/i18n";
 import { pickMessageLang } from "@/lib/hindi-labels";
@@ -41,7 +42,7 @@ import Topic from "./Topic";
 import Tour from "./Tour";
 import type { Turn } from "./turn";
 import Two from "./Two";
-import { Csv, Failed, type Style } from "./ui";
+import { Csv, Failed, PageHead, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
 import Yoga from "./Yoga";
@@ -144,13 +145,14 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 
       <div className="wb-body">
         <header className="wb-top">
-          <button type="button" className="wb-client" onClick={() => setDrawer("list")} aria-haspopup="dialog">
-            {tool === "main" && chart ? <b>{hi ? "मेरी कुंडलियाँ" : "My charts"}</b> : <><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob} · {client.place.split(",")[0]}</span></>}<i>{hi ? "बदलें" : "Change"}</i>
+          <button type="button" className={`wb-client${tool === "main" && chart ? " home" : ""}`} onClick={() => setDrawer("list")} aria-haspopup="dialog">
+            <b className="mine">{hi ? "मेरी कुंडलियाँ" : "My charts"}</b><b className="name">{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob} · {client.place.split(",")[0]}</span><i>{hi ? "बदलें" : "Change"}</i><DeskIcon name="down" size={18} stroke={2.4} />
           </button>
-          <button type="button" className="wb-new" onClick={() => setDrawer("new")}>{hi ? "नई कुंडली" : "New chart"}</button>
+          <button type="button" className="seek" aria-label={hi ? "खोजें" : "Search"} onClick={seek}><DeskIcon name="search" size={22} stroke={2} /></button>
+          <button type="button" className="wb-new" aria-label={hi ? "नई कुंडली" : "New chart"} onClick={() => setDrawer("new")}><DeskIcon name="plus" size={22} stroke={2.4} /><span className="full">{hi ? "नई कुंडली" : "New chart"}</span></button>
           <button type="button" className="wb-pdf" aria-current={tool === "report" ? "page" : undefined} onClick={() => go("report")}>{hi ? "PDF रिपोर्ट" : "PDF report"}</button>
           <button type="button" className="wb-exit set" aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}</button>
-          <button type="button" className="wb-lang" onClick={() => setLang(hi ? "en" : "hi")}>{hi ? "English" : "हिंदी"}</button>
+          <button type="button" className="wb-lang" aria-label={hi ? "English" : "हिंदी"} onClick={() => setLang(hi ? "en" : "hi")}><span className="full">{hi ? "English" : "हिंदी"}</span><span className="brief">{hi ? "EN" : "हिं"}</span></button>
           <Link href="/" className="wb-exit">{hi ? "वेबसाइट" : "Website"}</Link>
         </header>
 
@@ -160,12 +162,12 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && !pass.autopay.on && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
           {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
-          {!paying && tool === "all" && <AllTools {...{ hi, go, tour }} find={seek} />}
+          {!paying && tool === "all" && <AllTools {...{ hi, go, tour, account }} find={seek} />}
           {chart && tool === "main" && (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
-          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
+          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"} /><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} open={(v) => { setSecond(v); go("main"); }} />}
             {tool === "two" && <Two {...same} {...{ chart, clients }} />}
@@ -198,8 +200,10 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         </main>
 
         <nav className="wb-tabs" aria-label={hi ? "मुख्य टूल" : "Main tools"}>
-          {[["main", "कुंडली", "Chart"], ["dasha", "दशा", "Dasha"], ["gochar", "गोचर", "Transits"], ["all", "सभी टूल", "All tools"]].map(([t, h, e]) =>
-            <button key={t} type="button" className={tool === t || (t === "all" && !["main", "dasha", "gochar"].includes(tool)) ? "on" : ""} onClick={() => go(t)}>{hi ? h : e}</button>)}
+          {[["main", "कुंडली", "Chart"], ["dasha", "दशा", "Dasha"], ["gochar", "गोचर", "Transits"], ["panchang", "पंचांग", "Panchang"], ["all", "सभी टूल", "All tools"]].map(([t, h, e], _, tabs) => {
+            const on = tool === t || (t === "all" && !tabs.some(([x]) => x === tool));
+            return <button key={t} type="button" className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => go(t)}><i><DeskIcon name={t} size={23} stroke={on ? 2 : 1.7} /></i>{hi ? h : e}</button>;
+          })}
         </nav>
       </div>
 
@@ -221,16 +225,23 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 /** The name of a group of tools, with its mark and the question it answers: plainly not one more tool. */
 const GroupName = ({ g, hi }: { g: (typeof TOOL_GROUPS)[number]; hi: boolean }) => <h2 className="wb-groupname"><Icon name={g.icon} size={17} strokeWidth={2} />{hi ? g.hi : g.en}<small>{hi ? g.whyHi : g.whyEn}</small></h2>;
 
-function AllTools({ hi, go, find, tour }: { hi: boolean; go: (t: string) => void; find: () => void; tour: () => void }) {
+function AllTools({ hi, go, find, tour, account }: { hi: boolean; go: (t: string) => void; find: () => void; tour: () => void; account: React.ReactNode }) {
   return (
     <section>
       <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div><div className="wb-actions"><button type="button" className="wb-link" onClick={tour}>{hi ? "डेस्क का परिचय" : "Tour of the desk"}</button></div></header>
       <button type="button" className="wb-search wb-seek" onClick={find}>{hi ? "खोजें: मंगल दोष, शनि, भाव 7, नवांश" : "Search: Mangal dosha, Saturn, house 7, navamsha"}</button>
       {TOOL_GROUPS.map((g) => (
         <div key={g.en} className="wb-toolgroup"><GroupName g={g} hi={hi} />
-          <div>{g.tools.map((t) => <button key={t.id} type="button" onClick={() => go(t.id)}><b>{hi ? t.hi : t.en}</b><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
+          <div>{g.tools.map((t) => <button key={t.id} type="button" className={t.id === "settings" ? "wb-wideonly" : ""} onClick={() => go(t.id)}><i><DeskIcon name={t.id} size={25} /></i><b>{hi ? t.hi : t.en}</b><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
         </div>
       ))}
+      {/* what the wide screen keeps in its rail and its top line */}
+      <div className="wb-card wb-rest wb-phoneonly">
+        <button type="button" onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}<DeskIcon name="next" size={18} stroke={2} /></button>
+        <button type="button" onClick={tour}>{hi ? "डेस्क का परिचय" : "Tour of the desk"}<DeskIcon name="next" size={18} stroke={2} /></button>
+        <Link href="/">{hi ? "वेबसाइट पर जाएँ" : "Go to the website"}<DeskIcon name="next" size={18} stroke={2} /></Link>
+        {account}
+      </div>
     </section>
   );
 }
@@ -288,7 +299,7 @@ function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pic
                   <button type="button" onClick={() => pick(c.id)}><b>{c.name}</b><span>{fmtDate(c.dob, hi)}, {c.tob} · {c.place}</span></button>
                   {!examples && (asking === c.id
                     ? <button type="button" className="wb-del" disabled={busy} onClick={() => run(() => remove(c.id))}>{hi ? "हाँ, हटाएँ" : "Yes, delete"}</button>
-                    : <><button type="button" className="wb-link" onClick={() => { setBad(""); setEditing(c); }}>{hi ? "सुधारें" : "Edit"}</button><button type="button" className="wb-link" onClick={() => setAsking(c.id)}>{hi ? "हटाएँ" : "Delete"}</button></>)}
+                    : <><button type="button" className="wb-link" aria-label={hi ? "सुधारें" : "Edit"} onClick={() => { setBad(""); setEditing(c); }}><DeskIcon name="edit" size={19} /><span>{hi ? "सुधारें" : "Edit"}</span></button><button type="button" className="wb-link" aria-label={hi ? "हटाएँ" : "Delete"} onClick={() => setAsking(c.id)}><DeskIcon name="bin" size={19} /><span>{hi ? "हटाएँ" : "Delete"}</span></button></>)}
                 </li>
               ))}
               {!found.length && <li className="wb-empty">{hi ? "इस नाम की कोई कुंडली नहीं मिली।" : "No chart with this name."}</li>}

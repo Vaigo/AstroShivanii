@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DESK_OPEN } from "@/lib/config";
 import Door from "./Door";
 import "./workbench.css";
+import "./phone.css";
 
 // Linked and indexed only while DESK_OPEN (lib/config.ts). Who may use it is the API's switch, SITE_DESK (GrahaAPI backend/app/site_desk.py).
 export const metadata: Metadata = {
@@ -10,6 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/astrologer/" },
   ...(DESK_OPEN ? {} : { robots: { index: false, follow: false } }),
 };
+
+/** The phone's own bar above the page takes the colour of the desk's. */
+export const viewport: Viewport = { themeColor: "#511320" };
 
 export default function Page() {
   return <Door />;

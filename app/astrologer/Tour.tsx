@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 interface Step { /** the piece to light: the first of these that is on the screen */ at: string[]; hi: [string, string]; en: [string, string] }
 const STEPS: Step[] = [
-  { at: [".wb-client"], hi: ["कुंडली यहाँ से चुनें", "इसे दबाकर सेव की हुई कुंडली खोलें। पास का “नई कुंडली” बटन नाम, तारीख़, समय और शहर से नई कुंडली बनाता है।"], en: ["Choose a chart here", "Press it to open a saved chart. “New chart” beside it makes one from a name, date, time and city."] },
+  { at: [".wb-client"], hi: ["कुंडली यहाँ से चुनें", "इसे दबाकर सेव की हुई कुंडली खोलें। पास का “नई कुंडली” बटन (फ़ोन पर + का निशान) नाम, तारीख़, समय और शहर से नई कुंडली बनाता है।"], en: ["Choose a chart here", "Press it to open a saved chart. “New chart” beside it makes one from a name, date, time and city."] },
   { at: [".wb-asks"], hi: ["सवाल से देखें", "विवाह, नौकरी, धन या घर चुनें। भाव, स्वामी, कारक, योग, दशा और गोचर एक ही पन्ने पर मिलेंगे।"], en: ["Ask by question", "Pick marriage, work, money or home. House, lord, karaka, yogas, dasha and transit come on one page."] },
   { at: [".wb-home .wb-glance", ".wb-three"], hi: ["एक नज़र में", "हर टूल के ऊपर उस कुंडली का नतीजा लिखा है, वजह के साथ। नीचे बिंदी वाला कोई शब्द दबाएँ तो उसका मतलब खुलता है।"], en: ["At a glance", "Each tool opens with what it shows for this chart, and why. Press a dotted word for its meaning."] },
   { at: [".wb-charts.first"], hi: ["ग्रह या भाव दबाएँ", "कुंडली में किसी ग्रह या भाव को दबाएँ। उसका बल, योग, दशा का समय और आज का गोचर एक साथ खुलेगा।"], en: ["Press a graha or a house", "Press one in the chart: its strength, yogas, dasha times and today's transit open together."] },
-  { at: [".wb-find", ".wb-asks .find"], hi: ["कुछ भी खोजें", "“मंगल दोष”, “शनि” या किसी योग का नाम लिखें, सीधे वही खुलेगा। सब टूल “सभी टूल” में भी मिलेंगे।"], en: ["Search anything", "Type “Mangal dosha”, “Saturn” or the name of a yoga and it opens straight away."] },
+  { at: [".wb-find", ".wb-top .seek"], hi: ["कुछ भी खोजें", "“मंगल दोष”, “शनि” या किसी योग का नाम लिखें, सीधे वही खुलेगा। सब टूल “सभी टूल” में भी मिलेंगे।"], en: ["Search anything", "Type “Mangal dosha”, “Saturn” or the name of a yoga and it opens straight away."] },
 ];
 interface Hole { x: number; y: number; w: number; h: number }
 const seen = (q: string) => { const el = document.querySelector(q), r = el?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? el : null; };

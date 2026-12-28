@@ -227,7 +227,9 @@ export default function Chart({ lagna, asc, signs, degrees, retro, style, hi, pi
           {heat && SOUTH.map(([c, r], s) => value(((s - lagna + 12) % 12) + 1, [c * 100 + 50, r * 100 + 46]))}
           {!heat && [...names].map(([h, list]) => {
             const [c, r] = SOUTH[(lagna + h - 1) % 12];
-            const k = list.length > 8 ? 0.72 : list.length > 6 ? 0.85 : 1;
+            // two Latin letters, the R and a two-figure degree are wider than half a square: such a square writes smaller
+            const long = !hi && !!degrees && list.length > 1 && list.some((t) => t.graha && retro?.[t.graha] && (degrees[t.graha] ?? 0) >= 10);
+            const k = Math.min(long ? 0.84 : 1, list.length > 8 ? 0.72 : list.length > 6 ? 0.85 : 1);
             return list.map((t, i) => token(t, [c * 100 + (list.length === 1 ? 50 : i % 2 ? 75 : 26), r * 100 + 20 * k + 2 + Math.floor(i / 2) * baseStep * k], k));
           })}
         </>
