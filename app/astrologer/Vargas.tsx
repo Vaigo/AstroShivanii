@@ -19,10 +19,10 @@ const AMSA: Record<string, Array<[string, string]>> = {
 };
 const amsa = (group: string, n: number, hi: boolean) => (n > 1 ? AMSA[group][n - 2][hi ? 0 : 1] : "");
 
-export default function Vargas({ client, chart, hi, style, setStyle, open }: ToolProps & { chart: ChartData; open: (v: string) => void }) {
+export default function Vargas({ client, chart, hi, style, setStyle, open, deep, into: enter }: ToolProps & { chart: ChartData; open: (v: string) => void; /** the varga read in depth; "" shows them all */ deep: string; into: (v: string) => void }) {
   const [g, setG] = useState<Graha | null>(null);
-  const [deep, setDeep] = useState(""), [last, setLast] = useState("D9");
-  const { options } = useChosen(), into = (v: string) => { setDeep(v); setLast(v); };
+  const [last, setLast] = useState(deep || "D9");
+  const { options } = useChosen(), into = (v: string) => { enter(v); setLast(v); };
   const main = VARGAS.filter((v) => !v.extra), nav = chart.vargas;
   const grid = (list: typeof VARGAS) => (
     <div className="wb-grid">
@@ -33,7 +33,7 @@ export default function Vargas({ client, chart, hi, style, setStyle, open }: Too
       })}
     </div>
   );
-  const view = <Switch value={deep ? "one" : "all"} set={(x) => (x === "all" ? setDeep("") : into(last))} label={hi ? "कैसे देखें" : "How to see them"} options={[["all", hi ? "सब वर्ग" : "All vargas"], ["one", hi ? "एक वर्ग गहराई से" : "One in depth"]]} />;
+  const view = <Switch value={deep ? "one" : "all"} set={(x) => (x === "all" ? enter("") : into(last))} label={hi ? "कैसे देखें" : "How to see them"} options={[["all", hi ? "सब वर्ग" : "All vargas"], ["one", hi ? "एक वर्ग गहराई से" : "One in depth"]]} />;
   if (deep) return (
     <section>
       <PageHead term="varga" title={hi ? "एक वर्ग गहराई से" : "One varga in depth"} sub={hi ? "चुने हुए वर्ग को पूरी कुंडली की तरह पढ़ें: ग्रहों के अंश, हर अंश का देवता, योग, अष्टकवर्ग और गोचर।" : "Read the chosen varga as a full chart: degrees, the ruler of each part, yogas, ashtakavarga and transits."}>{view}<StyleSwitch {...{ hi, style, setStyle }} /></PageHead>

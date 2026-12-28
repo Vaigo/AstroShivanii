@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -13,25 +13,24 @@ import { ageYearsAndStage } from "@/lib/childAge";
 import type { BirthRequest, KundliFullResult, MahadashaListResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { pickMessageLang } from "@/lib/hindi-labels";
 
 export default function BaalKundliTool() {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
-  const [name, setName] = useState("");
-  const [gender, setGender] = useState<"" | "male" | "female">("");
+  const [name, setName] = useKept("name", "");
+  const [gender, setGender] = useKept<"" | "male" | "female">("gender", "");
   const [birthDraft, setBirthDraft] = useState<BirthRequest | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<KundliFullResult | null>(null);
-  const [mahaList, setMahaList] = useState<MahadashaListResult["dasha"]["mahadasha"] | null>(null);
-  const [lastBirth, setLastBirth] = useState<BirthRequest | null>(null);
-  const [chartMode, setChartMode] = useState<"lagna" | "moon">("lagna");
+  const [result, setResult] = useKept<KundliFullResult | null>("result", null);
+  const [mahaList, setMahaList] = useKept<MahadashaListResult["dasha"]["mahadasha"] | null>("mahaList", null);
+  const [lastBirth, setLastBirth] = useKept<BirthRequest | null>("lastBirth", null);
+  const [chartMode, setChartMode] = useKept<"lagna" | "moon">("chartMode", "lagna");
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   useBackStep(!!result, "baalKundliResult", () => {
     setResult(null);
@@ -123,7 +122,7 @@ export default function BaalKundliTool() {
               </div>
             </div>
 
-            <BirthForm embedded onChange={setBirthDraft} requireTime />
+            <BirthForm keep="birth" embedded onChange={setBirthDraft} requireTime />
 
             <button
               type="button"

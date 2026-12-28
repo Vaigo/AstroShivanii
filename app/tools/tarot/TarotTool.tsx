@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -10,6 +10,7 @@ import { fetchTarot } from "@/lib/api/endpoints";
 import type { TarotResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { pickField, pickMessageLang } from "@/lib/hindi-labels";
 
 /** Hindi for the Rider-Waite suit domains — the API sends domain in English
@@ -24,15 +25,13 @@ const DOMAIN_HI: Record<string, string> = {
 export default function TarotTool() {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useKept("question", "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<TarotResult | null>(null);
+  const [result, setResult] = useKept<TarotResult | null>("result", null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   // Back button clears the drawn spread (returning to the question) instead of leaving the page.
   useBackStep(!!result, "tarotResult", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -13,22 +13,21 @@ import { fetchKundli, fetchMahadashaList } from "@/lib/api/endpoints";
 import type { BirthRequest, KundliFullResult, MahadashaListResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 
 export default function KundliTool() {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<KundliFullResult | null>(null);
-  const [mahaList, setMahaList] = useState<MahadashaListResult["dasha"]["mahadasha"] | null>(null);
-  const [lastBirth, setLastBirth] = useState<BirthRequest | null>(null);
-  const [chartMode, setChartMode] = useState<"lagna" | "moon">("lagna");
+  const [result, setResult] = useKept<KundliFullResult | null>("result", null);
+  const [mahaList, setMahaList] = useKept<MahadashaListResult["dasha"]["mahadasha"] | null>("mahaList", null);
+  const [lastBirth, setLastBirth] = useKept<BirthRequest | null>("lastBirth", null);
+  const [chartMode, setChartMode] = useKept<"lagna" | "moon">("chartMode", "lagna");
   const resultRef = useRef<HTMLDivElement>(null);
 
   // The result always renders BELOW the form — scroll it into view when it arrives.
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   // Back button clears the result (returning to the form) instead of leaving the page.
   useBackStep(!!result, "kundliResult", () => {
@@ -90,7 +89,7 @@ export default function KundliTool() {
         {/* Form — centered */}
         <div style={{ maxWidth: "480px", margin: "0 auto" }}>
           <PatrikaFrame>
-            <BirthForm onSubmit={handleSubmit} loading={loading} requireTime />
+            <BirthForm keep="birth" onSubmit={handleSubmit} loading={loading} requireTime />
             {error && <p className="form-error" style={{ marginTop: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
           </PatrikaFrame>
         </div>

@@ -26,17 +26,26 @@ export default function Navbar() {
     setMenuOpen(false);
   }
 
-  const links = (
-    <>
-      <li><Link href="/">{t("nav.home")}</Link></li>
-      <li><Link href="/tools">{t("nav.tools")}</Link></li>
-      <li><Link href="/readings">{t("nav.readings")}</Link></li>
-      <li><Link href="/guides">{t("nav.guides")}</Link></li>
-      <li><Link href="/about">{t("nav.about")}</Link></li>
-      <li><Link href="/contact">{t("nav.contact")}</Link></li>
-      <li><Link href="/account">{lang === "hi" ? "मेरा खाता" : "My Account"}</Link></li>
-    </>
-  );
+  // The open menu is a step of its own in the browser's history: Back shuts it and stays on the page.
+  useEffect(() => {
+    const onPop = () => { if (!window.history.state?.menu) setMenuOpen(false); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  function toggleMenu() {
+    if (!menuOpen) window.history.pushState({ ...window.history.state, menu: true }, "");
+    else if (window.history.state?.menu) window.history.back();
+    setMenuOpen(!menuOpen);
+  }
+  /** A link of the menu takes the menu's step (`replace`), so one Back returns to the page it was opened on. */
+  const toThisPage = (e: React.MouseEvent) => (e.target as Element).closest("a")?.pathname === window.location.pathname;
+  function onMenuLink(e: React.MouseEvent) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !(e.target as Element).closest("a")) return;
+    if (toThisPage(e)) toggleMenu(); else setMenuOpen(false);
+  }
+
+  const PAGES = [["/", t("nav.home")], ["/tools", t("nav.tools")], ["/readings", t("nav.readings")], ["/guides", t("nav.guides")], ["/about", t("nav.about")], ["/contact", t("nav.contact")], ["/account", lang === "hi" ? "मेरा खाता" : "My Account"]];
+  const links = (inMenu: boolean) => PAGES.map(([href, name]) => <li key={href}><Link href={href} replace={inMenu}>{name}</Link></li>);
 
   return (
     <>
@@ -57,7 +66,7 @@ export default function Navbar() {
           </Link>
 
           <ul className="nav-links" role="list">
-            {links}
+            {links(false)}
           </ul>
 
           <div className="nav-actions">
@@ -83,7 +92,7 @@ export default function Navbar() {
               className="nav-hamburger"
               aria-label={menuOpen ? "Close menu / मेनू बंद करें" : "Open menu / मेनू खोलें"}
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={toggleMenu}
             >
               <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span>
             </button>
@@ -93,10 +102,10 @@ export default function Navbar() {
         {/* Mobile dropdown — nav-links are display:none below 768px */}
         {menuOpen && (
           <div className="nav-mobile-menu">
-            <ul role="list" onClick={() => setMenuOpen(false)}>
-              {links}
+            <ul role="list" onClickCapture={(e) => { if (toThisPage(e)) e.preventDefault(); }} onClick={onMenuLink}>
+              {links(true)}
               <li>
-                <Link href="/book" className="btn btn-primary btn-sm" style={{ marginTop: "0.5rem" }}>
+                <Link href="/book" replace className="btn btn-primary btn-sm" style={{ marginTop: "0.5rem" }}>
                   {t("nav.book")}
                 </Link>
               </li>

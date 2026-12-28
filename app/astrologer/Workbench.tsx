@@ -7,6 +7,7 @@ import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 import { useI18n } from "@/lib/i18n";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import Ashtak from "./Ashtak";
+import { placeNow, useBack } from "./back";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
 import { DashaFull, DashaGlance, DashaPanel, useDasha } from "./Dasha";
@@ -53,13 +54,15 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [mine, setMine] = useState<Client[]>(start.clients);
   const examples = !mine.length, clients = examples ? SAMPLE_CLIENTS : mine;
   const [me, setMe] = useState<Profile>(start.profile ?? { name: start.user.name, line: "" });
-  const [cid, setCid] = useState("");
+  /** What a page that was loaded again, or come back to, opens with. */
+  const [was] = useState(placeNow);
+  const [cid, setCid] = useState(was?.cid ?? "");
   const [loaded, setLoaded] = useState<{ id: string; data: ChartData } | null>(null);
   const [error, setError] = useState("");
   /** The emails about the auto-payment link to #payment, where it is stopped. */
-  const [tool, setTool] = useState(() => (window.location.hash === "#payment" && !start.pass.free ? "pay" : "main")), [aim, setAim] = useState("");
+  const [tool, setTool] = useState(() => (start.pass.free ? (was?.tool === "pay" ? "main" : was?.tool ?? "main") : window.location.hash === "#payment" ? "pay" : was?.tool ?? "main")), [aim, setAim] = useState(was?.aim ?? "");
   const [easy, setEasy] = useEasy(), [asked, setAsked] = useState<Asked | null>(null), [finding, setFinding] = useState(false), [touring, setTouring] = useState(!easy.toured);
-  useEffect(() => { if (window.location.hash === "#payment") window.history.replaceState(null, "", window.location.pathname); }, []);
+  useEffect(() => { if (window.location.hash === "#payment") window.history.replaceState(window.history.state, "", window.location.pathname); }, []);
   const [options, setOptions] = useState<DeskOptions>(start.options);
   const [second, setSecond] = useState("D9");
   const [pick, setPick] = useState<Pick>(null);
@@ -80,7 +83,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const add = async (list: Array<Omit<Client, "id">>) => {
     const d = await ask<{ clients: Client[] }>("POST", "clients", { clients: list }), ids = new Set(d.clients.map((c) => c.id));
     setMine((l) => [...d.clients.filter((c, i) => d.clients.findIndex((x) => x.id === c.id) === i), ...l.filter((c) => !ids.has(c.id))]);
-    setCid(d.clients[0].id); setTool("main"); setDrawer("");
+    setCid(d.clients[0].id); go("main"); setDrawer("");
   };
   const remove = async (id: string | null) => {
     await ask("DELETE", id ? `clients/${id}` : "clients");
@@ -117,17 +120,19 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const chart = !paying && loaded?.id === client.id ? loaded.data : null;
   const dasha = useDasha(chart);
   const main = useRef<HTMLDivElement>(null);
-  /** `a`: what the tool should open with: a question, a yoga. */
-  const go = (t: string, a = "") => { setTool(t); setAim(a); main.current?.scrollTo(0, 0); };
+  const busy = !!drawer || !!asked || finding, walk = touring && !busy && !!chart && tool === "main", toured = () => { setTouring(false); setEasy({ toured: true }); };
+  const back = useBack({ tool: paying ? "pay" : tool, aim: paying ? "" : aim, over: busy || walk, cid: client.id }, main, (t, a) => { setTool(t); setAim(a); },
+    () => { if (drawer) setDrawer(""); else if (finding) setFinding(false); else if (asked) setAsked(null); else toured(); });
+  /** `a`: what the tool should open with: a question, a yoga, a varga. */
+  function go(t: string, a = "") { back.leaving(); setTool(t); setAim(a); main.current?.scrollTo(0, 0); }
   const seek = () => setFinding(true), tour = () => { go("main"); setTouring(true); };
-  const busy = !!drawer || !!asked || finding, walk = touring && !busy && !!chart && tool === "main";
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.("input, textarea, select, dialog") || document.querySelector("dialog[open]")) return; e.preventDefault(); setFinding(true); };
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
   }, []);
   const same = { client, hi, style, setStyle };
-  const account = <Account user={start.user} hi={hi} leave={leave} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
+  const account = <Account user={start.user} hi={hi} leave={() => { back.forgetAll(); leave(); }} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
 
   return (
     <ChosenContext value={{ options, choose }}><MarkContext value={mark}><HelpContext value={{ ...easy, hi, ask: (id, at) => setAsked({ id, at }), set: setEasy }}><div className="wb" lang={lang}>
@@ -169,7 +174,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           )}
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"} /><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
-            {tool === "varga" && <Vargas {...same} chart={chart} open={(v) => { setSecond(v); go("main"); }} />}
+            {tool === "varga" && <Vargas {...same} chart={chart} deep={aim} into={(v) => go("varga", v)} open={(v) => { setSecond(v); go("main"); }} />}
             {tool === "two" && <Two {...same} {...{ chart, clients }} />}
             {tool === "topic" && <Topic key={aim} {...same} {...{ chart, go, aim }} />}
             {tool === "yoga" && <Yoga key={aim} {...same} {...{ chart, aim }} />}
@@ -217,7 +222,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         else { go("main"); if (o.to === "varga") setSecond(o.varga); else { setTurn(null); setPick(o.to === "graha" ? { graha: o.graha } : { house: o.house }); } }
       }} />}
       {asked && <WordCard key={asked.id} {...{ asked, client, chart, tool, go, hi }} turned={!!turn && tool === "main"} close={() => setAsked(null)} />}
-      {walk && <Tour hi={hi} end={() => { setTouring(false); setEasy({ toured: true }); }} />}
+      {walk && <Tour hi={hi} end={toured} />}
     </div></HelpContext></MarkContext></ChosenContext>
   );
 }

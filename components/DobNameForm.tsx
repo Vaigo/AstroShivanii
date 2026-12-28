@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useKept } from "@/lib/useKept";
 import { useTodayIso } from "@/lib/useToday";
 
 /** Sent silently when a tool hides the DOB field — the API's shared request
@@ -15,6 +15,8 @@ interface Bilingual { en: string; hi: string; }
 interface DobNameFormProps {
   onSubmit: (data: { dob: string; name: string; system: "chaldean" | "pythagorean" }) => void;
   loading?: boolean;
+  /** The form's name on its page: what was typed comes back with the Back button (lib/useKept.ts). */
+  keep?: string;
   /** Name field shown and HTML-required (e.g. Favorable Alphabet). Default true. */
   nameRequired?: boolean;
   /** Hide the name field entirely and silently submit name:"" — for Personal
@@ -54,13 +56,13 @@ const DEFAULT_NAME_HINT_OPTIONAL: Bilingual = {
 /** Shared form for numerology tools that need only dob (+ optional name) —
  *  no place/lat/lon/tz, which BirthForm always collects via PlaceSearch. */
 export default function DobNameForm({
-  onSubmit, loading, nameRequired = true, hideName, hideDob, dobHint, nameHint,
+  onSubmit, loading, nameRequired = true, hideName, hideDob, dobHint, nameHint, keep = "",
 }: DobNameFormProps) {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
   const today = useTodayIso(); // the visitor's today, set after hydration (see lib/useToday.ts)
-  const [dob, setDob] = useState(hideDob ? UNUSED_DOB_PLACEHOLDER : "");
-  const [name, setName] = useState("");
+  const [dob, setDob] = useKept(keep && `${keep}.dob`, hideDob ? UNUSED_DOB_PLACEHOLDER : "");
+  const [name, setName] = useKept(keep && `${keep}.name`, "");
 
   const resolvedNameHint = nameHint ?? (nameRequired ? DEFAULT_NAME_HINT_REQUIRED : DEFAULT_NAME_HINT_OPTIONAL);
   const resolvedDobHint = dobHint ?? DEFAULT_DOB_HINT;

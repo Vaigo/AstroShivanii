@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { BirthRequest } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import PlaceSearch, { Place } from "./PlaceSearch";
 import { timezoneNameFor, utcOffsetHoursAt, formatUtcOffset } from "@/lib/timezone";
+import { useKept } from "@/lib/useKept";
 import { useTodayIso } from "@/lib/useToday";
 
 interface BirthFormProps {
@@ -16,6 +17,8 @@ interface BirthFormProps {
   embedded?: boolean;
   loading?: boolean;
   label?: string;
+  /** The form's name on its page: what was typed comes back with the Back button (lib/useKept.ts). */
+  keep?: string;
   /** Kundli needs an exact time for a trustworthy chart — when true, the time
    *  field drops the "(optional)" framing, becomes HTML-required, and blocks
    *  submission without it. Default false preserves the sunrise-fallback
@@ -41,17 +44,18 @@ const DEFAULT_PLACE: Place = {
   tzName: "Asia/Kolkata",
 };
 
-export default function BirthForm({ onSubmit, onChange, embedded, loading, label, requireTime, dayUnknown, hideTob }: BirthFormProps) {
+export default function BirthForm({ onSubmit, onChange, embedded, loading, label, requireTime, dayUnknown, hideTob, keep = "" }: BirthFormProps) {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
+  const slot = (field: string) => keep && `${keep}.${field}`;
   const today = useTodayIso(); // the visitor's today, set after hydration (see lib/useToday.ts)
-  const [dob, setDob] = useState("");
-  const [tob, setTob] = useState("");
-  const [place, setPlace] = useState<Place | null>(DEFAULT_PLACE);
-  const [manual, setManual] = useState(false);
-  const [mLat, setMLat] = useState("28.6139");
-  const [mLon, setMLon] = useState("77.2090");
-  const [mTz, setMTz] = useState("5.5");
+  const [dob, setDob] = useKept(slot("dob"), "");
+  const [tob, setTob] = useKept(slot("tob"), "");
+  const [place, setPlace] = useKept<Place | null>(slot("place"), DEFAULT_PLACE);
+  const [manual, setManual] = useKept(slot("manual"), false);
+  const [mLat, setMLat] = useKept(slot("lat"), "28.6139");
+  const [mLon, setMLon] = useKept(slot("lon"), "77.2090");
+  const [mTz, setMTz] = useKept(slot("tz"), "5.5");
 
   // dayUnknown mode: dob is YYYY-MM (no day) — utcOffsetHoursAt needs a full
   // date to resolve historical DST, so probe with day=15 (mid-month) for the

@@ -36,3 +36,18 @@ export function useBackStep(active: boolean, key: string, onBack: () => void) {
     return () => window.removeEventListener("popstate", onPop);
   }, [key]);
 }
+
+/** The same for a tool of several screens (form, preview, payment, result): every screen gets an entry of its own, `key` holding
+ *  its name, and the tool's popstate listener shows the screen of the entry Back leads to. `passing`: a screen only passed
+ *  through (computing), which gets none. Nothing is written for the screen the page starts with: a tool come back to starts
+ *  with its form and takes up its saved session a moment later, and entries written in between had to be pressed away again. */
+export function useStepHistory(step: string, key: string, passing: boolean) {
+  const first = useRef(step), seen = useRef(step);
+  useEffect(() => {
+    if (seen.current === step) return;
+    seen.current = step;
+    const at = window.history.state?.[key];
+    if (passing || at === step || (step === first.current && !at)) return;
+    window.history.pushState({ ...window.history.state, [key]: step }, "");
+  }, [step, key, passing]);
+}

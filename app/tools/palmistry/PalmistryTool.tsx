@@ -17,6 +17,7 @@ import {
   LINE_MEANINGS, LINE_QUALITY_NOTES, MOUNT_MEANINGS, PROMINENCE_LABEL, SHAPE_MEANINGS, splitBold,
 } from "@/lib/palmistry-meanings";
 import { pickMessageLang } from "@/lib/hindi-labels";
+import { useStepHistory } from "@/lib/useBackStep";
 
 declare global {
   interface Window {
@@ -222,12 +223,7 @@ export default function PalmistryTool() {
 
   // Browser BACK steps back one screen instead of leaving the tool; the
   // paywall is only a valid target while the photos still exist in memory.
-  useEffect(() => {
-    if (step === "computing") return; // transient
-    if (window.history.state?.pmStep === step) return;
-    if (step === "intake" && !window.history.state?.pmStep) return; // initial entry
-    window.history.pushState({ ...window.history.state, pmStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "pmStep", step === "computing");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

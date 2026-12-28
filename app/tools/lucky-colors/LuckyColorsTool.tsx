@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -12,6 +12,7 @@ import { fetchLuckyColors } from "@/lib/api/endpoints";
 import type { BirthRequest, LuckyColorsResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { SIGN_HI, PLANET_HI, colorHi, pickMessageLang } from "@/lib/hindi-labels";
 
 /** Best-effort CSS color for a name returned by the API — most (Red, Gold,
@@ -62,7 +63,7 @@ export default function LuckyColorsTool() {
   const isHi = lang === "hi";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<LuckyColorsResult | null>(null);
+  const [result, setResult] = useKept<LuckyColorsResult | null>("result", null);
   // The API computes an honest accuracy flag server-side (sunrise-chart
   // fallback when tob is missing) but returns it in `meta`, which the
   // shared API client (lib/api/client.ts) discards — only `data` reaches
@@ -70,12 +71,10 @@ export default function LuckyColorsTool() {
   // which is the exact same fact the server-side flag would report, so we
   // derive it here instead of silently dropping the promise made by
   // BirthForm's "results marked as approximate" hint.
-  const [tobGiven, setTobGiven] = useState(true);
+  const [tobGiven, setTobGiven] = useKept("tobGiven", true);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   useBackStep(!!result, "luckyColorsResult", () => {
     setResult(null);
@@ -119,7 +118,7 @@ export default function LuckyColorsTool() {
 
         <div style={{ maxWidth: "480px", margin: "0 auto" }}>
           <PatrikaFrame>
-            <BirthForm onSubmit={handleSubmit} loading={loading} />
+            <BirthForm keep="birth" onSubmit={handleSubmit} loading={loading} />
             {/* BirthForm ends with its submit button — the hint needs real
                 clearance below it (negative pull-up overlapped the button). */}
             <p className={`form-hint${isHi ? " devanagari" : ""}`} style={{ marginTop: "0.9rem" }}>

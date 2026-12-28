@@ -16,6 +16,7 @@ import {
 import type { BirthRequest } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { nakshatraHi, tithiHi } from "@/lib/panchang-words";
+import { useStepHistory } from "@/lib/useBackStep";
 
 declare global {
   interface Window {
@@ -141,12 +142,7 @@ export default function ShubhMuhurtaTool() {
 
   // Browser BACK steps back one screen (result → preview → intake) instead of
   // dumping the user out of the flow; data survives via the saved session.
-  useEffect(() => {
-    if (step === "computing") return; // transient
-    if (window.history.state?.mhStep === step) return;
-    if (step === "intake" && !window.history.state?.mhStep) return; // initial entry
-    window.history.pushState({ ...window.history.state, mhStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "mhStep", step === "computing");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

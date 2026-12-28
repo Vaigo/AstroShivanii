@@ -16,6 +16,7 @@ import type { BirthRequest, AscendantOptionsResult, AscendantWindow, EventScoreR
 import { ApiError } from "@/lib/api/client";
 import { PLANET_HI, pickMessageLang } from "@/lib/hindi-labels";
 import { NAKSHATRAS } from "@/lib/nakshatras";
+import { useStepHistory } from "@/lib/useBackStep";
 
 const nakHi = (name: string) => NAKSHATRAS.find((n) => n.name === name)?.name_hi ?? name;
 
@@ -128,12 +129,7 @@ export default function TimeRectificationTool() {
   }, [step]);
 
   // Browser BACK steps back one screen instead of leaving the tool entirely.
-  useEffect(() => {
-    if (step === "computing") return;
-    if (window.history.state?.rectStep === step) return;
-    if (step === "birth" && !window.history.state?.rectStep) return;
-    window.history.pushState({ ...window.history.state, rectStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "rectStep", step === "computing");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

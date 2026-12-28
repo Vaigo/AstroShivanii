@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -12,6 +12,7 @@ import { fetchAshtakoot, fetchMangalDosha } from "@/lib/api/endpoints";
 import type { BirthRequest, AshtakootResult, MangalDoshaResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { NAKSHATRAS } from "@/lib/nakshatras";
 import { PLANET_HI, pickField, pickMessageLang } from "@/lib/hindi-labels";
 
@@ -292,15 +293,13 @@ export default function MatchingTool() {
   const isHi = lang === "hi";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<AshtakootResult | null>(null);
-  const [mangal, setMangal] = useState<MangalDoshaResult | null>(null);
+  const [result, setResult] = useKept<AshtakootResult | null>("result", null);
+  const [mangal, setMangal] = useKept<MangalDoshaResult | null>("mangal", null);
   const [p1, setP1] = useState<BirthRequest | null>(null);
   const [p2, setP2] = useState<BirthRequest | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   // Back button clears the result (returning to the forms) instead of leaving the page.
   useBackStep(!!result, "matchResult", () => {
@@ -374,10 +373,10 @@ export default function MatchingTool() {
           </p>
           <div className="form-2col-wide" style={{ marginBottom: "1.5rem" }}>
             <PatrikaFrame>
-              <BirthForm embedded onChange={setP1} label={t("form.person1")} />
+              <BirthForm keep="one" embedded onChange={setP1} label={t("form.person1")} />
             </PatrikaFrame>
             <PatrikaFrame>
-              <BirthForm embedded onChange={setP2} label={t("form.person2")} />
+              <BirthForm keep="two" embedded onChange={setP2} label={t("form.person2")} />
             </PatrikaFrame>
           </div>
 

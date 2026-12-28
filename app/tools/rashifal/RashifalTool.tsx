@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -11,6 +11,7 @@ import type { RashiPrediction, WeeklyRashifalResult } from "@/lib/api/types";
 import { starLabelEn, starLabelHi, starTone } from "@/lib/daily-data";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { PLANET_HI, colorHi, weekdayHi, pickMessageLang } from "@/lib/hindi-labels";
 import { todayInZone } from "@/lib/timezone";
 
@@ -53,18 +54,16 @@ function StarRating({ rating, label, stacked }: { rating: number; label?: string
 export default function RashifalTool() {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
-  const [selectedRashi, setSelectedRashi] = useState("Aries");
-  const [view, setView] = useState<"daily" | "weekly">("daily");
+  const [selectedRashi, setSelectedRashi] = useKept("selectedRashi", "Aries");
+  const [view, setView] = useKept<"daily" | "weekly">("view", "daily");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<RashiPrediction | null>(null);
-  const [weeklyResult, setWeeklyResult] = useState<WeeklyRashifalResult | null>(null);
-  const [forDate, setForDate] = useState("");
+  const [result, setResult] = useKept<RashiPrediction | null>("result", null);
+  const [weeklyResult, setWeeklyResult] = useKept<WeeklyRashifalResult | null>("weeklyResult", null);
+  const [forDate, setForDate] = useKept("forDate", "");
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result || weeklyResult) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result, weeklyResult]);
+  useArrival(resultRef, result || weeklyResult);
 
   // Back button clears the result (returning to the rashi picker) instead of leaving the page.
   useBackStep(!!result || !!weeklyResult, "rashifalResult", () => {

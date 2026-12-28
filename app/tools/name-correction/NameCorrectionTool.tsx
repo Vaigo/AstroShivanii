@@ -11,6 +11,7 @@ import { createPaymentOrder, verifyPayment, fetchNameCorrectionResult, SiteApiEr
 import type { NameCorrectionResult } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { useTodayIso } from "@/lib/useToday";
+import { useStepHistory } from "@/lib/useBackStep";
 
 declare global {
   interface Window {
@@ -185,12 +186,7 @@ export default function NameCorrectionTool() {
     stepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [step]);
 
-  useEffect(() => {
-    if (step === "computing") return;
-    if (window.history.state?.nameCorrStep === step) return;
-    if (step === "intake" && !window.history.state?.nameCorrStep) return;
-    window.history.pushState({ ...window.history.state, nameCorrStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "nameCorrStep", step === "computing");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

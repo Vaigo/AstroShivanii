@@ -12,6 +12,7 @@ import { createPaymentOrder, verifyPayment, fetchNumerologySuiteResult, SiteApiE
 import type { NumerologySuiteResult } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { useTodayIso } from "@/lib/useToday";
+import { useStepHistory } from "@/lib/useBackStep";
 
 declare global {
   interface Window {
@@ -73,12 +74,7 @@ export default function NumerologySuiteTool() {
     stepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [step]);
 
-  useEffect(() => {
-    if (step === "computing") return;
-    if (window.history.state?.numSuiteStep === step) return;
-    if (step === "intake" && !window.history.state?.numSuiteStep) return;
-    window.history.pushState({ ...window.history.state, numSuiteStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "numSuiteStep", step === "computing");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

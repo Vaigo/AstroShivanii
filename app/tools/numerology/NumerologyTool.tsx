@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { WHATSAPP_NUMBER } from "@/lib/config";
@@ -9,6 +9,7 @@ import DownloadReportButton from "@/components/DownloadReportButton";
 import { calcMulank, calcBhagyank, calcNameNumber, calcLoShu, calcKua } from "@/lib/numerology-calc";
 import { PROFILES, KARMIC_DEBT, KARMIC_LESSONS, LO_SHU_GRID, PLANES, KUA_GROUP_INFO } from "@/lib/numerology-data";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { useTodayIso } from "@/lib/useToday";
 
 interface Result {
@@ -59,15 +60,13 @@ export default function NumerologyTool() {
   const isHi = lang === "hi";
   const today = useTodayIso(); // the visitor's today, set after hydration (see lib/useToday.ts)
 
-  const [name, setName] = useState("");
-  const [dob, setDob] = useState("");
-  const [gender, setGender] = useState<"male" | "female" | "">("");
-  const [result, setResult] = useState<Result | null>(null);
+  const [name, setName] = useKept("name", "");
+  const [dob, setDob] = useKept("dob", "");
+  const [gender, setGender] = useKept<"male" | "female" | "">("gender", "");
+  const [result, setResult] = useKept<Result | null>("result", null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   // Back button clears the result (returning to the form) instead of leaving the page.
   useBackStep(!!result, "numerologyResult", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -13,6 +13,7 @@ import { fetchLalKitab } from "@/lib/api/endpoints";
 import type { BirthRequest, LalKitabFullResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 
 const PLANET_ORDER = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
 
@@ -69,12 +70,10 @@ export default function LalKitabTool() {
   const isHi = lang === "hi";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<LalKitabFullResult | null>(null);
+  const [result, setResult] = useKept<LalKitabFullResult | null>("result", null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   useBackStep(!!result, "lalKitabResult", () => {
     setResult(null);
@@ -123,7 +122,7 @@ export default function LalKitabTool() {
 
         <div style={{ maxWidth: "480px", margin: "0 auto" }}>
           <PatrikaFrame>
-            <BirthForm onSubmit={handleSubmit} loading={loading} />
+            <BirthForm keep="birth" onSubmit={handleSubmit} loading={loading} />
             {error && <p className="form-error" style={{ marginTop: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
           </PatrikaFrame>
         </div>

@@ -17,6 +17,7 @@ import { fetchPanchang, fetchRahuKaal, fetchMuhurta, fetchFestivals } from "@/li
 import type { PanchangFullResult, RahuKaalResult, MuhurtaSlot, FestivalItem, MasaInfo, PanchangDayInfo } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useKept } from "@/lib/useKept";
 import { PLANET_HI, weekdayHi, yogaNameHi, karanaNameHi, moonPhaseHi, pickMessageLang } from "@/lib/hindi-labels";
 import { fmtHiShort } from "@/lib/hi-date";
 
@@ -341,8 +342,8 @@ const DEFAULT_PLACE: Place = { label: "New Delhi", lat: 28.6139, lon: 77.209, tz
 export default function PanchangTool() {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
-  const [date, setDate] = useState(today());
-  const [place, setPlace] = useState<Place | null>(DEFAULT_PLACE);
+  const [date, setDate] = useKept("date", today());
+  const [place, setPlace] = useKept<Place | null>("place", DEFAULT_PLACE);
   const [shownPlace, setShownPlace] = useState<string>(DEFAULT_PLACE.label);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -364,8 +365,8 @@ export default function PanchangTool() {
   const placeIsToday = place && panchang ? panchang.date === todayInZone(place.tzName, now) : false;
 
   // Monthly calendar view — separate from the single-day view above.
-  const [view, setView] = useState<"day" | "month">("day");
-  const [monthCursor, setMonthCursor] = useState<{ year: number; month: number }>({ year: now.getFullYear(), month: now.getMonth() });
+  const [view, setView] = useKept<"day" | "month">("view", "day");
+  const [monthCursor, setMonthCursor] = useKept<{ year: number; month: number }>("monthCursor", { year: now.getFullYear(), month: now.getMonth() });
   const [monthFestivals, setMonthFestivals] = useState<FestivalItem[]>([]);
   const [monthDayInfos, setMonthDayInfos] = useState<Map<string, PanchangDayInfo>>(new Map());
   const [monthMasa, setMonthMasa] = useState<{ start?: MasaInfo; end?: MasaInfo }>({});
@@ -416,10 +417,10 @@ export default function PanchangTool() {
     }
   }, []);
 
-  // Auto-load today's panchang on first visit — the page should never feel empty.
+  // Auto-load today's panchang on first visit — the page should never feel empty. After Back it is the day and city chosen before.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetches today's panchang on first visit; load() sets its loading state first
-    load(today(), DEFAULT_PLACE);
+    load(date, place ?? DEFAULT_PLACE);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

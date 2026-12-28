@@ -28,6 +28,7 @@ import {
 } from "@/lib/turant-uttar-data";
 import type { BirthRequest, KundliFullResult, TurantUttarAIResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
+import { useStepHistory } from "@/lib/useBackStep";
 
 const PRICE = 149;
 
@@ -183,12 +184,7 @@ function TurantUttarInner() {
   // Browser BACK should step back one screen (birth → pick, teaser → birth),
   // not dump the user out of the flow entirely. Each user-visible step gets a
   // history entry; popstate restores it. Data survives via the saved session.
-  useEffect(() => {
-    if (step === "computing" || step === "narrating") return; // transient
-    if (window.history.state?.tuStep === step) return;
-    if (step === "pick" && !window.history.state?.tuStep) return; // initial entry
-    window.history.pushState({ ...window.history.state, tuStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "tuStep", step === "computing" || step === "narrating");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

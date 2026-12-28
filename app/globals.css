@@ -40,7 +40,8 @@
 
 html {
   font-size: 18px;
-  scroll-behavior: smooth;
+  /* no scroll-behavior: smooth here: with it Back lost its place on a long page, and a new page opened
+     half-way down and slid up. A single jump that should glide asks for it itself. */
   /* Mobile browsers commonly treat <html>, not <body>, as the actual
      viewport scroll container — body's own overflow-x:hidden below does
      NOT reliably stop horizontal scrolling on its own if anything on a
@@ -2656,6 +2657,8 @@ a:hover { color: var(--saffron); }
   border-bottom: 1px solid rgba(201, 154, 58, 0.15);
 }
 .nav-mobile-menu li:last-child a { border-bottom: none; }
+/* the booking button keeps its own dark letters: the menu's pale ones cannot be read on gold */
+.nav-mobile-menu li a.btn-primary { color: var(--maroon-deep); }
 
 /* ─── Responsive form grids ─────────────────────────────────────────────────── */
 /* Paired form fields (name/email, dob/tob…) — 2-up, stacking on small phones */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import DobNameForm from "@/components/DobNameForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -12,6 +12,7 @@ import { fetchKarmicDebt, fetchMissingNumbers } from "@/lib/api/endpoints";
 import type { KarmicDebtResult, MissingNumbersResult, KarmicDebtPosition } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { pickMessageLang } from "@/lib/hindi-labels";
 
 const POSITION_LABEL: Record<KarmicDebtPosition, { en: string; hi: string }> = {
@@ -30,12 +31,10 @@ export default function KarmicDebtTool() {
   const isHi = lang === "hi";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<CombinedResult | null>(null);
+  const [result, setResult] = useKept<CombinedResult | null>("result", null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   useBackStep(!!result, "karmicDebtResult", () => {
     setResult(null);
@@ -81,7 +80,7 @@ export default function KarmicDebtTool() {
 
         <div style={{ maxWidth: "420px", margin: "0 auto" }}>
           <PatrikaFrame>
-            <DobNameForm
+            <DobNameForm keep="form"
               onSubmit={handleSubmit}
               loading={loading}
               nameRequired={false}

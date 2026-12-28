@@ -13,6 +13,7 @@ import { createPaymentOrder, verifyPayment, fetchVarshphalYearlyResult, SiteApiE
 import type { BirthRequest, VarshphalYearLordResult, VarshphalYearlyResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { pickLang, PLANET_HI, pickMessageLang } from "@/lib/hindi-labels";
+import { useStepHistory } from "@/lib/useBackStep";
 
 /** Classical Tajika office-bearer roles — a fixed 5-value enum from the
  *  backend (varshphal.py::_compute_varshesha), Sanskrit terms with no
@@ -119,12 +120,7 @@ export default function VarshphalYearlyTool() {
     stepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [step]);
 
-  useEffect(() => {
-    if (step === "computing") return;
-    if (window.history.state?.vyStep === step) return;
-    if (step === "birth" && !window.history.state?.vyStep) return;
-    window.history.pushState({ ...window.history.state, vyStep: step }, "");
-  }, [step]);
+  useStepHistory(step, "vyStep", step === "computing");
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {

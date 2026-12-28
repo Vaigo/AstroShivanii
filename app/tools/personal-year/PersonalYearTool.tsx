@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import DobNameForm from "@/components/DobNameForm";
 import DownloadReportButton from "@/components/DownloadReportButton";
@@ -12,6 +12,7 @@ import { fetchPersonalYear } from "@/lib/api/endpoints";
 import type { PersonalYearResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
+import { useArrival, useKept } from "@/lib/useKept";
 import { pickLang, pickMessageLang } from "@/lib/hindi-labels";
 
 export default function PersonalYearTool() {
@@ -19,12 +20,10 @@ export default function PersonalYearTool() {
   const isHi = lang === "hi";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<PersonalYearResult | null>(null);
+  const [result, setResult] = useKept<PersonalYearResult | null>("result", null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  useArrival(resultRef, result);
 
   useBackStep(!!result, "personalYearResult", () => {
     setResult(null);
@@ -67,7 +66,7 @@ export default function PersonalYearTool() {
 
         <div style={{ maxWidth: "420px", margin: "0 auto" }}>
           <PatrikaFrame>
-            <DobNameForm
+            <DobNameForm keep="form"
               onSubmit={handleSubmit}
               loading={loading}
               hideName

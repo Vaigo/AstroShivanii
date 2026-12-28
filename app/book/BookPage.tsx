@@ -14,6 +14,7 @@ import ConfirmationEmailNote, { deliverableEmail } from "@/components/Confirmati
 import type { BirthRequest } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { waLink } from "@/lib/config";
+import { useKept } from "@/lib/useKept";
 
 const RAZORPAY_KEY = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "";
 
@@ -58,20 +59,20 @@ function BookForm() {
   const params = useSearchParams();
   const initialSlug = params.get("reading") ?? "ask-one-question";
 
-  const [slug, setSlug] = useState(initialSlug);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [dob, setDob] = useState("");
-  const [tob, setTob] = useState("");
-  const [birthPlace, setBirthPlace] = useState<BirthRequest | null>(null);
+  const [slug, setSlug] = useKept("slug", initialSlug);
+  const [name, setName] = useKept("name", "");
+  const [email, setEmail] = useKept("email", "");
+  const [whatsapp, setWhatsapp] = useKept("whatsapp", "");
+  const [dob, setDob] = useKept("dob", "");
+  const [tob, setTob] = useKept("tob", "");
+  const [birthPlace, setBirthPlace] = useKept<BirthRequest | null>("birthPlace", null);
   // Every reading but the PDF report is cast by Shivanii herself, so the city's
   // name is enough: it travels with the notes, which reach her order email.
-  const [city, setCity] = useState("");
-  const [partner, setPartner] = useState({ dob: "", tob: "", city: "" });
-  const [gender, setGender] = useState<"male" | "female" | "">("");
-  const [notes, setNotes] = useState("");
-  const [callSlot, setCallSlot] = useState("");
+  const [city, setCity] = useKept("city", "");
+  const [partner, setPartner] = useKept("partner", { dob: "", tob: "", city: "" });
+  const [gender, setGender] = useKept<"male" | "female" | "">("gender", "");
+  const [notes, setNotes] = useKept("notes", "");
+  const [callSlot, setCallSlot] = useKept("callSlot", "");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   // Where the backend emails this booking's confirmation: the email typed
@@ -88,8 +89,8 @@ function BookForm() {
       if (saved) {
         const s = JSON.parse(saved);
         if (s.slug && Date.now() - (s.at ?? 0) < 12 * 3600 * 1000) {
-          // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the receipt from sessionStorage, browser-only, so it is read after hydration
           setSlug(s.slug);
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the receipt from sessionStorage, browser-only, so it is read after hydration
           setConfirmationTo(typeof s.email === "string" ? deliverableEmail(s.email) : "");
           setSuccess(true);
         } else {
@@ -97,7 +98,7 @@ function BookForm() {
         }
       }
     } catch { /* corrupted state — start fresh */ }
-  }, []);
+  }, [setSlug]);
 
   const reading = getReading(slug);
   const isLive = slug === "live-consultation";
@@ -360,7 +361,7 @@ function BookForm() {
         <Divider />
         {isKundliReport ? (
           <>
-            <BirthForm embedded onChange={setBirthPlace} />
+            <BirthForm keep="birth" embedded onChange={setBirthPlace} />
             <div className="form-group">
               <label className="form-label" htmlFor="gender">{isHi ? "लिंग (सही व्याकरण एवं विश्लेषण हेतु)" : "Gender (for correct grammar & analysis in the report)"}</label>
               <select id="gender" className="form-select" value={gender} onChange={(e) => setGender(e.target.value as "male" | "female" | "")}>
