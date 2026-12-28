@@ -133,7 +133,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               </p>
             </>
           ) : (
-            <p style={{ fontSize: "1rem", color: "var(--muted)", margin: 0 }}>
+            <p data-missing style={{ fontSize: "1rem", color: "var(--muted)", margin: 0 }}>
               तारीख अभी नहीं मिल रही — <Link href="/festivals-2026/">पूरा त्योहार कैलेंडर</Link> देखें।
             </p>
           )}

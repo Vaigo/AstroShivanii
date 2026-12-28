@@ -161,7 +161,7 @@ export default function ChoghadiyaLive({ cityEn, cityHi, lat, lon, tz, initial }
             {`आज का चौघड़िया — ${cityHi}`}{date ? ` · ${fmtHi(date)}` : ""}
           </div>
           {!data ? (
-            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "6rem" }}>कैलकुलेट हो रहा है…</p>
+            <p data-missing className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "6rem" }}>कैलकुलेट हो रहा है…</p>
           ) : (
             <>
               {current && (

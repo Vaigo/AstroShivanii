@@ -105,7 +105,7 @@ export default function RashifalRashiLive({ rashiIndex, rashiEn, rashiHi, initia
             {`आज का ${rashiHi} राशिफल`}{date ? ` · ${fmtHi(date)}` : ""}
           </div>
           {!day ? (
-            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "12rem" }}>कैलकुलेट हो रहा है…</p>
+            <p data-missing className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "12rem" }}>कैलकुलेट हो रहा है…</p>
           ) : (
             <>
               <div style={{ textAlign: "left", marginTop: "0.8rem" }}>

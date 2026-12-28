@@ -78,8 +78,8 @@ export default async function FestivalCalendar({ year, other }: { year: number; 
         </p>
 
         {days.length === 0 ? (
-          <p style={{ textAlign: "center", color: "var(--muted)", padding: "2rem" }}>
-            कैलेंडर अद्यतन हो रहा है। तब तक <Link href="/tools/panchang">आज का पंचांग</Link> देखें।
+          <p data-missing style={{ textAlign: "center", color: "var(--muted)", padding: "2rem" }}>
+            कैलेंडर अपडेट हो रहा है। तब तक <Link href="/tools/panchang">आज का पंचांग</Link> देखें।
           </p>
         ) : (
           <>

@@ -79,7 +79,7 @@ export default function RahuKaalLive({ cityEn, cityHi, lat, lon, tz, initial }: 
             {`आज का राहु काल — ${cityHi}`}{first ? ` · ${fmtHi(first.date)}` : ""}
           </div>
           {!first ? (
-            <p className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "7rem" }}>कैलकुलेट हो रहा है…</p>
+            <p data-missing className="devanagari" style={{ color: "var(--muted)", margin: "1rem 0", minHeight: "7rem" }}>कैलकुलेट हो रहा है…</p>
           ) : first.data ? (
             <>
               <p

@@ -17,6 +17,8 @@ import { addDaysIso, fmtHi, istIsoNow } from "../lib/hi-date.ts";
 const OUT = process.argv.find((a, i) => i >= 2 && !a.startsWith("--")) ?? "out";
 const strict = process.env.BAKE_STRICT === "1" || process.argv.includes("--strict");
 const problems = [];
+/** The line a page shows when its data did not come (`<p data-missing>` in the components): never recognised by its words, which change. */
+const NO_DATA = /<p[^>]*\sdata-missing/;
 
 const slugsIn = (file) => [...readFileSync(file, "utf8").matchAll(/slug:\s*"([a-z0-9-]+)"/g)].map((m) => m[1]);
 const cities = slugsIn("lib/seo-cities.ts");
@@ -43,7 +45,7 @@ function inspect(route) {
     return null;
   }
   dates.add(baked[1]);
-  if (/गणना हो रही है…/.test(html)) problems.push(`${route}: baked, yet "गणना हो रही है…" is in the HTML`);
+  if (NO_DATA.test(html)) problems.push(`${route}: baked, yet the "calculating" line is in the HTML`);
   // the dated FAQ answer must be about the same day the widget says it is baked for
   const metaDate = html.match(/<meta name="description" content="(\d{1,2} \S+ \d{4})[:\s]/);
   if (metaDate && metaDate[1] !== fmtHi(baked[1])) problems.push(`${route}: meta description date "${metaDate[1]}" is not the baked day ${baked[1]}`);
@@ -109,7 +111,7 @@ for (const route of ["rahu-kaal", "choghadiya", "rashifal"]) {
     const year = Number(slug.match(/-(\d{4})$/)?.[1]);
     const html = read(`muhurta/${slug}`);
     if (!html || !year) continue;
-    if (/सूची अभी अस्थायी रूप से उपलब्ध नहीं/.test(html)) {
+    if (NO_DATA.test(html)) {
       // this year's list can legitimately be empty in the last weeks of December, and a lapsed year's always is
       if (year > nowYear || (year === nowYear && !december)) unavailable.push(`muhurta/${slug}`);
     } else if (year > nowYear && !/data-mu-date=/.test(html)) {
@@ -124,11 +126,11 @@ for (const route of ["rahu-kaal", "choghadiya", "rashifal"]) {
   }
   for (const cal of ["festivals-2026", "festivals-2027"]) {
     const fest = read(cal);
-    if (!fest || /कैलेंडर अद्यतन हो रहा है/.test(fest)) unavailable.push(cal);
+    if (!fest || NO_DATA.test(fest)) unavailable.push(cal);
   }
   const festDir = path.join(OUT, "festivals");
   for (const e of existsSync(festDir) ? readdirSync(festDir, { withFileTypes: true }) : []) {
-    if (e.isDirectory() && /तारीख अस्थायी रूप से उपलब्ध नहीं/.test(read(`festivals/${e.name}`) ?? "")) unavailable.push(`festivals/${e.name}`);
+    if (e.isDirectory() && NO_DATA.test(read(`festivals/${e.name}`) ?? "")) unavailable.push(`festivals/${e.name}`);
   }
   console.log(`[verify-baked] muhurta lists + festival calendar: ${unavailable.length ? unavailable.length + " page(s) without data" : "all have data"}`);
   if (unavailable.length) {
