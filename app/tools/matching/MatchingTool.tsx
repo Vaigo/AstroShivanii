@@ -554,7 +554,7 @@ export default function MatchingTool() {
                   hi: `${result.total}/36 — पर अंक विवाह नहीं करते, लोग करते हैं। कौन-से अंक आपके लिए मायने रखते हैं और क्या कटता है — यही पूरा मिलान है।`,
                 }}
                 waText={`Namaste Shivanii ji! We checked our kundli match on your website — score ${result.total}/36 (${pickField(result, "verdict", false)}). We would like the full matching analysis before deciding.`}
-                reading={{ href: "/readings/marriage-matching", labelEn: "Book Full Matching ₹1,299", labelHi: "पूरा मिलान बुक करें ₹1,299" }}
+                reading={{ href: "/readings/marriage-matching", labelEn: "Book Full Matching ₹999", labelHi: "पूरा मिलान बुक करें ₹999" }}
               />
             </PatrikaFrame>
           </div>

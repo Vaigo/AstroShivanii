@@ -43,8 +43,8 @@ const FAQS: FaqItem[] = [
       en: "Is this Guna Milan calculator free? What is the calculation based on?",
     },
     a: {
-      hi: "हां, यह टूल पूरी तरह मुफ्त है — कोई साइन-अप नहीं। दोनों की चंद्र-राशि और नक्षत्र ग्रहों के असली कैलकुलेशन (लाहिरी अयनांश) से निकाले जाते हैं, फिर आठों कूट — वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी — के अंक और मंगल दोष की जांच दिखाई जाती है। दोष-निवारण (परिहार) और नवांश सहित पूरा मिलान Shivanii की तरफ़ से ₹1,299 की पेड सेवा है।",
-      en: "Yes, this tool is completely free — no sign-up. Both people's Moon signs and nakshatras come from a real astronomical calculation (Lahiri ayanamsa); then the points for all eight kootas — Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot and Nadi — and the Mangal Dosha check are shown. A full matching with dosha cancellations (parihar) and the Navamsa is a paid service by Shivanii for ₹1,299.",
+      hi: "हां, यह टूल पूरी तरह मुफ्त है — कोई साइन-अप नहीं। दोनों की चंद्र-राशि और नक्षत्र ग्रहों के असली कैलकुलेशन (लाहिरी अयनांश) से निकाले जाते हैं, फिर आठों कूट — वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी — के अंक और मंगल दोष की जांच दिखाई जाती है। दोष-निवारण (परिहार) और नवांश सहित पूरा मिलान Shivanii की तरफ़ से ₹999 की पेड सेवा है।",
+      en: "Yes, this tool is completely free — no sign-up. Both people's Moon signs and nakshatras come from a real astronomical calculation (Lahiri ayanamsa); then the points for all eight kootas — Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot and Nadi — and the Mangal Dosha check are shown. A full matching with dosha cancellations (parihar) and the Navamsa is a paid service by Shivanii for ₹999.",
     },
   },
   {

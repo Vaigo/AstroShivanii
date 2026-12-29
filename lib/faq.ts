@@ -73,8 +73,8 @@ export const FAQS: FaqItem[] = [
       hi: "क्या दाम सच में फ़िक्स है? कोई छिपा चार्ज नहीं?",
     },
     a: {
-      en: "Yes — every reading has one flat price shown upfront (₹499–₹3,999). No per-minute meters, no upsells mid-conversation, no 'special puja' pressure at the end. Payment is secure, through an online payment gateway.",
-      hi: "हाँ — हर परामर्श का एक फ़िक्स दाम पहले से दिखाया जाता है (₹499–₹3,999)। कोई हर मिनट का मीटर नहीं, कोई छिपा चार्ज नहीं, अंत में किसी 'विशेष पूजा' का दबाव नहीं।",
+      en: "Yes — every reading has one flat price shown upfront (₹499–₹2,499). No per-minute meters, no upsells mid-conversation, no 'special puja' pressure at the end. Payment is secure, through an online payment gateway.",
+      hi: "हाँ — हर परामर्श का एक फ़िक्स दाम पहले से दिखाया जाता है (₹499–₹2,499)। कोई हर मिनट का मीटर नहीं, कोई छिपा चार्ज नहीं, अंत में किसी 'विशेष पूजा' का दबाव नहीं।",
     },
   },
   {
@@ -133,8 +133,8 @@ export const FAQS: FaqItem[] = [
       hi: "क्या रिफंड मिलता है?",
     },
     a: {
-      en: "No — all payments are final and non-refundable, regardless of whether your reading has started. If a reading is delayed past its stated timeframe, message us on WhatsApp and we'll get it completed for you.",
-      hi: "नहीं — सभी पेमेंट अंतिम हैं और रिफंड नहीं होता, चाहे परामर्श शुरू हुआ हो या नहीं। अगर परामर्श तय समय तक न मिले, तो WhatsApp पर मैसेज करें, हम इसे पूरा करेंगे।",
+      en: "For Ask Shivanii Directly (₹499), yes: if her answer has not reached your WhatsApp within 24 hours of your payment, message us and you get the full amount back. All other payments are final and non-refundable, whether or not the reading has started. If another reading is delayed past its stated time, message us on WhatsApp and we'll get it completed for you.",
+      hi: "“शिवानी जी से सीधे पूछें” (₹499) में हाँ: पेमेंट के 24 घंटे के भीतर जवाब आपके WhatsApp पर न पहुंचे, तो मैसेज करें और पूरा पैसा वापस मिलेगा। बाकी सभी पेमेंट अंतिम हैं और उनका रिफंड नहीं होता, चाहे परामर्श शुरू हुआ हो या नहीं। अगर कोई और परामर्श तय समय तक न मिले, तो WhatsApp पर मैसेज करें, हम उसे पूरा करेंगे।",
     },
   },
 ];

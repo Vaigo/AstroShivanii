@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { MONEY_BACK } from "@/lib/trust";
 import { useI18n } from "@/lib/i18n";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import Divider from "@/components/Divider";
@@ -494,6 +495,11 @@ function BookForm() {
           {loading ? t("book.paying") : `${t("book.pay")} — ₹${reading?.priceINR.toLocaleString("en-IN") ?? ""}`}
         </button>
 
+        {isAskQuestion && (
+          <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", fontSize: "0.95rem", fontWeight: 600, color: "var(--maroon-deep)", marginTop: "0.75rem" }}>
+            {isHi ? MONEY_BACK.hi : MONEY_BACK.en}
+          </p>
+        )}
         <p style={{ textAlign: "center", fontSize: "0.78rem", color: "var(--muted)", marginTop: "0.75rem" }}>
           {t("book.secureNote")}
         </p>

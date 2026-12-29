@@ -48,8 +48,8 @@ export default function GenuineStrip() {
           </h2>
           <p className="genuine-sub">
             {isHi
-              ? "सालों के गहरे अभ्यास के साथ शिवानी जी कुंडलियां पढ़ती हैं — पूरी एक्यूरेसी से कैलकुलेशन, और फिर आपकी कुंडली, आपके सवालों और आपकी परिस्थिति के अनुसार एक अनुभवी ज्योतिषी का पर्सनल एनालिसिस।"
-              : "Shivanii is a deeply experienced astrologer. Your calculations are done with exact-degree precision — and the reading is shaped around your chart, your questions and your circumstances, with her name behind every word."}
+              ? "शिवानी जी 5+ साल से कुंडलियां पढ़ रही हैं — पूरी एक्यूरेसी से कैलकुलेशन, और फिर आपकी कुंडली, आपके सवालों और आपकी परिस्थिति के अनुसार एक अनुभवी ज्योतिषी का पर्सनल एनालिसिस।"
+              : "Shivanii has been reading charts for more than 5 years. Your calculations are done with exact-degree precision — and the reading is shaped around your chart, your questions and your circumstances, with her name behind every word."}
           </p>
         </div>
 

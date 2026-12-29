@@ -68,7 +68,7 @@ const TIERS = [
     en: {
       label: "Astrologer Shivanii",
       names: "Personal · Verified · Accessible",
-      price: "₹499–₹3,999",
+      price: "₹499–₹2,499",
       note: "flat — no per-minute meter",
       items: [
         "Shivanii reads every chart herself",
@@ -81,7 +81,7 @@ const TIERS = [
     hi: {
       label: "ज्योतिषाचार्य शिवानी",
       names: "पर्सनल · वेरिफ़ाइड · आसान",
-      price: "₹499–₹3,999",
+      price: "₹499–₹2,499",
       note: "फ्लैट — हर मिनट का मीटर नहीं",
       items: [
         "शिवानी जी ख़ुद हर कुंडली पढ़ती हैं",

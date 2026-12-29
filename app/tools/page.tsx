@@ -144,7 +144,7 @@ export default function ToolsPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                 <div className="service-card-icon tool-card-icon"><ToolIcon name="varshphal" size={36} /></div>
                 <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
-                  ₹1,499 · सालाना भविष्यफल
+                  ₹499 · सालाना भविष्यफल
                 </span>
                 <h2 style={{ fontSize: "1.15rem", margin: 0 }}>आपका आने वाला साल कैसा रहेगा?</h2>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0, flex: 1 }}>

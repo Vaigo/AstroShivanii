@@ -13,8 +13,8 @@ const DIFF_CARDS: Array<{
 }> = [
   {
     icon: "user",
-    en: { title: "A Real, Named Astrologer", desc: "Every reading carries Shivanii's name and years of dedicated practice behind it. You know exactly who read your chart — and she answers for it." },
-    hi: { title: "एक असली, नामित ज्योतिषी", desc: "हर परामर्श के पीछे शिवानी जी का नाम और सालों का समर्पित अभ्यास है। आपको पता होता है कि आपकी कुंडली किसने पढ़ी — और वे उसकी ज़िम्मेदारी लेती हैं।" },
+    en: { title: "A Real, Named Astrologer", desc: "Every reading carries Shivanii's name and more than 5 years of practice behind it. You know exactly who read your chart — and she answers for it." },
+    hi: { title: "एक असली, नामित ज्योतिषी", desc: "हर परामर्श के पीछे शिवानी जी का नाम और 5+ साल का अनुभव है। आपको पता होता है कि आपकी कुंडली किसने पढ़ी — और वे उसकी ज़िम्मेदारी लेती हैं।" },
   },
   {
     icon: "diya",

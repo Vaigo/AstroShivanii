@@ -8,7 +8,7 @@ import ToolFaq from "@/components/ToolFaq";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
 export const metadata: Metadata = {
-  title: "वर्षफल 2027 रिपोर्ट ₹1,499 — Varshphal 2027",
+  title: "वर्षफल 2027 रिपोर्ट ₹499 — Varshphal 2027",
   description:
     "2027 का वर्षफल आपकी कुंडली से: करियर, धन, सेहत, रिश्ते और साधना, वर्षेश और साल के अंक के साथ। Yearly horoscope report (Varshphal, solar return).",
   alternates: { canonical: "/tools/varshphal-yearly/" },
@@ -23,7 +23,7 @@ const appJsonLd = {
   url: `${SITE_URL}/tools/varshphal-yearly/`,
   applicationCategory: "LifestyleApplication",
   operatingSystem: "Any",
-  offers: { "@type": "Offer", price: "1499", priceCurrency: "INR" },
+  offers: { "@type": "Offer", price: "499", priceCurrency: "INR" },
   provider: { "@type": "Person", name: "Shivanii", url: `${SITE_URL}/about/` },
 };
 
@@ -54,8 +54,8 @@ const FAQS: FaqItem[] = [
       en: "Is this tool free? What does the full forecast include?",
     },
     a: {
-      hi: "आपके वर्षेश की झलक (ग्रह, राशि, भाव और उसकी भूमिका) बिल्कुल मुफ्त है — जन्म की डिटेल डालते ही असली कैलकुलेशन से दिखती है। पूरा भविष्यफल ₹1,499 का है, जिसमें साल का कुल स्कोर (100 में से), मुंथा भाव का एनालिसिस, और करियर, धन, स्वास्थ्य, रिश्ते, आध्यात्म और वर्षपति के असर — छह क्षेत्रों का डिटेल्ड फल मिलता है। रिज़ल्ट आपके ब्राउज़र में सुरक्षित रहता है। ध्यान रहे — ज्योतिष संभावनाएं और झुकाव दिखाता है, किसी घटना की गारंटी नहीं।",
-      en: "A preview of your Varshesh (the planet, its sign and house, and its role) is completely free — it appears from a real calculation as soon as you enter your birth details. The full forecast costs ₹1,499 and includes an overall score for the year (out of 100), an analysis of the Muntha house, and detailed results for six areas — career, money, health, relationships, spirituality and the influence of the year's lord. The result stays saved in your browser. Keep in mind — astrology shows possibilities and tendencies, not a guarantee of any event.",
+      hi: "आपके वर्षेश की झलक (ग्रह, राशि, भाव और उसकी भूमिका) बिल्कुल मुफ्त है — जन्म की डिटेल डालते ही असली कैलकुलेशन से दिखती है। पूरा भविष्यफल ₹499 का है, जिसमें साल का कुल स्कोर (100 में से), मुंथा भाव का एनालिसिस, और करियर, धन, स्वास्थ्य, रिश्ते, आध्यात्म और वर्षपति के असर — छह क्षेत्रों का डिटेल्ड फल मिलता है। रिज़ल्ट आपके ब्राउज़र में सुरक्षित रहता है। ध्यान रहे — ज्योतिष संभावनाएं और झुकाव दिखाता है, किसी घटना की गारंटी नहीं।",
+      en: "A preview of your Varshesh (the planet, its sign and house, and its role) is completely free — it appears from a real calculation as soon as you enter your birth details. The full forecast costs ₹499 and includes an overall score for the year (out of 100), an analysis of the Muntha house, and detailed results for six areas — career, money, health, relationships, spirituality and the influence of the year's lord. The result stays saved in your browser. Keep in mind — astrology shows possibilities and tendencies, not a guarantee of any event.",
     },
   },
   {

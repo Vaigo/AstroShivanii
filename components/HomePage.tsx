@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
+import { EXPERIENCE } from "@/lib/trust";
 import { waLink } from "@/lib/config";
 import { YEAR_LINKS } from "@/lib/year-links";
 import { DeskBanner } from "./DeskPromo";
@@ -31,7 +32,7 @@ const READINGS: Array<{
     tag: { en: "Direct to Shivanii", hi: "सीधे शिवानी से" } },
   { slug: "birth-chart",        icon: "scroll",    price: "₹999",   key: "kundli",
     tag: { en: "Full Chart", hi: "पूरी कुंडली" } },
-  { slug: "marriage-matching",  icon: "rings",     price: "₹1,299", key: "matching",
+  { slug: "marriage-matching",  icon: "rings",     price: "₹999", key: "matching",
     tag: { en: "36-Point", hi: "36 गुण" } },
   { slug: "career-money",       icon: "briefcase", price: "₹1,199", key: "career",
     tag: { en: "Dasha-Based", hi: "दशा-आधारित" } },
@@ -41,9 +42,9 @@ const READINGS: Array<{
     tag: { en: "Full Year", hi: "पूरे साल का" } },
   { slug: "lal-kitab-remedies", icon: "book",      price: "₹899",   key: "lalkitab",
     tag: { en: "Remedy-Focused", hi: "उपाय-केंद्रित" } },
-  { slug: "kp-precision",       icon: "target",    price: "₹1,499", key: "kp",
+  { slug: "kp-precision",       icon: "target",    price: "₹999",   key: "kp",
     tag: { en: "Precise Timing", hi: "सही समय" } },
-  { slug: "bhrigu-nadi-deep",   icon: "leaf",      price: "₹3,999", key: "bhrigu",
+  { slug: "bhrigu-nadi-deep",   icon: "leaf",      price: "₹2,499", key: "bhrigu",
     tag: { en: "Most In-Depth", hi: "सबसे गहरा" } },
 ];
 
@@ -101,7 +102,7 @@ export default function HomePage() {
                 style={{ display: "block", width: "132px", height: "132px", margin: "0 auto 0.7rem", borderRadius: "50%", objectFit: "cover", border: "3px solid var(--gold)" }}
               />
               <h1 style={{ marginBottom: "0.7rem", fontSize: "clamp(1.75rem, 4.6vw, 3rem)", textWrap: "balance" }}>
-                <span style={{ display: "block", marginBottom: "0.35rem", fontSize: "1.1rem", fontWeight: 600, color: "var(--gold-deep)" }}>{t("hero.name")}</span>
+                <span style={{ display: "block", marginBottom: "0.35rem", fontSize: "1.1rem", fontWeight: 600, color: "var(--gold-deep)" }}>{t("hero.name")}<span style={{ display: "block", fontSize: "0.95rem", fontWeight: 500 }}>{isHi ? EXPERIENCE.hi : EXPERIENCE.en}</span></span>
                 {isHi ? "अपना सवाल पूछिए, सीधा जवाब पाइए" : "Ask your question, get a straight answer"}
               </h1>
               <p style={{ fontSize: "clamp(1rem, 2vw, 1.15rem)", color: "var(--ink-light)", lineHeight: 1.7, margin: "0 auto 1.2rem", maxWidth: "520px" }}>
@@ -280,7 +281,7 @@ export default function HomePage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                   <div className="service-card-icon tool-card-icon"><ToolIcon name="varshphal" size={36} /></div>
                   <span style={{ display: "inline-block", background: "var(--gold)", color: "var(--maroon-deep)", fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: "2px", width: "fit-content" }}>
-                    ₹1,499 · सालाना भविष्यफल
+                    ₹499 · सालाना भविष्यफल
                   </span>
                   <h2 style={{ fontSize: "1.15rem", margin: 0 }}>
                     {isHi ? "आपका आने वाला साल कैसा रहेगा?" : "What does your coming year hold?"}
@@ -489,9 +490,8 @@ export default function HomePage() {
                   <p style={{ color: "var(--ink-light)", marginBottom: "1.5rem", lineHeight: 1.7 }}>
                     {t("about.intro")}
                   </p>
-                  {/* TODO(launch): add Shivanii's real credentials, years of practice,
-                      and personal story here once she provides them — do NOT render
-                      placeholder text to visitors in the meantime. */}
+                  {/* TODO(launch): add Shivanii's real credentials and personal story here once she provides them —
+                      do NOT render placeholder text to visitors in the meantime. */}
                   <Link href="/about" className="btn btn-secondary">{t("about.readMore")}</Link>
                 </div>
               </div>

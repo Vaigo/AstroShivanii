@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { waLink } from "@/lib/config";
+import { MONEY_BACK } from "@/lib/trust";
 
 /** A small card that introduces Shivanii on the pages people reach from Google, where nothing else says that a person
  *  answers here. `hi`/`en`: the question the page leaves open; `topic`: what the WhatsApp message says the visitor was
@@ -18,7 +19,8 @@ export default function AskShivanii({ hi, en, topic, hindiOnly }: { hi: string; 
         <p>
           {isHi
             ? "ज्योतिषी शिवानी जी ख़ुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं।"
-            : "Astrologer Shivanii studies your chart herself and answers on WhatsApp within 24 hours."}
+            : "Astrologer Shivanii studies your chart herself and answers on WhatsApp within 24 hours."}{" "}
+          {isHi ? `${MONEY_BACK.hi}।` : `${MONEY_BACK.en}.`}
         </p>
         <div className="ask-card-buttons">
           <Link href="/book/?reading=ask-one-question" className="btn btn-primary">

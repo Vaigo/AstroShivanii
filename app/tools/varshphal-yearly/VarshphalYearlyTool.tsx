@@ -52,7 +52,7 @@ declare global {
   }
 }
 
-const PRICE = 1499;
+const PRICE = 499;
 const CURRENT_YEAR = new Date().getFullYear();
 
 type Step = "birth" | "teaser" | "paywall" | "computing" | "result";

@@ -80,7 +80,7 @@ export default function Footer() {
             <li><Link href="/tools/numerology-suite">{isHi ? "अंक ज्योतिष सूट — ₹299" : "Numerology Suite — ₹299"}</Link></li>
             <li><Link href="/tools/palmistry">{isHi ? "हस्त रेखा" : "Palmistry (हस्त रेखा)"} — <span style={{ whiteSpace: "nowrap" }}>₹299 <NewBadge isHi={isHi} /></span></Link></li>
             <li><Link href="/tools/name-correction">{isHi ? "नाम सुधार — ₹501" : "Name Correction — ₹501"}</Link></li>
-            <li><Link href="/tools/varshphal-yearly">{isHi ? "सालाना भविष्यफल — ₹1,499" : "Yearly Horoscope — ₹1,499"}</Link></li>
+            <li><Link href="/tools/varshphal-yearly">{isHi ? "सालाना भविष्यफल — ₹499" : "Yearly Horoscope — ₹499"}</Link></li>
           </ul>
         </nav>
 

@@ -56,9 +56,17 @@ export default function TermsPage() {
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Refund policy</h2>
           <p style={{ marginBottom: "1rem" }}>
-            All payments are final. Refunds are not provided under any circumstances, including before a
-            reading has started. If your reading has not been delivered within the stated timeframe, contact
-            us on WhatsApp and we will complete it for you — but the payment itself is non-refundable.
+            All payments are final, with one exception. For Ask Shivanii Directly: if the answer has not reached the
+            WhatsApp number you gave within 24 hours of your payment, message us on WhatsApp and we will return the full
+            amount. Every other payment is non-refundable, including before a reading has started. If another reading has
+            not been delivered within the stated timeframe, contact us on WhatsApp and we will complete it for you, but
+            that payment itself is non-refundable.
+          </p>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            सभी पेमेंट अंतिम हैं, एक को छोड़कर। “शिवानी जी से सीधे पूछें”: अगर पेमेंट के 24 घंटे के भीतर जवाब आपके दिए हुए
+            WhatsApp नंबर पर न पहुंचे, तो हमें WhatsApp पर मैसेज करें और हम पूरा पैसा वापस कर देंगे। बाकी किसी पेमेंट का
+            रिफ़ंड नहीं होता, परामर्श शुरू होने से पहले भी नहीं। अगर कोई और परामर्श बताए गए समय में न मिले, तो WhatsApp पर
+            मैसेज करें, हम उसे आपके लिए पूरा करेंगे, पर वह पेमेंट वापस नहीं होगा।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>For any questions, reach us via the Contact page.</p>

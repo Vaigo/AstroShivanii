@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { waLink } from "@/lib/config";
 import Icon from "./Icon";
 import { carryQuestion } from "@/lib/askCarry";
+import { MONEY_BACK } from "@/lib/trust";
 
 interface ResultCTAProps {
   /** What the full personal reading covers — shown as an honest 🔒 list.
@@ -81,7 +82,7 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
         </div>
         <p className="cta-note" style={{ fontSize: "0.75rem", marginTop: "0.6rem" }}>
           {question
-            ? (isHi ? "आपका सवाल साथ जाएगा, दोबारा नहीं लिखना होगा" : "Your question goes along, no need to write it again")
+            ? (isHi ? `${MONEY_BACK.hi}। आपका सवाल साथ जाएगा, दोबारा नहीं लिखना होगा।` : `${MONEY_BACK.en}. Your question goes along, no need to write it again.`)
             : (isHi
             ? "आपका रिज़ल्ट मैसेज में पहले से जुड़ा होगा"
             : "Your result summary is pre-filled in the message")}

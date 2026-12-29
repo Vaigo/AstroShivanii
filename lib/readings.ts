@@ -12,13 +12,13 @@ export interface Reading {
 export const READINGS: Reading[] = [
   { slug: "ask-one-question",    icon: "question",  priceINR: 499,  amountPaise: 49900 },
   { slug: "birth-chart",         icon: "scroll",    priceINR: 999,  amountPaise: 99900 },
-  { slug: "marriage-matching",   icon: "rings",     priceINR: 1299, amountPaise: 129900 },
+  { slug: "marriage-matching",   icon: "rings",     priceINR: 999,  amountPaise: 99900 },
   { slug: "career-money",        icon: "briefcase", priceINR: 1199, amountPaise: 119900 },
   { slug: "live-consultation",   icon: "phone",     priceINR: 1999, amountPaise: 199900, durationMin: 30 },
   { slug: "annual-forecast",     icon: "calendar",  priceINR: 1499, amountPaise: 149900 },
   { slug: "lal-kitab-remedies",  icon: "book",      priceINR: 899,  amountPaise: 89900 },
-  { slug: "kp-precision",        icon: "target",    priceINR: 1499, amountPaise: 149900 },
-  { slug: "bhrigu-nadi-deep",    icon: "leaf",      priceINR: 3999, amountPaise: 399900 },
+  { slug: "kp-precision",        icon: "target",    priceINR: 999,  amountPaise: 99900 },
+  { slug: "bhrigu-nadi-deep",    icon: "leaf",      priceINR: 2499, amountPaise: 249900 },
 ];
 
 export function getReading(slug: string): Reading | undefined {

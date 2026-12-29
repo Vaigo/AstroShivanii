@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EXPERIENCE } from "@/lib/trust";
 import { useI18n } from "@/lib/i18n";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import Divider from "@/components/Divider";
@@ -47,7 +48,7 @@ export default function AboutPage() {
                   ["sparkle", lang === "hi" ? "प्रमाणित ज्योतिषी" : "Certified Astrologer"],
                   ["compass", lang === "hi" ? "भारत" : "India"],
                   ["globe", lang === "hi" ? "हिंदी" : "Hindi"],
-                  ["calendar", lang === "hi" ? "सालों का अनुभव" : "Many Years of Experience"],
+                  ["calendar", lang === "hi" ? EXPERIENCE.hi : EXPERIENCE.en],
                 ] as Array<[IconName, string]>).map(([icon, text]) => (
                   <p key={text} style={{ color: "var(--ink-light)", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                     <span style={{ color: "var(--gold)", display: "flex" }}><Icon name={icon} size={16} /></span>

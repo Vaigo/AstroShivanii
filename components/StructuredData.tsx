@@ -57,7 +57,7 @@ export default function StructuredData() {
     url: SITE_URL,
     description:
       "Personal Vedic astrology consultations by Astrologer Shivanii, in Hindi and English.",
-    priceRange: "₹499–₹3,999",
+    priceRange: "₹499–₹2,499",
     areaServed: "IN",
     availableLanguage: ["Hindi", "English"],
     // the same contact details as the Contact page and the WhatsApp button, so search engines can tie the

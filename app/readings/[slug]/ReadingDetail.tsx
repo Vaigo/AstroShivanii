@@ -8,6 +8,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Icon from "@/components/Icon";
 import GoogleReviews from "@/components/GoogleReviews";
 import { waLink } from "@/lib/config";
+import { EXPERIENCE, MONEY_BACK } from "@/lib/trust";
 import type { Reading } from "@/lib/readings";
 import { readingName, readingDesc, readingBestFor } from "@/lib/readings";
 
@@ -74,6 +75,7 @@ export default function ReadingDetail({ reading }: Props) {
                 {isLive
                   ? (isHi ? "ज्योतिषी शिवानी जी से सीधी बातचीत" : "A direct talk with Astrologer Shivanii")
                   : (isHi ? "ज्योतिषी शिवानी जी ख़ुद जवाब देती हैं" : "Answered by Astrologer Shivanii herself")}
+                <span style={{ display: "block", fontSize: "0.92rem", color: "var(--muted)" }}>{isHi ? EXPERIENCE.hi : EXPERIENCE.en}</span>
               </p>
             )}
             <div style={{ marginTop: "1rem", display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
@@ -115,7 +117,10 @@ export default function ReadingDetail({ reading }: Props) {
               {isReport ? (
                 <li>{isHi ? "आपके अकाउंट में डाउनलोड। तैयार होते ही ईमेल और WhatsApp पर मैसेज" : "A download in your account. We tell you by email and on WhatsApp when it is ready"}</li>
               ) : isLive ? null : isAsk ? (
-                <li>{isHi ? "WhatsApp पर लिखित जवाब, 24 घंटे में" : "A written answer on WhatsApp within 24 hours"}</li>
+                <>
+                  <li>{isHi ? "WhatsApp पर लिखित जवाब, 24 घंटे में" : "A written answer on WhatsApp within 24 hours"}</li>
+                  <li><strong>{isHi ? MONEY_BACK.hi : MONEY_BACK.en}</strong></li>
+                </>
               ) : (
                 <li>{isHi ? "लिखित परामर्श 48 घंटे में (शिवानी जी से सीधे पूछें — 24 घंटे में)" : "Written reading delivered within 48 hours (24 hours for Ask Shivanii Directly)"}</li>
               )}
@@ -173,6 +178,7 @@ export default function ReadingDetail({ reading }: Props) {
           </div>
 
           <p style={{ textAlign: "center", fontSize: "0.8rem", color: "var(--muted)", marginTop: "1rem" }}>
+            {isAsk && <strong style={{ display: "block", color: "var(--maroon-deep)", fontSize: "0.92rem", marginBottom: "0.3rem" }}>{isHi ? MONEY_BACK.hi : MONEY_BACK.en}</strong>}
             {isHi
               ? "सुरक्षित ऑनलाइन पेमेंट।"
               : "Secure online payment."}
