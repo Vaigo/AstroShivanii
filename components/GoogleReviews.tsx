@@ -14,18 +14,20 @@ function Stars({ n }: { n: number }) {
   );
 }
 
-/** Compact Google-reviews strip shown near the top of the home page.
- *  Renders nothing until real reviews exist in lib/reviews.ts — never
- *  show an empty or fake social-proof section. */
-export default function GoogleReviews() {
+/** Google reviews: a strip on the home page, and `inline` inside the page of a reading.
+ *  Renders nothing while lib/reviews.ts is empty: never an empty or invented section. */
+export default function GoogleReviews({ inline = false }: { inline?: boolean }) {
   const { lang } = useI18n();
   const isHi = lang === "hi";
 
-  if (GOOGLE_REVIEWS.length === 0 || GOOGLE_PROFILE.count === 0) return null;
+  if (GOOGLE_REVIEWS.length === 0) return null;
 
   return (
-    <section className="section" style={{ paddingTop: "2.5rem", paddingBottom: "2.5rem", background: "rgba(81,19,32,0.04)" }}>
-      <div className="container">
+    <section
+      className={inline ? "greview-inline" : "section"}
+      style={inline ? undefined : { paddingTop: "2.5rem", paddingBottom: "2.5rem", background: "rgba(81,19,32,0.04)" }}
+    >
+      <div className={inline ? undefined : "container"}>
         <Reveal>
           <div className="greview-head">
             <span className="greview-logo" aria-label="Google">
@@ -38,8 +40,7 @@ export default function GoogleReviews() {
             </span>
             <Stars n={GOOGLE_PROFILE.average} />
             <span className="greview-meta">
-              {GOOGLE_PROFILE.average.toFixed(1)} · {GOOGLE_PROFILE.count}{" "}
-              {isHi ? "समीक्षाएँ" : "reviews"}
+              {GOOGLE_PROFILE.average.toFixed(1)} {isHi ? "Google पर" : "on Google"}
             </span>
             <a
               href={GOOGLE_PROFILE.url}
@@ -47,7 +48,7 @@ export default function GoogleReviews() {
               rel="noopener noreferrer"
               className="greview-link"
             >
-              {isHi ? "Google पर सभी देखें →" : "See all on Google →"}
+              {isHi ? "सारे रिव्यू देखें →" : "See all reviews →"}
             </a>
           </div>
         </Reveal>

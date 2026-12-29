@@ -6,6 +6,7 @@ import PatrikaFrame from "@/components/PatrikaFrame";
 import Divider from "@/components/Divider";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Icon from "@/components/Icon";
+import GoogleReviews from "@/components/GoogleReviews";
 import { waLink } from "@/lib/config";
 import type { Reading } from "@/lib/readings";
 import { readingName, readingDesc, readingBestFor } from "@/lib/readings";
@@ -130,6 +131,8 @@ export default function ReadingDetail({ reading }: Props) {
               )}
             </ul>
           </div>
+
+          <GoogleReviews inline />
 
           {/* What happens after booking — plain 3 steps */}
           <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "2rem" }}>

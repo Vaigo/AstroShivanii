@@ -1,26 +1,55 @@
-/** Google reviews shown on the site.
- *
- *  ⚠ PLACEHOLDERS — replace every entry below with the REAL Google reviews
- *  (copy them verbatim, names as shown on Google) before launch. Never invent
- *  or edit review text: these are presented as genuine Google reviews.
- *  Also set GOOGLE_PROFILE.url to the real Google Business profile link.
+/** Real Google reviews shown on the site, copied word for word from Shivanii's Google profile on 29 December 2026.
+ *  Never invent, shorten or correct one, and take one off here when it is gone from Google.
+ *  Left out on purpose: reviews by family, one without any text, and one that gives a title Shivanii does not hold.
  */
 
 export interface GoogleReview {
   name: string;
   rating: number;      // 1–5
   text: string;
-  date?: string;       // e.g. "2 months ago" as Google shows it
+  date?: string;       // month and year
 }
 
 export const GOOGLE_PROFILE = {
-  /** TODO(launch): real Google Business review link */
-  url: "https://g.page/REPLACE_WITH_REAL_PROFILE/review",
-  average: 5.0,        // TODO: real average
-  count: 0,            // TODO: real review count — strip hides itself while 0
+  url: "https://share.google/jTbBFOdY9Hy6xOeAK",
+  average: 5.0,        // as Google showed it on 29 December 2026
 };
 
 export const GOOGLE_REVIEWS: GoogleReview[] = [
-  // TODO(launch): paste real reviews here, e.g.:
-  // { name: "Priya Sharma", rating: 5, text: "…verbatim review text…", date: "3 months ago" },
+  {
+    name: "M Salunkhe",
+    rating: 5,
+    date: "Nov 2025",
+    text: "शिवानी जी से मिलना मेरे लिए एक बहुत ही सकारात्मक अनुभव रहा। उन्होंने मेरी कुंडली को बेहद ध्यान और धैर्य से समझाया। हर सवाल का जवाब दिया और जो उपाय बताए, उनसे सच में जीवन में सुधार महसूस हुआ। ऐसा लगा जैसे कोई अपना हमें सही दिशा दिखा रहा हो। दिल से धन्यवाद शिवानी जी 🙏",
+  },
+  {
+    name: "viney mehta",
+    rating: 5,
+    date: "Feb 2026",
+    text: "I had a wonderful session with Astrologer Ms.Shivani. She listened to my concerns very patiently and answered all the queries and guided the remedies. She is indeed very knowledgeable person. God bless her.",
+  },
+  {
+    name: "Priya",
+    rating: 5,
+    date: "Oct 2025",
+    text: "I had a wonderful experience with the astrology consultation with Astro Shivani ji ...she explained my birth chart in detail and answered all my questions patiently. The remedies suggested were simple yet very effective. Truly knowledgeable and genuine guidance. Highly recommended!",
+  },
+  {
+    name: "Alok Kumar Mishra",
+    rating: 5,
+    date: "Feb 2026",
+    text: "Truly knowledgeable and genuine guidance. Highly satisfied & recommended.",
+  },
+  {
+    name: "Harsh Kumar",
+    rating: 5,
+    date: "Jul 2025",
+    text: "I had a wonderful consultation experience.\nI feel truly at peace after our session.\nThank you so much for helping people like me with your guidance and accurate predictions.",
+  },
+  {
+    name: "Ashok Kumar",
+    rating: 5,
+    date: "Jul 2025",
+    text: "Highly qualified ,Best in knowledge . Very precise & correct analysis. I would recomend to conult the same ..",
+  },
 ];

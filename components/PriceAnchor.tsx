@@ -11,7 +11,7 @@ const TIERS = [
       label: "Chat Astrology Platforms",
       names: "Many online platforms",
       price: "₹10–50/min",
-      note: "= ₹600–₹3,000 for 30 minutes",
+      note: "= ₹300–₹1,500 for 30 minutes",
       items: [
         "Random astrologer assigned",
         "Rushed, time-pressured sessions",
@@ -24,7 +24,7 @@ const TIERS = [
       label: "चैट ज्योतिष ऐप्स",
       names: "कई ऑनलाइन प्लेटफ़ॉर्म",
       price: "₹10–50/मिनट",
-      note: "= 30 मिनट के लिए ₹600–₹3,000",
+      note: "= 30 मिनट के लिए ₹300–₹1,500",
       items: [
         "कोई भी ज्योतिषी सौंपा जाता है",
         "जल्दबाजी में सत्र",
@@ -76,7 +76,7 @@ const TIERS = [
         "WhatsApp direct — ask follow-ups",
         "Transparent confidence levels",
       ],
-      verdict: "Every calculation checkable. Every word Shivanii's own.",
+      verdict: "Every calculation checkable. Nothing is sent before Shivanii has checked it.",
     },
     hi: {
       label: "ज्योतिषाचार्य शिवानी",
@@ -89,7 +89,7 @@ const TIERS = [
         "WhatsApp पर सीधे — सवाल पूछें",
         "भरोसे का लेवल साफ़-साफ़",
       ],
-      verdict: "हर कैलकुलेशन आप ख़ुद जांच सकते हैं। हर शब्द शिवानी का अपना।",
+      verdict: "हर कैलकुलेशन आप ख़ुद जांच सकते हैं। शिवानी जी के जांचे बिना कुछ नहीं भेजा जाता।",
     },
   },
 ];
