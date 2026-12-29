@@ -88,7 +88,7 @@ function moonLine(c: ChartData, d: Need, h: number, hi: boolean): Line {
 export function mangalLine(c: ChartData, hi: boolean): Line {
   const m = mangal(c), at = hi ? `मंगल लग्न से भाव ${m.house} में, चंद्र से भाव ${m.moon} में।` : `Mars is in house ${m.house} from the lagna and house ${m.moon} from the Moon.`;
   if (!m.there) return { k: "good", b: hi ? "मंगल दोष नहीं" : "No Mangal dosha", t: at };
-  if (m.lifted) return { k: "good", b: hi ? "मंगल दोष हट जाता है" : "The Mangal dosha is lifted", t: `${at} ${hi ? `${sn(m.sign, hi)} में वह ${m.lifted === "own" ? "अपनी राशि का" : "उच्च का"} है।` : `In ${sn(m.sign, hi)} it is ${m.lifted === "own" ? "in its own sign" : "exalted"}.`}` };
+  if (m.lifted) return { k: "good", b: hi ? "मंगल दोष है, पर कट गया" : "Mangal dosha, but cancelled", t: `${at} ${hi ? `${sn(m.sign, hi)} में वह ${m.lifted === "own" ? "अपनी राशि का" : "उच्च का"} है।` : `In ${sn(m.sign, hi)} it is ${m.lifted === "own" ? "in its own sign" : "exalted"}.`}` };
   return { k: "mid", b: hi ? `मंगल दोष है${m.mild ? ", हल्का" : ""}` : `Mangal dosha${m.mild ? ", mild" : " is there"}`, t: `${at} ${m.mild ? (hi ? `${sn(c.lagna.sign_index, hi)} लग्न में इसका असर कम माना जाता है। ` : `For a ${sn(c.lagna.sign_index, hi)} lagna it is held to be less. `) : ""}${hi ? "दूसरे की कुंडली में भी हो तो दोनों का दोष कट जाता है।" : "When the other chart has it too, the two cancel out."}` };
 }
 const TRADE: Partial<Record<Graha, Two>> = {

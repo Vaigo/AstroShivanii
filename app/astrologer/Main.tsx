@@ -74,18 +74,17 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
     const first = hi ? `लग्न ${sname(lag.sign_index, hi)}, चंद्र राशि ${sname(moon.sign_index, hi)}, जन्म नक्षत्र ${nak}` : `Lagna ${sname(lag.sign_index, hi)}, Moon sign ${sname(moon.sign_index, hi)}, birth star ${nak}`;
     return maha && antar ? `${first}\n${hi ? `अभी की दशा: ${gname(maha.lord, hi)} में ${gname(antar.lord, hi)}, ${fmtDate(antar.end_time, hi)} तक` : `Running dasha: ${antar.lord} in ${maha.lord}, until ${fmtDate(antar.end_time, hi)}`}` : first;
   };
+  const run = dashaAt(chart, nowAt(chart.tz)), life = <LifeLine chart={chart} dob={client.dob} hi={hi} at={nowAt(chart.tz)} isNow chosen={maha} open={openMaha} />;
   const born = <p>{fmtDate(client.dob, hi)}, {client.tob}{isLmt(client) && <> <Term id="lmt">{hi ? "स्थानीय समय" : "local mean time"}</Term></>}<br />{client.place}</p>;
   return (
     <div className="wb-home">
       <section className="wb-mast">
         <div className="wb-who"><h1>{client.name}</h1>{born}</div>
-        <dl className="wb-three">{three.map(([k, v, s]) => <div key={k}><dt><Word>{k}</Word></dt><dd>{v}</dd><small>{s}</small></div>)}</dl>
+        <dl className="wb-three">{three.map(([k, v, s]) => <div key={k}><dt><Word>{k}</Word></dt><dd>{v}</dd><small>{s}</small></div>)}
+          {run.maha && run.antar && <div className="wb-wideonly"><dt>{hi ? "अभी की दशा" : "Running dasha"}</dt><dd>{gname(run.maha.lord, hi)} – {gname(run.antar.lord, hi)}</dd><small>{hi ? `${fmtDate(run.antar.end_time, hi)} तक` : `until ${fmtDate(run.antar.end_time, hi)}`}</small></div>}</dl>
         {facts}
-        <LifeLine chart={chart} dob={client.dob} hi={hi} at={nowAt(chart.tz)} isNow chosen={maha} open={openMaha} />
+        <div className="wb-phoneonly">{life}</div>
       </section>
-      <div className="wb-chips wb-ask wb-asks" role="group" aria-label={hi ? "सवाल से देखें" : "Ask by question"}><button type="button" className="find" onClick={find}>{hi ? "खोजें" : "Search"}</button><span>{hi ? "सवाल से देखें:" : "Ask by question:"}</span>{MATTERS.map((m) => <button key={m.id} type="button" onClick={() => go("topic", m.id)}>{say(m, hi)}</button>)}</div>
-      <Glance hi={hi} error={bal.error || yoga.error} lines={turn ? turnLines(now, nowAt(chart.tz), hi) : bal.data && yoga.data && !bal.busy && !yoga.busy ? mainLines(chart, bal.data, yoga.data, nowAt(chart.tz), hi) : null} />
-      <TurnBar {...{ turn, hi }} set={setTurn} look={{ style, setStyle }} />
       <ChartCard className="first" title={turn ? `${hi ? "कुंडली, " : ""}${said}` : hi ? "लग्न कुंडली" : "Birth chart"} extra={<StyleSwitch {...{ hi, style, setStyle }} />} client={client} lagna={now.lagna.sign_index} asc={turn ? lag.sign_index : undefined} signs={signs} degrees={degrees} retro={retro} style={style} hi={hi} pick={pick} onPick={setPick} showDrishti frame label={hi ? "लग्न कुंडली" : "Birth chart"} tells={tells()} />
       <ChartCard className="second" title={view ? say(view, hi) : say(varga!, hi)} client={client} style={style} hi={hi} pick={pick && "graha" in pick ? pick : null} onPick={setPick} frame note={said} lagna={baseOf(other.lagna, other.signs, turn)} asc={turn ? other.asc ?? other.lagna : other.asc} signs={other.signs} label={view ? say(view, hi) : say(varga!, hi)} extra={
         <select value={second} onChange={(e) => setSecond(e.target.value)} aria-label={hi ? "दूसरी कुंडली चुनें" : "Choose the second chart"}>
@@ -93,11 +92,15 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
           <optgroup label={hi ? "वर्ग" : "Vargas"}>{VARGAS.filter((v) => v.id !== "D1").map((v) => <option key={v.id} value={v.id}>{v.id.replace("D", "D-")} {say(v, hi)}, {hi ? v.forHi : v.forEn}</option>)}</optgroup>
         </select>} />
       <div className="wb-side">
-        <GrahaCard {...{ pick, client, hi, go, turn }} chart={now} take={(t) => { setTurn(t); document.querySelector(".wb-turn")?.scrollIntoView({ block: "start" }); }} clear={() => setPick(null)} idle={hi ? "कुंडली या टेबल में किसी ग्रह या भाव को दबाएँ: उसका पूरा हाल यहाँ खुलेगा।" : "Press a graha or a house in the chart or the table: all about it opens here."} />
+        <GrahaCard {...{ pick, client, hi, go, turn }} chart={now} take={(t) => { setTurn(t); document.querySelector(".wb-charts.first")?.scrollIntoView({ block: "start" }); }} clear={() => setPick(null)} idle={hi ? "कुंडली या टेबल में किसी ग्रह या भाव को दबाएँ: उसका पूरा हाल यहाँ खुलेगा।" : "Press a graha or a house in the chart or the table: all about it opens here."} />
         <Today client={client} chart={now} hi={hi} go={go} />
         {dasha}
         <Note key={`note-${client.id}`} text={client.note} save={note} hi={hi} />
       </div>
+      <TurnBar {...{ turn, hi }} set={setTurn} look={{ style, setStyle }} />
+      <Glance hi={hi} error={bal.error || yoga.error} lines={turn ? turnLines(now, nowAt(chart.tz), hi) : bal.data && yoga.data && !bal.busy && !yoga.busy ? mainLines(chart, bal.data, yoga.data, nowAt(chart.tz), hi) : null} />
+      <div className="wb-chips wb-ask wb-asks" role="group" aria-label={hi ? "सवाल से देखें" : "Ask by question"}><button type="button" className="find" onClick={find}>{hi ? "खोजें" : "Search"}</button><span>{hi ? "सवाल से देखें:" : "Ask by question:"}</span>{MATTERS.map((m) => <button key={m.id} type="button" onClick={() => go("topic", m.id)}>{say(m, hi)}</button>)}</div>
+      <section className="wb-card wb-lifecard wb-wideonly"><header><h2>{hi ? "पूरे जीवन की महादशाएँ" : "The mahadashas of the whole life"} <small>{hi ? "किसी को दबाकर उसकी अंतर्दशाएँ खोलें" : "Press one for its antardashas"}</small></h2></header>{life}</section>
       {/* on a phone the top of the page holds only what is read first; the rest of the birth stands here */}
       <section className="wb-card wb-birth wb-phoneonly"><header><h2>{hi ? "जन्म का पंचांग" : "The birth panchang"}</h2></header><div><b>{client.name}</b>{born}</div>{facts}</section>
       <Grahas {...{ chart, client, hi, pick, setPick, go }} base={now.lagna.sign_index} said={said} />

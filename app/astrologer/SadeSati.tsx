@@ -4,7 +4,7 @@ import { birthOf, fmtDate, HERE_TZ, nowAt, type SadeSatiData, type Spell } from 
 import { Csv, PageHead, sname, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 export const PHASE = { 1: ["पहला चरण, चंद्र से 12वीं", "First phase, 12th from the Moon"], 2: ["दूसरा चरण, चंद्र राशि पर", "Middle phase, over the Moon"], 3: ["तीसरा चरण, चंद्र से दूसरी", "Last phase, 2nd from the Moon"], 4: ["चंद्र से चौथी", "4th from the Moon"], 8: ["चंद्र से आठवीं", "8th from the Moon"] } as Record<number, [string, string]>;
-const NAME = { sadesati: ["साढ़े साती", "Sade Sati"], dhaiya4: ["ढैया, चौथा शनि", "Dhaiya, 4th Saturn"], dhaiya8: ["ढैया, आठवाँ शनि", "Dhaiya, 8th Saturn"] } as const;
+const NAME = { sadesati: ["साढ़े साती", "Sade Sati"], dhaiya4: ["ढैया (चौथा शनि)", "Dhaiya (4th Saturn)"], dhaiya8: ["ढैया (आठवाँ शनि)", "Dhaiya (8th Saturn)"] } as const;
 export const spellName = (s: Spell, hi: boolean) => NAME[s.name][hi ? 0 : 1];
 /** The spell on this day and the part running in it; a retrograde pause leaves `part` empty. */
 export function spellOn(d: SadeSatiData, day: string) {

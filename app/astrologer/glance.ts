@@ -13,6 +13,7 @@ import {
 import { badhakKp, badhakLine } from "./badhak";
 import { tripatakiLine } from "./chakras";
 import { chartLines, NATION, officerTone } from "./nation";
+import { mangalLine } from "./topics";
 import type { Side } from "./Two";
 import { DASHAS, eclipseName, NAKSHATRA, tithi, TOPIC, YOGINI } from "./words";
 
@@ -34,7 +35,7 @@ export function mainLines(c: ChartData, b: BalData, d: YogaData, at: string, hi:
   const bal = (g: Graha) => { const w = why(d, g, hi); return hi ? `${pct(P(g))}${w ? `, ${w}` : ""}। ${seat(c, g, hi)}।` : `${pct(P(g))}${w ? `, ${w}` : ""}. It sits ${seat(c, g, hi)}.`; };
   const out: Line[] = [
     { k: P(top) >= 100 && d.planets[top].level !== "weak" ? "good" : "mid", b: hi ? `षड्बल में सबसे बली ${gn(top, hi)}` : `Strongest by Shadbala: ${gn(top, hi)}`, t: bal(top) },
-    { k: P(low) < 100 && d.planets[low].level !== "strong" ? "bad" : "mid", b: hi ? `षड्बल में सबसे कमज़ोर ${gn(low, hi)}` : `Weakest by Shadbala: ${gn(low, hi)}`, t: bal(low) },
+    { k: P(low) < 100 && d.planets[low].level !== "strong" ? "bad" : "mid", b: P(low) < 100 ? (hi ? `षड्बल में सबसे कमज़ोर ${gn(low, hi)}` : `Weakest by Shadbala: ${gn(low, hi)}`) : hi ? `षड्बल में सबसे नीचे ${gn(low, hi)}` : `Lowest by Shadbala: ${gn(low, hi)}`, t: `${bal(low)}${P(low) < 100 ? "" : hi ? " ज़रूरी बल इसका भी पूरा है।" : " Even so it has all the strength it needs."}` },
   ];
   const { maha, antar } = dashaAt(c, at);
   if (maha && antar) {
@@ -42,12 +43,17 @@ export function mainLines(c: ChartData, b: BalData, d: YogaData, at: string, hi:
     out.push({ k: "", b: hi ? `अभी ${gn(maha.lord, hi)} महादशा, ${gn(antar.lord, hi)} अंतर्दशा` : `Now ${maha.lord} mahadasha, ${antar.lord} antardasha`, t: hi ? `${upto(antar.end_time, hi)}। ${both}` : `${cap(upto(antar.end_time, hi))}. ${both}` });
   }
   const now = goodYogas(d).filter((y) => speaksAt(y, c.dasha.maha, at)), best = goodYogas(d)[0];
+  /* a yoga counted from the Moon says so: many astrologers count only from the lagna */
+  const how = (y: YogaData["found"][number]) => { const f = y.hits.find((h) => h.form)?.form; return f ? ` ${say(f, hi)}${end(hi)}` : ""; };
   const made = (y: YogaData["found"][number]) => (hi ? `${graha(makersOf(y), hi)} से बना, ${say(POWER[powerOf(y, d.planets)], hi)}।` : `Made by ${graha(makersOf(y), hi)}, ${say(POWER[powerOf(y, d.planets)], hi).toLowerCase()}.`);
-  if (now.length) out.push({ k: powerOf(now[0], d.planets) === "weak" ? "mid" : "good", b: hi ? `चल रही दशा का योग: ${yogaName(now[0], hi)}` : `Yoga of the running dasha: ${yogaName(now[0], hi)}`, t: `${made(now[0])} ${hi ? now[0].result_hi : now[0].result_en}` });
+  if (now.length) out.push({ k: powerOf(now[0], d.planets) === "weak" ? "mid" : "good", b: hi ? `चल रही दशा का योग: ${yogaName(now[0], hi)}` : `Yoga of the running dasha: ${yogaName(now[0], hi)}`, t: `${made(now[0])}${how(now[0])} ${hi ? now[0].result_hi : now[0].result_en}` });
   else if (best) {
-    const t = timesOf(makersOf(best), c.dasha.maha).find((x) => x.full && x.from > at);
-    out.push({ k: powerOf(best, d.planets) === "weak" ? "mid" : "good", b: hi ? `सबसे आगे का योग: ${yogaName(best, hi)}` : `Leading yoga: ${yogaName(best, hi)}`, t: `${made(best)} ${t ? (hi ? `अगली बार ${fmtDate(t.from, hi)} से बोलेगा।` : `It speaks next from ${fmtDate(t.from, hi)}.`) : hi ? best.result_hi : best.result_en}` });
+    const t = timesOf(makersOf(best), c.dasha.maha).filter((x) => x.from > at).sort((a, b) => (a.from < b.from ? -1 : 1))[0], lords = t?.lords.map((g) => gn(g, hi)).join(" – ");
+    out.push({ k: powerOf(best, d.planets) === "weak" ? "mid" : "good", b: hi ? `सबसे आगे का योग: ${yogaName(best, hi)}` : `Leading yoga: ${yogaName(best, hi)}`, t: `${made(best)}${how(best)} ${t ? (hi ? `अगली बार ${fmtDate(t.from, hi)} से, ${lords} की दशा में।` : `It speaks next from ${fmtDate(t.from, hi)}, in the dasha of ${lords}.`) : hi ? best.result_hi : best.result_en}` });
   }
+  out.push(mangalLine(c, hi));
+  const snake = d.found.find((y) => y.id === "kala_sarpa");
+  if (snake) out.push({ k: "mid", b: `${yogaName(snake, hi)} ${hi ? "योग" : "yoga"}`, t: `${hi ? snake.rule_hi : snake.rule_en} ${hi ? snake.result_hi : snake.result_en}` });
   out.push(badhakLine(c, at, hi));
   return out;
 }

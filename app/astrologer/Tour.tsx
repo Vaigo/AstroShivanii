@@ -1,5 +1,5 @@
 "use client";
-/** Five steps for the first visit. The page stays as it is; one piece of it is lit and a card beside it says what it is for. */
+/** Six steps for the first visit. The page stays as it is; one piece of it is lit and a card beside it says what it is for. */
 import { useEffect, useRef, useState } from "react";
 
 interface Step { /** the piece to light: the first of these that is on the screen */ at: string[]; hi: [string, string]; en: [string, string] }
@@ -8,7 +8,8 @@ const STEPS: Step[] = [
   { at: [".wb-asks"], hi: ["सवाल से देखें", "विवाह, नौकरी, धन या घर चुनें। भाव, स्वामी, कारक, योग, दशा और गोचर एक ही पेज पर मिलेंगे।"], en: ["Ask by question", "Pick marriage, work, money or home. House, lord, karaka, yogas, dasha and transit come on one page."] },
   { at: [".wb-home .wb-glance", ".wb-three"], hi: ["एक नज़र में", "हर टूल के ऊपर उस कुंडली का नतीजा लिखा है, वजह के साथ। नीचे बिंदी वाला कोई शब्द दबाएँ तो उसका मतलब खुलता है।"], en: ["At a glance", "Each tool opens with what it shows for this chart, and why. Press a dotted word for its meaning."] },
   { at: [".wb-charts.first"], hi: ["ग्रह या भाव दबाएँ", "कुंडली में किसी ग्रह या भाव को दबाएँ। उसका बल, योग, दशा का समय और आज का गोचर एक साथ खुलेगा।"], en: ["Press a graha or a house", "Press one in the chart: its strength, yogas, dasha times and today's transit open together."] },
-  { at: [".wb-find", ".wb-top .seek"], hi: ["कुछ भी खोजें", "“मंगल दोष”, “शनि” या किसी योग का नाम लिखें, सीधे वही खुलेगा। सब टूल “सभी टूल” में भी मिलेंगे।"], en: ["Search anything", "Type “Mangal dosha”, “Saturn” or the name of a yoga and it opens straight away."] },
+  { at: [".wb-find", ".wb-top .seek"], hi: ["कुछ भी खोजें", "“मंगल दोष”, “शनि” या किसी योग का नाम लिखें, सीधे वही खुलेगा।"], en: ["Search anything", "Type “Mangal dosha”, “Saturn” or the name of a yoga and it opens straight away."] },
+  { at: [".wb-allof", ".wb-tabs button:last-child"], hi: ["हर कैलकुलेशन यहाँ", "“सभी टूल” दबाएँ: दशा, गोचर, मिलान, मुहूर्त, लाल किताब, सब एक ही पेज पर, काम के हिसाब से।"], en: ["Every calculation is here", "Press “All tools”: dasha, transits, matching, muhurta, Lal Kitab, all on one page, grouped by the work."] },
 ];
 interface Hole { x: number; y: number; w: number; h: number }
 const seen = (q: string) => { const el = document.querySelector(q), r = el?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? el : null; };

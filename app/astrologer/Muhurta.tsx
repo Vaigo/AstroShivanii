@@ -103,7 +103,7 @@ export default function Muhurta({ client, clients, hi, style, setStyle }: ToolPr
         <div><small>{hi ? "कितने महीने" : "How many months"}</small><Switch value={days} set={(v) => { setDays(v); restart(); }} label={hi ? "कितने महीने" : "How many months"} options={(["30", "60", "90"] as const).map((n) => [n, String(span(+n))])} /></div>
       </div>
       {error && <Failed error={error} hi={hi} />}
-      {!d ? !error && <Wait error="" hi={hi} /> : <div className={busy ? "wb-busy" : ""}>
+      {!d ? !error && <p className="wb-wait">{hi ? "हर दिन का लग्न और पंचांग देखा जा रहा है। इसमें कुछ सेकंड लगते हैं।" : "Looking at the lagna and the panchang of every day. This takes some seconds."}</p> : <div className={busy ? "wb-busy" : ""}>
         {(d.closed.length > 0 || refused.length > 0) && <div className="wb-shutline">
           {d.closed.map((c) => <p key={c.kind + c.from}><b>{say(CLOSED[c.kind] ?? { hi: c.kind, en: c.kind }, hi)}</b> {fmtDate(c.from, hi)} – {fmtDate(c.to, hi)}{hi ? ": इन दिनों यह काम नहीं होता।" : ": this work is not done in these days."}</p>)}
           {refused.map((r) => <p key={r.i + r.from}><b>{people[r.i]?.name}</b> {fmtDate(r.from, hi)} – {fmtDate(r.to, hi)}: {hi ? `${r.lords.map((g) => gname(g, true)).join(", ")} की दशा। ${skip ? "यह नियम अभी छोड़ा हुआ है।" : "इस दशा में शुभ काम टाला जाता है, इसलिए ये तारीख़ें हटाई हैं।"}` : `the dasha of ${r.lords.join(", ")}. ${skip ? "This rule is set aside now." : "Such work is put off in it, so these dates are left out."}`}</p>)}

@@ -24,8 +24,12 @@ export function milanFacts(data: MilanData, one: ChartData, two: ChartData, at: 
   ];
   return facts;
 }
-/** Why a Mangal dosha is taken as cancelled, a line for each side that has one. */
-export const whyCut = (data: MilanData, hi: boolean) => [data.full.mangal_dosha.person1, data.full.mangal_dosha.person2].flatMap((m, i) => (m.cancellations.length ? [`${hi ? `${i ? "वधू" : "वर"} का मंगल दोष कटने का कारण: ` : `Why the ${i ? "bride's" : "groom's"} Mangal dosha is cancelled: `}${(hi ? m.cancellations_hi : m.cancellations).join("; ").replace(/ — /g, ": ")}`] : []));
+/** Why a Mangal dosha is taken as cancelled, or as mild: a line for each side that has one. */
+export const whyCut = (data: MilanData, hi: boolean) => [data.full.mangal_dosha.person1, data.full.mangal_dosha.person2].flatMap((m, i) => {
+  if (!(m.manglik_from_lagna || m.manglik_from_moon) || !m.cancellations.length) return [];
+  const cut = !m.has_mangal_dosha, list = (hi ? m.cancellations_hi : m.cancellations).slice(0, cut ? 1 : undefined).join("; ").replace(/ — /g, ": ");
+  return [hi ? `${i ? "वधू" : "वर"} का मंगल दोष ${cut ? "कटने" : "हल्का मानने"} का कारण: ${list}` : `Why the ${i ? "bride's" : "groom's"} Mangal dosha is ${cut ? "cancelled" : "held to be mild"}: ${list}`];
+});
 export const milanSigns = (one: ChartData, two: ChartData) => ({ boy: one.planets.Moon.sign_index, girl: two.planets.Moon.sign_index });
 
 export default function Milan({ client, clients, chart, hi, style, setStyle }: ToolProps & { chart: ChartData; clients: Client[] }) {

@@ -37,6 +37,7 @@ import Settings from "./Settings";
 import SkyFind from "./SkyFind";
 import SkyMonth from "./SkyMonth";
 import Special from "./Special";
+import Start, { Siblings } from "./Start";
 import Sudarshana from "./Sudarshana";
 import { HelpContext, useEasy } from "./Term";
 import Topic from "./Topic";
@@ -60,7 +61,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [loaded, setLoaded] = useState<{ id: string; data: ChartData } | null>(null);
   const [error, setError] = useState("");
   /** The emails about the auto-payment link to #payment, where it is stopped. */
-  const [tool, setTool] = useState(() => (start.pass.free ? (was?.tool === "pay" ? "main" : was?.tool ?? "main") : window.location.hash === "#payment" ? "pay" : was?.tool ?? "main")), [aim, setAim] = useState(was?.aim ?? "");
+  const [tool, setTool] = useState(() => (start.pass.free ? (was?.tool === "pay" ? "all" : was?.tool ?? "all") : window.location.hash === "#payment" ? "pay" : was?.tool ?? "all")), [aim, setAim] = useState(was?.aim ?? "");
   const [easy, setEasy] = useEasy(), [asked, setAsked] = useState<Asked | null>(null), [finding, setFinding] = useState(false), [touring, setTouring] = useState(!easy.toured);
   useEffect(() => { if (window.location.hash === "#payment") window.history.replaceState(window.history.state, "", window.location.pathname); }, []);
   const [options, setOptions] = useState<DeskOptions>(start.options);
@@ -139,18 +140,15 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
       <nav className="wb-rail" aria-label={hi ? "टूल" : "Tools"}>
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
         <button type="button" className="wb-find" onClick={seek}>{hi ? "खोजें" : "Search"}<kbd aria-hidden="true">/</kbd></button>
-        {TOOL_GROUPS.map((g) => (
-          <div key={g.en} className="wb-group"><GroupName g={g} hi={hi} />
-            {g.tools.filter((t) => t.id !== "settings").map((t) => <button key={t.id} type="button" className={tool === t.id ? "on" : ""} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}>{hi ? t.hi : t.en}</button>)}
-          </div>
-        ))}
-        <button type="button" className={`wb-set${tool === "settings" ? " on" : ""}`} aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}</button>
+        <button type="button" className={`wb-set wb-allof${tool === "all" ? " on" : ""}`} aria-current={tool === "all" ? "page" : undefined} onClick={() => go("all")}><DeskIcon name="all" size={18} />{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</button>
+        <Rail {...{ tool, go, hi }} />
+        <button type="button" className={`wb-set${tool === "settings" ? " on" : ""}`} aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}><DeskIcon name="settings" size={18} />{hi ? "सेटिंग" : "Settings"}</button>
         {account}
       </nav>
 
       <div className="wb-body">
         <header className="wb-top">
-          <button type="button" className={`wb-client${tool === "main" && chart ? " home" : ""}`} onClick={() => setDrawer("list")} aria-haspopup="dialog">
+          <button type="button" className={`wb-client${(tool === "main" && chart) || tool === "all" ? " home" : ""}`} onClick={() => setDrawer("list")} aria-haspopup="dialog">
             <b className="mine">{hi ? "मेरी कुंडलियाँ" : "My charts"}</b><b className="name">{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob} · {client.place.split(",")[0]}</span><i>{hi ? "बदलें" : "Change"}</i><DeskIcon name="down" size={18} stroke={2.4} />
           </button>
           <button type="button" className="seek" aria-label={hi ? "खोजें" : "Search"} onClick={seek}><DeskIcon name="search" size={22} stroke={2} /></button>
@@ -162,12 +160,13 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
         </header>
 
         <main className="wb-main" ref={main}>
-          {paying && <Pay key={pass.paid_months} pass={pass} hi={hi} saved={mine.length} onPaid={(p) => { setPass(p); setError(""); go(pass.active && p.autopay.on && !pass.autopay.on ? "pay" : "main"); }} onStop={(p) => { setPass(p); go("pay"); }} />}
+          {paying && <Pay key={pass.paid_months} pass={pass} hi={hi} saved={mine.length} onPaid={(p) => { setPass(p); setError(""); go(pass.active && p.autopay.on && !pass.autopay.on ? "pay" : "all"); }} onStop={(p) => { setPass(p); go("pay"); }} />}
           {!paying && pass.autopay.retrying && <p className="wb-ending">{hi ? "इस महीने का पेमेंट बैंक से नहीं हो पाया।" : "Your bank did not let this month's payment through."} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? "क्या करें, देखें" : "See what to do"}</button></p>}
           {!paying && !pass.autopay.on && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
-          {!paying && !chart && !error && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
-          {!paying && tool === "all" && <AllTools {...{ hi, go, tour, account }} find={seek} />}
+          {!paying && !chart && !error && tool !== "all" && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
+          {!paying && tool === "all" && <Start {...{ client, clients, chart, examples, hi, account, go, tour }} choose={setCid} list={() => setDrawer("list")} make={() => setDrawer("new")} find={seek} />}
+          {!paying && tool !== "main" && <Siblings {...{ tool, go, hi }} />}
           {chart && tool === "main" && (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
@@ -227,28 +226,19 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   );
 }
 
-/** The name of a group of tools, with its mark and the question it answers: plainly not one more tool. */
-const GroupName = ({ g, hi }: { g: (typeof TOOL_GROUPS)[number]; hi: boolean }) => <h2 className="wb-groupname"><Icon name={g.icon} size={17} strokeWidth={2} />{hi ? g.hi : g.en}<small>{hi ? g.whyHi : g.whyEn}</small></h2>;
-
-function AllTools({ hi, go, find, tour, account }: { hi: boolean; go: (t: string) => void; find: () => void; tour: () => void; account: React.ReactNode }) {
-  return (
-    <section>
-      <header className="wb-pagehead"><div><h1>{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</h1></div><div className="wb-actions"><button type="button" className="wb-link" onClick={tour}>{hi ? "डेस्क का टूर" : "Tour of the desk"}</button></div></header>
-      <button type="button" className="wb-search wb-seek" onClick={find}>{hi ? "खोजें: मंगल दोष, शनि, भाव 7, नवांश" : "Search: Mangal dosha, Saturn, house 7, navamsha"}</button>
-      {TOOL_GROUPS.map((g) => (
-        <div key={g.en} className="wb-toolgroup"><GroupName g={g} hi={hi} />
-          <div>{g.tools.map((t) => <button key={t.id} type="button" className={t.id === "settings" ? "wb-wideonly" : ""} onClick={() => go(t.id)}><i><DeskIcon name={t.id} size={25} /></i><b>{hi ? t.hi : t.en}</b><span>{hi ? t.whatHi : t.whatEn}</span></button>)}</div>
-        </div>
-      ))}
-      {/* what the wide screen keeps in its rail and its top line */}
-      <div className="wb-card wb-rest wb-phoneonly">
-        <button type="button" onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}<DeskIcon name="next" size={18} stroke={2} /></button>
-        <button type="button" onClick={tour}>{hi ? "डेस्क का टूर" : "Tour of the desk"}<DeskIcon name="next" size={18} stroke={2} /></button>
-        <Link href="/">{hi ? "वेबसाइट पर जाएँ" : "Go to the website"}<DeskIcon name="next" size={18} stroke={2} /></Link>
-        {account}
+/** The tools at the left. One group stands open, the one of the tool on the screen unless another was pressed; the others say in small what they hold, so nothing hides under the edge of the screen. */
+function Rail({ tool, go, hi }: { tool: string; go: (t: string) => void; hi: boolean }) {
+  const [pressed, setPressed] = useState({ tool: "", group: "" });
+  const own = TOOL_GROUPS.find((g) => tool !== "settings" && g.tools.some((t) => t.id === tool))?.en ?? "", open = pressed.tool === tool ? pressed.group : own;
+  return TOOL_GROUPS.map((g) => {
+    const tools = g.tools.filter((t) => t.id !== "settings"), on = open === g.en;
+    return (
+      <div key={g.en} className={`wb-group${own === g.en ? " own" : ""}`}>
+        <button type="button" className="wb-groupname" aria-expanded={on} onClick={() => setPressed({ tool, group: on ? "" : g.en })}><Icon name={g.icon} size={18} strokeWidth={2} /><b>{hi ? g.hi : g.en}</b><DeskIcon name="down" size={16} stroke={2.2} />{!on && <small>{tools.map((t) => (hi ? t.hi : t.en)).join(", ")}</small>}</button>
+        {on && tools.map((t) => <button key={t.id} type="button" className={`tool${tool === t.id ? " on" : ""}`} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}><DeskIcon name={t.id} size={18} />{hi ? t.hi : t.en}</button>)}
       </div>
-    </section>
-  );
+    );
+  });
 }
 
 function Account({ user, hi, leave, pass, add }: { user: DeskStart["user"]; hi: boolean; leave: () => void; pass: DeskStart["pass"]; add: () => void }) {

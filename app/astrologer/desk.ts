@@ -22,6 +22,17 @@ const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 /** Window events: the login ran out; the paid month ran out; ask again what failed; save what is still unsaved. */
 export const SIGNED_OUT = "wb-signed-out", UNPAID = "wb-unpaid", AGAIN = "wb-again", FLUSH = "wb-flush";
 
+/** The server writes seven nakshatras in a second way ("उत्तर आषाढ़"); on the desk each has the name the panchangs print. */
+const STARS: Record<string, string> = { "पूर्व फाल्गुनी": "पूर्वा फाल्गुनी", "उत्तर फाल्गुनी": "उत्तरा फाल्गुनी", "स्वाती": "स्वाति", "पूर्व आषाढ़": "पूर्वाषाढ़ा", "उत्तर आषाढ़": "उत्तराषाढ़ा", "पूर्व भाद्रपद": "पूर्वा भाद्रपद", "उत्तर भाद्रपद": "उत्तरा भाद्रपद" };
+function oneSpelling(x: unknown): unknown {
+  if (Array.isArray(x)) x.forEach(oneSpelling);
+  else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) {
+    if (k === "name_hi" && typeof v === "string" && STARS[v]) (x as Record<string, unknown>)[k] = STARS[v];
+    else oneSpelling(v);
+  }
+  return x;
+}
+
 export async function ask<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -39,7 +50,7 @@ export async function ask<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
     if (res.status === 402) window.dispatchEvent(new Event(UNPAID));
     throw new SiteApiError(json?.error?.code ?? "ERROR", json?.error?.message ?? "Something went wrong. Try again | कुछ गड़बड़ हुई। फिर कोशिश करें");
   }
-  return json.data as T;
+  return oneSpelling(json.data) as T;
 }
 
 const asked = new Map<string, Promise<unknown>>();
