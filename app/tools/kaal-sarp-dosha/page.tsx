@@ -93,7 +93,7 @@ export default function Page() {
         <article className="guide-article">
           <ToolFaq faqs={FAQS} />
           <p style={{ fontSize: "0.85rem", color: "var(--muted)", textAlign: "center", marginTop: "1.5rem" }}>
-            <RelatedLinks links={[{ href: "/tools/kundli", en: "Kundli / Birth Chart Calculator", hi: "कुंडली / जन्म चार्ट" }, { href: "/tools/sade-sati", en: "Sade Sati Checker", hi: "साढ़े साती जांच" }]} />
+            <RelatedLinks links={[{ href: "/guides/kaal-sarp-dosh-upay", en: "Kaal Sarp Dosh: What to Do", hi: "काल सर्प दोष के उपाय" }, { href: "/tools/kundli", en: "Kundli / Birth Chart Calculator", hi: "कुंडली / जन्म चार्ट" }, { href: "/tools/sade-sati", en: "Sade Sati Checker", hi: "साढ़े साती जांच" }]} />
           </p>
         </article>
       </div>

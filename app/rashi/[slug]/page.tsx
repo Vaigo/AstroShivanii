@@ -7,7 +7,7 @@ import Divider from "@/components/Divider";
 import Lang from "@/components/Lang";
 import { RASHIS, getRashi } from "@/lib/rashis";
 import { RASHI_HINDI, spanHi } from "@/lib/rashis-hi";
-import { truncateDescription } from "@/lib/seo";
+import { fit, truncateDescription } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return {};
   const roman = r.slug[0].toUpperCase() + r.slug.slice(1);
   return {
-    title: `${r.name_hi} राशि: स्वामी ${r.lord_hi}, स्वभाव, करियर — ${roman} (${r.name}) Rashi`,
+    title: { absolute: fit(70, ...[" | Shivanii", ""].map((us) => `${r.name_hi} राशि: स्वामी ${r.lord_hi}, स्वभाव, करियर — ${roman} (${r.name}) Rashi${us}`)) },
     description: truncateDescription(
       `${r.name_hi} राशि का स्वामी ${r.lord_hi}, तत्व ${r.element_hi}। स्वभाव, करियर, प्रेम, नक्षत्र, शुभ दिन और रंग। ${roman} rashi lord ${r.lord}, ${r.element} element.`
     ),

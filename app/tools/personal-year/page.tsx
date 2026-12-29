@@ -8,9 +8,9 @@ import ToolFaq from "@/components/ToolFaq";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
 export const metadata: Metadata = {
-  title: "पर्सनल ईयर नंबर — Free Personal Year Number",
+  title: "पर्सनल ईयर नंबर 2027 — Free Personal Year Number",
   description:
-    "अपना पर्सनल ईयर नंबर जानें — इस साल का मुख्य विषय, स्वामी ग्रह, रत्न और शुभ दिन — मुफ्त। Free personal year calculator.",
+    "अपना 2026 और 2027 का पर्सनल ईयर नंबर जानें: साल का मुख्य विषय, स्वामी ग्रह, रत्न और शुभ दिन, मुफ़्त। Free personal year number calculator 2027.",
   alternates: { canonical: "/tools/personal-year/" },
 };
 
@@ -28,6 +28,16 @@ const appJsonLd = {
 };
 
 const FAQS: FaqItem[] = [
+  {
+    q: {
+      hi: "2027 का पर्सनल ईयर नंबर कैसे निकालें?",
+      en: "How do I find my Personal Year Number for 2027?",
+    },
+    a: {
+      hi: "जन्म का दिन, महीना और 2027 के अंक जोड़ें और एक अंक बचने तक जोड़ते जाएं। जैसे 15 अगस्त के लिए: 1+5+8+2+0+2+7 = 25, फिर 2+5 = 7। यानी 2027 उनके लिए पर्सनल ईयर 7 है।",
+      en: "Add the digits of your birth day, your birth month and 2027, and keep adding until one digit is left. For 15 August: 1+5+8+2+0+2+7 = 25, then 2+5 = 7. So 2027 is a Personal Year 7 for them.",
+    },
+  },
   {
     q: {
       hi: "पर्सनल ईयर नंबर कैसे निकाला जाता है?",

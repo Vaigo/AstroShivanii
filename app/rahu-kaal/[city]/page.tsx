@@ -129,7 +129,7 @@ export default async function Page({ params }: { params: Promise<{ city: string 
 
           <h2 className="guide-h2 devanagari">दूसरे शहर</h2>
           <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
-            {SEO_CITIES.filter((x) => x.slug !== c.slug).slice(0, 12).map((x, i) => (
+            {SEO_CITIES.filter((x) => x.slug !== c.slug).map((x, i) => (
               <span key={x.slug}>
                 {i > 0 && " · "}
                 <Link href={`/rahu-kaal/${x.slug}/`}>{x.hi}</Link>
@@ -140,7 +140,7 @@ export default async function Page({ params }: { params: Promise<{ city: string 
           </p>
 
           <p className="guide-p devanagari" style={{ textAlign: "center", marginTop: "1.5rem" }}>
-            {c.hi} का पूरा पंचांग: <Link href="/tools/panchang/">आज का पंचांग</Link> · अपनी कुंडली से शुभ दिन:{" "}
+            {c.hi} का चौघड़िया: <Link href={`/choghadiya/${c.slug}/`}>यहां देखें</Link> · <Link href="/tools/panchang/">आज का पंचांग</Link> · अपनी कुंडली से शुभ दिन:{" "}
             <Link href="/tools/shubh-muhurta/">शुभ मुहूर्त टूल</Link>
           </p>
         </article>

@@ -7,7 +7,7 @@ import Divider from "@/components/Divider";
 import Lang from "@/components/Lang";
 import { NAKSHATRAS, GANA_HI, getNakshatra, padaNavamsa } from "@/lib/nakshatras";
 import { CAREERS_HI } from "@/lib/nakshatras-hi";
-import { truncateDescription } from "@/lib/seo";
+import { fit, truncateDescription } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const n = getNakshatra(slug);
   if (!n) return {};
   return {
-    title: `${n.name_hi} नक्षत्र: स्वामी ${n.lord_hi}, स्वभाव, नाम अक्षर — ${n.name} Nakshatra`,
+    title: { absolute: fit(70, ...[" | Shivanii", ""].map((us) => `${n.name_hi} नक्षत्र: स्वामी ${n.lord_hi}, स्वभाव, नाम अक्षर — ${n.name} Nakshatra${us}`), `${n.name_hi} नक्षत्र: स्वामी, स्वभाव, नाम अक्षर — ${n.name} Nakshatra`) },
     description: truncateDescription(
       `${n.name_hi} नक्षत्र: स्वामी ${n.lord_hi}, देवता ${n.deity_hi}, गण ${GANA_HI[n.gana]}, नाम के अक्षर ${n.syllables.join(", ")}। स्वभाव, चार चरण और करियर। ${n.name} nakshatra in Hindi.`
     ),

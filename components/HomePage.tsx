@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { waLink } from "@/lib/config";
+import { YEAR_LINKS } from "@/lib/year-links";
 import { DeskBanner } from "./DeskPromo";
 import Divider from "./Divider";
 import PatrikaFrame from "./PatrikaFrame";
@@ -164,6 +165,11 @@ export default function HomePage() {
                 <Link href="/rashifal-2027" className="btn btn-primary btn-sm">{isHi ? "सभी 12 राशियां देखें" : "See all 12 signs"}</Link>
               </p>
             </PatrikaFrame>
+            {/* the pages of the new year, free: every festival, vrat, gochar and grahan date */}
+            <h2 style={{ fontSize: "1.3rem", textAlign: "center", margin: "2rem 0 0" }}>{isHi ? "2027 की सभी तारीखें, मुफ़्त" : "All the dates of 2027, free"}</h2>
+            <p className="mu-months">
+              {YEAR_LINKS.filter((l) => l.href !== "/rashifal-2027/").map((l) => <Link key={l.href} href={l.href}>{isHi ? l.hi : l.en}</Link>)}
+            </p>
           </Reveal>
         </div>
       </section>

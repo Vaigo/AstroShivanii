@@ -120,7 +120,7 @@ export default async function Page({ params }: { params: Promise<{ city: string 
 
           <h2 className="guide-h2 devanagari">दूसरे शहर</h2>
           <p className="guide-p devanagari" style={{ lineHeight: 2 }}>
-            {SEO_CITIES.filter((x) => x.slug !== c.slug).slice(0, 12).map((x, i) => (
+            {SEO_CITIES.filter((x) => x.slug !== c.slug).map((x, i) => (
               <span key={x.slug}>
                 {i > 0 && " · "}
                 <Link href={`/choghadiya/${x.slug}/`}>{x.hi}</Link>

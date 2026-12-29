@@ -128,11 +128,15 @@ for (const route of ["rahu-kaal", "choghadiya", "rashifal"]) {
     const fest = read(cal);
     if (!fest || NO_DATA.test(fest)) unavailable.push(cal);
   }
-  const festDir = path.join(OUT, "festivals");
-  for (const e of existsSync(festDir) ? readdirSync(festDir, { withFileTypes: true }) : []) {
-    if (e.isDirectory() && NO_DATA.test(read(`festivals/${e.name}`) ?? "")) unavailable.push(`festivals/${e.name}`);
+  // the pages of the year: one per festival and vrat, the gochar and the grahan pages
+  const under = (dir) => (existsSync(path.join(OUT, dir)) ? readdirSync(path.join(OUT, dir), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `${dir}/${e.name}`) : []);
+  const ofTheYear = [...under("festivals"), ...under("vrat"), "gochar-2027", "gochar-2027/shani", "gochar-2027/guru", "grahan-2027"];
+  if (ofTheYear.length < 35) unavailable.push(`only ${ofTheYear.length} festival, vrat, gochar and grahan pages`);
+  for (const route of ofTheYear) {
+    const html = read(route);
+    if (!html || NO_DATA.test(html)) unavailable.push(route);
   }
-  console.log(`[verify-baked] muhurta lists + festival calendar: ${unavailable.length ? unavailable.length + " page(s) without data" : "all have data"}`);
+  console.log(`[verify-baked] muhurta lists + festivals, vrats, gochar, grahan: ${unavailable.length ? unavailable.length + " page(s) without data" : "all have data"}`);
   if (unavailable.length) {
     problems.push(`${unavailable.length} page(s) fell back to "temporarily unavailable" (the build could not fetch their data): ${unavailable.slice(0, 5).join(", ")}`);
   }

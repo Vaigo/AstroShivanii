@@ -8,9 +8,9 @@ import ToolFaq from "@/components/ToolFaq";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
 export const metadata: Metadata = {
-  title: "वर्षफल रिपोर्ट ₹1,499 — Varshphal Forecast",
+  title: "वर्षफल 2027 रिपोर्ट ₹1,499 — Varshphal 2027",
   description:
-    "आने वाले साल का वर्षफल आपकी कुंडली से: करियर, धन, सेहत, रिश्ते और साधना, वर्षेश और साल के अंक के साथ। Yearly horoscope report (Varshphal, solar return).",
+    "2027 का वर्षफल आपकी कुंडली से: करियर, धन, सेहत, रिश्ते और साधना, वर्षेश और साल के अंक के साथ। Yearly horoscope report (Varshphal, solar return).",
   alternates: { canonical: "/tools/varshphal-yearly/" },
 };
 

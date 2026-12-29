@@ -32,6 +32,7 @@ import { BAKE_DATE } from "@/lib/build-api";
 import { addDaysIso, fmtHi, weekdayHi } from "@/lib/hi-date";
 import { firstWindow, type FinderDate } from "@/lib/muhurta-days";
 import { KHARMAS_SPANS, timeRangeHi } from "@/lib/panchang-words";
+import { fit } from "@/lib/seo";
 
 export function generateStaticParams() {
   return MUHURTA_PAGES.map((p) => ({ slug: p.slug }));
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const dates = await fetchMuhurtaDates(def.purpose, def.year);
   const next = isOver(def, dates) && nextYearPageOf(def) ? await fetchMuhurtaDates(def.purpose, def.year + 1) : [];
   return {
-    title: muhurtaTitle(def),
+    title: { absolute: fit(70, `${muhurtaTitle(def)} | Shivanii`, muhurtaTitle(def)) },
     description: muhurtaDescription(def, dates, next),
     alternates: { canonical: `/muhurta/${def.slug}/` },
   };
@@ -241,6 +242,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             )}
             </Fragment>
           ))
+        )}
+        {def.purpose === "marriage" && (
+          <p className="mu-more devanagari">शादी तय होने में देर हो रही है? <Link href="/guides/vivah-me-deri/">विवाह में देरी के कारण और उपाय&nbsp;→</Link></p>
         )}
         {over && nextYearPage && (
           <p style={{ textAlign: "center", margin: "0 0 1.8rem" }}>

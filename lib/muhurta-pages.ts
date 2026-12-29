@@ -460,7 +460,8 @@ export const livePages = MUHURTA_PAGES.filter((p) => !movedTo(p));
 // Search Console (Nov 2026): a third of the muhurta searches it names ask for one month ("gadi lene ka shubh
 // muhurat december 2026"), and the year page answers them from place 8 to 10. The works people ask for that way get
 // a page for the running month and the five after it. A finished month's page sends its visitors on to the year's.
-const MONTH_PURPOSES = new Set(["vehicle_purchase", "property_purchase", "business"]);
+// Griha pravesh is left out: few of its dates agree with the published lists, and Shivanii has to look at them first.
+const MONTH_PURPOSES = new Set(["marriage", "vehicle_purchase", "property_purchase", "business"]);
 const MONTHS_AHEAD = 6;
 const FIRST_MONTH_PAGE_YEAR = 2027;
 
@@ -493,6 +494,10 @@ export function monthPageHref(p: MonthPage): string {
 /** The month's own words. The searches that name a month are typed in Latin letters ("gadi lene ka shubh muhurat
  *  november 2026"), so the title opens with that phrase and the heading says it in Hindi. */
 export const MONTH_COPY: Record<string, { heading: string; work: string; short: string; latin: string; title: string }> = {
+  marriage: {
+    heading: "शादी-विवाह का शुभ मुहूर्त", work: "शादी", short: "शादी-विवाह",
+    latin: "Vivah, Shadi Ka Shubh Muhurat", title: "शादी के शुभ दिन",
+  },
   vehicle_purchase: {
     heading: "गाड़ी या बाइक लेने का शुभ मुहूर्त", work: "गाड़ी या बाइक लेने", short: "गाड़ी-बाइक",
     latin: "Gadi, Bike Lene Ka Shubh Muhurat", title: "गाड़ी-बाइक लेने के शुभ दिन",

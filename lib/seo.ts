@@ -8,3 +8,8 @@ export function truncateDescription(text: string, maxLen = 160): string {
   const safe = lastSpace > 0 ? cut.slice(0, lastSpace) : cut;
   return `${safe.trimEnd()}…`;
 }
+
+/** The first of these that is short enough to be shown whole in a search result, else the shortest.
+ *  Give the fullest first. A Devanagari vowel sign counts as a letter here, so 68 is about 50 seen. */
+export const fit = (limit: number, ...choices: string[]) =>
+  choices.find((c) => c.length <= limit) ?? choices.reduce((a, b) => (b.length < a.length ? b : a));

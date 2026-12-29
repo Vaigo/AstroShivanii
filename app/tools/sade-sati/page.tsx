@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SadeSatiTool from "./SadeSatiTool";
 import type { FaqItem } from "@/lib/faq";
+import RelatedLinks from "@/components/RelatedLinks";
 import ToolFaq from "@/components/ToolFaq";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 
 export const metadata: Metadata = {
-  title: "साढ़े साती चेक — Free Sade Sati Calculator",
+  title: "साढ़े साती 2027: किस राशि पर है, मुफ़्त चेक — Sade Sati",
   description:
     "जानें क्या आपकी कुंडली में शनि की साढ़े साती अभी चल रही है — जन्म की डिटेल डालें, मुफ्त जांच। Free Sade Sati checker.",
   alternates: { canonical: "/tools/sade-sati/" },
@@ -26,6 +27,17 @@ const appJsonLd = {
 };
 
 const FAQS: FaqItem[] = [
+  // The same facts as SHANI_2027 in lib/rashifal2027.ts and /gochar-2027/shani/.
+  {
+    q: {
+      hi: "2027 में साढ़े साती किन राशियों पर है?",
+      en: "Which Moon signs have Sade Sati in 2027?",
+    },
+    a: {
+      hi: "2027 में साढ़े साती मेष (पहला चरण), मीन (बीच का चरण) और कुंभ (आख़िरी चरण) राशि पर है। 3 जून से 20 अक्टूबर 2027 तक शनि मेष में रहेंगे, इसलिए उन महीनों में वृषभ राशि पर भी साढ़े साती की झलक मिलेगी और कुंभ राशि को राहत। सिंह और धनु राशि पर शनि की ढैया है।",
+      en: "In 2027 Sade Sati is on Aries (first phase), Pisces (middle phase) and Aquarius (last phase). Saturn is in Aries from 3 June to 20 October 2027, so in those months Taurus gets a first taste of it and Aquarius gets some relief. Leo and Sagittarius have Shani Dhaiya.",
+    },
+  },
   {
     q: {
       hi: "साढ़े साती कब शुरू होती है और कितने साल चलती है?",
@@ -90,6 +102,9 @@ export default function Page() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container" style={{ maxWidth: "860px" }}>
           <article className="guide-article">
+            <p className="mu-note devanagari">
+              <RelatedLinks links={[{ href: "/gochar-2027/shani/", en: "Saturn Transit 2027, all 12 signs", hi: "शनि गोचर 2027, सभी 12 राशियां" }, { href: "/rashifal-2027/", en: "Rashifal 2027", hi: "राशिफल 2027" }]} />
+            </p>
             <ToolFaq faqs={FAQS} />
           </article>
         </div>

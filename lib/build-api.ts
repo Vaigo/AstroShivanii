@@ -4,6 +4,8 @@
  * hiccup in that one run decides what crawlers see for the next 24 hours; this keeps the build from shipping
  * wrong or half-empty pages:
  *  - a test-mode (sk-test-) response is a fixed sample, never real data: it is refused, not used
+ *  - the same question is asked once per build: Next renders the pages in several worker processes, and each would
+ *    otherwise ask again for the year's festivals or a muhurta list that many pages share (`shared`)
  *  - bounded concurrency, a timeout per attempt, 4 attempts spread over ~35 s (rides out an API redeploy)
  *  - a circuit breaker: after BREAKER_AFTER requests in a row that never got an answer, the rest of the
  *    build's requests fail at once instead of each waiting out its own retries (Next fails a page that takes
@@ -14,7 +16,9 @@
  * SERVER-ONLY: import it from server components, pages and lib code that runs at build time, never from
  * a "use client" file.
  */
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { istIsoNow } from "@/lib/hi-date";
 import { withCalcSettings } from "@/lib/api/calc-settings";
 
@@ -69,8 +73,40 @@ function breakerOpen(): boolean {
   return failedRequests >= BREAKER_AFTER;
 }
 
+// ── one answer for all the workers of a build ────────────────────────────────────────────────────────────────
+
+/** A folder of this one build (next.config.ts names it), inside .next, which the next build empties. */
+const SHARE = process.env.NODE_ENV === "production" && process.env.BAKE_ID ? path.join(process.cwd(), ".next", `bake-${process.env.BAKE_ID}`) : null;
+
+/** The first worker to ask fetches and writes the answer down; the others wait for it. A failure is shared too: a
+ *  question the API did not answer after every attempt is not put to it again by each worker in turn. */
+async function shared<T>(question: string, ask: () => Promise<T>): Promise<T> {
+  if (!SHARE) return ask();
+  const file = path.join(SHARE, createHash("sha256").update(question).digest("hex").slice(0, 32));
+  await mkdir(SHARE, { recursive: true });
+  const first = await open(`${file}.lock`, "wx").then((f) => f.close().then(() => true), () => false);
+  if (first) {
+    const note = await ask().then((data) => ({ data }), (e) => ({ error: e instanceof Error ? e.message : String(e) }));
+    await writeFile(`${file}.part`, JSON.stringify(note));
+    await rename(`${file}.part`, `${file}.json`); // whole or not there: a reader never sees half an answer
+  }
+  for (;;) { // ended by the page's own deadline (withDeadline) when the first worker is gone
+    const text = await readFile(`${file}.json`, "utf8").catch(() => null);
+    if (text !== null) {
+      const note = JSON.parse(text) as { data: T } | { error: string };
+      if ("error" in note) throw new Error(note.error);
+      return note.data;
+    }
+    await sleep(150);
+  }
+}
+
 /** POST `body` to the GrahaAPI and return its `data`. Throws when it cannot get a real answer. */
-export async function buildPost<T>(path: string, body: unknown): Promise<T> {
+export function buildPost<T>(path: string, body: unknown): Promise<T> {
+  return shared(`${path} ${JSON.stringify(body)}`, () => post<T>(path, body));
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
   if (!KEY) throw new Permanent("no API key configured (GRAHAAPI_BUILD_KEY)");
   let last: unknown;
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {

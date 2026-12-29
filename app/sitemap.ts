@@ -7,7 +7,8 @@ import { RASHIS } from "@/lib/rashis";
 import { RASHIFAL_2027 } from "@/lib/rashifal2027";
 import { SEO_CITIES } from "@/lib/seo-cities";
 import { liveMonthPages, livePages, monthPageHref } from "@/lib/muhurta-pages";
-import { FESTIVAL_PAGES } from "@/lib/festival-pages";
+import { livePages as liveFestivals, NEW_YEAR } from "@/lib/festival-pages";
+import { liveVratPages } from "@/lib/vrat-pages";
 import { BAKE_DATE } from "@/lib/baked";
 
 /**
@@ -36,7 +37,11 @@ const STATIC_ROUTES = [
   "/nakshatra",
   "/rashi",
   "/festivals-2027",
-  "/festivals-2026",
+  ...(BAKE_DATE < "2027" ? ["/festivals-2026"] : []), // from January it sends its visitors on to 2027's
+  "/gochar-2027",
+  "/gochar-2027/shani",
+  "/gochar-2027/guru",
+  "/grahan-2027",
   "/rahu-kaal",
   "/muhurta",
   "/choghadiya",
@@ -104,6 +109,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...RASHIFAL_2027.map((b) => url(`/rashifal-2027/${b.slug}`, 0.9, "monthly")),
     ...livePages.map((p) => url(`/muhurta/${p.slug}`, 0.9, "weekly", true)),
     ...liveMonthPages.map((p) => url(monthPageHref(p).slice(0, -1), 0.9, "weekly", true)),
-    ...FESTIVAL_PAGES.map((f) => url(`/festivals/${f.slug}`, 0.9, "weekly")),
+    ...liveFestivals.map((p) => url(`/festivals/${p.slug}`, p.year === NEW_YEAR ? 0.9 : 0.5, "weekly")),
+    ...liveVratPages.map((p) => url(`/vrat/${p.slug}`, 0.9, "weekly")),
   ];
 }

@@ -2886,6 +2886,23 @@ a:hover { color: var(--saffron); }
   .ask-card-buttons { justify-content: center; }
 }
 
+/* The pages of a year: festivals, vrats, grahan, gochar (components/YearPage.tsx) */
+.yr-answer { border: 1.5px solid var(--gold); background: rgba(201, 154, 58, 0.08); text-align: center; padding: 1.3rem 1rem; margin: 0 0 1.4rem; }
+.yr-big { font-size: 1.7rem; line-height: 1.5; font-weight: 700; color: var(--maroon); margin: 0; text-wrap: balance; }
+.yr-big small { display: block; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.yr-under { font-size: 0.98rem; line-height: 1.7; color: var(--ink-light); margin: 0.4rem 0 0; }
+.yr-pairs, .yr-table { font-size: 0.95rem; }
+.yr-pairs th { width: 42%; background: none; color: var(--maroon-deep); font-size: inherit; font-weight: 600; vertical-align: top; border-bottom: 1px solid rgba(201, 154, 58, 0.12); }
+.yr-pairs td { font-weight: 600; color: var(--ink); }
+.yr-pairs a { color: var(--maroon); }
+.yr-table :is(td, th) { vertical-align: top; line-height: 1.6; }
+.yr-table small { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 400; }
+.yr-table a { color: var(--maroon); }
+.yr-date { font-weight: 700; color: var(--maroon); white-space: nowrap; }
+.yr-table .yr-next td { background: rgba(201, 154, 58, 0.24); }
+.planes-wrap + .guide-p { margin-top: 1rem; }
+.yr-h3 { font-size: 1.12rem; color: var(--maroon-deep); margin: 1.3rem 0 0.3rem; }
+
 .mu-personal {
   border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(201, 154, 58, 0.14), rgba(201, 154, 58, 0.05));
   border-radius: 4px; padding: 1.1rem 1.2rem; margin: 0 0 2rem; text-align: center;
@@ -2914,6 +2931,8 @@ a:hover { color: var(--saffron); }
 }
 @media (max-width: 480px) {
   .planes-table th, .planes-table td { padding: 0.5rem 0.3rem; }
+  .yr-pairs, .yr-table { font-size: 0.88rem; }
+  .yr-big { font-size: 1.4rem; }
   .rk-table { font-size: 0.8rem; }
   .rk-table th, .rk-table td { padding-left: 0.25rem; padding-right: 0.25rem; }
   .rk-table td { white-space: normal; }

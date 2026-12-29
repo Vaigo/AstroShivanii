@@ -11,12 +11,16 @@ bake data fetched from the GrahaAPI into their HTML so crawlers and no-JS visito
 
 - `/rahu-kaal/[city]`, `/choghadiya/[city]`, `/rashifal/[rashi]` and the three index pages — `lib/baked.ts` (answers + checks), widgets in
   `components/*Live.tsx` (shape/wording in `lib/daily-data.ts`, India-date helpers in `lib/hi-date.ts`, hooks in `lib/useToday.ts`)
-- `/muhurta/[slug]` (`lib/muhurta-pages.ts`), `/festivals/[slug]` and `/festivals-2026` (`lib/festival-pages.ts`)
+- `/muhurta/[slug]` (`lib/muhurta-pages.ts`), `/festivals/[slug]` and `/festivals-<year>` (`lib/festival-pages.ts`, words in `lib/festivals.ts`)
+- `/vrat/[slug]` (`lib/vrat-pages.ts`), `/grahan-2027`, `/gochar-2027` with its `shani` and `guru` pages (`lib/gochar.ts`), `/llms.txt`
+  (`app/llms.txt/route.ts`, written from the pages' own data). Tithis, sunrise, moonrise and puja hours of a year: `lib/sky-year.ts`
 
 Rules that keep a bad build from shipping wrong or empty pages:
 
 - **Every build-time API call goes through `buildPost` / `bakeOr` in `lib/build-api.ts`** (timeout, retries, circuit breaker, refuses
   test-mode sample answers, unique request id so Next's fetch cache can never replay an old answer). Never `fetch` the API directly in a page.
+- **An answer many pages read** (a year's festivals, its sky, a muhurta list) goes through `shared()` in the same file: one worker asks,
+  the others read its file. Without it the build asked hundreds of times over and the API timed out (265 s, now about 37 s).
 - **`BAKE_STRICT=1`** (nightly and manual runs) turns any failed fetch into a failed build, so yesterday's complete pages stay live.
   Pushes are not strict: an API outage must not block an urgent fix; the page then falls back to its live widget.
 - **`scripts/verify-baked.mjs`** runs after the build (CI step) and checks every page above; add a new baked page family there.
@@ -29,3 +33,14 @@ Rules that keep a bad build from shipping wrong or empty pages:
 - Rashifal shows the five areas of life separately, each with its own stars and good/bad word (`starLabelHi/En` in `lib/daily-data.ts`).
   There is deliberately no combined "overall" star, sentence or weekly average.
 - The nightly cron is switched off by GitHub after 60 days without repository activity (public repo): re-enable it under Actions.
+
+## Pages of a year (festivals, vrat, grahan, gochar, muhurta)
+
+- **No date is typed by hand.** Every date and hour on these pages comes from the API; the texts say what a festival is, never when.
+- **How a year ends:** from the first build of the new year a finished page sends visitors and Google to the same page of the new year
+  (`movedTo`: meta refresh + canonical) and leaves the sitemap, menus and lists (`livePages`). Rehearse with `BAKE_DATE_IST=2027-01-02`.
+- **Before each October write the next year:** `YEARS` in `lib/festival-pages.ts` and `lib/vrat-pages.ts`, `YEAR_LINKS` in
+  `lib/year-links.ts`, the new year's folders beside `app/grahan-2027` and `app/gochar-2027`, the muhurta pages of the year in
+  `lib/muhurta-pages.ts`, and the year in the titles of the tools sade-sati, personal-year and varshphal-yearly.
+- **Titles and descriptions:** `fit(limit, ...choices)` in `lib/seo.ts` takes the first wording that is short enough for a search result.
+- After a change compare the vrat dates with the published almanac (Delhi), and look at a page of each family at 320 to 412 px.

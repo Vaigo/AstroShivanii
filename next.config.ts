@@ -5,11 +5,14 @@ import type { NextConfig } from "next";
 // explicit BAKE_DATE_IST in the environment wins (to reproduce or rehearse a particular night's build).
 const BAKE_DATE_IST = process.env.BAKE_DATE_IST || new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
+// One name per build for the folder in which the build's workers share the API's answers (lib/build-api.ts)
+const BAKE_ID = String(Date.now());
+
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  env: { BAKE_DATE_IST },
+  env: { BAKE_DATE_IST, BAKE_ID },
   // Next gives a page 60 s to render before it fails the build. The pages that bake data (Rahu Kaal,
   // choghadiya, rashifal, the muhurta lists, the festival calendars) wait on the GrahaAPI, which answers ~500
   // calls per build one after another (a year-long muhurta scan alone is 7 heavy calls per page), so the later

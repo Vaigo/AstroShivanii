@@ -110,6 +110,9 @@ export default function Footer() {
             <li><Link href="/rashifal" className="devanagari">आज का राशिफल</Link></li>
             <li><Link href="/muhurta" className="devanagari">शुभ मुहूर्त 2027</Link></li>
             <li><Link href="/festivals-2027" className="devanagari">व्रत-त्योहार 2027</Link></li>
+            <li><Link href="/vrat/ekadashi-2027" className="devanagari">एकादशी 2027</Link></li>
+            <li><Link href="/gochar-2027" className="devanagari">ग्रह गोचर 2027</Link></li>
+            <li><Link href="/grahan-2027" className="devanagari">ग्रहण 2027</Link></li>
           </ul>
         </nav>
 
