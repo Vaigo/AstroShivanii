@@ -66,7 +66,10 @@ export default function PrivacyPage() {
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Payments</h2>
           <p style={{ marginBottom: "1rem" }}>
-            Payments are processed securely by a payment gateway. We do not store any card or payment information.
+            Payments are processed securely by a payment gateway. Your bank, card and UPI details stay with the gateway and never
+            reach us. For every payment on this site, an e-book included, we keep the order: what you bought, the amount and date,
+            the payment number, and your name, phone number and email address where you gave them. We use this only to give you what you
+            bought, to send your receipt, and to help you if something goes wrong.
           </p>
           <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>फ्री टूल्स (हिंदी में)</h2>
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
@@ -98,6 +101,12 @@ export default function PrivacyPage() {
             आप किसी एक क्लाइंट को या सभी को कभी भी हटा सकते हैं। वे आपके अकाउंट से उसी समय हट जाते हैं, और हमारी बैकअप कॉपियों से 90
             दिन के भीतर। डेस्क सबके लिए ठीक चलती रहे, इसलिए हम यह भी गिनते हैं कि एक अकाउंट से दिन में कितने कैलकुलेशन हुए; यह गिनती
             90 दिन बाद मिट जाती है। महीने का, या फ़ाइलों से हमारा वॉटरमार्क हटाने का पेमेंट करने पर हम उसका रिकॉर्ड रखते हैं: रकम, तारीख़, आपका ईमेल और फ़ोन नंबर, और महीना पूरा होने से कुछ दिन पहले ईमेल से याद दिलाते हैं। ऑटो-पेमेंट चालू करने पर हम उसका नंबर, वह चालू है या नहीं, और अगले पेमेंट की तारीख़ भी रखते हैं; आपके बैंक, कार्ड और UPI की जानकारी पेमेंट गेटवे के पास रहती है, हम तक नहीं आती। पूरा अकाउंट हटवाना हो तो हमें लिखें।
+          </p>
+          <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>पेमेंट (हिंदी में)</h2>
+          <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
+            पेमेंट एक सुरक्षित पेमेंट गेटवे से होता है। आपके बैंक, कार्ड और UPI की जानकारी गेटवे के पास रहती है, हम तक नहीं आती। इस साइट
+            के हर पेमेंट का, ई-बुक का भी, हम रिकॉर्ड रखते हैं: क्या ख़रीदा, रकम और तारीख़, पेमेंट नंबर, और आपका नाम, फ़ोन नंबर और ईमेल,
+            अगर आपने दिए हों। यह सिर्फ़ इसलिए कि आपकी ख़रीदी चीज़ आपको मिले, रसीद भेजी जा सके, और कोई प्रॉब्लम हो तो हम मदद कर सकें।
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Contact</h2>
           <p>

@@ -454,12 +454,24 @@ const adminHeaders = (key: string) => ({ "X-Admin-Key": key });
 /** Row caps the backend enforces per admin list (min(limit, cap)). The admin date
  *  filter runs client-side, so it asks for the maximum — the default (200-300 rows)
  *  would silently hide older days. */
-export const ADMIN_LIST_CAP = { users: 1000, orders: 2000, bookings: 2000, reports: 1000 } as const;
+export const ADMIN_LIST_CAP = { users: 1000, orders: 2000, bookings: 2000, reports: 1000, payments: 2000 } as const;
 
 export const adminOverview = (key: string) => siteFetch<AdminOverview>("/v1/site/admin/overview", { headers: adminHeaders(key) });
 export const adminUsers = (key: string) => siteFetch<{ users: AdminUserRow[] }>(`/v1/site/admin/users?limit=${ADMIN_LIST_CAP.users}`, { headers: adminHeaders(key) });
 export const adminOrders = (key: string) => siteFetch<{ orders: TuOrder[] }>(`/v1/site/admin/orders?limit=${ADMIN_LIST_CAP.orders}`, { headers: adminHeaders(key) });
 export const adminBookings = (key: string) => siteFetch<{ bookings: SiteBooking[] }>(`/v1/site/admin/bookings?limit=${ADMIN_LIST_CAP.bookings}`, { headers: adminHeaders(key) });
+
+/** One order made on the site, paid or not. `receipt` is what became of the customer's receipt email
+ *  ("sent", "skipped_no_recipient", "failed" ...); null when nothing has been sent. */
+export interface AdminPayment {
+  order_id: string; payment_id: string | null; kind: string; slug: string | null; product: string; amount_inr: number;
+  verified: boolean; created_at: number; verified_at: number | null; ref_code: string | null;
+  name: string | null; whatsapp: string | null; email: string | null; user_id: number | null; receipt: string | null;
+}
+export const adminPayments = (key: string) => siteFetch<{ payments: AdminPayment[] }>(`/v1/site/admin/payments?limit=${ADMIN_LIST_CAP.payments}`, { headers: adminHeaders(key) });
+/** Asks the payment gateway about an unpaid order. When it was paid after all, the server settles it, receipt included. */
+export const adminPaymentCheck = (key: string, orderId: string) =>
+  siteFetch<{ paid: boolean }>(`/v1/site/admin/payments/${encodeURIComponent(orderId)}/check`, { method: "POST", headers: adminHeaders(key) });
 
 /* ── free-tool log: what visitors entered in the free tools and what the API answered ──
  * Saved by GrahaAPI (app/site_tool_log.py) for 90 days, only while its SITE_TOOL_LOG switch is on.

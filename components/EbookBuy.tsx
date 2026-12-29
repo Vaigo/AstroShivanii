@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import PayPhoneField, { normalizePhone } from "@/components/PayPhoneField";
-import ConfirmationEmailNote from "@/components/ConfirmationEmailNote";
+import PayEmailField, { emailIsFine } from "@/components/PayEmailField";
+import ConfirmationEmailNote, { deliverableEmail } from "@/components/ConfirmationEmailNote";
 import {
   accountReceiptEmail, createPaymentOrder, ebookDownloadUrl, fetchEbookStatus, getStoredUser, verifyPayment,
 } from "@/lib/api/site";
@@ -24,6 +25,7 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
   const isHi = lang === "hi";
   const say = (hi: string, en: string) => (isHi ? hi : en);
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
   const [paidId, setPaidId] = useState("");
@@ -41,7 +43,8 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
 
   useEffect(() => {
     const id = recall(slug);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the state is set only after the server answers
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the login is in localStorage, read after hydration
+    setEmail(accountReceiptEmail());
     if (id) void check(id);
     if (document.querySelector('script[src*="checkout.razorpay.com"]')) return;
     const script = document.createElement("script");
@@ -58,11 +61,15 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
       const earlier = recall(slug);
       if (earlier && await check(earlier)) { setPaying(false); return; }
       const price = `rashifal-2027-${slug}`;
-      const order = await createPaymentOrder({ kind: "rashifal-2027", slug: price, whatsapp: normalizePhone(phone) });
-      const email = getStoredUser()?.email;
+      const typed = deliverableEmail(email);
+      const order = await createPaymentOrder({
+        kind: "rashifal-2027", slug: price, whatsapp: normalizePhone(phone), ...(typed ? { email: typed } : {}),
+      });
+      const receiptTo = typed || accountReceiptEmail();      // the server picks the address in the same order
+      const known = typed || getStoredUser()?.email;
       const rzp = new window.Razorpay({
         key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id,
-        prefill: { contact: normalizePhone(phone), ...(email ? { email } : {}) },
+        prefill: { contact: normalizePhone(phone), ...(known ? { email: known } : {}) },
         name: "Astrologer Shivanii", description: `${nameHi} राशिफल 2027 — PDF`,
         theme: { color: "#6E1E2A" },
         handler: async (response: unknown) => {
@@ -70,9 +77,11 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
           try {
             await verifyPayment(r);
             setPaidId(r.razorpay_order_id);
-            setMailTo(accountReceiptEmail());
+            setMailTo(receiptTo);
           } catch {
-            if (!(await check(r.razorpay_order_id))) {
+            if (await check(r.razorpay_order_id)) {
+              setMailTo(receiptTo);
+            } else {
               setError(say("पेमेंट कन्फ़र्म नहीं हो पाया। थोड़ी देर में यह पेज दोबारा खोलें, या WhatsApp पर बताएं।",
                 "We couldn't confirm the payment. Open this page again in a moment, or tell us on WhatsApp."));
             }
@@ -84,7 +93,9 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
           ondismiss: async () => {
             const paid = await check(order.order_id);
             setPaying(false);
-            if (!paid) {
+            if (paid) {
+              setMailTo(receiptTo);
+            } else {
               setError(say("पेमेंट पूरा नहीं हुआ। पैसे कट गए हों, तो थोड़ी देर में यह पेज दोबारा खोलें।",
                 "The payment wasn't completed. If money was deducted, open this page again in a moment."));
             }
@@ -125,8 +136,9 @@ export default function EbookBuy({ slug, nameHi, spoken, idPrefix = "ebook" }: {
         {say(`${nameHi} राशि की पूरी PDF · पेमेंट के तुरंत बाद डाउनलोड`, `The full ${spoken} PDF (in Hindi) · download right after payment`)}
       </div>
       <PayPhoneField isHi={isHi} value={phone} onChange={setPhone} idPrefix={idPrefix} />
+      <PayEmailField isHi={isHi} value={email} onChange={setEmail} idPrefix={idPrefix} />
       <button type="button" className="btn btn-primary" style={{ width: "100%" }} onClick={pay}
-        disabled={paying || !normalizePhone(phone)}>
+        disabled={paying || !normalizePhone(phone) || !emailIsFine(email)}>
         {paying ? say("पेमेंट खुल रहा है…", "Opening payment…") : say(`₹${EBOOK_PRICE} में PDF पाएं — UPI / कार्ड`, `Get the PDF for ₹${EBOOK_PRICE} — UPI / Card`)}
       </button>
       {error && (

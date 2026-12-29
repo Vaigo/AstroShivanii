@@ -12,9 +12,9 @@ export function deliverableEmail(typed: string): string {
 /**
  * "A confirmation email is on its way to …", shown once a payment is
  * verified. The backend emails one confirmation per paid order, to the
- * address typed on the booking form or, on the tool paywalls (which ask for
- * no email), to the logged-in account's address (accountReceiptEmail in
- * lib/api/site.ts). Render it only with that address: an empty `email` means
+ * address typed on the booking form or beside an e-book's price
+ * (PayEmailField) or, on the tool paywalls (which ask for no email), to the
+ * logged-in account's address (accountReceiptEmail in lib/api/site.ts). Render it only with that address: an empty `email` means
  * no email goes out for this order, and the note renders nothing.
  *
  * `no-print`: it is about this payment, not part of a saved PDF report.
