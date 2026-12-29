@@ -6,18 +6,19 @@
  *  - a test-mode (sk-test-) response is a fixed sample, never real data: it is refused, not used
  *  - the same question is asked once per build: Next renders the pages in several worker processes, and each would
  *    otherwise ask again for the year's festivals or a muhurta list that many pages share (`shared`)
- *  - bounded concurrency, a timeout per attempt, 4 attempts spread over ~35 s (rides out an API redeploy)
+ *  - six calls at a time over all the workers of the build, a timeout per attempt, 4 attempts with pauses of ~35 s
+ *    between them (rides out an API redeploy)
  *  - a circuit breaker: after BREAKER_AFTER requests in a row that never got an answer, the rest of the
  *    build's requests fail at once instead of each waiting out its own retries (Next fails a page that takes
  *    longer than staticPageGenerationTimeout to render, and a dead API must not do that to every page)
- *  - BAKE_STRICT=1 (set only for the nightly scheduled run) turns any failure into a failed build, so
- *    yesterday's complete pages stay live instead of being replaced by incomplete ones
+ *  - BAKE_STRICT=1 (every deploy, except a manual run with "strict" unticked) turns any failure into a failed
+ *    build, so the complete pages that are live stay there instead of being replaced by incomplete ones
  *
  * SERVER-ONLY: import it from server components, pages and lib code that runs at build time, never from
  * a "use client" file.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { istIsoNow } from "@/lib/hi-date";
 import { withCalcSettings } from "@/lib/api/calc-settings";
@@ -38,7 +39,11 @@ const KEY = [process.env.GRAHAAPI_BUILD_KEY, process.env.NEXT_PUBLIC_API_KEY, pr
 
 // ── bounded concurrency ─────────────────────────────────────────────────────────────────────────────────────
 
-const MAX_CONCURRENT = 8;
+/** Calls under way at one time, over ALL the workers of a build. The GrahaAPI works its calculations out one after
+ *  another, so more at once only makes each of them wait. On 2026-12-29 three workers with 8 calls each made the
+ *  year-long scans wait past their timeout; asked again, they waited behind their own first attempts, and the site
+ *  went out without its muhurta dates. */
+const MAX_CONCURRENT = 6;
 let active = 0;
 const waiting: Array<() => void> = [];
 
@@ -62,7 +67,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class Permanent extends Error {} // a 4xx / refused response / open breaker: retrying cannot change it
 
-const ATTEMPT_TIMEOUT_MS = 15_000;
+/** Long enough for a heavy scan behind five others: a call given up here is still worked out by the server. */
+const ATTEMPT_TIMEOUT_MS = 60_000;
 /** Pause before attempt 2, 3 and 4: an API redeploy or a network blip is over by then. */
 const RETRY_DELAYS_MS = [2_000, 8_000, 25_000];
 
@@ -77,6 +83,21 @@ function breakerOpen(): boolean {
 
 /** A folder of this one build (next.config.ts names it), inside .next, which the next build empties. */
 const SHARE = process.env.NODE_ENV === "production" && process.env.BAKE_ID ? path.join(process.cwd(), ".next", `bake-${process.env.BAKE_ID}`) : null;
+
+/** One of the build's MAX_CONCURRENT places, a file that only one worker can create. Returns how to give it back. A
+ *  place held longer than any call can last belongs to a worker that is gone, and is free again. */
+async function takePlace(): Promise<() => Promise<void>> {
+  if (!SHARE) return async () => {};
+  for (;;) {
+    for (let i = 0; i < MAX_CONCURRENT; i++) {
+      const place = path.join(SHARE, `place-${i}`);
+      if (await open(place, "wx").then((f) => f.close().then(() => true), () => false)) return () => unlink(place).catch(() => {});
+      const age = await stat(place).then((s) => Date.now() - s.mtimeMs, () => 0);
+      if (age > ATTEMPT_TIMEOUT_MS + 30_000) await unlink(place).catch(() => {});
+    }
+    await sleep(40 + Math.random() * 80);
+  }
+}
 
 /** The first worker to ask fetches and writes the answer down; the others wait for it. A failure is shared too: a
  *  question the API did not answer after every attempt is not put to it again by each worker in turn. */
@@ -113,7 +134,8 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1]);
     try {
       await acquire();
-      let res: Response;
+      let res: Response, text: string;
+      const givePlaceBack = await takePlace();
       try {
         // a request that queued for a slot while the breaker opened fails at once
         if (breakerOpen()) throw new Permanent("API unreachable (circuit open after repeated failures)");
@@ -130,10 +152,11 @@ async function post<T>(path: string, body: unknown): Promise<T> {
           body: JSON.stringify(withCalcSettings(path, body)), // the true node, as the browser tools send
           signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
         });
+        text = await res.text();
       } finally {
+        await givePlaceBack();
         release();
       }
-      const text = await res.text();
       if (!res.ok) {
         let code = "";
         try {
@@ -171,9 +194,9 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 // ── deadline + fallback policy ──────────────────────────────────────────────────────────────────────────────
 
 /** A page's data must be ready inside Next's per-page limit (staticPageGenerationTimeout in next.config.ts,
- *  300 s), however slow the API is. It includes the time a request spends queued behind the others: the
- *  GrahaAPI answers the build's ~500 calls one after another, so the last pages wait for the first. */
-const DEADLINE_MS = 240_000;
+ *  600 s), however slow the API is. It includes the time a request spends queued behind the others: the
+ *  GrahaAPI answers the build's ~600 calls one after another, so the last pages wait for the first. */
+const DEADLINE_MS = 540_000;
 
 export function withDeadline<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;

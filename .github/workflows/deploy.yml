@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       strict:
-        description: "Strict: fail the build instead of deploying pages whose data could not be fetched (the nightly's mode). Untick only to ship an urgent fix while the API is down."
+        description: "Strict: fail the build instead of deploying pages whose data could not be fetched (every other run's mode). Untick only to ship an urgent fix while the API is down."
         type: boolean
         default: true
   # Rebuild every night just after midnight IST (18:35 UTC): the Rahu Kaal,
@@ -78,7 +78,7 @@ jobs:
       - name: Check the site key is exempt from quota
         env:
           SITE_KEY: ${{ secrets.GRAHAAPI_BUILD_KEY }}
-          STRICT: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.strict)) && '1' || '' }}
+          STRICT: ${{ (github.event_name != 'workflow_dispatch' || inputs.strict) && '1' || '' }}
         run: |
           if [ -z "$SITE_KEY" ]; then echo "::warning::GRAHAAPI_BUILD_KEY is not set: the daily pages cannot be baked"; exit 0; fi
           if ! headers=$(curl -sS --max-time 30 -D - -o /dev/null -X POST https://api.grahaapi.com/v1/panchang/rahu-kaal \
@@ -98,11 +98,12 @@ jobs:
       # on the sk-test fallback, but tools/festival data will be SAMPLE data:
       # set the real secret before treating a deploy as production.
       #
-      # The nightly scheduled run (and a manual run, unless "strict" is unticked) is STRICT (BAKE_STRICT=1):
+      # Every run (except a manual one with "strict" unticked) is STRICT (BAKE_STRICT=1):
       # if today's Rahu Kaal / choghadiya / rashifal, a muhurta list or the festival calendar cannot be
-      # fetched, the build FAILS and yesterday's complete pages stay live, instead of deploying pages with
-      # no answer in them. Pushes are not strict, so an API outage never blocks an urgent fix (those pages
-      # then fall back to the live widget until the next night, and the verify step below warns).
+      # fetched, the build FAILS and the complete pages that are live stay there, instead of deploying pages
+      # with no answer in them. Until 2026-12-29 a push was not strict: one went out while the API was busy and
+      # replaced complete pages with empty lists. An urgent fix while the API is down: run this workflow by hand
+      # with "strict" unticked (those pages then fall back to the live widget until the next build).
       - name: Build static export
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.grahaapi.com
@@ -110,14 +111,14 @@ jobs:
           NEXT_PUBLIC_API_KEY: ${{ secrets.NEXT_PUBLIC_API_KEY }}
           NEXT_PUBLIC_RAZORPAY_KEY_ID: ${{ secrets.NEXT_PUBLIC_RAZORPAY_KEY_ID }}
           NEXT_PUBLIC_SITE_URL: https://astroshivanii.com
-          BAKE_STRICT: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.strict)) && '1' || '' }}
+          BAKE_STRICT: ${{ (github.event_name != 'workflow_dispatch' || inputs.strict) && '1' || '' }}
         run: npm run build
 
       # Every page whose data the build fetches must have it, all for the same day (fails a strict run;
-      # warns on pushes). See scripts/verify-baked.mjs.
+      # warns on the others). See scripts/verify-baked.mjs.
       - name: Verify baked answers
         env:
-          BAKE_STRICT: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.strict)) && '1' || '' }}
+          BAKE_STRICT: ${{ (github.event_name != 'workflow_dispatch' || inputs.strict) && '1' || '' }}
         run: node scripts/verify-baked.mjs out
 
       - uses: actions/upload-pages-artifact@v3

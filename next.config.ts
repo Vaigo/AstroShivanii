@@ -14,10 +14,10 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   env: { BAKE_DATE_IST, BAKE_ID },
   // Next gives a page 60 s to render before it fails the build. The pages that bake data (Rahu Kaal,
-  // choghadiya, rashifal, the muhurta lists, the festival calendars) wait on the GrahaAPI, which answers ~500
+  // choghadiya, rashifal, the muhurta lists, the festival calendars) wait on the GrahaAPI, which answers ~600
   // calls per build one after another (a year-long muhurta scan alone is 7 heavy calls per page), so the later
-  // pages legitimately wait their turn. lib/build-api.ts gives its own, shorter deadline (240 s).
-  staticPageGenerationTimeout: 300,
+  // pages legitimately wait their turn. lib/build-api.ts gives its own, shorter deadline (540 s).
+  staticPageGenerationTimeout: 600,
 };
 
 export default nextConfig;

@@ -21,8 +21,13 @@ Rules that keep a bad build from shipping wrong or empty pages:
   test-mode sample answers, unique request id so Next's fetch cache can never replay an old answer). Never `fetch` the API directly in a page.
 - **An answer many pages read** (a year's festivals, its sky, a muhurta list) goes through `shared()` in the same file: one worker asks,
   the others read its file. Without it the build asked hundreds of times over and the API timed out (265 s, now about 37 s).
-- **`BAKE_STRICT=1`** (nightly and manual runs) turns any failed fetch into a failed build, so yesterday's complete pages stay live.
-  Pushes are not strict: an API outage must not block an urgent fix; the page then falls back to its live widget.
+- **Six calls at a time over the whole build** (`MAX_CONCURRENT`, places shared by all workers as files). The API calculates one thing
+  after another: more at once only makes each wait past its timeout, and the repeats then queue behind the first attempts. On
+  2026-12-29 that published the site without its muhurta dates. Never raise it to make a build faster; make the calls lighter.
+- **`BAKE_STRICT=1`** (every run, pushes too since 2026-12-29) turns any failed fetch into a failed build, so the complete pages that are
+  live stay there. An urgent fix while the API is down: run the workflow by hand with "strict" unticked.
+- **A local build against a local API proves nothing about time:** this computer answers many times faster than the live server.
+  Before pushing new build-time calls, build once against `https://api.grahaapi.com`.
 - **`scripts/verify-baked.mjs`** runs after the build (CI step) and checks every page above; add a new baked page family there.
   Rehearse failures with `scripts/stub-api.mjs` (hang / 502 / test-mode) — see the header of that file.
 - A baked widget compares the baked day with India's date after hydration (`useIstTodayIso`): same day keeps the baked answer, a later
