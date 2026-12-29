@@ -14,16 +14,13 @@ import PageViews from "@/components/PageViews";
 // pages, both languages, phone + desktop, tool results included); Fraunces 500
 // and the italic weights other than 700 were not, so they are gone.
 //
-// Preloads (next/font preloads a call's `subsets` unless `preload: false`)
-// compete with the homepage hero image, the LCP element on phones. So exactly
-// the files the homepage's first render on a phone requests are preloaded
-// (Hindi, the static default; that render includes the footer):
-// - not preloaded: Fraunces italic (reading cards' corner label) and Mukta 500
-//   (desktop nav, phone menu) — that render never asks for them;
-// - preloaded: the first screen's fonts (incl. Tiro Latin, for the spaces in
-//   its Devanagari lines) plus Mukta 600/700 and Mukta 400 Latin Extended (₹ in
-//   the footer). That render asks for all of them; left to be found after the
-//   first layout, they made Lighthouse's FCP worse.
+// Preloads (next/font preloads a call's `subsets` unless `preload: false`; the
+// other subsets still work, the browser finds them by itself) hold back the
+// first paint. Measured 2026-12-29 on a slow phone (1.6 Mbit/s, CPU / 4) with
+// all ten files preloaded and with only the three the first screen needs
+// (Tiro and Mukta 400 in Devanagari, Fraunces): home 2.6 -> 1.9 s, muhurta
+// 2.35 -> 2.0 s, and less layout shift (0.09 -> 0.002). With Tiro and Mukta
+// alone the paint came another 0.2 s sooner but the page moved more.
 // A family split over several calls is still one family (the generated
 // @font-face uses the plain family name). Only the first call's CSS variable
 // is used; the others sit on <html> so their @font-face rules always ship.
@@ -47,14 +44,14 @@ const frauncesItalic = Fraunces({
 
 const tiroDevanagari = Tiro_Devanagari_Hindi({
   variable: "--font-tiro-devanagari",
-  subsets: ["devanagari", "latin"],
+  subsets: ["devanagari"],
   weight: "400",
   display: "swap",
 });
 
 const mukta = Mukta({
   variable: "--font-mukta",
-  subsets: ["devanagari", "latin", "latin-ext"],
+  subsets: ["devanagari"],
   weight: "400",
   display: "swap",
 });
@@ -63,6 +60,7 @@ const muktaBold = Mukta({
   subsets: ["devanagari", "latin"],
   weight: ["600", "700"],
   display: "swap",
+  preload: false,
 });
 const mukta500 = Mukta({
   variable: "--font-mukta-500",

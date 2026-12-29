@@ -32,6 +32,7 @@ export interface MuhurtaPageDef {
   year: number; // calendar year this page's date window is scoped to
   hiTitle: string; // H1
   enTitle: string; // <title>
+  title?: string; // <title> in the words people type, when the usual one (muhurtaTitle) does not hold them
   hiHook: string; // one-line hook under the H1
   description: string; // meta description
   faqs: { q: string; a: string }[];
@@ -246,15 +247,20 @@ MUHURTA_PAGES.push(
     slug: "vahan-muhurat-2027",
     purpose: "vehicle_purchase",
     year: 2027,
-    hiTitle: "वाहन खरीदने का शुभ मुहूर्त 2027",
+    hiTitle: "वाहन, गाड़ी या बाइक लेने का शुभ मुहूर्त 2027",
     enTitle: "Vehicle Purchase Muhurat 2027 — Shubh Dates for Car & Bike",
-    hiHook: "2027 में गाड़ी या बाइक की डिलीवरी के लिए शुभ दिन, और हर दिन का सबसे अच्छा समय।",
+    title: "वाहन, गाड़ी, बाइक लेने का शुभ मुहूर्त 2027 — Gadi Lene Ka Muhurat",
+    hiHook: "नई गाड़ी या बाइक खरीदने, डिलीवरी लेने और घर लाने के लिए 2027 के शुभ दिन, और हर दिन का सबसे अच्छा समय।",
     description:
       "Shubh muhurat 2027 for buying a car or bike: full-year computed auspicious dates (nakshatra + tithi checked) with each day's good choghadiya hours. Updated every night.",
     faqs: [
       {
         q: "वाहन खरीदने के लिए कौन से नक्षत्र शुभ माने जाते हैं?",
         a: "परम्परा में अश्विनी, रोहिणी, मृगशिरा, पुनर्वसु, पुष्य, हस्त, स्वाति, श्रवण और धनिष्ठा वाहन के लिए शुभ माने जाते हैं। 2027 की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है।",
+      },
+      {
+        q: "शोरूम से नई गाड़ी या बाइक घर कब लाएं?",
+        a: "डिलीवरी लेना और गाड़ी घर लाना, दोनों एक ही शुभ दिन के शुभ समय में करें। ऊपर के कार्डों में वह समय दिया है जब शोरूम आम तौर पर खुले होते हैं; उस दिन के बाकी शुभ समय नीचे महीने की लिस्ट में हैं।",
       },
       {
         q: "क्या डिलीवरी राहु काल में ले सकते हैं?",
@@ -318,12 +324,17 @@ MUHURTA_PAGES.push(
     slug: "property-muhurat-2027",
     purpose: "property_purchase",
     year: 2027,
-    hiTitle: "संपत्ति और भूमि खरीदने का शुभ मुहूर्त 2027",
+    hiTitle: "जमीन, प्लॉट या मकान खरीदने का शुभ मुहूर्त 2027",
     enTitle: "Property Purchase Muhurat 2027 — Shubh Dates for Land & Home",
-    hiHook: "2027 में प्लॉट, फ्लैट या ज़मीन की रजिस्ट्री के लिए जांचे हुए साल भर के शुभ दिन।",
+    title: "जमीन, प्लॉट खरीदने का शुभ मुहूर्त 2027 — Plot Registry Muhurat",
+    hiHook: "भूमि, प्लॉट, फ्लैट या घर की रजिस्ट्री और बयाने के लिए 2027 के शुभ दिन, और हर दिन का सबसे अच्छा समय।",
     description:
       "Property and land purchase muhurat 2027: full-year computed auspicious registry dates (nakshatra + tithi screened) with good hours for each day. Updated every night.",
     faqs: [
+      {
+        q: "प्लॉट या जमीन की रजिस्ट्री के लिए कौन से नक्षत्र शुभ हैं?",
+        a: "रोहिणी, मृगशिरा, उत्तर फाल्गुनी, हस्त, चित्रा, अनुराधा, उत्तराषाढ़ा, श्रवण, उत्तर भाद्रपद और रेवती। 2027 की हर तारीख इन्हीं में से किसी एक नक्षत्र में पड़ती है। रजिस्ट्री का समय पहले से बुक करना हो तो तारीख के साथ दिया शुभ समय देखकर बुक करें।",
+      },
       {
         q: "रजिस्ट्री और गृह प्रवेश का मुहूर्त अलग-अलग क्यों?",
         a: "संपत्ति खरीद (रजिस्ट्री/बयाना) का कारक मंगल-से जुड़ी परम्परा से देखा जाता है, जबकि गृह प्रवेश का मुहूर्त अलग नियमों से। दोनों के लिए अलग लिस्ट हैं — गृह प्रवेश की तारीखें उसके अपने पेज पर देखें।",
@@ -538,7 +549,7 @@ export const PURPOSE_COPY: Record<string, { hi: string; roman: string; en: strin
   vehicle_purchase: { hi: "गाड़ी या बाइक लेने का शुभ मुहूर्त", roman: "Gadi Lene Ka Shubh Muhurat", en: "vehicle purchase muhurat" },
   griha_pravesh: { hi: "गृह प्रवेश का शुभ मुहूर्त", roman: "Griha Pravesh Shubh Muhurat", en: "housewarming muhurat" },
   marriage: { hi: "शादी-विवाह का शुभ मुहूर्त", roman: "Vivah Muhurat, Shadi Ka Shubh Muhurat", en: "wedding dates" },
-  property_purchase: { hi: "ज़मीन, प्लॉट या मकान खरीदने का शुभ मुहूर्त", roman: "Plot Kharidne Ka Muhurat", en: "property purchase muhurat" },
+  property_purchase: { hi: "जमीन, प्लॉट या मकान खरीदने का शुभ मुहूर्त", roman: "Plot Kharidne Ka Muhurat", en: "property purchase muhurat" },
   business: { hi: "दुकान या व्यापार शुरू करने का शुभ मुहूर्त", roman: "Dukan Kholne Ka Muhurat", en: "business opening muhurat" },
   naamkaran: { hi: "नामकरण संस्कार का शुभ मुहूर्त", roman: "Naamkaran Muhurat", en: "naming ceremony muhurat" },
   travel: { hi: "यात्रा का शुभ मुहूर्त", roman: "Yatra Muhurat", en: "travel muhurat" },
@@ -568,6 +579,7 @@ export function monthRangeEn(dates: { date: string }[]): string {
  *  in the Hinglish half when the Hindi half is short enough to leave room, so a -2026 and a -2027 page
  *  do not look identical to a year-less query. */
 export function muhurtaTitle(def: MuhurtaPageDef): string {
+  if (def.title) return def.title;
   const roman = PURPOSE_COPY[def.purpose]?.roman ?? def.enTitle.split(" — ")[0];
   return `${def.hiTitle} — ${roman}${def.hiTitle.length <= 34 ? ` ${def.year}` : ""}`;
 }
@@ -584,6 +596,11 @@ export function muhurtaDescription(def: MuhurtaPageDef, dates: { date: string }[
     return full.length <= 158 ? full : head;
   }
   if (!copy || dates.length === 0) return def.description;
+  // The next dates themselves, then the city: what a person compares in the search result. Whole months only.
+  const months = [...Map.groupBy(dates, (d) => d.date.slice(0, 7)).values()].map(daysHi);
+  const withDates = [2, 1].map((n) => `${copy.hi} ${def.year}: ${months.slice(0, n).join("; ")}${months.length > n ? " और आगे की तारीखें" : ""}। हर दिन का शुभ समय, अपने शहर के हिसाब से।`)
+    .find((t) => t.length <= 158);
+  if (withDates) return withDates;
   const head = `${copy.hi} ${def.year}: ${monthRangeHi(dates)} के शुभ दिन — नक्षत्र, तिथि, चौघड़िया सहित।`;
   const full = `${head} ${copy.roman}, ${monthRangeEn(dates)}.`;
   return full.length <= 158 ? full : `${head} ${monthRangeEn(dates)}.`;

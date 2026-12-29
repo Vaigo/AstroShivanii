@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import PatrikaFrame from "@/components/PatrikaFrame";
 import DownloadReportButton from "@/components/DownloadReportButton";
 import Divider from "@/components/Divider";
 import ResultCTA from "@/components/ResultCTA";
-import { fetchTarot } from "@/lib/api/endpoints";
-import type { TarotResult } from "@/lib/api/types";
+import { fetchTarot, fetchTarotYesNo } from "@/lib/api/endpoints";
+import type { TarotCard, TarotYesNoResult } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useBackStep } from "@/lib/useBackStep";
 import { useArrival, useKept } from "@/lib/useKept";
@@ -22,19 +23,82 @@ const DOMAIN_HI: Record<string, string> = {
   "material, work, finances": "भौतिक जीवन, काम, धन",
 };
 
-export default function TarotTool() {
+export type TarotKind = "three" | "yes-no" | "daily";
+
+/** What the three tools share: the drawn cards, the question, and the yes or no when one was asked for. */
+interface Reading {
+  cards: TarotCard[];
+  question: string | null;
+  question_hi?: string;
+  answer?: TarotYesNoResult["answer"];
+}
+
+const KINDS: { kind: TarotKind; href: string; hi: string; en: string }[] = [
+  { kind: "three", href: "/tools/tarot/", hi: "3 कार्ड", en: "3 cards" },
+  { kind: "yes-no", href: "/tools/tarot/yes-no/", hi: "हाँ या नहीं", en: "Yes or no" },
+  { kind: "daily", href: "/tools/tarot/daily/", hi: "आज का कार्ड", en: "Card of the day" },
+];
+
+const WORDS = {
+  three: {
+    h1: { hi: "टैरो कार्ड रीडिंग", en: "Tarot Reading" },
+    draw: { hi: "3 कार्ड निकालें", en: "Draw 3 Cards" },
+    ask: { hi: "किस विषय में गाइडेंस चाहिए?", en: "What do you seek guidance on?" },
+  },
+  "yes-no": {
+    h1: { hi: "हाँ या नहीं टैरो", en: "Yes or No Tarot" },
+    draw: { hi: "जवाब का कार्ड निकालें", en: "Draw the Answer Card" },
+    ask: { hi: "जैसे: क्या मुझे यह नौकरी लेनी चाहिए?", en: "For example: should I take this job?" },
+  },
+  daily: {
+    h1: { hi: "आज का टैरो कार्ड", en: "Tarot Card of the Day" },
+    draw: { hi: "आज का कार्ड निकालें", en: "Draw Today's Card" },
+    ask: { hi: "", en: "" },
+  },
+};
+
+const ANSWER: Record<TarotYesNoResult["answer"], { hi: string; en: string; textHi: string; textEn: string }> = {
+  Yes: { hi: "हाँ", en: "Yes", textHi: "कार्ड का इशारा हाँ की तरफ़ है।", textEn: "The card leans towards yes." },
+  No: { hi: "नहीं", en: "No", textHi: "कार्ड का इशारा अभी ना की तरफ़ है।", textEn: "The card leans towards no for now." },
+  Maybe: {
+    hi: "शायद", en: "Maybe", textHi: "कार्ड साफ़ हाँ या ना नहीं कह रहा। थोड़ा रुककर, पूरी बात देखकर फ़ैसला लें।",
+    textEn: "The card gives no clear yes or no. Wait a little and look at the whole matter before you decide.",
+  },
+};
+
+// Today's card stays the same until the visitor's own midnight: it is kept in their browser only.
+const DAY_KEY = "tarot-day";
+const dayListeners = new Set<() => void>();
+const onDay = (cb: () => void) => { dayListeners.add(cb); return () => { dayListeners.delete(cb); }; };
+const localDay = () => new Date().toLocaleDateString("en-CA");
+function keptDay(): string | null {
+  try {
+    const kept = window.localStorage.getItem(DAY_KEY);
+    return kept?.startsWith(localDay()) ? kept : null;
+  } catch { return null; }
+}
+function keepDay(reading: Reading) {
+  try { window.localStorage.setItem(DAY_KEY, `${localDay()} ${JSON.stringify(reading)}`); } catch { /* storage off: the card is shown, not kept */ }
+  dayListeners.forEach((cb) => cb());
+}
+
+export default function TarotTool({ kind = "three" }: { kind?: TarotKind }) {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
   const [question, setQuestion] = useKept("question", "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useKept<TarotResult | null>("result", null);
+  const [drawn, setResult] = useKept<Reading | null>("result", null);
+  const kept = useSyncExternalStore(onDay, kind === "daily" ? keptDay : () => null, () => null);
+  const today = useMemo<Reading | null>(() => (kept ? JSON.parse(kept.slice(kept.indexOf(" ") + 1)) : null), [kept]);
+  const result = drawn ?? today;
+  const words = WORDS[kind];
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useArrival(resultRef, result);
+  useArrival(resultRef, drawn);
 
   // Back button clears the drawn spread (returning to the question) instead of leaving the page.
-  useBackStep(!!result, "tarotResult", () => {
+  useBackStep(!!drawn && kind !== "daily", "tarotResult", () => {
     setResult(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -45,8 +109,14 @@ export default function TarotTool() {
     setError("");
     setResult(null);
     try {
-      const data = await fetchTarot({ question: question || undefined, spread: "three_card" });
-      setResult(data);
+      if (kind === "yes-no") {
+        const { card, ...rest } = await fetchTarotYesNo(question || undefined);
+        setResult({ ...rest, cards: [card] });
+      } else {
+        const data = await fetchTarot(kind === "daily" ? { spread: "single" } : { question: question || undefined, spread: "three_card" });
+        setResult(data);
+        if (kind === "daily") keepDay({ cards: data.cards, question: null });
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t("form.error"));
     } finally {
@@ -54,10 +124,12 @@ export default function TarotTool() {
     }
   }
 
-  const positions = isHi ? ["अतीत", "वर्तमान", "भविष्य"] : ["Past", "Present", "Future"];
+  const positions = kind === "yes-no" ? [isHi ? "आपका कार्ड" : "Your card"]
+    : kind === "daily" ? [isHi ? "आज का कार्ड" : "Today's card"]
+    : isHi ? ["अतीत", "वर्तमान", "भविष्य"] : ["Past", "Present", "Future"];
   // The asked question, or the API's "General guidance" label when none was asked.
-  const asked = pickField(result, "question", isHi);
-  const positionMeaning = isHi
+  const asked = kind === "daily" ? "" : pickField(result, "question", isHi);
+  const positionMeaning = kind !== "three" ? [] : isHi
     ? ["जो ऊर्जा इस स्थिति को यहाँ तक लाई", "अभी आपके इर्द-गिर्द क्या एक्टिव है", "यही रुख रहा तो संभावित दिशा"]
     : ["The energy that brought this here", "What is active around you now", "The likely direction if this course holds"];
   const suitHi: Record<string, string> = {
@@ -78,11 +150,29 @@ export default function TarotTool() {
   return (
     <section className="section">
       <div className="container" style={{ maxWidth: "800px" }}>
-        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? "टैरो कार्ड रीडिंग" : "Tarot Reading"}</h1>
-        <p className="section-heading-hi devanagari">{isHi ? "Tarot Reading" : "टैरो कार्ड रीडिंग"}</p>
+        <h1 className={`section-heading${isHi ? " devanagari" : ""}`}>{isHi ? words.h1.hi : words.h1.en}</h1>
+        <p className="section-heading-hi devanagari">{isHi ? words.h1.en : words.h1.hi}</p>
+
+        <nav className="tarot-kinds" aria-label={isHi ? "टैरो रीडिंग चुनें" : "Choose a tarot reading"}>
+          {KINDS.map((k) => (
+            <Link key={k.kind} href={k.href} aria-current={k.kind === kind ? "page" : undefined}>{isHi ? k.hi : k.en}</Link>
+          ))}
+        </nav>
 
         <div className="tool-explainer" style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          {isHi ? (
+          {kind === "yes-no" ? (
+            <p className={isHi ? "devanagari" : undefined}>
+              {isHi
+                ? <>मन में एक सीधा सवाल रखें, जिसका जवाब हाँ या नहीं में हो सके, और <span className="hl">एक कार्ड</span> निकालें। कार्ड इशारा करता है, <span className="hl">फ़ैसला आपका ही रहता है</span>।</>
+                : <>Hold one plain question in mind, one that can be answered with yes or no, and draw <span className="hl">one card</span>. The card gives a hint; <span className="hl">the decision stays yours</span>.</>}
+            </p>
+          ) : kind === "daily" ? (
+            <p className={isHi ? "devanagari" : undefined}>
+              {isHi
+                ? <>सुबह एक कार्ड निकालें और देखें कि आज किस बात पर ध्यान देना है। <span className="hl">दिन में एक ही कार्ड</span> निकलता है: दोबारा खोलने पर वही दिखेगा, नया कार्ड कल।</>
+                : <>Draw one card in the morning and see what to pay attention to today. It is <span className="hl">one card a day</span>: open the page again and you see the same one, a new one comes tomorrow.</>}
+            </p>
+          ) : isHi ? (
             <p className="devanagari">
               यह <span className="hl">3-कार्ड स्प्रेड</span> — अतीत, वर्तमान, भविष्य — आपकी स्थिति की ऊर्जा को
               एक कहानी के रूप में दिखाता है। कार्ड <span className="hl">भाग्य तय नहीं करते</span>, वे इस क्षण की
@@ -104,28 +194,37 @@ export default function TarotTool() {
 
         <PatrikaFrame style={{ marginBottom: "1.5rem" }}>
           <form onSubmit={handleDraw}>
-            <div className="form-group">
+            {kind !== "daily" && <div className="form-group">
               <label className="form-label" htmlFor="question">
-                {isHi ? "आपका सवाल (ऑप्शनल)" : "Your Question (optional)"}
+                {kind === "yes-no" ? (isHi ? "आपका हाँ या नहीं वाला सवाल" : "Your yes or no question") : isHi ? "आपका सवाल (ऑप्शनल)" : "Your Question (optional)"}
               </label>
               <input
                 id="question"
                 type="text"
                 className="form-input"
-                placeholder={isHi ? "किस विषय में गाइडेंस चाहिए?" : "What do you seek guidance on?"}
+                placeholder={isHi ? words.ask.hi : words.ask.en}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 maxLength={200}
               />
               <span className="form-hint">
-                {isHi
+                {kind === "yes-no" ? (isHi
+                  ? "एक बार में एक ही सवाल पूछें। लिखना ज़रूरी नहीं, मन में रखकर भी कार्ड निकाल सकते हैं।"
+                  : "Ask one question at a time. You may leave this empty and simply hold it in mind.")
+                  : isHi
                   ? "पारंपरिक तरीके के अनुसार, कार्ड निकालते समय यह सवाल मन में रखें — इससे नीचे के अर्थ आपकी स्थिति से जोड़ना आसान होगा। खाली छोड़ने पर सामान्य रीडिंग मिलेगी।"
                   : "In classic tarot practice, holding this question in mind while the cards are drawn makes the meanings below easier to relate to your situation. Leave it blank for a general reading."}
               </span>
-            </div>
-            <button type="submit" className="btn btn-primary" disabled={loading} style={{ width: "100%" }}>
-              {loading ? t("form.loading") : isHi ? "3 कार्ड निकालें" : "Draw 3 Cards"}
-            </button>
+            </div>}
+            {today && kind === "daily" ? (
+              <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", margin: 0 }}>
+                {isHi ? "आपका आज का कार्ड निकल चुका है। नया कार्ड कल निकालें।" : "Your card for today is drawn. Come back tomorrow for a new one."}
+              </p>
+            ) : (
+              <button type="submit" className="btn btn-primary" disabled={loading} style={{ width: "100%" }}>
+                {loading ? t("form.loading") : isHi ? words.draw.hi : words.draw.en}
+              </button>
+            )}
           </form>
         </PatrikaFrame>
 
@@ -148,15 +247,24 @@ export default function TarotTool() {
               </p>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
+            {result.answer && (
+              <div className="tarot-answer">
+                <strong className={isHi ? "devanagari" : undefined}>{isHi ? ANSWER[result.answer].hi : ANSWER[result.answer].en}</strong>
+                <p className={isHi ? "devanagari" : undefined}>{isHi ? ANSWER[result.answer].textHi : ANSWER[result.answer].textEn}</p>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gridTemplateColumns: kind === "three" ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 200px)", justifyContent: "center", gap: "1rem", marginBottom: "1rem" }}>
               {result.cards.map((card, i) => (
                 <div key={i} style={{ textAlign: "center" }}>
                   <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.8rem", fontWeight: 800, letterSpacing: "0.06em", color: "var(--maroon-deep)", marginBottom: "0.1rem" }}>
                     {positions[i] ?? card.position}
                   </div>
-                  <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.62rem", color: "var(--muted)", marginBottom: "0.5rem", minHeight: "2em", lineHeight: 1.3 }}>
-                    {positionMeaning[i] ?? ""}
-                  </div>
+                  {positionMeaning[i] && (
+                    <div className={isHi ? "devanagari" : undefined} style={{ fontSize: "0.62rem", color: "var(--muted)", marginBottom: "0.5rem", minHeight: "2em", lineHeight: 1.3 }}>
+                      {positionMeaning[i]}
+                    </div>
+                  )}
                   {/* Rider-Waite scan (public domain, 1909) — reversed cards render upside-down.
                       Plain <img>: the static export serves images as-is (images.unoptimized). */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}

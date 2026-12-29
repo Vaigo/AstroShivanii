@@ -7,7 +7,7 @@ import { EBOOK_PRICE } from "@/lib/rashifal2027";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import MuhurtaCity from "@/components/MuhurtaCity";
-import { MuhurtaCards, MuhurtaTable } from "@/components/MuhurtaList";
+import { MuhurtaCards, MuhurtaTable, MuhurtaYear } from "@/components/MuhurtaList";
 import MuhurtaPastHider from "@/components/MuhurtaPastHider";
 import ShareOnWhatsApp from "@/components/ShareOnWhatsApp";
 import {
@@ -133,6 +133,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const copy = PURPOSE_COPY[def.purpose];
   const months = liveMonthPages.filter((p) => p.def.purpose === def.purpose);
   const monthPage = (rows: FinderDate[]) => months.find((p) => rows[0].date.startsWith(p.key));
+  // every month and its dates on one screen; late in the year, with a month or two left, the lists below are enough
+  const wholeYear = !over && byMonth.size > 2;
 
   return (
     <section className="section">
@@ -167,12 +169,18 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               path={`/muhurta/${def.slug}/`}
             />
             <p className="mu-months">
-              {months.map((p) => <Link key={p.key} href={monthPageHref(p)}>{monthNameHi(p)}</Link>)}
-              {!over && [...byMonth.entries()].filter(([, rows]) => !monthPage(rows)).map(([month, rows]) => (
-                <span key={month} data-mu-month={`m-${rows[0].date.slice(0, 7)}`}><a href={`#m-${rows[0].date.slice(0, 7)}`}>{month}</a></span>
-              ))}
+              {!wholeYear && months.map((p) => <Link key={p.key} href={monthPageHref(p)}>{monthNameHi(p)}</Link>)}
               {nextYearPage && <Link href={`/muhurta/${nextYearPage.slug}/`}>{nextYearPage.year} की पूरी लिस्ट</Link>}
             </p>
+          </div>
+        )}
+
+        {wholeYear && (
+          <div style={{ margin: "0 0 1.8rem" }}>
+            <h2 className="guide-h2 devanagari" style={{ textAlign: "center" }}>{def.year} की सभी शुभ तारीखें, एक नज़र में</h2>
+            <MuhurtaYear months={[...byMonth.entries()].map(([name, rows]) => ({
+              name: name.split(" ")[0], dates: rows, href: monthPage(rows) ? monthPageHref(monthPage(rows)!) : `#m-${rows[0].date.slice(0, 7)}`,
+            }))} />
           </div>
         )}
 

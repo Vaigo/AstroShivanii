@@ -34,7 +34,7 @@ export async function GET() {
     "",
     "## Free tools",
     at("Free Kundli (birth chart)", "/tools/kundli/"), at("Kundli Matching (Guna Milan)", "/tools/matching/"), at("Sade Sati check", "/tools/sade-sati/"),
-    at("Kaal Sarp Dosha check", "/tools/kaal-sarp-dosha/"), at("Numerology", "/tools/numerology/"), at("Tarot, 3 cards", "/tools/tarot/"), at("Lal Kitab", "/tools/lal-kitab/"),
+    at("Kaal Sarp Dosha check", "/tools/kaal-sarp-dosha/"), at("Numerology", "/tools/numerology/"), at("Tarot, 3 cards", "/tools/tarot/"), at("Yes or no tarot", "/tools/tarot/yes-no/"), at("Tarot card of the day", "/tools/tarot/daily/"), at("Lal Kitab", "/tools/lal-kitab/"),
     "",
     "## Personal readings by Shivanii (flat price, no per-minute charge)",
     ...READINGS.map((r) => at(readingName(r.slug, "en"), `/readings/${r.slug}/`, `₹${r.priceINR.toLocaleString("en-IN")}`)),

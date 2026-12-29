@@ -25,6 +25,24 @@ export function MuhurtaCards({ dates, purpose, year, keep }: { dates: FinderDate
   );
 }
 
+/** The whole year on one screen: every month with its good days. `href` leads to the month's own page or table. */
+export function MuhurtaYear({ months }: { months: { name: string; href: string; dates: FinderDate[] }[] }) {
+  return (
+    <table className="mu-year devanagari">
+      <tbody>
+        {months.map((m) => (
+          <tr key={m.name} data-mu-group>
+            <th scope="row"><a href={m.href}>{m.name}</a></th>
+            <td>
+              {m.dates.map((d) => <span key={d.date} data-mu-date={d.date} className="mu-mo">{Number(d.date.slice(8))}<Star d={d} /></span>)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** One month's good days with all their good hours. */
 export function MuhurtaTable({ rows }: { rows: FinderDate[] }) {
   return (

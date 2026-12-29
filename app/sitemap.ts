@@ -57,6 +57,8 @@ const TOOLS = [
   "matching",
   "rashifal",
   "tarot",
+  "tarot/yes-no",
+  "tarot/daily",
   "sade-sati",
   "numerology",
   "baal-kundli",

@@ -9,6 +9,7 @@ import type {
   AshtakootResult,
   RashifalDailyResult,
   TarotResult,
+  TarotYesNoResult,
   SadeSatiResult,
   PanchangFullResult,
   RahuKaalResult,
@@ -72,6 +73,10 @@ export function fetchRashifal(date?: string, tz = 5.5): Promise<RashifalDailyRes
 
 export function fetchTarot(req: TarotRequest): Promise<TarotResult> {
   return post("/v1/tarot/draw", req);
+}
+
+export function fetchTarotYesNo(question?: string): Promise<TarotYesNoResult> {
+  return post("/v1/tarot/yes-no", { question });
 }
 
 export function fetchSadeSati(

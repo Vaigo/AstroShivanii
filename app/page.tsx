@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import HomePage from "@/components/HomePage";
 
 export const metadata: Metadata = {
-  title: "Astrologer Shivanii — ज्योतिषी शिवानी से ऑनलाइन परामर्श, ₹499 से",
+  // "Shivani astrologer" is how people type the name (Search Console, Dec 2026)
+  title: "Astrologer Shivani (AstroShivanii) — ज्योतिषी शिवानी से परामर्श, ₹499 से",
   description:
     "शादी, नौकरी, पैसा या घर का सवाल ज्योतिषी शिवानी से पूछें। वे ख़ुद कुंडली देखकर 24 घंटे में WhatsApp पर जवाब देती हैं। पहले 10 मिनट की बात मुफ़्त।",
   openGraph: {

@@ -17,6 +17,15 @@ export interface BirthRequest {
   gender?: "male" | "female";
 }
 
+/** /v1/tarot/yes-no: one card and what it says to the question. A reversed card is always "No". */
+export interface TarotYesNoResult {
+  question: string | null;
+  question_hi?: string;
+  card: TarotCard;
+  answer: "Yes" | "No" | "Maybe";
+  answer_hi: string;
+}
+
 /** /v1/milan/ashtakoot — the live schema really is person1/person2. */
 export interface MilanRequest {
   person1: BirthRequest;

@@ -28,11 +28,6 @@ export default function MuhurtaPastHider() {
     document.querySelectorAll<HTMLElement>("[data-mu-group]").forEach((g) => {
       if (!g.querySelector("[data-mu-date]:not([hidden])")) g.hidden = true;
     });
-    // 4. month links whose section is gone
-    document.querySelectorAll<HTMLElement>("[data-mu-month]").forEach((l) => {
-      const target = document.getElementById(l.dataset.muMonth ?? "");
-      if (!target || target.hidden) l.hidden = true;
-    });
   }, []);
   return null;
 }

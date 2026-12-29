@@ -48,4 +48,9 @@ Rules that keep a bad build from shipping wrong or empty pages:
   `lib/year-links.ts`, the new year's folders beside `app/grahan-2027` and `app/gochar-2027`, the muhurta pages of the year in
   `lib/muhurta-pages.ts`, and the year in the titles of the tools sade-sati, personal-year and varshphal-yearly.
 - **Titles and descriptions:** `fit(limit, ...choices)` in `lib/seo.ts` takes the first wording that is short enough for a search result.
+- **Words people type:** a muhurta page's own `title` in `lib/muhurta-pages.ts` wins over the usual one; the words come from Search Console
+  ("जमीन", "प्लॉट", "गाड़ी", "बाइक"; Dec 2026). Its description names the next real dates.
+- **Tarot:** `/tools/tarot/`, `/tools/tarot/yes-no/` and `/tools/tarot/daily/` are one page (`TarotPage.tsx`, `TarotTool.tsx`, prop `kind`).
+  `lib/tarot-majors.ts` is written from the API's own card data: change a meaning there first, never here.
+- **Fonts:** only three are preloaded (`app/layout.tsx`). Ten made the first paint of a slow phone 0.4 to 0.8 s later.
 - After a change compare the vrat dates with the published almanac (Delhi), and look at a page of each family at 320 to 412 px.

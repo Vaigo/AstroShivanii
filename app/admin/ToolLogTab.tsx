@@ -26,6 +26,7 @@ const TOOL_NAMES: Record<string, string> = {
   "/v1/rashifal/daily": "Rashifal · daily",
   "/v1/rashifal/weekly": "Rashifal · weekly",
   "/v1/tarot/draw": "Tarot",
+  "/v1/tarot/yes-no": "Tarot: yes or no",
   "/v1/transits/sade-sati": "Sade Sati",
   "/v1/rajyog/special-yogas": "Kaal Sarp dosha",
   "/v1/lalkitab/full": "Lal Kitab",

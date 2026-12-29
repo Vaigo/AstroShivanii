@@ -1,35 +1,14 @@
 import type { Metadata } from "next";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import TarotTool from "./TarotTool";
 import type { FaqItem } from "@/lib/faq";
-import RelatedLinks from "@/components/RelatedLinks";
-import ToolFaq from "@/components/ToolFaq";
-import EbookPromo from "@/components/EbookPromo";
-import { EBOOK_PRICE } from "@/lib/rashifal2027";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
+import TarotPage from "./TarotPage";
 
 export const metadata: Metadata = {
-  // English first (owner, 2026-12-12): Search Console showed the English searches ("free instant tarot reading",
-  // "online tarot deck shuffle", "free daily tarot") at position 7-9 with no clicks under the Hindi-first title.
-  // Only this page; the page itself stays Hindi-first.
-  title: "Free Tarot Card Reading Online — Instant 3 Cards | मुफ्त टैरो",
+  // In the words people type (Search Console, Dec 2026): the clicks come from "tarot card reading free in hindi" and
+  // "free 3 card tarot reading in hindi"; "three tarot card reading" and "3 card tarot" are shown but not opened.
+  title: { absolute: "Free 3 Card Tarot Reading in Hindi, Online — मुफ्त टैरो कार्ड रीडिंग" },
   description:
-    "Free instant tarot reading online: shuffle the deck and draw 3 cards (past, present, future), with meanings in English and Hindi. No sign-up. मुफ्त टैरो कार्ड रीडिंग, हिंदी में।",
+    "Free tarot card reading in Hindi: shuffle the deck, draw 3 cards (past, present, future). हर कार्ड का मतलब आसान हिंदी में। हाँ या नहीं और आज का कार्ड भी, बिना साइन-अप।",
   alternates: { canonical: "/tools/tarot/" },
-};
-
-const appJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Tarot Card Reading",
-  description:
-    "Free 3-card tarot reading — past, present, future — using the classic Rider-Waite-Smith deck.",
-  url: `${SITE_URL}/tools/tarot/`,
-  applicationCategory: "LifestyleApplication",
-  operatingSystem: "Any",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-  provider: { "@type": "Person", name: "Shivanii", url: `${SITE_URL}/about/` },
 };
 
 const FAQS: FaqItem[] = [
@@ -75,36 +54,15 @@ const FAQS: FaqItem[] = [
   },
 ];
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q.hi,
-    acceptedAnswer: { "@type": "Answer", text: f.a.hi },
-  })),
-};
-
 export default function Page() {
   return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <div className="container" style={{ maxWidth: "860px", paddingTop: "1rem" }}>
-        <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Free Tools", nameHi: "फ्री टूल्स", href: "/tools" }, { name: "Tarot Reading", nameHi: "टैरो कार्ड रीडिंग" }]} />
-      </div>
-      <TarotTool />
-      <div className="container" style={{ maxWidth: "760px", margin: "-2rem auto 0", padding: "0 1rem 2.5rem", textAlign: "center" }}>
-        <p style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-          <RelatedLinks links={[{ href: "/tools/turant-uttar", en: "Turant Uttar — Instant Answer", hi: "तुरंत उत्तर" }, { href: "/readings/ask-one-question", en: "Ask Shivanii Directly", hi: "शिवानी जी से सीधे पूछें" }]} />
-        </p>
-      </div>
-      <div className="container" style={{ maxWidth: "860px", paddingBottom: "2.5rem" }}>
-        <EbookPromo price={EBOOK_PRICE} />
-        <article className="guide-article">
-          <ToolFaq faqs={FAQS} />
-        </article>
-      </div>
-    </>
+    <TarotPage
+      kind="three"
+      path="/tools/tarot/"
+      name="Tarot Reading"
+      nameHi="टैरो कार्ड रीडिंग"
+      description="Free 3-card tarot reading — past, present, future — using the classic Rider-Waite-Smith deck."
+      faqs={FAQS}
+    />
   );
 }
