@@ -388,7 +388,11 @@ export default function TarotTool({ kind = "three" }: { kind?: TarotKind }) {
 
             <Divider />
             <ResultCTA
-              hook={{
+              question={kind === "daily" ? "" : question.trim()}
+              hook={question.trim() && kind !== "daily" ? {
+                en: "The cards show how things feel right now. For a clear answer, Shivanii studies your birth chart herself and replies on WhatsApp within 24 hours.",
+                hi: "कार्ड बताते हैं कि अभी हालात कैसे हैं। साफ़ जवाब के लिए शिवानी जी ख़ुद आपकी कुंडली देखती हैं और 24 घंटे में WhatsApp पर जवाब देती हैं।",
+              } : {
                 en: "The cards show how things feel right now. If one question is on your mind (job, marriage, money), your birth chart gives a clearer answer to it.",
                 hi: "कार्ड बताते हैं कि अभी हालात कैसे हैं। अगर मन में कोई एक सवाल है (नौकरी, शादी, पैसा), तो उसका साफ़ जवाब आपकी कुंडली से मिलता है।",
               }}

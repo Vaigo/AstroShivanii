@@ -538,6 +538,10 @@ a:hover { color: var(--saffron); }
   opacity: 0.8;
 }
 
+.book-link { background: none; border: none; padding: 0; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--maroon); text-decoration: underline; }
+.soft-cta .cta-question { font-size: 1rem; color: var(--gold-pale); overflow-wrap: anywhere; margin-bottom: 0.6rem; }
+.soft-cta .cta-main { display: block; max-width: 26rem; margin: 0 auto 0.75rem; }
+
 /* ─── Nav underline hover ───────────────────────────────────────────────────── */
 .nav-links a {
   position: relative;

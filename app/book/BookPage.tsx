@@ -8,13 +8,14 @@ import Divider from "@/components/Divider";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { READINGS, readingName, getReading } from "@/lib/readings";
-import { createPaymentOrder, verifyPayment, SiteApiError } from "@/lib/api/site";
+import { accountReceiptEmail, createPaymentOrder, verifyPayment, SiteApiError } from "@/lib/api/site";
 import BirthForm from "@/components/BirthForm";
 import ConfirmationEmailNote, { deliverableEmail } from "@/components/ConfirmationEmailNote";
 import type { BirthRequest } from "@/lib/api/types";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import { waLink } from "@/lib/config";
 import { useKept } from "@/lib/useKept";
+import { carriedQuestion, carryQuestion } from "@/lib/askCarry";
 
 const RAZORPAY_KEY = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "";
 
@@ -71,7 +72,11 @@ function BookForm() {
   const [city, setCity] = useKept("city", "");
   const [partner, setPartner] = useKept("partner", { dob: "", tob: "", city: "" });
   const [gender, setGender] = useKept<"male" | "female" | "">("gender", "");
-  const [notes, setNotes] = useKept("notes", "");
+  // The question typed under a tarot result comes along; it is taken once, so a later visit starts empty.
+  const [brought] = useKept("brought", carriedQuestion());
+  const [notes, setNotes] = useKept("notes", brought);
+  useEffect(() => { carryQuestion(""); }, []);
+  const [wantsReceipt, setWantsReceipt] = useKept("wantsReceipt", false);
   const [callSlot, setCallSlot] = useKept("callSlot", "");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -109,6 +114,8 @@ function BookForm() {
   // Ask-Shivanii-directly: the question IS the product — an order without
   // one is unfulfillable, so the notes field becomes a required question box.
   const isAskQuestion = slug === "ask-one-question";
+  // Whoever came to ask one question sees no list of other readings above it.
+  const askOnly = isAskQuestion && initialSlug === "ask-one-question";
   // Matching needs the other person's birth details as well.
   const isMatching = slug === "marriage-matching";
 
@@ -133,6 +140,11 @@ function BookForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!reading) return;
+    // The answer goes to this number and the email is optional here, so a number that is too short must not pass.
+    if (isAskQuestion && whatsapp.replace(/\D/g, "").length < 10) {
+      setError(isHi ? "WhatsApp नंबर पूरा लिखें, जवाब इसी नंबर पर आएगा।" : "Please write the full WhatsApp number, the answer comes there.");
+      return;
+    }
     setLoading(true);
     setError("");
 
@@ -175,7 +187,7 @@ function BookForm() {
           /* 3. Verify the signature server-side — marks the booking 'paid' */
           try {
             await verifyPayment(r);
-            const to = deliverableEmail(email);
+            const to = deliverableEmail(email) || accountReceiptEmail(); // the server picks the address in the same order
             setConfirmationTo(to);
             setSuccess(true);
             try { window.sessionStorage.setItem("book-success", JSON.stringify({ slug, at: Date.now(), email: to })); } catch { /* non-fatal */ }
@@ -305,11 +317,20 @@ function BookForm() {
       />
       {isAskQuestion && (
         <span className={`form-hint${isHi ? " devanagari" : ""}`}>
-          {isHi
+          {brought && notes === brought
+            ? (isHi ? "आपका सवाल यहां आ गया है। चाहें तो थोड़ा और लिख दें।" : "Your question is here already. Add a little more if you like.")
+            : isHi
             ? "यह सवाल सीधे शिवानी जी के पास जाता है।"
             : "This goes straight to Shivanii."}
         </span>
       )}
+    </div>
+  );
+
+  const whatsappField = (
+    <div className="form-group">
+      <label className="form-label" htmlFor="whatsapp">{t("book.whatsapp")}</label>
+      <input id="whatsapp" type="tel" className="form-input" autoComplete="tel" required maxLength={20} placeholder="+91 9XXXXXXXXX" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
     </div>
   );
 
@@ -319,7 +340,7 @@ function BookForm() {
     <PatrikaFrame>
       <form onSubmit={handleSubmit}>
         {/* Reading selector */}
-        <div className="form-group">
+        {!askOnly && <div className="form-group">
           <label className="form-label" htmlFor="reading">{t("book.selectReading")}</label>
           <select
             id="reading"
@@ -333,32 +354,31 @@ function BookForm() {
               </option>
             ))}
           </select>
-        </div>
+        </div>}
 
         {/* a visitor who came to ask writes the question first, the details after it */}
         {isAskQuestion && notesField}
 
-        <Divider />
+        {!isAskQuestion && <Divider />}
 
         {/* Contact details */}
         <div className="form-2col">
           <div className="form-group">
             <label className="form-label" htmlFor="name">{t("book.name")}</label>
-            <input id="name" type="text" className="form-input" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+            <input id="name" type="text" className="form-input" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">{t("book.email")}</label>
-            <input id="email" type="email" className="form-input" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
+          {isAskQuestion ? whatsappField : (
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">{t("book.email")}</label>
+              <input id="email" type="email" className="form-input" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+          )}
         </div>
 
-        <div className="form-group">
-          <label className="form-label" htmlFor="whatsapp">{t("book.whatsapp")}</label>
-          <input id="whatsapp" type="tel" className="form-input" required maxLength={20} placeholder="+91 9XXXXXXXXX" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
-        </div>
+        {!isAskQuestion && whatsappField}
 
         {/* Birth details */}
-        <Divider />
+        {!isAskQuestion && <Divider />}
         {isKundliReport ? (
           <>
             <BirthForm keep="birth" embedded onChange={setBirthPlace} />
@@ -416,6 +436,20 @@ function BookForm() {
         )}
 
         {!isAskQuestion && notesField}
+
+        {/* The answer comes on WhatsApp, so the email is only for the receipt and nobody has to give it. */}
+        {isAskQuestion && (wantsReceipt ? (
+          <div className="form-group">
+            <label className="form-label" htmlFor="email">{isHi ? "ईमेल, रसीद के लिए (ज़रूरी नहीं)" : "Email for the receipt (optional)"}</label>
+            <input id="email" type="email" className="form-input" autoComplete="email" maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+        ) : (
+          <p style={{ marginBottom: "1rem" }}>
+            <button type="button" className={isHi ? "book-link devanagari" : "book-link"} onClick={() => setWantsReceipt(true)}>
+              {isHi ? "रसीद ईमेल पर भी चाहिए?" : "Want the receipt by email too?"}
+            </button>
+          </p>
+        ))}
 
         {error && <p className="form-error" style={{ marginBottom: "1rem" }}>{pickMessageLang(error, isHi)}</p>}
 
@@ -475,6 +509,13 @@ function BookForm() {
             >
               {isHi ? "पहले बात करनी है? 10 मिनट मुफ़्त, WhatsApp पर समय लें" : "Want to talk first? 10 minutes free, fix a time on WhatsApp"}
             </a>
+          </p>
+        )}
+        {askOnly && (
+          <p className={isHi ? "devanagari" : undefined} style={{ textAlign: "center", fontSize: "0.85rem", marginTop: "0.6rem" }}>
+            <Link href="/readings" style={{ color: "var(--muted)", textDecoration: "underline" }}>
+              {isHi ? "बाकी परामर्श और उनके दाम देखें" : "See the other readings and prices"}
+            </Link>
           </p>
         )}
       </form>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { waLink } from "@/lib/config";
 import Icon from "./Icon";
+import { carryQuestion } from "@/lib/askCarry";
 
 interface ResultCTAProps {
   /** What the full personal reading covers — shown as an honest 🔒 list.
@@ -18,11 +19,13 @@ interface ResultCTAProps {
   /** Hide the "तुरंत उत्तर ₹149" button — set this on the Turant Uttar tool's
    *  own CTA, since offering that product from within itself is circular. */
   hideTurantUttar?: boolean;
+  /** The question the visitor typed in this tool. The first button then takes it along to Shivanii's own form. */
+  question?: string;
 }
 
 /** Shared conversion block for all free tools: honest locked list +
  *  result-aware hook + WhatsApp (pre-filled) + book-reading CTAs. */
-export default function ResultCTA({ locked, hook, waText, reading, hideTurantUttar }: ResultCTAProps) {
+export default function ResultCTA({ locked, hook, waText, reading, hideTurantUttar, question }: ResultCTAProps) {
   const { lang } = useI18n();
   const isHi = lang === "hi";
 
@@ -49,7 +52,13 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
       <div className="soft-cta" style={{ marginTop: "1rem" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/shivanii-profile-240.webp" srcSet="/shivanii-profile-120.webp 120w, /shivanii-profile-240.webp 240w" sizes="72px" alt={isHi ? "ज्योतिषी शिवानी" : "Astrologer Shivanii"} width={72} height={72} loading="lazy" className="soft-cta-face" />
+        {question && <p className="cta-question">{isHi ? "आपका सवाल: " : "Your question: "}“{question}”</p>}
         <p>{isHi ? hook.hi : hook.en}</p>
+        {question && (
+          <Link href="/book?reading=ask-one-question" className="btn btn-primary cta-main" onClick={() => carryQuestion(question)}>
+            {isHi ? "यही सवाल शिवानी जी से पूछें ₹499" : "Ask Shivanii this question ₹499"}
+          </Link>
+        )}
         <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
           <a
             href={waLink(waText)}
@@ -60,18 +69,22 @@ export default function ResultCTA({ locked, hook, waText, reading, hideTurantUtt
             {isHi ? "WhatsApp पर पूछें" : "Ask on WhatsApp"}
           </a>
           {!hideTurantUttar && (
-            <Link href="/tools/turant-uttar" className="btn btn-primary">
+            <Link href="/tools/turant-uttar" className={question ? "btn btn-ghost" : "btn btn-primary"}>
               {isHi ? "तुरंत उत्तर पाएं ₹149" : "Get Instant Answer ₹149"}
             </Link>
           )}
-          <Link href={reading.href} className="btn btn-ghost">
-            {isHi ? reading.labelHi : reading.labelEn}
-          </Link>
+          {!question && (
+            <Link href={reading.href} className="btn btn-ghost">
+              {isHi ? reading.labelHi : reading.labelEn}
+            </Link>
+          )}
         </div>
         <p className="cta-note" style={{ fontSize: "0.75rem", marginTop: "0.6rem" }}>
-          {isHi
+          {question
+            ? (isHi ? "आपका सवाल साथ जाएगा, दोबारा नहीं लिखना होगा" : "Your question goes along, no need to write it again")
+            : (isHi
             ? "आपका रिज़ल्ट मैसेज में पहले से जुड़ा होगा"
-            : "Your result summary is pre-filled in the message"}
+            : "Your result summary is pre-filled in the message")}
         </p>
       </div>
     </div>

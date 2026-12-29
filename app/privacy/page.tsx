@@ -17,8 +17,8 @@ export default function PrivacyPage() {
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Data we collect</h2>
           <p style={{ marginBottom: "1rem" }}>
-            When you book a reading, we collect your name, email address, WhatsApp number, and birth details
-            (date, time, and place of birth). We use this information solely to provide the astrology reading
+            When you book a reading, we collect your name, WhatsApp number, birth details (date, time, and place of
+            birth), what you ask or write to us, and your email address where you give it. We use this information solely to provide the astrology reading
             you requested.
           </p>
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>How we use your data</h2>
