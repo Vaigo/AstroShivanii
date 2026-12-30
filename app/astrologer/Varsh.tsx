@@ -10,11 +10,12 @@ import { varshLines } from "./glance";
 import Pravesh from "./Pravesh";
 import Tripataki from "./Tripataki";
 import { City, useHere } from "./Strips";
-import { ChartCard, Csv, Dot, G, Glance, gname, Needle, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
+import { ChartCard, Csv, Dot, G, Glance, gname, Life, PageHead, say, sname, StyleSwitch, Switch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 
 const LABEL: Record<string, [string, string, "good" | "mid" | "bad" | ""]> = { very_strong: ["अति बली", "Very strong", "good"], strong: ["बली", "Strong", "good"], ordinary: ["मध्यम", "Ordinary", "mid"], weak: ["निर्बल", "Weak", "bad"] };
 
 export default function Varsh({ client, chart, hi, style, setStyle }: ToolProps & { chart: ChartData }) {
+  const dayMonth = (iso: string) => fmtDate(iso, hi).split(" ").slice(0, 2).join(" ");
   const birthYear = +client.dob.slice(0, 4), today = nowAt(HERE_TZ()), thisYear = +today.slice(0, 4);
   // the year running today: before this year's birthday it began last year
   const [year, setYear] = useState(() => Math.max(birthYear, today.slice(5, 10) < client.dob.slice(5) ? thisYear - 1 : thisYear));
@@ -62,11 +63,17 @@ export default function Varsh({ client, chart, hi, style, setStyle }: ToolProps 
         </section>
       </div>
       <h2 className="wb-sub"><Word>{hi ? "मुद्दा दशा" : "Mudda dasha"}</Word></h2>
-      <div className="wb-life">{d.mudda.map((p) => { const w = ((Date.parse(p.end_date) - Date.parse(p.start_date)) / span) * 100; return <div key={p.start_date} className="seg" style={{ width: `${w}%`, borderTopColor: GRAHA[p.planet].color }} title={`${gname(p.planet, hi)} ${fmtDate(p.start_date, hi)} – ${fmtDate(p.end_date, hi)}`}><b className={w < 7 ? "short" : ""}><span>{gname(p.planet, hi)}</span><i>{hi ? GRAHA[p.planet].shortHi : GRAHA[p.planet].shortEn}</i></b>{w >= 5 && <small>{fmtDate(p.start_date, hi).split(" ").slice(0, 2).join(" ")}</small>}</div>; })}
-        <Needle x={nowX} text={todayYear(today, hi)} /></div>
+      <Life hi={hi} x={nowX} text={todayYear(today, hi)} list={d.mudda.map((p) => {
+        const w = ((Date.parse(p.end_date) - Date.parse(p.start_date)) / span) * 100;
+        return { key: p.start_date, name: gname(p.planet, hi), short: hi ? GRAHA[p.planet].shortHi : GRAHA[p.planet].shortEn, color: GRAHA[p.planet].color, w, cls: w < 7 ? "short" : "", small: w >= 5 && dayMonth(p.start_date),
+          when: `${dayMonth(p.start_date)} – ${dayMonth(p.end_date)}`, said: `${gname(p.planet, hi)} ${fmtDate(p.start_date, hi)} – ${fmtDate(p.end_date, hi)}`, now: p.start_date <= today && today < p.end_date };
+      })} />
       <h2 className="wb-sub"><Word>{hi ? "पात्यायिनी दशा" : "Patyayini dasha"}</Word></h2>
-      <div className="wb-life">{d.patyayini.map((p) => { const from = Date.parse(d.at), whole = Date.parse(d.patyayini[7].end_time) - from, w = ((Date.parse(p.end_time) - Date.parse(p.start_time)) / whole) * 100, G0 = p.lord === "Lagna" ? null : p.lord, n = G0 ? gname(G0, hi) : hi ? "लग्न" : "Lagna"; return <div key={p.lord} className="seg" style={{ width: `${w}%`, borderTopColor: G0 ? GRAHA[G0].color : "var(--maroon)" }} title={`${n} ${fmtDate(p.start_time, hi)} – ${fmtDate(p.end_time, hi)}`}><b className={w < 7 ? "short" : ""}><span>{n}</span><i>{G0 ? (hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn) : hi ? "ल" : "As"}</i></b>{w >= 5 && <small>{fmtDate(p.start_time, hi).split(" ").slice(0, 2).join(" ")}</small>}</div>; })}
-        <Needle x={((Date.parse(today) - Date.parse(d.at)) / (Date.parse(d.patyayini[7].end_time) - Date.parse(d.at))) * 100} text={todayYear(today, hi)} /></div>
+      <Life hi={hi} x={((Date.parse(today) - Date.parse(d.at)) / (Date.parse(d.patyayini[7].end_time) - Date.parse(d.at))) * 100} text={todayYear(today, hi)} list={d.patyayini.map((p) => {
+        const from = Date.parse(d.at), whole = Date.parse(d.patyayini[7].end_time) - from, w = ((Date.parse(p.end_time) - Date.parse(p.start_time)) / whole) * 100, G0 = p.lord === "Lagna" ? null : p.lord, n = G0 ? gname(G0, hi) : hi ? "लग्न" : "Lagna";
+        return { key: p.lord, name: n, short: G0 ? (hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn) : hi ? "ल" : "As", color: G0 ? GRAHA[G0].color : "var(--maroon)", w, cls: w < 7 ? "short" : "", small: w >= 5 && dayMonth(p.start_time),
+          when: `${dayMonth(p.start_time)} – ${dayMonth(p.end_time)}`, said: `${n} ${fmtDate(p.start_time, hi)} – ${fmtDate(p.end_time, hi)}`, now: p.start_time <= today && today < p.end_time };
+      })} />
       <details className="wb-card wb-more wb-gap"><summary>{hi ? "पात्यायिनी की तारीख़ें" : "The dates of Patyayini"}</summary><Table head={hi ? ["किसकी", "वर्ष कुंडली में अंश", "कब से", "कब तक", "दिन"] : ["Whose", "Degrees in the year chart", "From", "To", "Days"]} on={d.patyayini.find((p) => p.start_time <= today && today < p.end_time)?.lord} rows={d.patyayini.map((p) => ({ key: p.lord, cells: [p.lord === "Lagna" ? <span key="g" className="wb-g"><i className="wb-dot lag" />{hi ? "लग्न" : "Lagna"}</span> : <G key="g" g={p.lord} hi={hi} />, `${p.degrees.toFixed(2)}°`, fmtDate(p.start_time, hi), fmtDate(p.end_time, hi), Math.round(p.days)] }))} /></details>
       <Tripataki {...{ d, client, hi }} />
       <h2 className="wb-sub">{hi ? "मासिक कुंडलियाँ" : "Monthly charts"}</h2>

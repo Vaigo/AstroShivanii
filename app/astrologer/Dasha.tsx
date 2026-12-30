@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import type { Place } from "@/components/PlaceSearch";
 import { fmtDate, GRAHA, nowAt, running, SIGN_LORD, subPeriods, type ChartData, type Client, type Period } from "./data";
 import { dashaLines } from "./glance";
+import { dashaAt } from "./read";
 import { City, inZone, useHere } from "./Strips";
 import { Term, useHelp, Word } from "./Term";
-import { Csv, Dot, Glance, gname, Needle, SendText, sname, Switch, todayYear, useAnswer } from "./ui";
+import { Csv, Dot, Glance, gname, Life, SendText, sname, Switch, todayYear, useAnswer } from "./ui";
 
 const LEVELS = [
   { hi: "महादशा", en: "Maha" }, { hi: "अंतर्दशा", en: "Antar" }, { hi: "प्रत्यंतर", en: "Pratyantar" },
@@ -16,6 +17,7 @@ export interface DashaState {
   /** The opened period of each level; `lists[i]` is where `path[i]` was chosen from. */
   path: Period[]; lists: Period[][]; at: string; isNow: boolean; busy: boolean; failed: boolean;
   open: (level: number, p: Period) => void;
+  into: (maha: Period, antar: Period) => void;
   back: (level: number) => void;
   goTo: (at: string | null) => void;
   /** Whose clock the dates are shown on: the birth place's, or that of the city the person lives in now. */
@@ -63,10 +65,18 @@ export function useDasha(chart: ChartData | null): DashaState {
     }
     setState((s) => ({ ...s, path, lists }));
   }
+  /** A mahadasha and one of its antardashas in one step. */
+  async function into(maha: Period, antar: Period) {
+    const lists = [chart!.dasha.maha, maha.antardashas ?? []];
+    setFailed(false); setBusy(true);
+    try { lists.push(await subPeriods(antar, chart!.tz)); } catch { setFailed(true); }
+    setBusy(false);
+    setState((s) => ({ ...s, path: [maha, antar], lists }));
+  }
   const back = (level: number) => setState((s) => ({ ...s, path: s.path.slice(0, level), lists: s.lists.slice(0, level + 1) }));
   const goTo = (at: string | null) => { if (chart) void walk(chart, at ?? nowAt(chart.tz), at === null); };
   const live = state.chart === chart;
-  return { path: live ? state.path : [], lists: live ? state.lists : [], at: state.at, isNow: state.isNow, busy, failed, open, back, goTo, by, setBy, city, setCity, clock };
+  return { path: live ? state.path : [], lists: live ? state.lists : [], at: state.at, isNow: state.isNow, busy, failed, open, into, back, goTo, by, setBy, city, setCity, clock };
 }
 
 function when(p: Period, level: number, hi: boolean, clock: Clock) {
@@ -139,23 +149,56 @@ export function DashaPanel({ d, dob, hi, onFull }: { d: DashaState; dob: string;
   );
 }
 
+/** Nine periods in one line, each with its own "from" and "to" under the name; the running one stands out as a whole, and the flag over it says today's date (the reader's own, not the birth place's). */
+function Nine({ list, at, dob, hi, months, note, said, open }: { list: Period[]; at: string; dob: string; hi: boolean; months?: boolean; note?: string; said: (p: Period) => string; open: (p: Period) => void }) {
+  const now = running(list, at), t = Date.parse(at), birth = `${dob}T00:00`, x = ((now + 0.5) / list.length) * 100, today = nowAt(-new Date().getTimezoneOffset() / 60);
+  const gone = (p: Period) => Math.max(0, Math.min(100, ((t - Date.parse(p.start_time)) / (Date.parse(p.end_time) - Date.parse(p.start_time))) * 100));
+  const when = (iso: string) => { const [, m, y] = fmtDate(iso < birth ? birth : iso, hi).split(" "); return <span>{months && <u>{m}</u>}{y}</span>; };
+  return (
+    <div className={`wb-nine${hi ? "" : " en"}${months ? " months" : ""}`} style={{ gridTemplateColumns: `auto repeat(${list.length}, minmax(0, 1fr))` }}>
+      {now >= 0 ? <p style={{ "--x": `${x}%` } as React.CSSProperties}><b>{hi ? "आज" : "Today"} {fmtDate(today, hi)}, {hi ? "उम्र" : "age"} {age(today, dob)}</b></p> : <p className="off">{note}</p>}
+      <div aria-hidden="true"><span>{hi ? "से" : "From"}</span><span>{hi ? "तक" : "To"}</span></div>
+      {list.map((p, i) => (
+        <button key={p.start_time} type="button" className={i === now ? "on" : p.end_time <= at ? "gone" : ""} aria-current={i === now || undefined} aria-label={said(p)} title={said(p)} onClick={() => open(p)}>
+          <b>{hi || p.lord.length < 5 ? gname(p.lord, hi) : p.lord.slice(0, 3)}</b>
+          <i style={{ color: GRAHA[p.lord].color }}><s style={{ width: `${gone(p)}%` }} /></i>
+          {when(p.start_time)}{when(p.end_time)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** On a phone, over the chart: the running mahadasha and antardasha as two tabs, and the nine periods of the pressed one in a line. A mahadasha opens its antardashas here, an antardasha opens the dasha page. */
+export function DashaNow({ chart, dob, hi, open, all }: { chart: ChartData; dob: string; hi: boolean; open: (maha: Period, antar: Period) => void; all: () => void }) {
+  const at = nowAt(chart.tz), { maha, antar } = dashaAt(chart, at), [into, setInto] = useState<Period | null>(null);
+  if (!maha || !antar) return null;
+  const birth = `${dob}T00:00`, other = into && into !== maha ? into : null, till = (iso: string) => (hi ? `${iso} तक` : `to ${iso}`), from = (p: Period) => (p.start_time < birth ? birth : p.start_time), years = (p: Period) => `${from(p).slice(0, 4)}–${p.end_time.slice(0, 4)}`, ageAt = (iso: string) => age(iso < birth ? birth : iso, dob), span = (p: Period) => `${fmtDate(p.start_time, hi)} – ${fmtDate(p.end_time, hi)}`;
+  const name = (p: Period, k: 0 | 1) => `${gname(p.lord, hi)} ${hi ? ["महादशा", "अंतर्दशा"][k] : ["mahadasha", "antardasha"][k]}, ${span(p)}`;
+  return (
+    <div className="wb-now">
+      <div className="wb-nowtabs">
+        <button type="button" aria-pressed={!into} onClick={() => setInto(null)}><small>{hi ? "महादशा" : "Mahadasha"}</small><b>{gname(maha.lord, hi)}</b><em>{years(maha)}</em></button>
+        <button type="button" aria-pressed={!!into} onClick={() => setInto(into ?? maha)}>
+          {other ? <><small>{hi ? `${gname(other.lord, hi)} की अंतर्दशा` : `Within ${other.lord}`}</small><b>{years(other)}</b></>
+            : <><small>{hi ? "अंतर्दशा" : "Antardasha"}</small><b>{gname(antar.lord, hi)}</b><em>{till(fmtDate(antar.end_time, hi))}</em></>}
+        </button>
+        <button type="button" className="all" onClick={all}>{hi ? "सभी" : "All"} ›</button>
+      </div>
+      {into ? <Nine key={into.start_time} {...{ at, dob, hi }} months list={(into.antardashas ?? []).filter((p) => p.end_time > birth)} note={hi ? `${gname(into.lord, hi)} महादशा: उम्र ${ageAt(into.start_time)} से ${ageAt(into.end_time)}` : `${into.lord} mahadasha: age ${ageAt(into.start_time)} to ${ageAt(into.end_time)}`} said={(p) => name(p, 1)} open={(p) => open(into, p)} />
+        : <Nine {...{ at, dob, hi }} list={chart.dasha.maha} said={(p) => name(p, 0)} open={setInto} />}
+    </div>
+  );
+}
+
 /** The nine mahadashas from birth to 120 as one ribbon, with a needle on today (or the chosen day). */
 export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: ChartData; dob: string; hi: boolean; at: string; isNow: boolean; chosen?: Period; open: (p: Period) => void }) {
   const maha = chart.dasha.maha, t0 = Date.parse(dob), t1 = Date.parse(maha[8].end_time), x = Date.parse(at);
-  return (
-      <div className="wb-life" aria-label={hi ? "पूरे जीवन की महादशाएँ" : "Mahadashas of the whole life"}>
-        {maha.map((p) => {
-          const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100, since = (from === t0 ? dob : p.start).slice(0, 4);
-          return (
-            <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[p.lord].color }} onClick={() => open(p)}
-              title={`${gname(p.lord, hi)} ${since}–${p.end.slice(0, 4)}`} aria-label={`${gname(p.lord, hi)} ${since}–${p.end.slice(0, 4)}`}>
-              <b className={w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : ""}><span>{gname(p.lord, hi)}</span><i>{hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn}</i></b>{w >= 4 && <small>{since}<span>–{p.end.slice(0, 4)}</span></small>}
-            </button>
-          );
-        })}
-        <Needle x={((x - t0) / (t1 - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} />
-      </div>
-  );
+  return <Life hi={hi} label={hi ? "पूरे जीवन की महादशाएँ" : "Mahadashas of the whole life"} x={((x - t0) / (t1 - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} list={maha.map((p) => {
+    const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100, since = (from === t0 ? dob : p.start).slice(0, 4), till = p.end.slice(0, 4);
+    return { key: p.start_time, name: gname(p.lord, hi), short: hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn, color: GRAHA[p.lord].color, w, cls: w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : "", when: `${since}–${till}`,
+      small: w >= 4 && <>{since}<span>–{till}</span></>, on: chosen === p, now: p.start_time <= at && at < p.end_time, open: () => open(p) };
+  })} />;
 }
 
 /** What the opened periods come to: the running ones, or those of the chosen day. */

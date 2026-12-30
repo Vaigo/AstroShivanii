@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import GrahaCard from "./GrahaCard";
 import type { Pick } from "./Chart";
-import { LifeLine } from "./Dasha";
+import { DashaNow, LifeLine } from "./Dasha";
 import {
   AVASTHA, birthOf, fmtDate, fmtMonth, GRAHAS, HERE_TZ, isLmt, KARANA_HI, mod12, nowAt, RELATION, VARA_HI, VARGAS, YOGA_HI,
   type ChartData, type Client, type GocharData, type GocharEvent, type Graha, type Period, type PlanetRow, type SadeSatiData,
@@ -57,9 +57,9 @@ function secondChart(chart: ChartData, id: string): { lagna: number; asc?: numbe
 
 interface Props {
   chart: ChartData; client: Client; hi: boolean; style: Style; setStyle: (s: Style) => void; second: string; setSecond: (v: string) => void;
-  pick: Pick; setPick: (p: Pick) => void; turn: Turn; setTurn: (t: Turn) => void; note: ((t: string) => Promise<unknown>) | null; dasha: React.ReactNode; go: (tool: string, aim?: string) => void; find: () => void; openMaha: (p: Period) => void; maha?: Period; edit: (() => void) | null;
+  pick: Pick; setPick: (p: Pick) => void; turn: Turn; setTurn: (t: Turn) => void; note: ((t: string) => Promise<unknown>) | null; dasha: React.ReactNode; go: (tool: string, aim?: string) => void; find: () => void; openMaha: (p: Period) => void; openAntar: (maha: Period, antar: Period) => void; maha?: Period; edit: (() => void) | null;
 }
-export default function Main({ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, note, dasha, go, find, openMaha, maha, edit }: Props) {
+export default function Main({ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, note, dasha, go, find, openMaha, openAntar, maha, edit }: Props) {
   const { glance } = useHelp(), bal = useAnswer("bal", client, glance), yoga = useAnswer("yoga", client, glance);
   const lag = chart.lagna, moon = chart.planets.Moon, { options } = useChosen();
   const signs = useMemo(() => signsOf(chart), [chart]), degrees = useMemo(() => degreesOf(chart), [chart]), retro = useMemo(() => retroOf(chart), [chart]);
@@ -86,7 +86,7 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
         <dl className="wb-three">{three.map(([k, v, s]) => <div key={k}><dt><Word>{k}</Word></dt><dd>{v}</dd><small>{s}</small></div>)}
           {run.maha && run.antar && <div className="wb-wideonly"><dt>{hi ? "अभी की दशा" : "Running dasha"}</dt><dd>{gname(run.maha.lord, hi)} – {gname(run.antar.lord, hi)}</dd><small>{hi ? `${fmtDate(run.antar.end_time, hi)} तक` : `until ${fmtDate(run.antar.end_time, hi)}`}</small></div>}</dl>
         {facts}
-        <div className="wb-phoneonly">{life}</div>
+        <div className="wb-phoneonly"><DashaNow key={client.id} {...{ chart, hi }} dob={client.dob} open={openAntar} all={() => go("dasha")} /></div>
       </section>
       <ChartCard className="first" title={turn ? `${hi ? "कुंडली, " : ""}${said}` : hi ? "लग्न कुंडली" : "Birth chart"} extra={<StyleSwitch {...{ hi, style, setStyle }} />} client={client} lagna={now.lagna.sign_index} asc={turn ? lag.sign_index : undefined} signs={signs} degrees={degrees} retro={retro} style={style} hi={hi} pick={pick} onPick={setPick} showDrishti frame label={hi ? "लग्न कुंडली" : "Birth chart"} tells={tells()} />
       <ChartCard className="second" title={view ? say(view, hi) : say(varga!, hi)} client={client} style={style} hi={hi} pick={pick && "graha" in pick ? pick : null} onPick={setPick} frame note={said} lagna={baseOf(other.lagna, other.signs, turn)} asc={turn ? other.asc ?? other.lagna : other.asc} signs={other.signs} label={view ? say(view, hi) : say(varga!, hi)} extra={

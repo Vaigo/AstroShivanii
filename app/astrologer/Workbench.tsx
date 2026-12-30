@@ -177,7 +177,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && tool !== "main" && <Siblings {...{ tool, go, hi }} />}
           {!paying && tool === "today" && <div className="wb-tool"><Today {...{ work, clients, client, examples, hi, go, change }} open={(id, t) => { setCid(id); go(t); }} /></div>}
           {chart && tool === "main" && (
-            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} edit={examples ? null : () => setDrawer("edit")} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
+            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} edit={examples ? null : () => setDrawer("edit")} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }} openAntar={(m, a) => { dasha.into(m, a); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}><DashaTake {...{ chart, client, hi }} d={dasha} /></PageHead><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}

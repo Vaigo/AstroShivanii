@@ -56,7 +56,28 @@
   .wb-home > .wb-mast > :is(.wb-who, .wb-facts) { display: none; } .wb .wb-daymast { padding: 14px 16px 13px; gap: 10px; border-radius: 16px; box-shadow: none; } .wb .wb-daymast h1 { font-size: 24px; }
   .wb-mast .wb-three { grid-template-columns: auto auto auto; gap: 0; } .wb-three div { padding: 0 6px 0 12px; } .wb-three div:last-child { padding: 0 0 0 12px; } .wb-three div:first-child { padding-left: 0; }
   .wb-three dt { font-size: 13px; } .wb-three dd { font-size: 20px; } .wb-three small { font-size: 12.5px; }
-  .wb-home > .wb-mast .wb-life { margin-top: 27px; border-radius: 9px; overflow: visible; } .wb-mast .wb-life button:first-child { border-radius: 9px 0 0 9px; } .wb-mast .wb-life button:nth-last-child(2) { border-radius: 0 9px 9px 0; }
+  /* a ribbon of periods (Life in ui.tsx): tiles that slide, each with its full name and dates; the needle has no place here, the running one says so */
+  .wb .wb-life { gap: 7px; margin: 10px -12px 16px; padding: 2px 12px 4px; border: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+  .wb-card .wb-life { margin-inline: 0; } .wb-life > .wb-needle, .wb .wb-life > * > small { display: none; }
+  .wb .wb-life > :is(button, .seg) { flex: none; width: auto !important; min-width: 92px; padding: 6px 12px 7px; border: 1px solid var(--line); border-top: 6px solid; border-radius: 10px; background: var(--sheet); text-align: left; container-type: normal; }
+  .wb .wb-life b[class] { font-size: 16px; visibility: visible; } .wb .wb-life > * > b[class] > span { display: inline; } .wb .wb-life > * > b[class] > i { display: none; }
+  .wb .wb-life em { display: flex; align-items: center; gap: 7px; font-style: normal; font-size: 13.5px; color: var(--muted); } .wb .wb-life q { quotes: none; padding: 0 7px; border-radius: 9px; background: var(--maroon); color: #fff3d6; font-size: 12.5px; }
+  .wb .wb-life > :is(.on, .seg.now) { background: var(--pick); } .wb .wb-life > :is(.on, .seg.now) em { color: var(--ink); }
+  /* the dasha over the chart (DashaNow): two tabs and nine periods in one line */
+  .wb .wb-now { margin-top: 7px; }
+  .wb-nowtabs { display: flex; align-items: flex-end; gap: 5px; } .wb .wb-nowtabs button { padding: 5px 10px 6px; border-radius: 10px 10px 0 0; background: rgba(255, 243, 214, .11); color: #f0dfc0; line-height: 1.25; white-space: nowrap; }
+  .wb-nowtabs small { display: block; font-size: 12px; } .wb-nowtabs b { margin-right: 5px; font-size: 16.5px; } .wb-nowtabs em { font-style: normal; font-size: 12.5px; }
+  .wb .wb-nowtabs [aria-pressed="true"] { background: var(--sheet); color: var(--maroon-deep); } .wb .wb-nowtabs .all { margin-left: auto; padding: 14px 0 7px 8px; background: none; font-size: 13.5px; color: var(--gold-bright); }
+  .wb-nine { display: grid; padding: 6px 4px 4px 7px; border-radius: 0 0 11px 11px; background: var(--sheet); color: var(--maroon-deep); } .wb-nowtabs:has(.all) + .wb-nine { border-top-right-radius: 11px; }
+  /* today's flag, pointing at the running period; when none of them runs, the ages of the opened mahadasha */
+  .wb-nine > p { position: relative; grid-column: 2 / -1; height: 26px; margin: 0; font-size: 12.5px; line-height: 20px; white-space: nowrap; } .wb-nine > p.off { grid-column: 1 / -1; height: 22px; color: #75604f; }
+  .wb-nine > p b { position: absolute; left: var(--x); transform: translateX(calc(var(--x) * -1)); padding: 0 9px; border-radius: 10px; background: var(--maroon); color: #fff3d6; font-weight: 600; } 
+  .wb-nine > p::after { content: ""; position: absolute; top: 19px; left: var(--x); margin-left: -5px; border: 5px solid transparent; border-top-color: var(--maroon); } .wb-nine > p.off::after { content: none; }
+  .wb .wb-nine button { padding: 1px 0 3px; border-radius: 8px; text-align: center; } .wb .wb-nine button.on { background: var(--pick); }
+  .wb-nine button b { display: block; font-size: 14.5px; line-height: 1.55; } .wb-nine.en button b { font-size: 12px; line-height: 1.85; } .wb-nine .gone b { color: #8a7564; }
+  .wb-nine i { position: relative; display: block; height: 6px; margin: 2px 2px 3px; border-radius: 3px; overflow: hidden; } .wb-nine i::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .27; } .wb-nine s { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: currentColor; } .wb-nine .gone s { opacity: .5; } .wb-nine .on s { min-width: 4px; }
+  .wb-nine > div { align-self: end; padding: 0 0 3px; } .wb-nine > div span { padding-right: 5px; } .wb-nine span { display: block; font-size: 12px; line-height: 17px; color: #75604f; } .wb-nine .on span { color: var(--maroon-deep); font-weight: 700; } .wb-nine > div span { color: var(--maroon-deep); font-weight: 700; }
+  .wb-nine.months span { line-height: 14px; } .wb-nine.months > div span { line-height: 28px; } .wb-nine.months span + span { margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(110, 30, 45, .16); } .wb-nine u { display: block; text-decoration: none; }
   .wb-home > .wb-charts.first { order: 0; } .wb-home :is(.wb-about, .wb-aboutidle) { order: 0; } .wb-home > .wb-turn { order: 1; } .wb-home > .wb-glance { order: 3; } .wb-home > .wb-asks { order: 4; }
   .wb-home > .wb-charts.second { order: 5; } .wb-grahas { order: 6; } .wb-side > .wb-dasha { order: 7; } .wb-side > .wb-today { order: 8; } .wb-home > .wb-birth { order: 9; } .wb-side > .wb-note { order: 10; }
   .wb-charts > header:has(> .wb-style) { flex-wrap: nowrap; padding-block: 8px 6px; } .wb-charts > header > .wb-style { display: none; } .wb .wb-charts > header:has(> .wb-style) h2 { flex: 1; }
@@ -111,7 +132,6 @@
 @media screen and (min-width: 600px) and (max-width: 900px) { .wb-toolgroup > div { grid-template-columns: repeat(5, minmax(0, 1fr)); } .wb .wb-first .wb-new { flex: none; } }
 @media screen and (max-width: 359px) { .wb .wb-top > :is(.seek, .wb-new, .wb-lang) { width: 37px; } .wb-toolgroup b { font-size: 13px; } .wb .wb-tabs button { font-size: 12px; } .wb-trio > .wb-card { grid-template-columns: 80px minmax(0, 1fr); }
   .wb-cal button u { font-size: 11px; letter-spacing: -.2px; }
-  .wb-home > .wb-charts.second > header > .pic .brief { display: none; } .wb-mast .wb-life button { padding-inline: 3px 1px; } .wb-mast .wb-life b { font-size: 14.5px; }
+  .wb-home > .wb-charts.second > header > .pic .brief { display: none; } .wb .wb-nowtabs button { padding-inline: 7px; } .wb-nowtabs b { font-size: 15.5px; } .wb-nowtabs em { font-size: 12px; } .wb-nine button b { font-size: 13.5px; } .wb-nine.en button b { font-size: 10.5px; letter-spacing: -.1px; } .wb-nine span { font-size: 11px; } .wb-nine.en > div span { padding-right: 3px; font-size: 10px; }
   .wb-three dd { font-size: 16.5px; } .wb-three small { font-size: 12px; } .wb-three div, .wb-three div:last-child { padding-left: 9px; } .wb-pagehead > .wb-actions > .wb-switch button { padding-inline: 7px; font-size: 13.5px; } .wb-turn > .wb-switch { justify-self: start; } .wb-turn > .wb-switch, .wb-turn > select { grid-column: 1 / -1; } }
-/* two English letters need this much room in the ribbon of the life; the colour and the press stay */
-@media screen and (max-width: 900px) { @container (max-width: 18px) { .wb-mast .wb-life b:lang(en) { visibility: hidden; } } }
+

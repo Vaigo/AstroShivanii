@@ -5,7 +5,7 @@ import DeskIcon from "./DeskIcon";
 import { Strips, type Piece } from "./Strips";
 import { Word } from "./Term";
 import { otherLines } from "./glance";
-import { Csv, Dot, Glance, gname, Needle, PageHead, say, sname, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
+import { Csv, Dot, Glance, gname, Life, PageHead, say, sname, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 import { DASHAS, YOGINI } from "./words";
 
 const SIGN_COLOR = ["#c0392b", "#8d6b48", "#3f8f55", "#5f87b0"];    // fire, earth, air, water
@@ -44,16 +44,11 @@ export function dashaMarks(id: string, d: OneDasha, hi: boolean): string[] {
 /** The whole life of one dasha as a ribbon. */
 function Ribbon({ d, id, dob, at, isNow, hi, chosen, open }: { d: OneDasha; id: string; dob: string; at: string; isNow: boolean; hi: boolean; chosen: DashaBit; open: (p: DashaBit) => void }) {
   const t0 = Date.parse(dob), end = Math.min(Date.parse(d.periods[d.periods.length - 1].end_time), t0 + 100 * 31556952000), list = d.periods.filter((p) => Date.parse(p.end_time) > t0 && Date.parse(p.start_time) < end), x = Date.parse(at);
-  return (
-    <div className="wb-life" aria-label={hi ? "पूरे जीवन की दशाएँ" : "The dashas of the whole life"}>
-      {list.map((p) => {
-        const a = Math.max(t0, Date.parse(p.start_time)), b = Math.min(end, Date.parse(p.end_time)), w = ((b - a) / (end - t0)) * 100, name = bitName(p, id, hi, true), tight = w < 7 || (!hi && w * 8 < name.length * 8.3 + 10);
-        return <button key={p.start_time} type="button" className={chosen === p ? "on" : ""} style={{ width: `${w}%`, borderTopColor: color(p) }} title={`${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${p.end_time.slice(0, 4)}`} aria-label={`${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${p.end_time.slice(0, 4)}`} onClick={() => open(p)}>
-          <b className={`${tight ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`}><span>{name}</span><i>{p.lord ? (hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn) : p.sign! + 1}</i></b>{w >= 6 && <small>{(a === t0 ? dob : p.start_time).slice(0, 4)}<span>–{p.end_time.slice(0, 4)}</span></small>}</button>;
-      })}
-      <Needle x={((x - t0) / (end - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} />
-    </div>
-  );
+  return <Life hi={hi} label={hi ? "पूरे जीवन की दशाएँ" : "The dashas of the whole life"} x={((x - t0) / (end - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} list={list.map((p) => {
+    const a = Math.max(t0, Date.parse(p.start_time)), b = Math.min(end, Date.parse(p.end_time)), w = ((b - a) / (end - t0)) * 100, name = bitName(p, id, hi, true), tight = w < 7 || (!hi && w * 8 < name.length * 8.3 + 10), since = (a === t0 ? dob : p.start_time).slice(0, 4), till = p.end_time.slice(0, 4);
+    return { key: p.start_time, name, short: p.lord ? (hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn) : p.sign! + 1, color: color(p), w, cls: `${tight ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`, when: `${since}–${till}`,
+      small: w >= 6 && <>{since}<span>–{till}</span></>, said: `${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${till}`, on: chosen === p, now: p.start_time <= at && at < p.end_time, open: () => open(p) };
+  })} />;
 }
 
 function Column({ title, list, id, at, hi, chosen, open, time }: { title: string; list: DashaBit[]; id: string; at: string; hi: boolean; chosen?: DashaBit; open?: (p: DashaBit) => void; time?: boolean }) {

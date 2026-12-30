@@ -10,7 +10,7 @@ import { eclipsed, lagnaFrom, momentName, NATION, OFFICE, officerTone, READ_FOR,
 import { gap, seat } from "./read";
 import { City, nowIn, useHere } from "./Strips";
 import { Word } from "./Term";
-import { ChartCard, Csv, Dot, G, Glance, gname, Needle, PageHead, say, sname, StyleSwitch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
+import { ChartCard, Csv, Dot, G, Glance, gname, Life, PageHead, say, sname, StyleSwitch, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 import { SAMVATSARA } from "./words";
 
 type View = "year" | "sankranti" | "moons" | "big" | "own";
@@ -122,11 +122,11 @@ function Drawn({ list, from, to, c, now, hi, by }: { list: DashaBit[]; from: str
   const inner = (m.antardashas ?? []).filter((a) => a.end_time > from), t = (iso: string) => (whole < 200 * 864e5 ? fmtTime(iso, hi) : fmtDate(iso, hi));
   return (
     <>
-      <div className="wb-life">{list.map((p, i) => {
-        const a = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - a) / whole) * 100, G0 = p.lord as Graha, begin = a === t0 ? from : p.start_time;
-        return <button key={p.start_time} type="button" className={i === n ? "on" : ""} style={{ width: `${w}%`, borderTopColor: GRAHA[G0].color }} title={`${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`} aria-label={`${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`} onClick={() => setOpen(i)}>
-          <b className={`${w < 7 ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`}><span>{gname(G0, hi)}</span><i>{hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn}</i></b>{w >= 9 && <small><span>{long ? fmtMonth(begin, hi) : fmtDate(begin, hi).replace(/ \d{4}$/, "")}</span></small>}</button>;
-      })}<Needle x={((Date.parse(now) - t0) / whole) * 100} text={todayYear(now, hi)} /></div>
+      <Life hi={hi} x={((Date.parse(now) - t0) / whole) * 100} text={todayYear(now, hi)} list={list.map((p, i) => {
+        const a = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - a) / whole) * 100, G0 = p.lord as Graha, begin = a === t0 ? from : p.start_time, short = (iso: string) => (long ? fmtMonth(iso, hi) : fmtDate(iso, hi).replace(/ \d{4}$/, ""));
+        return { key: p.start_time, name: gname(G0, hi), short: hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn, color: GRAHA[G0].color, w, cls: `${w < 7 ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`,
+          small: w >= 9 && <span>{short(begin)}</span>, when: `${short(begin)} – ${short(p.end_time)}`, said: `${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`, on: i === n, now: i === live, open: () => setOpen(i) };
+      })} />
       <section className="wb-card"><header><h2>{hi ? `${gname(g, hi)} की दशा` : `${gname(g, hi)}'s dasha`}</h2></header>
         <p className="wb-pad top">{t(n === 0 ? from : m.start_time)} – {t(m.end_time)}. {hi ? `${gname(g, hi)} ${seat(c, g, hi)}: ${say(NATION[c.planets[g].house - 1], hi)}।` : `${gname(g, hi)} ${seat(c, g, hi)}: ${say(NATION[c.planets[g].house - 1], hi).toLowerCase()}.`}</p>
         <Table className="wrap" on={inner[running(inner, now)]?.start_time} head={hi ? ["अंतर्दशा", "कब से", "कब तक"] : ["Antardasha", "From", "To"]} rows={inner.map((a) => ({ key: a.start_time, cells: [<G key="g" g={a.lord as Graha} hi={hi} />, t(a.start_time < from ? from : a.start_time), t(a.end_time)] }))} />

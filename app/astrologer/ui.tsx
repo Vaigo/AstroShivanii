@@ -1,6 +1,6 @@
 "use client";
 /** Pieces every tool shares: one look for headings, switches, downloads and waiting. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Chart from "./Chart";
 import DeskIcon from "./DeskIcon";
 import { drawPng, saveCsv, savePng, sendPng, stampOf, waText, type Cell, type Sent, type Stamp } from "./download";
@@ -19,9 +19,29 @@ export const Dot = ({ g }: { g: Graha }) => <i className="wb-dot" style={{ backg
 export const gname = (g: Graha, hi: boolean) => (hi ? GRAHA[g].hi : GRAHA[g].en);
 export const sname = (s: number, hi: boolean) => (hi ? SIGNS[s].hi : SIGNS[s].en);
 /** The red line on a ribbon, `x` percent from its start. Its words lean inwards near an end, so they stay on the screen. */
-export const Needle = ({ x, text }: { x: number; text: string }) => x <= 0 || x >= 100 ? null : (
+const Needle = ({ x, text }: { x: number; text: string }) => x <= 0 || x >= 100 ? null : (
   <i className="wb-needle" style={{ left: `${x}%` }}><span style={{ transform: `translateX(-${x < 15 ? (x / 15) * 50 : x > 85 ? 100 - ((100 - x) / 15) * 50 : 50}%)` }}>{text}</span></i>);
 export const todayYear = (at: string, hi: boolean) => `${hi ? "आज" : "today"} ${at.slice(0, 4)}`;
+/** One period of a ribbon: `cls` and `small` are for the computer, where its width is its length; `when` is what a phone says under the full name. */
+export type Piece = { key: string; name: string; short: ReactNode; color: string; w: number; when: string; cls?: string; small?: ReactNode; said?: string; on?: boolean; now?: boolean; open?: () => void };
+/** Periods side by side with a needle at `x`. On a phone each is a tile with its full name and dates, they slide, and the running one comes into view (phone.css). */
+export function Life({ list, x, text, hi, label, className = "" }: { list: Piece[]; x: number; text: string; hi: boolean; label?: string; className?: string }) {
+  const box = useRef<HTMLDivElement>(null), n = list.findIndex((p) => p.now), first = list[0]?.key;
+  useEffect(() => {
+    const b = box.current, tile = b?.children[n] as HTMLElement | undefined;
+    if (b && tile && b.scrollWidth > b.clientWidth + 1) b.scrollLeft = tile.offsetLeft - (b.clientWidth - tile.offsetWidth) / 2;
+  }, [n, first]);
+  return (
+    <div className={`wb-life${className}`} aria-label={label} ref={box}>
+      {list.map((p) => {
+        const said = p.said ?? `${p.name} ${p.when}`, all = { className: `${p.open ? "" : "seg"}${p.on ? " on" : ""}${p.now ? " now" : ""}`.trim(), style: { width: `${p.w}%`, borderTopColor: p.color }, title: said };
+        const inner = <><b className={p.cls ?? ""}><span>{p.name}</span><i>{p.short}</i></b>{p.small && <small>{p.small}</small>}<em>{p.when}{p.now && <q>{hi ? "अभी" : "now"}</q>}</em></>;
+        return p.open ? <button key={p.key} type="button" {...all} aria-label={said} onClick={p.open}>{inner}</button> : <div key={p.key} {...all}>{inner}</div>;
+      })}
+      <Needle x={x} text={text} />
+    </div>
+  );
+}
 export const say = (t: Two, hi: boolean) => (hi ? t.hi : t.en);
 /** "सूर्य, मंगल और शनि" */
 export const names = (list: Graha[], hi: boolean) => list.map((g) => gname(g, hi)).join(", ").replace(/, ([^,]*)$/, hi ? " और $1" : " and $1");
