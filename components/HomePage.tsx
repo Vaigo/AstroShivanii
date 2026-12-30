@@ -165,6 +165,10 @@ export default function HomePage() {
               <p style={{ textAlign: "center", marginTop: "1rem" }}>
                 <Link href="/rashifal-2027" className="btn btn-primary btn-sm">{isHi ? "सभी 12 राशियां देखें" : "See all 12 signs"}</Link>
               </p>
+              <p style={{ textAlign: "center", margin: "0.8rem 0 0", fontSize: "0.92rem" }}>
+                {isHi ? "अपनी राशि नहीं पता? " : "Not sure of your Moon sign? "}
+                <Link href="/rashifal-2027/#meri-rashi" style={{ color: "var(--maroon)", fontWeight: 600 }}>{isHi ? "जन्म की तारीख से फ्री में जानिए" : "Find it free from your birth date"}</Link>
+              </p>
             </PatrikaFrame>
             {/* the pages of the new year, free: every festival, vrat, gochar and grahan date */}
             <h2 style={{ fontSize: "1.3rem", textAlign: "center", margin: "2rem 0 0" }}>{isHi ? "2027 की सभी तारीखें, मुफ़्त" : "All the dates of 2027, free"}</h2>

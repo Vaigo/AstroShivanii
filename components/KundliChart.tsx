@@ -52,7 +52,7 @@ function shortDms(dms: string | undefined): string | null {
  *  both diagonals + the midpoint diamond; diagonal×diamond intersections at
  *  (101,101)/(299,101)/(299,299)/(101,299)). Used for highlighting AND for
  *  fitting text inside each house's real boundaries. */
-const HOUSE_POLY: Record<number, string> = {
+export const HOUSE_POLY: Record<number, string> = {
   1: "200,2 299,101 200,200 101,101",
   2: "2,2 200,2 101,101",
   3: "2,2 101,101 2,200",
@@ -130,6 +130,7 @@ function rowsIn(house: number, texts: string[], size: number, beside: boolean): 
   const verts = HOUSE_VERTS[house], ys = verts.map((v) => v[1]), low = Math.max(...ys);
   const middle = (Math.min(...ys) + low + (CORNER_HOUSES.has(house) ? verts.reduce((a, v) => a + v[1], 0) / verts.length : 0)) / (CORNER_HOUSES.has(house) ? 3 : 2);
   const [nx, ny] = SIGN_NUM_POS[house], step = size * 1.15, gap = size * 0.6, wide = (t: string) => t.length * CHAR_W * size;
+  const clear = size > 15 ? 21 : 12, under = size > 15 ? 6 : 2; // larger names keep further from the number
   let best: Spot[] | null = null, off = Infinity;
   for (let from = Math.min(...ys) + size; from < low; from += 2) {
     const out: Spot[] = [], used: number[] = [];
@@ -137,9 +138,9 @@ function rowsIn(house: number, texts: string[], size: number, beside: boolean): 
       const a = chordAt(house, y - size * 0.85), b = chordAt(house, y + size * 0.25);
       if (!a || !b) continue;
       let min = Math.max(a[0], b[0]) + 4, max = Math.min(a[1], b[1]) - 4;
-      if (y - size * 0.85 < ny + 2 && y + size * 0.25 > ny - 13) {
+      if (y - size * 0.85 < ny + under && y + size * 0.25 > ny - 13) {
         if (!beside && CORNER_HOUSES.has(house)) { if (out.length) break; continue; }
-        if (nx - 12 - min > max - nx - 12) max = nx - 12; else min = nx + 12;
+        if (nx - clear - min > max - nx - clear) max = nx - clear; else min = nx + clear;
       }
       const row: string[] = [];
       let long = 0;
@@ -164,10 +165,10 @@ function rowsIn(house: number, texts: string[], size: number, beside: boolean): 
 /** No graha is ever left out: a house whose names do not fit in a plain stack
  *  is laid out in rows, first with the minutes, then with whole degrees
  *  (the table under the chart has the rest). */
-function crowded(house: number, list: ChartName[]): Spot[] {
-  const base = CORNER_HOUSES.has(house) ? 12.5 : 14.5;
+function crowded(house: number, list: ChartName[], bare = false): Spot[] {
+  const base = bare ? (CORNER_HOUSES.has(house) ? 26 : 30) : CORNER_HOUSES.has(house) ? 12.5 : 14.5;
   const tries: Array<[short: boolean, size: number, beside: boolean]> = [];
-  for (const [short, least, beside] of [[false, 11, false], [true, 11, false], [false, 11, true], [true, 5, true]] as const)
+  for (const [short, least, beside] of bare ? [[false, 16, false], [false, 16, true], [false, 5, true]] as const : [[false, 11, false], [true, 11, false], [false, 11, true], [true, 5, true]] as const)
     for (let z = base; z >= least; z -= 0.5) tries.push([short, z, beside]);
   for (const [short, size, beside] of tries) {
     const got = rowsIn(house, list.map((n) => (short ? n.short : n.label)), size, beside);
@@ -176,22 +177,30 @@ function crowded(house: number, list: ChartName[]): Spot[] {
   return [];
 }
 
-interface KundliChartProps {
+interface ChartOf {
   ascSignIndex: number;
   ascDegrees: number;
   /** Full "D°M'S"" ascendant DMS string — shown as degree+minute on the chart
    *  when available; falls back to a rounded ascDegrees if omitted. */
   ascDms?: string;
   planets: Record<string, Planet>;
-  size?: number;
   /** "lagna" (default) or "moon" — chandra kundli counts houses from the Moon sign. */
   mode?: "lagna" | "moon";
+  /** Only the names, larger and without degrees or marks: for a picture that is
+   *  seen small, and for a birth whose time (so its degrees) is not known. */
+  bare?: boolean;
+}
+
+interface KundliChartProps extends ChartOf {
+  size?: number;
   /** House numbers (1-12, counted in this chart's own mode) to shade gold —
    *  e.g. the house a paid question was answered from. */
   highlightHouses?: number[];
 }
 
-export default function KundliChart({ ascSignIndex, ascDegrees, ascDms, planets, size = 420, mode = "lagna", highlightHouses }: KundliChartProps) {
+/** Where every number and name of a chart stands in its 400 x 400 square: for the
+ *  drawing below and for a picture drawn elsewhere (lib/rashi-card.ts). */
+export function chartLayout({ ascSignIndex, ascDegrees, ascDms, planets, mode = "lagna", bare }: ChartOf): { signs: Spot[]; names: Array<Spot & { modern: boolean }> } {
   // Chandra kundli: re-anchor everything to the Moon's sign.
   const moonSignIndex = planets.Moon?.sign_index ?? ascSignIndex;
   const anchorSign = mode === "moon" ? moonSignIndex : ascSignIndex;
@@ -207,17 +216,29 @@ export default function KundliChart({ ascSignIndex, ascDegrees, ascDms, planets,
   };
 
   if (mode === "lagna") {
-    push(1, `ल ${shortDms(ascDms) ?? `${Math.round(ascDegrees)}°`}`, `ल ${Math.floor(ascDegrees)}°`, false);
+    if (bare) push(1, "ल", "ल", false);
+    else push(1, `ल ${shortDms(ascDms) ?? `${Math.round(ascDegrees)}°`}`, `ल ${Math.floor(ascDegrees)}°`, false);
   }
   for (const [name, p] of Object.entries(planets)) {
     const abbr = ABBR[name];
     if (!abbr || !p.house) continue;
+    if (bare) { if (!MODERN.has(name)) push(houseOf(p), abbr, abbr, false); continue; }
     const deg = shortDms(p.dms) ?? `${Math.round(p.degrees)}°`;
     const dignity = p.is_exalted ? "↑" : p.is_debilitated ? "↓" : "";
     const combust = p.is_combust ? "(अ)" : "";
     const marked = `${abbr}${p.retrograde ? "(व)" : ""}${dignity}${combust}${p.is_vargottama ? "★" : ""}`;
     push(houseOf(p), marked + deg, `${marked}${Math.floor(p.degrees)}°`, MODERN.has(name));
   }
+  return {
+    signs: Array.from({ length: 12 }, (_, i) => ({ text: String(((anchorSign + i) % 12) + 1), x: SIGN_NUM_POS[i + 1][0], y: SIGN_NUM_POS[i + 1][1], size: 15 })),
+    // a plain stack where it fits its house, else rows
+    names: Array.from(byHouse.entries()).flatMap(([house, list]) =>
+      ((bare ? null : stacked(house, list)) ?? crowded(house, list, bare)).map((p, i) => ({ ...p, modern: list[i].modern }))),
+  };
+}
+
+export default function KundliChart({ size = 420, highlightHouses, ...chart }: KundliChartProps) {
+  const { signs, names } = chartLayout(chart);
 
   return (
     <svg
@@ -243,25 +264,17 @@ export default function KundliChart({ ascSignIndex, ascDegrees, ascDms, planets,
       <polygon points="200,2 398,200 200,398 2,200" fill="none" stroke="#511320" strokeWidth="1.6" />
 
       {/* sign numbers */}
-      {Array.from({ length: 12 }, (_, i) => {
-        const house = i + 1;
-        const signNum = ((anchorSign + house - 1) % 12) + 1;
-        const [x, y] = SIGN_NUM_POS[house];
-        return (
-          <text key={`s${house}`} x={x} y={y} fontSize="15" fill="#b3733a" textAnchor="middle" fontWeight="bold">
-            {signNum}
-          </text>
-        );
-      })}
+      {signs.map((s, i) => (
+        <text key={`s${i + 1}`} x={s.x} y={s.y} fontSize="15" fill="#b3733a" textAnchor="middle" fontWeight="bold">
+          {s.text}
+        </text>
+      ))}
 
-      {/* planets: a plain stack where it fits its house, else rows */}
-      {Array.from(byHouse.entries()).flatMap(([house, list]) =>
-        (stacked(house, list) ?? crowded(house, list)).map((p, i) => (
-          <text key={`${house}-${i}`} x={p.x} y={p.y} fontSize={p.size} fill={list[i].modern ? "#6b5fa8" : "#1c2150"} textAnchor="middle" fontWeight="bold">
-            {p.text}
-          </text>
-        ))
-      )}
+      {names.map((p, i) => (
+        <text key={i} x={p.x} y={p.y} fontSize={p.size} fill={p.modern ? "#6b5fa8" : "#1c2150"} textAnchor="middle" fontWeight="bold">
+          {p.text}
+        </text>
+      ))}
     </svg>
   );
 }

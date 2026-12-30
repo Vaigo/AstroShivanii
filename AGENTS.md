@@ -50,6 +50,10 @@ Rules that keep a bad build from shipping wrong or empty pages:
 - **Titles and descriptions:** `fit(limit, ...choices)` in `lib/seo.ts` takes the first wording that is short enough for a search result.
 - **Words people type:** a muhurta page's own `title` in `lib/muhurta-pages.ts` wins over the usual one; the words come from Search Console
   ("जमीन", "प्लॉट", "गाड़ी", "बाइक"; Dec 2026). Its description names the next real dates.
+- **"Meri rashi" on `/rashifal-2027/`** (`RashiFinder.tsx`, `lib/moon-sign.ts`, `lib/rashi-card.ts`): the Moon sign from date, time and place, above the
+  twelve books, because they are one per Moon sign and not refunded. Without a birth time it reads the day's first and last minute: one sign all day is
+  certain, else both signs are shown with the minute between them. Never guess one. The card is drawn in the browser, its name is sent nowhere, and neither
+  birth details nor any word of the year's results stand on it. `chartLayout()` in `components/KundliChart.tsx` gives the chart to page and card alike.
 - **Tarot:** `/tools/tarot/`, `/tools/tarot/yes-no/` and `/tools/tarot/daily/` are one page (`TarotPage.tsx`, `TarotTool.tsx`, prop `kind`).
   `lib/tarot-majors.ts` is written from the API's own card data: change a meaning there first, never here.
 - **Fonts:** only three are preloaded (`app/layout.tsx`). Ten made the first paint of a slow phone 0.4 to 0.8 s later.

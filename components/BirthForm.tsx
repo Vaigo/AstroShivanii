@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { BirthRequest } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n";
 import PlaceSearch, { Place } from "./PlaceSearch";
@@ -35,6 +35,10 @@ interface BirthFormProps {
    *  fallback is involved; the caller collects its own explicit "guess"
    *  field elsewhere instead. */
   hideTob?: boolean;
+  /** The words under the time field, where a tool does something else than the sunrise chart without it. */
+  timeHint?: string;
+  /** The submit button's words. */
+  action?: string;
 }
 
 const DEFAULT_PLACE: Place = {
@@ -44,7 +48,7 @@ const DEFAULT_PLACE: Place = {
   tzName: "Asia/Kolkata",
 };
 
-export default function BirthForm({ onSubmit, onChange, embedded, loading, label, requireTime, dayUnknown, hideTob, keep = "" }: BirthFormProps) {
+export default function BirthForm({ onSubmit, onChange, embedded, loading, label, requireTime, dayUnknown, hideTob, timeHint, action, keep = "" }: BirthFormProps) {
   const { t, lang } = useI18n();
   const isHi = lang === "hi";
   const slot = (field: string) => keep && `${keep}.${field}`;
@@ -56,6 +60,14 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
   const [mLat, setMLat] = useKept(slot("lat"), "28.6139");
   const [mLon, setMLon] = useKept(slot("lon"), "77.2090");
   const [mTz, setMTz] = useKept(slot("tz"), "5.5");
+
+  // On a slow phone a visitor fills the form before the page's script is ready. React does not know of that, and its next
+  // drawing emptied the fields: what stands in them when the script starts is taken up here.
+  const dobBox = useRef<HTMLInputElement>(null), tobBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (dobBox.current?.value) setDob(dobBox.current.value);
+    if (tobBox.current?.value) setTob(tobBox.current.value);
+  }, [setDob, setTob]);
 
   // dayUnknown mode: dob is YYYY-MM (no day) — utcOffsetHoursAt needs a full
   // date to resolve historical DST, so probe with day=15 (mid-month) for the
@@ -114,6 +126,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
           {dayUnknown ? (isHi ? "जन्म का साल और महीना" : "Birth year & month") : t("form.dob")}
         </label>
         <input
+          ref={dobBox}
           type={dayUnknown ? "month" : "date"}
           className="form-input"
           value={dob}
@@ -127,6 +140,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
         <div className="form-group">
           <label className="form-label">{requireTime ? `${t("form.tob")} *` : t("form.tobOptional")}</label>
           <input
+            ref={tobBox}
             type="time"
             className="form-input"
             value={tob}
@@ -138,7 +152,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
               ? (isHi
                   ? "यह ज़रूरी है — यही तय करता है कि आपका लग्न (उदय राशि) व सभी भाव कौन-से हैं। जन्म प्रमाण-पत्र, अस्पताल की पर्ची या माता-पिता से जांचकर सबसे सही समय भरें — कुछ मिनट का अंतर भी लग्न बदल सकता है।"
                   : "This is required — it's what determines your ascendant (rising sign) and all 12 houses. Use the time from a birth certificate, hospital record, or parents' memory for best accuracy — even a few minutes' difference can change the ascendant.")
-              : t("form.noTimeTip")}
+              : timeHint ?? t("form.noTimeTip")}
           </span>
         </div>
       )}
@@ -207,7 +221,7 @@ export default function BirthForm({ onSubmit, onChange, embedded, loading, label
         disabled={loading || (!manual && !place) || (requireTime && !tob)}
         style={{ width: "100%" }}
       >
-        {loading ? t("form.calculating") : t("form.calculate")}
+        {loading ? t("form.calculating") : action ?? t("form.calculate")}
       </button>
     </form>
   );

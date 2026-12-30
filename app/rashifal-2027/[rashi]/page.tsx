@@ -91,6 +91,7 @@ export default async function Page({ params }: Props) {
             <ul className={css.facts}>
               <li>{b.pages} पेज</li><li>आसान हिंदी</li><li>12 महीने अलग-अलग</li><li>{SHANI_2027[b.slug].short}</li>
             </ul>
+            <p className={css.sure}>पक्का नहीं कि आपकी चंद्र राशि {b.nameHi} ही है? <Link href="/rashifal-2027/#meri-rashi">जन्म की तारीख से फ्री में जाँच लीजिए</Link></p>
             <EbookBuy slug={b.slug} nameHi={b.nameHi} spoken={b.spoken} />
           </div>
         </div>
@@ -142,7 +143,7 @@ export default async function Page({ params }: Props) {
             {others.map((x, i) => <span key={x.slug}>{i > 0 && " · "}<Link href={`/rashifal-2027/${x.slug}/`}>{x.nameHi} राशिफल 2027</Link></span>)}
           </p>
           <p className="guide-p" style={{ textAlign: "center" }}>
-            अपनी चंद्र राशि पक्की नहीं पता? <Link href="/tools/kundli/">फ्री कुंडली</Link> · <Link href={`/rashifal/${b.slug}/`}>आज का {b.nameHi} राशिफल</Link> · <Link href="/readings/birth-chart/">अपनी निजी कुंडली दिखवाएं</Link>
+            अपनी चंद्र राशि पक्की नहीं पता? <Link href="/rashifal-2027/#meri-rashi">यहाँ जानिए</Link> · <Link href={`/rashifal/${b.slug}/`}>आज का {b.nameHi} राशिफल</Link> · <Link href="/readings/birth-chart/">अपनी निजी कुंडली दिखवाएं</Link>
           </p>
         </article>
       </div>

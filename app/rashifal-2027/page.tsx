@@ -3,12 +3,14 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Divider from "@/components/Divider";
 import EbookFaq from "./EbookFaq";
+import RashiFinder from "./RashiFinder";
 import { EBOOK_PRICE, INSIDE, RASHIFAL_2027, SHANI_2027, SKY_2027 } from "@/lib/rashifal2027";
+import { RASHIS } from "@/lib/rashis";
 import css from "./ebook.module.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroshivanii.com";
 const TITLE = "राशिफल 2027 — Rashifal 2027 PDF, सभी 12 राशियां";
-const DESC = `सालाना राशिफल 2027 हिंदी में: मेष से मीन तक हर राशि की अलग PDF। करियर, धन, प्रेम, सेहत, साढ़े साती, 12 महीने का फल और शुभ तारीखें। ₹${EBOOK_PRICE} में।`;
+const DESC = `सालाना राशिफल 2027 हिंदी में: मेष से मीन तक हर राशि की अलग PDF। करियर, धन, प्रेम, सेहत, साढ़े साती, 12 महीने का फल और शुभ तारीखें। ₹${EBOOK_PRICE} में। राशि नहीं पता? फ्री में जानिए।`;
 const OG = { url: "/rashifal-2027/mesh-og.jpg", width: 1200, height: 630, alt: "राशिफल 2027 की PDF ई-बुक के पेज" };
 
 export const metadata: Metadata = {
@@ -22,7 +24,15 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "मुझे कौन-सी राशि की PDF लेनी चाहिए?",
-    a: "अपनी चंद्र राशि की, यानी जन्म के समय चंद्रमा जिस राशि में था। अंग्रेज़ी तारीख़ वाली राशि (sun sign) अलग हो सकती है। पक्का न हो, तो हमारे फ्री कुंडली टूल में जन्म की डिटेल डालें; वहाँ आपकी चंद्र राशि लिखी मिलेगी।",
+    a: "अपनी चंद्र राशि की, यानी जन्म के समय चंद्रमा जिस राशि में था। अंग्रेज़ी तारीख़ वाली राशि (sun sign) अलग हो सकती है। पक्का न हो, तो इसी पेज पर सबसे ऊपर जन्म की तारीख, समय और जगह डालें; आपकी चंद्र राशि तुरंत दिख जाएगी।",
+  },
+  {
+    q: "जन्म की तारीख से अपनी राशि कैसे पता करें?",
+    a: "ऊपर के फॉर्म में जन्म की तारीख, समय और जगह डालिए। उस समय चंद्रमा जिस राशि में था, वही आपकी राशि है। सिर्फ़ तारीख और महीने से जो राशि बताई जाती है, वह सूर्य की राशि (sun sign) होती है और अक्सर चंद्र राशि से अलग निकलती है।",
+  },
+  {
+    q: "जन्म का समय नहीं पता, तो राशि पता चलेगी?",
+    a: "कई बार हाँ। चंद्रमा एक राशि में करीब सवा दो दिन रहता है। समय खाली छोड़ दीजिए: उस दिन चंद्रमा पूरे दिन एक ही राशि में था, तो राशि पक्की निकलेगी। अगर उसी दिन राशि बदली थी, तो दोनों राशियां और बदलने का समय दिखेगा।",
   },
   {
     q: "PDF कब और कैसे मिलेगी?",
@@ -42,6 +52,17 @@ const FAQS = [
   },
 ];
 
+/** The short lines of SHANI_2027 for the finder's English side; the books and this page are in Hindi. */
+const SHANI_EN: Record<string, string> = {
+  "साढ़े साती: पहला चरण": "Sade Sati, first phase",
+  "साढ़े साती: बीच का चरण": "Sade Sati, middle phase",
+  "साढ़े साती: आख़िरी चरण": "Sade Sati, last phase",
+  "जून–अक्टूबर साढ़े साती की झलक": "a glimpse of Sade Sati, June to October",
+  "जून–अक्टूबर ढैया की झलक": "a glimpse of Dhaiya, June to October",
+  "ढैया, जून–अक्टूबर विराम": "Dhaiya, with a break from June to October",
+  "न साढ़े साती, न ढैया": "no Sade Sati, no Dhaiya",
+};
+
 export default function Page() {
   const list = {
     "@context": "https://schema.org",
@@ -57,8 +78,11 @@ export default function Page() {
       <div className="container devanagari">
         <Breadcrumbs crumbs={[{ name: "Home", nameHi: "होम", href: "/" }, { name: "Rashifal 2027", nameHi: "राशिफल 2027" }]} />
         <h1 className="section-heading">राशिफल 2027 — सभी 12 राशियां</h1>
-        <p className="section-heading-hi">अपनी राशि चुनें। पूरे साल का फल आसान हिंदी में, ₹{EBOOK_PRICE} की PDF में।</p>
+        <p className="section-heading-hi" style={{ marginBottom: "1.4rem" }}>पूरे साल का फल आसान हिंदी में, हर राशि की अलग PDF, ₹{EBOOK_PRICE} में।</p>
 
+        <RashiFinder price={EBOOK_PRICE} signs={RASHIFAL_2027.map((b, i) => ({ slug: b.slug, nameHi: b.nameHi, name: RASHIS[i].name, shani: SHANI_2027[b.slug].short, shaniEn: SHANI_EN[SHANI_2027[b.slug].short] }))} />
+
+        <h2 className={css.pick} id="rashiyan">अपनी राशि चुनें</h2>
         <div className={css.grid}>
           {RASHIFAL_2027.map((b, i) => (
             <Link key={b.slug} href={`/rashifal-2027/${b.slug}/`} className={css.card}>
@@ -99,7 +123,7 @@ export default function Page() {
 
           <Divider symbol="✦" />
           <p className="guide-p" style={{ textAlign: "center" }}>
-            अपनी राशि नहीं पता? <Link href="/tools/kundli/">फ्री कुंडली</Link> · रोज़ का फल: <Link href="/rashifal/">आज का राशिफल</Link> · निजी कुंडली: <Link href="/readings/birth-chart/">कुंडली एनालिसिस</Link>
+            अपनी राशि नहीं पता? <a href="#meri-rashi">यहाँ जानिए</a> · पूरी कुंडली: <Link href="/tools/kundli/">फ्री कुंडली</Link> · रोज़ का फल: <Link href="/rashifal/">आज का राशिफल</Link> · निजी कुंडली: <Link href="/readings/birth-chart/">कुंडली एनालिसिस</Link>
           </p>
         </article>
       </div>
