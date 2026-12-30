@@ -39,13 +39,14 @@ export function WordCard({ asked, client, chart, turned, tool, go, close, hi }: 
 
 /** The help's own switches, on the Settings page. */
 export function HelpSettings({ hi, tour }: { hi: boolean; tour: () => void }) {
-  const { words, glance, set } = useHelp(), state: Array<["on" | "off", string]> = [["on", hi ? "दिखाएँ" : "Show"], ["off", hi ? "न दिखाएँ" : "Hide"]];
+  const { words, glance, big, set } = useHelp(), state: Array<["on" | "off", string]> = [["on", hi ? "दिखाएँ" : "Show"], ["off", hi ? "न दिखाएँ" : "Hide"]];
   const rows = [
     { k: "words" as const, on: words, b: hi ? "“यह क्या है?”" : "“What is this?”", s: hi ? "नीचे बिंदी वाले शब्द दबाने पर उनका मतलब और इस कुंडली का नतीजा खुलता है।" : "Dotted words open with their meaning and what they come to in the chart." },
     { k: "glance" as const, on: glance, b: hi ? "“एक नज़र में”" : "“At a glance”", s: hi ? "हर टूल के ऊपर उस कुंडली का नतीजा, तीन-चार लाइन में।" : "On top of each tool, what it shows for this chart in three or four lines." },
   ];
   return (
-    <section className="wb-card"><header><h2>{hi ? "मदद" : "Help"}</h2></header>
+    <section className="wb-card"><header><h2>{hi ? "पढ़ने में आसानी" : "Easier to read"}</h2></header>
+      <div className="wb-option"><div><b>{hi ? "अक्षरों का साइज़" : "Size of the letters"}</b><small>{hi ? "बड़े अक्षरों में हर टूल का पेज थोड़ा बड़ा दिखता है। PDF और इमेज पर असर नहीं पड़ता।" : "Larger letters make every tool's page a little bigger. The PDF and the pictures stay as they are."}</small></div><div><Switch value={big ? "big" : "usual"} set={(v) => set({ big: v === "big" })} label={hi ? "अक्षरों का साइज़" : "Size of the letters"} options={[["usual", hi ? "सामान्य" : "Usual"], ["big", hi ? "बड़े" : "Larger"]]} /></div></div>
       {rows.map((r) => <div key={r.k} className="wb-option"><div><b>{r.b}</b><small>{r.s}</small></div><div><Switch value={r.on ? "on" : "off"} set={(v) => set({ [r.k]: v === "on" })} label={r.b} options={state} /></div></div>)}
       <div className="wb-option"><div><b>{hi ? "डेस्क का टूर" : "Tour of the desk"}</b><small>{hi ? "पाँच क़दम में डेस्क कैसे चलाएँ। यह मदद इसी ब्राउज़र में याद रहती है।" : "How to use the desk, in five steps. These choices are kept in this browser."}</small></div><div><button type="button" className="wb-get" onClick={tour}>{hi ? "फिर से देखें" : "See it again"}</button></div></div>
     </section>

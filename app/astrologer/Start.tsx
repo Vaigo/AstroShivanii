@@ -21,13 +21,16 @@ const PHONE: Group[] = [BIRTH, DAILY, DASHA, SKY, OTHER];
 /** So many saved charts stand here to press; the rest are in the list. */
 const SHOWN = 5;
 
+/** How many things wait in the day's work. */
+export const Count = ({ n, hi }: { n: number; hi: boolean }) => <u className="wb-count" title={hi ? "पिछले और अगले 7 दिन के काम" : "The week behind and ahead"}>{n > 99 ? "99+" : n}</u>;
+
 interface Props {
-  client: Client; clients: Client[]; chart: ChartData | null; examples: boolean; hi: boolean; account: React.ReactNode;
+  client: Client; clients: Client[]; chart: ChartData | null; examples: boolean; hi: boolean; account: React.ReactNode; /** how many things wait in the day's work */ near: number;
   go: (tool: string) => void; choose: (id: string) => void; list: () => void; make: () => void; find: () => void; tour: () => void;
 }
-export default function Start({ client, clients, chart, examples, hi, account, go, choose, list, make, find, tour }: Props) {
+export default function Start({ client, clients, chart, examples, hi, account, near, go, choose, list, make, find, tour }: Props) {
   const first = clients.slice(0, SHOWN), shown = first.some((c) => c.id === client.id) ? first : [client, ...first.slice(0, SHOWN - 1)];
-  const tile = (t: Tool) => <button key={t.id} type="button" onClick={() => go(t.id)}><i><DeskIcon name={t.id} size={23} /></i><b>{hi ? t.hi : t.en}</b><span>{hi ? t.doHi : t.doEn}</span></button>;
+  const tile = (t: Tool) => <button key={t.id} type="button" onClick={() => go(t.id)}><i><DeskIcon name={t.id} size={23} />{t.id === "today" && near > 0 && <Count n={near} hi={hi} />}</i><b>{hi ? t.hi : t.en}</b><span>{hi ? t.doHi : t.doEn}</span></button>;
   return (
     <div className="wb-start">
       <section className="wb-card wb-whose">
@@ -41,6 +44,7 @@ export default function Start({ client, clients, chart, examples, hi, account, g
         {examples && <p className="wb-hint in">{hi ? "ये उदाहरण हैं। “नई कुंडली” से अपनी पहली कुंडली बनाएँ।" : "These are examples. Make your first own chart with “New chart”."}</p>}
       </section>
 
+      {near > 0 && <button type="button" className="wb-card wb-phoneonly wb-tonear" onClick={() => go("today")}><DeskIcon name="today" size={21} />{hi ? "आज का काम" : "Today's work"}<Count n={near} hi={hi} /><DeskIcon name="next" size={18} stroke={2} /></button>}
       <header className="wb-pagehead">
         <h1>{hi ? "क्या देखना है?" : "What do you want to see?"}</h1>
         <button type="button" className="wb-search wb-seek" onClick={find}><DeskIcon name="search" size={18} stroke={2} />{hi ? "खोजें: मंगल दोष, शनि, भाव 7, नवांश" : "Search: Mangal dosha, Saturn, house 7"}</button>

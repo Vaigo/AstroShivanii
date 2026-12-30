@@ -15,6 +15,7 @@ import { dashaAt, houseFrom, ORD } from "./read";
 import { ayanamsaName } from "./words";
 import { MATTERS } from "./topics";
 import { Term, useHelp, Word } from "./Term";
+import OnPage from "./OnPage";
 import { baseOf, turned, turnLines, turnName, type Turn } from "./turn";
 import TurnBar from "./TurnBar";
 import { ChartCard, Csv, Dot, G, Glance, gname, Saved, say, sname, StyleSwitch, Switch, Table, Tag, useAnswer, useTool, type Style } from "./ui";
@@ -97,6 +98,7 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
         {dasha}
         <Note key={`note-${client.id}`} text={client.note} save={note} hi={hi} />
       </div>
+      <OnPage hi={hi} className="wb-phoneonly" />
       <TurnBar {...{ turn, hi }} set={setTurn} look={{ style, setStyle }} />
       <Glance hi={hi} error={bal.error || yoga.error} lines={turn ? turnLines(now, nowAt(chart.tz), hi) : bal.data && yoga.data && !bal.busy && !yoga.busy ? mainLines(chart, bal.data, yoga.data, nowAt(chart.tz), hi) : null} />
       <div className="wb-chips wb-ask wb-asks" role="group" aria-label={hi ? "सवाल से देखें" : "Ask by question"}><button type="button" className="find" onClick={find}>{hi ? "खोजें" : "Search"}</button><span>{hi ? "सवाल से देखें:" : "Ask by question:"}</span>{MATTERS.map((m) => <button key={m.id} type="button" onClick={() => go("topic", m.id)}>{say(m, hi)}</button>)}</div>
@@ -145,6 +147,7 @@ function Grahas({ chart, client, hi, pick, setPick, go, base, said }: { base: nu
     ...chart.points.map((p) => [hi ? p.hi : p.en, sname(p.sign_index, hi), p.dms, hi ? p.nakshatra.name_hi : p.nakshatra.name, p.nakshatra.pada, gname(p.nakshatra.lord, hi), houseFrom(base, p.sign_index)])];
   return (
     <section className="wb-card wb-grahas">
+      <h2 className="wb-sr">{hi ? "ग्रहों की टेबल" : "Graha table"}</h2>
       <header><Switch value={tab} set={setTab} label={hi ? "टेबल" : "Table"} options={[["graha", hi ? "ग्रह" : "Grahas"], ["state", hi ? "अवस्था" : "Avasthas"], ["points", hi ? "विशेष लग्न, उपग्रह" : "Special points"], ["bhava", hi ? "भाव" : "Bhavas"], ["friends", hi ? "मैत्री" : "Friendship"]]} /><Csv hi={hi} name={`${client.name} ${hi ? "ग्रह" : "grahas"}`} rows={csv} /></header>
       {tab === "graha" && <Table className="nine" on={on} press={press} head={[...(hi ? ["ग्रह", "राशि और अंश", "नक्षत्र और पद", "नक्षत्र स्वामी", Bhava, "नवांश"] : ["Graha", "Sign and degree", "Nakshatra", "Star lord", Bhava, "Navamsha"]), <Term key="state" id="state">{hi ? "स्थिति" : "State"}</Term>]} rows={[
         { key: "Lagna", cells: [<span key="l" className="wb-g"><i className="wb-dot lag" />{hi ? "लग्न" : "Lagna"}</span>, <>{sname(lag.sign_index, hi)} <span>{lag.dms}</span></>, nak(lag.nakshatra), gname(lag.nakshatra.lord, hi), own, sname(navNote.lagna, hi), ""] },

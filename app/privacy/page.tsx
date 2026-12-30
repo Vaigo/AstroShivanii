@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           <h2 style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>Astrologer&apos;s desk</h2>
           <p style={{ marginBottom: "1rem" }}>
             If you are an astrologer and use the desk with your account, we store the clients you save: their name, their
-            date, time and place of birth, the life events you write down for them, and your notes and advice. We also store the
+            date, time and place of birth, the life events you write down for them, the day you want to speak to them again and about what, and your notes and advice. We also store the
             name and contact line you print on your reports, the words you put across the pages in place of our mark, and the calculation settings you choose. We keep all this only so that you find it again, and use it for nothing else. No other account can
             see it, and our team looks at it only when you ask us for help. When you send a chart, a PDF or a text on WhatsApp, it goes
             from your own phone or browser to WhatsApp, not through our server. Save a person&apos;s details only with their consent.
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
           <h2 lang="hi" className="devanagari" style={{ marginBottom: "0.75rem", fontSize: "1.2rem" }}>ज्योतिष डेस्क (हिंदी में)</h2>
           <p lang="hi" className="devanagari" style={{ marginBottom: "1rem" }}>
             अगर आप ज्योतिषी हैं और अपने अकाउंट से डेस्क इस्तेमाल करते हैं, तो आप जिन क्लाइंट को सेव करते हैं उनका नाम, जन्म तारीख़,
-            समय और स्थान, उनके जीवन की जो घटनाएँ आप लिखें, और आपके नोट और सलाह हम सहेजते हैं। रिपोर्ट पर छपने वाला आपका नाम और कॉन्टैक्ट, हमारे वॉटरमार्क की जगह लिखे आपके शब्द, और कैलकुलेशन की आपकी सेटिंग भी सहेजते हैं। यह सब
+            समय और स्थान, उनके जीवन की जो घटनाएँ आप लिखें, उनसे फिर बात करने की तारीख़ और विषय, और आपके नोट और सलाह हम सहेजते हैं। रिपोर्ट पर छपने वाला आपका नाम और कॉन्टैक्ट, हमारे वॉटरमार्क की जगह लिखे आपके शब्द, और कैलकुलेशन की आपकी सेटिंग भी सहेजते हैं। यह सब
             सिर्फ़ इसलिए रखा जाता है कि आपको दोबारा मिल सके, किसी और काम में नहीं आता। कोई दूसरा अकाउंट इसे नहीं देख सकता, और हमारी
             टीम इसे तभी देखती है जब आप ख़ुद मदद माँगें। जब आप कोई कुंडली, PDF या मैसेज WhatsApp पर भेजते हैं, तो वह आपके अपने फ़ोन या ब्राउज़र से WhatsApp को जाता है, हमारे सर्वर से नहीं। किसी की जानकारी उनकी सहमति से ही सेव करें।
           </p>

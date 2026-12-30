@@ -5,10 +5,10 @@ import { Word } from "./Term";
 import { jaiminiLines } from "./glance";
 import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, sname, StyleSwitch, Switch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
-const PADA_HI = ["आरूढ़ लग्न", "धन पद", "भ्रातृ पद", "मातृ पद", "मंत्र पद", "रोग पद", "दारा पद", "मृत्यु पद", "भाग्य पद", "राज्य पद", "लाभ पद", "उपपद"];
+export const PADA_HI = ["आरूढ़ लग्न", "धन पद", "भ्रातृ पद", "मातृ पद", "मंत्र पद", "रोग पद", "दारा पद", "मृत्यु पद", "भाग्य पद", "राज्य पद", "लाभ पद", "उपपद"];
 
 /** Grahas that rule two signs have two arudhas. */
-const TWICE = new Set<Graha>(["Mars", "Mercury", "Jupiter", "Venus", "Saturn"]);
+export const TWICE = new Set<Graha>(["Mars", "Mercury", "Jupiter", "Venus", "Saturn"]);
 
 export default function Jaimini({ client, hi, style, setStyle }: ToolProps) {
   const { data, error } = useTool<JaiminiData>("jaimini", birthOf(client));

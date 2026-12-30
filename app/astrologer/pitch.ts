@@ -8,7 +8,7 @@ import { DASHAS } from "./words";
 /** Vimshottari and Jaimini's Chara stand in tools of their own. */
 export const DASHA_COUNT = DASHAS.length + 2;
 export const FACTS: Two[] = [
-  { hi: `${TOOLS.length} टूल`, en: `${TOOLS.length} tools` }, { hi: `${VARGAS.length} वर्ग कुंडलियाँ`, en: `${VARGAS.length} vargas` }, { hi: "128 योग", en: "128 yogas" }, { hi: `${DASHA_COUNT} दशाएँ`, en: `${DASHA_COUNT} dashas` }, { hi: "हिंदी और English", en: "Hindi and English" },
+  { hi: `${TOOLS.length} टूल`, en: `${TOOLS.length} tools` }, { hi: `${VARGAS.length} वर्ग कुंडलियाँ`, en: `${VARGAS.length} vargas` }, { hi: "130 योग", en: "130 yogas" }, { hi: `${DASHA_COUNT} दशाएँ`, en: `${DASHA_COUNT} dashas` }, { hi: "हिंदी और English", en: "Hindi and English" },
 ];
 
 /** What a client asks, and the page of the desk that is opened for it. `pic`: public/desk/<language>-<pic>.webp, 560 x 757 */
@@ -30,7 +30,7 @@ export const ASKED: Array<{ pic: string; q: Two; a: Two; alt: Two }> = [
 export const EASE: Array<{ b: Two; t: Two }> = [
   { b: { hi: "पहले सार, फिर हिसाब", en: "The gist first, then the numbers" }, t: { hi: "हर टूल ऊपर कुछ लाइनों में बताता है कि इस कुंडली में ख़ास क्या है, और वजह भी। पूरी टेबल उसके नीचे।", en: "Each tool opens with a few lines on what stands out in this chart, and why. The full tables follow." } },
   { b: { hi: "शब्द दबाएँ, मतलब देखें", en: "Press a word, see its meaning" }, t: { hi: "जिस शब्द के नीचे बिंदु हैं उसे दबाएँ: वह क्या है, कैसे पढ़ते हैं, और इस कुंडली में उससे क्या निकला।", en: "Press any dotted word: what it is, how to read it, and what it comes to in this chart." } },
-  { b: { hi: "तरीक़ा आपका", en: "Your own method" }, t: { hi: "अयनांश, राहु की स्थिति, सूर्योदय, दशा का साल, भाव चलित और जैमिनी के नियम एक बार चुन लें। डेस्क आपके तरीक़े से चलेगी।", en: "Choose the ayanamsa, the node, sunrise, the dasha year, the bhava chalit and the Jaimini rules once. The desk then works your way." } },
+  { b: { hi: "तरीक़ा आपका", en: "Your own method" }, t: { hi: "दृक् या सूर्य सिद्धांत, अयनांश, राहु की स्थिति, सूर्योदय, दशा का साल, भाव चलित और जैमिनी के नियम एक बार चुन लें। डेस्क आपके तरीक़े से चलेगी।", en: "Choose once: drik or Surya Siddhanta, the ayanamsa, the node, sunrise, the dasha year, the bhava chalit and the Jaimini rules. The desk then works your way." } },
   { b: { hi: "NASA से मिलाया हुआ कैलकुलेशन", en: "Checked against NASA" }, t: { hi: "ग्रहों की स्थिति NASA JPL के डेटा से मिलाकर चेक की गई है। साल 1800 से 2399 तक की कुंडली बनती है।", en: "The positions of the grahas are checked against NASA JPL's figures. Charts can be cast from 1800 to 2399." } },
   { b: { hi: "जन्म दुनिया में कहीं का भी", en: "A birth anywhere in the world" }, t: { hi: "शहर चुनते ही उस तारीख़ का सही टाइम ज़ोन अपने आप लग जाता है, विदेश में घड़ी आगे-पीछे होने का भी।", en: "Choose the city and the right time zone of that date is set by itself, daylight saving included." } },
   { b: { hi: "क्लाइंट की कुंडलियाँ सेफ़", en: "Your clients' charts, kept safe" }, t: { hi: "1,000 तक कुंडलियाँ नोट और सलाह के साथ सेव करें। वे सिर्फ़ आपके अकाउंट में दिखती हैं और जब चाहें हटा सकते हैं।", en: "Save up to 1,000 charts with your notes and advice. They are shown only in your account, and you can delete them whenever you like." } },

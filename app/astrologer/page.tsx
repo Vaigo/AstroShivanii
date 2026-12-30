@@ -10,7 +10,7 @@ import "./phone.css";
 // Linked and indexed only while DESK_OPEN (lib/config.ts). Who may use it is the API's switch, SITE_DESK (GrahaAPI backend/app/site_desk.py).
 export const metadata: Metadata = {
   title: "ज्योतिष डेस्क | Jyotish Desk",
-  description: `ज्योतिषियों के लिए कुंडली, ${VARGAS.length} वर्ग, 128 योग, ${DASHA_COUNT} दशाएँ, गोचर, केपी, जैमिनी, लाल किताब, मुहूर्त, मिलान, पंचांग और आपके नाम की PDF रिपोर्ट।`,
+  description: `ज्योतिषियों के लिए कुंडली, ${VARGAS.length} वर्ग, 130 योग, ${DASHA_COUNT} दशाएँ, गोचर, केपी, जैमिनी, लाल किताब, मुहूर्त, मिलान, पंचांग और आपके नाम की PDF रिपोर्ट।`,
   alternates: { canonical: "/astrologer/" },
   ...(DESK_OPEN ? {} : { robots: { index: false, follow: false } }),
 };

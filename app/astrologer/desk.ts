@@ -67,6 +67,8 @@ export function call<T>(path: string, body: unknown): Promise<T> {
   return hit;
 }
 export const forget = () => asked.clear();
+/** The saved charts have changed: what was worked out over all of them is asked again. */
+export function forgetToday() { for (const k of asked.keys()) if (k.startsWith("today{")) asked.delete(k); window.dispatchEvent(new Event(AGAIN)); }
 
 /** The chosen settings, and `choose` to change some of them: saved at once, then every open tool asks again. */
 export interface Chosen { options: DeskOptions; choose: (p: Partial<DeskOptions>) => Promise<void> }

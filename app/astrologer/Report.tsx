@@ -24,6 +24,8 @@ import { ayanamsaName, DASHAS, LEVEL6 } from "./words";
 import { makersOf, POWER, powerOf, SEVEN } from "./read";
 import { Dot, Failed, G, gname, PageHead, Saved, say, signed, sname, StyleSwitch, Switch, Table, useTool, type ToolProps } from "./ui";
 
+/** The ayur dashas are for the astrologer's own eyes, never for a client's paper. */
+const PAPER_DASHAS = DASHAS.filter((d) => d.group !== 4);
 const PAGES = [
   ["main", "मुख्य कुंडली", "Main chart"], ["varga", "वर्ग कुंडलियाँ", "Vargas"], ["dasha", "विंशोत्तरी दशा", "Vimshottari"], ["odd", "और दशाएँ", "Other dashas"], ["bal", "बल और अष्टकवर्ग", "Strength"], ["sadesati", "साढ़े साती", "Sade Sati"], ["yoga", "योग", "Yogas"], ["jaimini", "जैमिनी", "Jaimini"], ["kp", "केपी", "KP"],
   ["lalkitab", "लाल किताब", "Lal Kitab"], ["cures", "लाल किताब के उपाय", "Lal Kitab remedies"], ["varsh", "इस साल का वर्षफल", "This year"], ["milan", "कुंडली मिलान", "Matching"], ["advice", "मेरी सलाह", "My advice"],
@@ -58,7 +60,7 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
   const two = useTool<MilanData>("milan", pair ? { boy: birthOf(girl ? pair : client), girl: birthOf(girl ? client : pair) } : null), his = useTool<ChartData>("chart", pair ? birthOf(pair) : null);
   const all = [bal, ash, sat, jai, varsh, ...(has("yoga") ? [yog] : []), ...(has("odd") && odds.length ? [odd] : []), ...(has("kp") ? [kp] : []), ...(has("lalkitab", "cures") ? [lk] : []), ...(has("lalkitab") ? [lkYear] : []), ...(pair ? [two, his] : [])], error = all.map((x) => x.error).find(Boolean), ready = all.every((x) => x.data && !x.busy);
   /** The printed pages in order: each of the other dashas is a page of its own. */
-  const list: string[] = PAGES.flatMap(([p]) => (!has(p) || (p === "advice" && !advice.trim()) || (p === "milan" && !pair) ? [] : p === "odd" ? DASHAS.filter((d) => odds.includes(d.id)).map((d) => `odd-${d.id}`) : [p]));
+  const list: string[] = PAGES.flatMap(([p]) => (!has(p) || (p === "advice" && !advice.trim()) || (p === "milan" && !pair) ? [] : p === "odd" ? PAPER_DASHAS.filter((d) => odds.includes(d.id)).map((d) => `odd-${d.id}`) : [p]));
   const sheets = useRef<HTMLDivElement>(null), made = useRef<{ of: string; file: File } | null>(null), [work, setWork] = useState<{ send: boolean; done: number } | null>(null), [told, setTold] = useState<"" | "press" | "saved" | "attach" | "bad">("");
   /** The pages as one file: kept until a page changes, so a second press gives it at once. */
   const take = async (send: boolean) => {
@@ -77,7 +79,7 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
       <header><div><b>{me.name}</b><span>{me.line}</span></div><div><b>{client.name}</b><span>{fmtDate(client.dob, hi)}, {client.tob}, {client.place.split(",")[0]}</span></div></header>
       <h2>{title}</h2>
       <Body>{body}</Body>
-      <footer><span>{hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span className="ours">{!mark.open && `${BRAND} · ${SITE}`}</span><span>{list.indexOf(id) + 1} / {list.length}</span></footer>
+      <footer><span>{options.positions === "surya" ? (hi ? "सूर्य सिद्धांत से" : "By the Surya Siddhanta") : hi ? `${ayanamsa} अयनांश` : `${ayanamsa} ayanamsa`}, {fmtDate(today, hi)}</span><span className="ours">{!mark.open && `${BRAND} · ${SITE}`}</span><span>{list.indexOf(id) + 1} / {list.length}</span></footer>
       {!mark.open && <Across text={BRAND} whose="ours" />}
       {(mark.open || trial) && <Across text={text.trim()} whose="mine" />}
     </article>
@@ -109,7 +111,7 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
           <div className="wb-two"><label className="form-group"><span className="form-label">{hi ? "पेजों पर आपका नाम" : "Your name on the pages"}</span><input className="form-input" value={me.name} maxLength={60} onChange={(e) => keep({ ...me, name: e.target.value })} /></label>
             <label className="form-group"><span className="form-label">{hi ? "फ़ोन, पता या वेबसाइट" : "Phone, address or website"}</span><input className="form-input" value={me.line} maxLength={90} onChange={(e) => keep({ ...me, line: e.target.value })} /></label></div>
           <div className="wb-chips"><span>{hi ? "पेज:" : "Pages:"}</span>{PAGES.map(([p, h, e]) => p !== "advice" && <button key={p} type="button" aria-pressed={!off.includes(p)} onClick={() => setOff(off.includes(p) ? off.filter((x) => x !== p) : [...off, p])}>{hi ? h : e}</button>)}</div>
-          {has("odd") && <div className="wb-chips sub"><span>{hi ? "कौन सी दशाएँ:" : "Which dashas:"}</span>{DASHAS.map((d) => <button key={d.id} type="button" aria-pressed={odds.includes(d.id)} onClick={() => setOdds(odds.includes(d.id) ? odds.filter((x) => x !== d.id) : [...odds, d.id])}>{say(d, hi)}</button>)}</div>}
+          {has("odd") && <div className="wb-chips sub"><span>{hi ? "कौन सी दशाएँ:" : "Which dashas:"}</span>{PAPER_DASHAS.map((d) => <button key={d.id} type="button" aria-pressed={odds.includes(d.id)} onClick={() => setOdds(odds.includes(d.id) ? odds.filter((x) => x !== d.id) : [...odds, d.id])}>{say(d, hi)}</button>)}</div>}
           {has("milan") && (others.length ? <div className="wb-mate"><label className="form-group"><span className="form-label">{hi ? "मिलान किसके साथ" : "Match with"}</span><select className="form-input" value={mate?.id ?? ""} onChange={(e) => setMate(e.target.value)}><option value="" disabled>{hi ? "सेव कुंडलियों में से चुनें" : "Choose from saved charts"}</option>{others.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <Switch value={girl ? "girl" : "boy"} set={(v) => setGirl(v === "girl")} label={client.name} options={[["boy", hi ? "खुली कुंडली वर की" : "Open chart: groom"], ["girl", hi ? "खुली कुंडली वधू की" : "Open chart: bride"]]} /></div>
             : <p className="wb-hint">{hi ? "मिलान का पेज तभी बनेगा जब दूसरी कुंडली भी सेव हो। ऊपर ‘नई कुंडली’ से जोड़ें।" : "The matching page needs a second saved chart. Add one with ‘New chart’ above."}</p>)}
@@ -133,7 +135,7 @@ export default function Report({ client, clients, chart, hi, style, setStyle, me
             <div key={m.start_time} className={now ? "now" : ""} style={{ borderTopColor: GRAHA[m.lord].color }}><h3>{gname(m.lord, hi)}<small>{(m.start_time > client.dob ? m.start_time : client.dob).slice(0, 4)} – {m.end_time.slice(0, 4)}</small></h3>
               <ul>{(m.antardashas ?? []).filter((a) => a.end_time > client.dob).map((a) => <li key={a.start_time} className={a.start_time <= today && today < a.end_time ? "on" : ""}><span><Dot g={a.lord} />{gname(a.lord, hi)}</span><span>{fmtDate(a.end_time, hi)}</span></li>)}</ul></div>); })}</div>
         </>)}
-        {odd.data && DASHAS.map((x) => page(`odd-${x.id}`, hi ? `${x.hi} दशा` : `${x.en} dasha`, <DashaPage id={x.id} d={odd.data!.dashas[x.id]} dob={client.dob} {...{ today, hi }} />))}
+        {odd.data && PAPER_DASHAS.map((x) => page(`odd-${x.id}`, hi ? `${x.hi} दशा` : `${x.en} dasha`, <DashaPage id={x.id} d={odd.data!.dashas[x.id]} dob={client.dob} {...{ today, hi }} />))}
         {bal.data && ash.data && page("bal", hi ? "ग्रहों का बल और अष्टकवर्ग" : "Strength and ashtakavarga", <>
           <h3>{hi ? "षड्बल" : "Shadbala"}</h3><BalBars d={bal.data} hi={hi} />
           <h3>{hi ? "भाव बल (रूप में)" : "Bhava bala (rupas)"}</h3><Table className="num" head={bal.data.bhava_bala.map((b) => b.house)} rows={[{ key: "v", cells: bal.data.bhava_bala.map((b) => b.total_rupas.toFixed(1)) }]} />

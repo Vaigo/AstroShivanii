@@ -3,9 +3,9 @@
 import { createContext, useContext, useState } from "react";
 import { termAt, termOf } from "./terms";
 
-/** What this browser remembers: words that open, the summary on top of a tool, and whether the tour was seen. */
-export interface Easy { words: boolean; glance: boolean; toured: boolean }
-const KEY = "wb-easy", FIRST: Easy = { words: true, glance: true, toured: false };
+/** What this browser remembers: words that open, the summary on top of a tool, larger letters, and whether the tour was seen. */
+export interface Easy { words: boolean; glance: boolean; big: boolean; toured: boolean }
+const KEY = "wb-easy", FIRST: Easy = { words: true, glance: true, big: false, toured: false };
 export function useEasy(): [Easy, (p: Partial<Easy>) => void] {
   const [easy, setEasy] = useState<Easy>(() => { try { return { ...FIRST, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return FIRST; } });
   const set = (p: Partial<Easy>) => setEasy((e) => { const next = { ...e, ...p }; try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* it holds until the page closes */ } return next; });

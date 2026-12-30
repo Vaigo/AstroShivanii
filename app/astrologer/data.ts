@@ -80,16 +80,17 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; icon: IconName; whyHi:
   { hi: "कुंडली", en: "Chart", icon: "kundli", whyHi: "जन्म के समय", whyEn: "at birth", tools: [
     { id: "main", hi: "मुख्य कुंडली", en: "Main chart", doHi: "लग्न, नवांश, ग्रह और आज की स्थिति", doEn: "Lagna, navamsha, grahas and today", whatHi: "लग्न कुंडली, नवांश, ग्रह, विशेष लग्न, मैत्री और आज की स्थिति", whatEn: "Birth chart, navamsha, grahas, special lagnas, friendships and how things stand today" },
     { id: "varga", hi: "वर्ग कुंडलियाँ", en: "Vargas", doHi: "D-1 से D-144 तक 23 कुंडलियाँ", doEn: "23 charts, from D-1 to D-144", whatHi: "D-1 से D-144 तक 23 कुंडलियाँ, छह वर्ग कई तरीक़ों से, हर अंश के देवता, वैशेषिकांश और विंशोपक बल", whatEn: "All 23 charts from D-1 to D-144, six of them by several methods, the ruler of each part, Vaisheshikamsha and Vimshopaka strength" },
-    { id: "yoga", hi: "योग", en: "Yogas", doHi: "128 योगों में से कौन बने, कब फल देंगे", doEn: "Which of 128 are formed", whatHi: "128 शास्त्रीय योगों में से कौन बने, किस ग्रह से, कितने बली और कब फल देंगे", whatEn: "Which of 128 classical yogas are formed, by which grahas, how strong, and when they give results" },
+    { id: "yoga", hi: "योग", en: "Yogas", doHi: "130 योगों में से कौन बने, कब फल देंगे", doEn: "Which of 130 are formed", whatHi: "130 शास्त्रीय योगों में से कौन बने, किस ग्रह से, कितने बली और कब फल देंगे", whatEn: "Which of 130 classical yogas are formed, by which grahas, how strong, and when they give results" },
     { id: "shadbala", hi: "षड्बल और भाव बल", en: "Shadbala", doHi: "कौन सा ग्रह और भाव कितना बली", doEn: "How strong each graha and house is", whatHi: "हर ग्रह और भाव का बल, हर हिस्से के हिसाब के साथ, और किसकी दृष्टि किस पर कितनी है", whatEn: "The strength of each graha and house, part by part, and how strongly each graha aspects the others" },
     { id: "ashtak", hi: "अष्टकवर्ग", en: "Ashtakavarga", doHi: "हर राशि और भाव के बिंदु", doEn: "The points of each sign and house", whatHi: "हर ग्रह के बिंदु और सर्वाष्टकवर्ग, राशि और भाव से", whatEn: "Each graha's points and the sarvashtakavarga, by sign and house" },
     { id: "topic", hi: "सवाल से देखें", en: "Ask by question", doHi: "विवाह, नौकरी, धन, संतान, घर, विदेश", doEn: "Marriage, work, money, home", whatHi: "विवाह, नौकरी, धन, संतान, घर या विदेश: भाव, स्वामी, कारक, वर्ग, योग, दशा और गोचर एक ही पेज पर", whatEn: "Marriage, work, money, children, home or abroad: house, lord, karaka, varga, yogas, dasha and transit on one page" },
+    { id: "numbers", hi: "सारे नंबर", en: "All the numbers", doHi: "अंश, वर्ग, बल, बिंदु, दशा एक पेज पर", doEn: "Degrees, strengths, dashas", whatHi: "जन्म कुंडली की हर गिनती टेबल में: अंश, चाल, 23 वर्ग, षड्बल, अष्टकवर्ग, विंशोपक, मैत्री, दृष्टि, स्फुट, सहम और 81 अंतर्दशाएँ। सब एक एक्सेल फ़ाइल में भी।", whatEn: "Every number of the birth chart in tables: degrees, speeds, 23 vargas, shadbala, ashtakavarga, vimshopaka, friendship, aspects, sphutas, sahams and 81 antardashas. All in one Excel file too." },
     { id: "special", hi: "विशेष अंश और तारे", en: "Special degrees", doHi: "गंडांत, पुष्कर, बाधक भाव, 36 सहम", doEn: "Gandanta, badhak, 36 sahams", whatHi: "इष्ट काल, भयात-भभोग, मृत्यु भाग, पुष्कर, गंडांत, योगी-अवयोगी, बाधक भाव, नौ तारा, स्फुट और जन्म के 36 सहम", whatEn: "Ishta kaal, mrityu bhaga, pushkara, gandanta, yogi and avayogi, the badhak house, the nine taras, sphutas and the 36 sahams of the birth" },
     { id: "two", hi: "दो कुंडलियाँ साथ", en: "Two charts together", doHi: "दो लोग या दो वर्ग आमने-सामने", doEn: "Two people, or two vargas", whatHi: "दो लोगों की कुंडलियाँ या एक के दो वर्ग आमने-सामने, या एक चक्र में: एक के ग्रह दूसरे के किस भाव में, और दोनों की दशा साथ", whatEn: "The charts of two people, or two vargas of one, side by side or in one wheel: whose graha falls in which house of the other, with both dashas" },
   ] },
   { hi: "दशा", en: "Dasha", icon: "clock", whyHi: "अभी क्या चल रहा है", whyEn: "what runs now", tools: [
     { id: "dasha", hi: "विंशोत्तरी दशा", en: "Vimshottari dasha", doHi: "महादशा से प्राण तक, किसी भी तारीख़ की", doEn: "Mahadasha to prana, for any date", whatHi: "महादशा से प्राण दशा तक, किसी भी तारीख़ की", whatEn: "From mahadasha to prana, for any date" },
-    { id: "otherdasha", hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", doHi: "अष्टोत्तरी, कालचक्र, नारायण, सुदशा", doEn: "Yogini, Kalachakra, Sudasa", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा, दृग, मूल और शर्त वाली आठ दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa, Drig, Moola and the eight conditional dashas, side by side with Vimshottari" },
+    { id: "otherdasha", hi: "योगिनी और अन्य दशाएँ", en: "Other dashas", doHi: "अष्टोत्तरी, नारायण, आयु दशाएँ", doEn: "Narayana, Sudasa, ayur dashas", whatHi: "योगिनी, अष्टोत्तरी, कालचक्र, नारायण, सुदशा, दृग, मूल, शर्त वाली आठ दशाएँ और शूल जैसी सात आयु दशाएँ, विंशोत्तरी के साथ मिलाकर", whatEn: "Yogini, Ashtottari, Kalachakra, Narayana, Sudasa, Drig, Moola, the eight conditional dashas and seven ayur dashas such as Shoola, side by side with Vimshottari" },
     { id: "events", hi: "घटनाएँ और समय जाँच", en: "Events and birth time", doHi: "बीती घटनाओं से जन्म समय जाँचें", doEn: "Check a birth time by past events", whatHi: "जीवन की घटनाएँ लिखें, उस दिन की सब दशाएँ और गोचर साथ देखें, दशा प्रवेश कुंडली खोलें और जन्म समय जाँचें", whatEn: "Write down life events, see every dasha and transit of that day together, open the dasha pravesh chart and check the birth time" },
   ] },
   { hi: "गोचर और वर्षफल", en: "Transits and year", icon: "planet", whyHi: "अभी और आगे", whyEn: "now and ahead", tools: [
@@ -102,6 +103,7 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; icon: IconName; whyHi:
     { id: "sbc", hi: "सर्वतोभद्र चक्र", en: "Sarvatobhadra", doHi: "किस ग्रह का वेध है, साथ में कोट चक्र", doEn: "Vedha today, and Kota chakra", whatHi: "81 खानों का चक्र: किसी भी दिन कौन सा ग्रह जन्म के तारे, नाम के अक्षर, राशि, तिथि और वार को वेध रहा है। साथ में कोट चक्र", whatEn: "The square of 81: which graha strikes the birth star, the name's letter, the sign, tithi and weekday on any day. With the Kota chakra" },
   ] },
   { hi: "मिलान और मुहूर्त", en: "Daily work", icon: "calendar", whyHi: "रोज़ का काम", whyEn: "matching, muhurta", tools: [
+    { id: "today", hi: "आज का काम", en: "Today's work", doHi: "किसकी दशा बदली, किसका जन्मदिन", doEn: "Whose dasha changes, birthdays", whatHi: "आपकी सारी कुंडलियों में से किसकी महादशा या अंतर्दशा बदल रही है, किसका जन्मदिन है, किससे फिर बात करनी है, और शनि-गुरु के राशि बदलने से किस पर क्या असर", whatEn: "Among all your charts: whose mahadasha or antardasha changes, who has a birthday, whom to speak to again, and whom the next move of Saturn and Jupiter touches" },
     { id: "milan", hi: "कुंडली मिलान", en: "Matching", doHi: "36 गुण, मंगल दोष, रज्जु, वेध", doEn: "36 gunas, Mangal dosha, Rajju", whatHi: "दो सेव कुंडलियों से, या सिर्फ़ नक्षत्र, तारीख़ या नाम के अक्षर से: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "From two saved charts, or from the star, the date or the name's letter alone: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
     { id: "muhurta", hi: "मुहूर्त", en: "Muhurta", doHi: "विवाह, गृह प्रवेश, वाहन की तारीख़ें", doEn: "Marriage, new home, vehicle", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों की तारीख़ें, उस दिन का सही लग्न, और किसी भी समय की पूरी जाँच", whatEn: "Dates for marriage, a new home, a vehicle and other work, the right lagna of the day, and a full check of any moment" },
     { id: "panchang", hi: "पंचांग", en: "Panchang", doHi: "तिथि, नक्षत्र, चौघड़िया, होरा", doEn: "Tithi, nakshatra, choghadiya, hora", whatHi: "किसी भी शहर का पूरा दिन एक पट्टी में, चौघड़िया, होरा और गौरी पंचांग, और पूरे महीने का पंचांग ग्रहों के साथ", whatEn: "The whole day of any city in one strip, with choghadiya, hora and Gowri panchang, and the whole month with the grahas" },
@@ -169,7 +171,7 @@ export interface ChartData {
 
 /** What the astrologer has chosen for the whole desk. */
 export interface DeskOptions {
-  ayanamsa: string; ayanamsa_value: number | null; node: "true" | "mean"; positions: "apparent" | "true"; sunrise: "drik" | "hindu" | "disc_center";
+  ayanamsa: string; ayanamsa_value: number | null; node: "true" | "mean"; positions: "apparent" | "true" | "surya"; sunrise: "drik" | "hindu" | "disc_center";
   dasha_year: string; ashtakavarga: "parashara" | "varahamihira"; chalit: "equal" | "sripati" | "placidus";
   karakas: 8 | 7; arudha_lord: string; arudha_exception: boolean; chara_lord: string; chara_cycle: "repeat" | "complement12"; chara_exalted: boolean; chara_first: "next_sign" | "own_sign";
   d2: string; d3: string; d9: string; d10: string; d30: string; d60: string; chart: "north" | "south" | "east";
@@ -178,7 +180,7 @@ export interface DeskOptions {
 /** Something that happened in the client's life: `kind` is a key of EVENT (words.ts). */
 export interface LifeEvent { date: string; kind: string; note: string }
 
-export interface Client { id: string; name: string; dob: string; tob: string; place: string; lat: number; lon: number; tz: number; timezone?: string | null; note: string; advice?: string; events?: LifeEvent[] }
+export interface Client { id: string; name: string; dob: string; tob: string; place: string; lat: number; lon: number; tz: number; timezone?: string | null; note: string; advice?: string; events?: LifeEvent[]; /** when to speak to them again, "" = not set */ remind_on?: string; remind_for?: string }
 
 /** Shown until the astrologer saves someone, and never saved: two made-up births and two public ones every astrologer knows. */
 export const SAMPLE_CLIENTS: Client[] = [
@@ -264,7 +266,7 @@ export interface VargaData {
 }
 
 export interface DashaBit { lord?: Graha; sign?: number; start_time: string; end_time: string; years: number; antardashas?: DashaBit[] }
-export interface OneDasha { by: "graha" | "sign"; applies: boolean | null; total?: number; direct?: boolean; deha?: number; jiva?: number; full_years?: number; first?: number; shri_sign?: number; arudha?: number; periods: DashaBit[] }
+export interface OneDasha { by: "graha" | "sign"; applies: boolean | null; total?: number; direct?: boolean; deha?: number; jiva?: number; full_years?: number; first?: number; shri_sign?: number; arudha?: number; brahma?: { planet: Graha; sign: number }; periods: DashaBit[] }
 /** Vimshottari from another star. */
 export interface VimFrom { tz: number; star: { name: string; name_hi: string }; periods: DashaBit[] }
 export interface OtherDashaData { tz: number; dashas: Record<string, OneDasha> }
@@ -295,6 +297,12 @@ export interface DayData extends DayRow {
   lagna: Array<Stretch & { sign_index: number }>; planets: Record<Graha, Spot & { retrograde: boolean }>; festivals: Festival[];
 }
 export interface MonthData { month: string; samvat: Samvat; days: Array<DayRow & { planets: Record<Graha, number> }>; festivals: Festival[] }
+
+/* ── the day's work ── */
+export interface TodayChange { id: string; kind: "maha" | "antar" | "birthday" | "remind"; at: string; was?: [Graha, Graha]; now?: [Graha, Graha]; until?: string; age?: number }
+interface SeenFrom { house: number; good?: boolean; spell?: string | null }
+export interface TodayTurn { planet: "Saturn" | "Jupiter"; from: number; sign: number; at: string; until: string | null; charts: Array<{ id: string; was: SeenFrom; now: SeenFrom }> }
+export interface TodayData { at: string; from: string; to: string; charts: number; sky: TodayTurn[]; changes: TodayChange[] }
 
 /* ── Lal Kitab, muhurta, prashna ── */
 export interface LkState {

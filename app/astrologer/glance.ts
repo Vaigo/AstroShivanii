@@ -220,7 +220,7 @@ export function balLines(b: BalData, c: ChartData, hi: boolean): Line[] {
   return [
     { k: P(order[0]) >= 100 ? "good" : "mid", b: hi ? `सबसे बली ${gn(order[0], hi)}, ${pct(P(order[0]))}` : `Strongest: ${order[0]}, ${pct(P(order[0]))}`, t: hi ? `${seat(c, order[0], hi)}। इन भावों को यही सँभालता है।` : `${cap(seat(c, order[0], hi))}. It carries these houses.` },
     low.length ? { k: "bad", b: hi ? "जितना चाहिए, उससे कम" : "Below what is needed", t: and(low.map((g) => `${gn(g, hi)} (${pct(P(g))})`), hi) + end(hi) } : { k: "good", b: hi ? "सातों ग्रह पूरे बल के हैं" : "All seven have full strength", t: hi ? `सबसे कम ${gn(order[6], hi)}, ${pct(P(order[6]))}।` : `The least is ${order[6]}, ${pct(P(order[6]))}.` },
-    { k: "", b: hi ? "भाव" : "Houses", t: hi ? `बली: ${bhavFor(houses.slice(0, 3), hi)}। कमज़ोर: ${bhavFor(houses.slice(-3), hi)}।` : `Strong: ${bhavFor(houses.slice(0, 3), hi)}. Weak: ${bhavFor(houses.slice(-3), hi)}.` },
+    { k: "", b: hi ? "बली और कमज़ोर भाव" : "Strong and weak houses", t: hi ? `बली: ${bhavFor(houses.slice(0, 3), hi)}। कमज़ोर: ${bhavFor(houses.slice(-3), hi)}।` : `Strong: ${bhavFor(houses.slice(0, 3), hi)}. Weak: ${bhavFor(houses.slice(-3), hi)}.` },
     { k: "", b: hi ? "अपनी दशा में" : "In their own dashas", t: [...(kind.length ? [hi ? `सुख ज़्यादा देते हैं: ${graha(kind, hi)}।` : `More comfort from ${graha(kind, hi)}.`] : []), ...(hard.length ? [hi ? `मेहनत ज़्यादा कराते हैं: ${graha(hard, hi)}।` : `More effort from ${graha(hard, hi)}.`] : [])].join(" ") },
   ];
 }

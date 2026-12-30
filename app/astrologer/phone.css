@@ -95,6 +95,10 @@
   .wb-toolgroup { border-color: var(--line-soft); border-radius: 16px; } .wb-toolgroup h2 { padding: 8px 14px; } .wb-toolgroup > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 4px; }
   .wb .wb-toolgroup button { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 5px; padding: 8px 3px; border: 0; text-align: center; border-radius: 12px; } .wb .wb-toolgroup button:active { background: var(--see); }
   .wb-toolgroup button > i { grid-row: auto; width: 48px; height: 48px; border-radius: 15px; background: #fbeecb; --under: #fbeecb; } .wb-toolgroup b { font-size: 14px; font-weight: 600; } .wb-toolgroup button > span { display: none; }
+  .wb .wb-tonear { border: 1px solid var(--line); background: var(--sheet); display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 14px; padding: 12px 14px; font-size: 17px; font-weight: 700; color: var(--maroon-deep); } .wb-tonear .wb-ic:last-child { margin-left: auto; }
+  .wb-dayline dl { flex: 1 1 100%; display: grid; grid-template-columns: auto auto auto; gap: 8px; padding: 11px 14px 9px; } .wb-dayline dl div { padding: 0 0 0 10px; } .wb-dayline dl div:first-child { display: none; } .wb-dayline dl div:nth-child(3n + 2) { padding-left: 0; border: 0; }
+  .wb-dayline dd { font-size: 16px; line-height: 1.35; } .wb-dayline small { font-size: 13px; } .wb-dayline > p { padding: 0 14px; } .wb .wb-dayline .wb-city { padding-block: 5px; }
+  .wb-work li { grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 2px 8px; padding-inline: 14px 10px; } .wb-work time { font-size: 14px; }
   .wb .wb-toolgroup.wb-wideonly { display: none; } .wb-rest { margin-top: 14px; }
   /* over a tool: the others of the same kind of work, in one line that slides */
   .wb-siblings { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; position: relative; margin: -14px -12px 12px; padding: 9px 12px; background: #fbf4e2; border-bottom: 1px solid var(--line-soft); }

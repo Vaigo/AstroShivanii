@@ -35,7 +35,7 @@ export default function Yoga({ client, chart, hi, style, setStyle, aim }: ToolPr
   const pick = (v: "found" | "absent") => { setView(v); setGroup(""); };
   return (
     <section>
-      <PageHead term="yoga" title={hi ? "योग" : "Yogas"} sub={hi ? `128 शास्त्रीय योगों में से ${data.found.length} बने हैं: ${good} शुभ, ${hard} कष्ट वाले, बाक़ी मिले-जुले।` : `${data.found.length} of 128 classical yogas are formed: ${good} good, ${hard} difficult, the rest mixed.`}>
+      <PageHead term="yoga" title={hi ? "योग" : "Yogas"} sub={hi ? `130 शास्त्रीय योगों में से ${data.found.length} बने हैं: ${good} शुभ, ${hard} कष्ट वाले, बाक़ी मिले-जुले।` : `${data.found.length} of 130 classical yogas are formed: ${good} good, ${hard} difficult, the rest mixed.`}>
         <StyleSwitch {...{ hi, style, setStyle }} />
         <Csv hi={hi} name={`${client.name} ${hi ? "योग" : "yogas"}`} rows={() => [hi ? ["योग", "वर्ग", "किससे बना", "बल", "नियम", "फल", "आगे की दशाएँ"] : ["Yoga", "Group", "Made by", "Strength", "Rule", "Result", "Coming periods"],
           ...data.found.map((y) => [hi ? y.hi : y.en, say(data.groups.find((g) => g.id === y.group)!, hi), makersOf(y).map((g) => gname(g, hi)).join(", "), say(word(y), hi), hi ? y.rule_hi : y.rule_en, hi ? y.result_hi : y.result_en,

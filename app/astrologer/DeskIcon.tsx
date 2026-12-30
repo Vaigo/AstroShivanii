@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 const dot = (x: number, y: number, r = 1.5) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
 const DRAWN: Record<string, ReactNode> = {
   // the tools
+  today: <path d="M3.5 6.2L5 7.7 8 4.6M11.5 6.3H21M3.5 12.4L5 13.9l3-3.1M11.5 12.5H21M3.5 18.6L5 20.1 8 17M11.5 18.7H21" />,
   main: <path d="M3 3h18v18H3zM3 3l18 18M21 3L3 21M12 3l9 9-9 9-9-9z" />,
   topic: <><circle cx="12" cy="12" r="9" /><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 3.8" />{dot(12, 17, 1.1)}</>,
   varga: <path d="M3 3h18v18H3zM8 8h8v8H8zM8 3v5M12 3v5M16 3v5M8 16v5M12 16v5M16 16v5M3 8h5M3 12h5M3 16h5M16 8h5M16 12h5M16 16h5" />,
@@ -23,6 +24,7 @@ const DRAWN: Record<string, ReactNode> = {
   shadbala: <path strokeWidth={3} d="M5 20v-6M12 20V9M19 20V4" />,
   ashtak: <>{[5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => dot(x, y, x + y === 24 && x !== 12 ? 1.1 : 2.2)))}</>,
   jaimini: <path d="M7 3.5h11a2 2 0 0 1 2 2V8h-4M16 5.5V18a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 3 18v-2h8v2a2.5 2.5 0 0 0 2.5 2.5M7 16V5.5a2 2 0 0 1 2-2M10 8.5h3M10 12h3" />,
+  numbers: <path d="M9.5 3.5L7 20.5M17 3.5l-2.5 17M4.5 8.7h16M3.5 15.3h16" />,
   kp: <><circle cx="12" cy="12" r="9.3" /><path d="M16.5 7.5l-2.7 6.3-6.3 2.7 2.7-6.3z" /></>,
   lalkitab: <path d="M4 19.3V5a2.3 2.3 0 0 1 2.3-2.3H20v18.6H6.2A2.1 2.1 0 0 1 4 19.3c0-1.2 1-2.1 2.2-2.1H20M9 7.5h6.5" />,
   medini: <><circle cx="12" cy="12" r="9.3" /><path d="M2.7 12h18.6M12 2.7c2.6 2.6 3.9 5.7 3.9 9.3s-1.3 6.7-3.9 9.3c-2.6-2.6-3.9-5.7-3.9-9.3s1.3-6.7 3.9-9.3z" /></>,

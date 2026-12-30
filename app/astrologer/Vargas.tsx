@@ -9,7 +9,7 @@ import { vargaLines } from "./glance";
 import { Csv, Dot, G, Glance, gname, PageHead, say, sname, StyleSwitch, Switch, Table, type ToolProps } from "./ui";
 import VargaDeep from "./VargaDeep";
 
-const GROUPS: Array<[string, string, string]> = [["6", "षड्वर्ग", "Shadvarga"], ["7", "सप्तवर्ग", "Saptavarga"], ["10", "दशवर्ग", "Dashavarga"], ["16", "षोडशवर्ग", "Shodashavarga"]];
+export const GROUPS: Array<[string, string, string]> = [["6", "षड्वर्ग", "Shadvarga"], ["7", "सप्तवर्ग", "Saptavarga"], ["10", "दशवर्ग", "Dashavarga"], ["16", "षोडशवर्ग", "Shodashavarga"]];
 /** Vaisheshikamsha: the name a graha earns by the number of vargas, from two up, where it is exalted or in its own sign. */
 const SIX: Array<[string, string]> = [["किंशुक", "Kimshuka"], ["व्यंजन", "Vyanjana"], ["चामर", "Chamara"], ["छत्र", "Chhatra"], ["कुंडल", "Kundala"], ["मुकुट", "Mukuta"]];
 const AMSA: Record<string, Array<[string, string]>> = {
@@ -17,7 +17,7 @@ const AMSA: Record<string, Array<[string, string]>> = {
   "10": [["पारिजात", "Parijata"], ["उत्तम", "Uttama"], ["गोपुर", "Gopura"], ["सिंहासन", "Simhasana"], ["पारावत", "Paravata"], ["देवलोक", "Devaloka"], ["ब्रह्मलोक", "Brahmaloka"], ["शक्रवाहन", "Shakravahana"], ["श्रीधाम", "Shridhama"]],
   "16": [["भेदक", "Bhedaka"], ["कुसुम", "Kusuma"], ["नागपुरुष", "Nagapurusha"], ["कंदुक", "Kanduka"], ["केरल", "Kerala"], ["कल्पवृक्ष", "Kalpavriksha"], ["चंदनवन", "Chandanavana"], ["पूर्णचंद्र", "Purnachandra"], ["उच्चैःश्रवा", "Uchchaishrava"], ["धन्वंतरि", "Dhanvantari"], ["सूर्यकांत", "Suryakanta"], ["विद्रुम", "Vidruma"], ["इंद्रासन", "Indrasana"], ["गोलोक", "Goloka"], ["श्रीवल्लभ", "Shrivallabha"]],
 };
-const amsa = (group: string, n: number, hi: boolean) => (n > 1 ? AMSA[group][n - 2][hi ? 0 : 1] : "");
+export const amsa = (group: string, n: number, hi: boolean) => (n > 1 ? AMSA[group][n - 2][hi ? 0 : 1] : "");
 
 export default function Vargas({ client, chart, hi, style, setStyle, open, deep, into: enter }: ToolProps & { chart: ChartData; open: (v: string) => void; /** the varga read in depth; "" shows them all */ deep: string; into: (v: string) => void }) {
   const [g, setG] = useState<Graha | null>(null);

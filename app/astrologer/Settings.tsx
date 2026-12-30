@@ -31,7 +31,7 @@ export const GROUPS: Array<{ hi: string; en: string; rows: Row[] }> = [
   { hi: "कैलकुलेशन", en: "Calculation", rows: [
     { k: "ayanamsa", hi: "अयनांश", en: "Ayanamsa", whyHi: "राशिचक्र कहाँ से शुरू माना जाए। भारत सरकार का पंचांग लाहिड़ी लेता है। केपी टूल हमेशा कृष्णमूर्ति पर चलता है।", whyEn: "Where the zodiac begins. India's national almanac uses Lahiri. The KP tool always keeps Krishnamurti.", of: Object.entries(AYANAMSA).map(([k, t]) => [k, t.hi, t.en]) },
     { k: "node", hi: "राहु-केतु", en: "Rahu and Ketu", whyHi: "सत्य राहु अपनी असली, डोलती चाल से चलता है, मध्यम राहु औसत चाल से। फ़र्क़ क़रीब पौने दो अंश तक।", whyEn: "The true node moves unevenly as it really does, the mean node evenly. They differ by up to about one and three quarter degrees.", of: [["true", "सत्य (स्पष्ट)", "True"], ["mean", "मध्यम", "Mean"]] },
-    { k: "positions", hi: "ग्रह स्पष्ट", en: "Positions", whyHi: "ग्रह की रोशनी हम तक पहुँचने में समय लेती है। फ़र्क़ एक कला के आस-पास या उससे कम।", whyEn: "A graha's light takes time to reach us. The difference is about a minute of arc or less.", of: [["apparent", "जैसे आकाश में दिखते हैं", "As seen in the sky"], ["true", "जहाँ ग्रह सच में हैं", "Where they really are"]] },
+    { k: "positions", hi: "ग्रह स्पष्ट", en: "Positions", whyHi: "पहले दोनों दृक् हैं, यानी असली आकाश से; उनमें फ़र्क़ एक कला के आस-पास या उससे कम। तीसरा सूर्य सिद्धांत ग्रंथ से है, मकरंद के बीज के साथ, जैसे काशी और बिहार के कई पंचांग बनते हैं।", whyEn: "The first two are drik, from the real sky, about a minute of arc apart or less. The third is by the book Surya Siddhanta with the Makaranda bija, the way many panchangs of Kashi and Bihar are made.", of: [["apparent", "दृक्: जैसे आकाश में दिखते हैं", "Drik: as seen in the sky"], ["true", "दृक्: जहाँ ग्रह सच में हैं", "Drik: where they really are"], ["surya", "सूर्य सिद्धांत से", "By the Surya Siddhanta"]] },
     { k: "sunrise", hi: "सूर्योदय", en: "Sunrise", whyHi: "इष्ट काल, वार, होरा और विशेष लग्न इसी से गिने जाते हैं। भारत में फ़र्क़ क़रीब चार मिनट तक।", whyEn: "Ishta kaal, weekday, hora and the special lagnas are counted from it. In India they are up to about four minutes apart.", of: [["drik", "सूर्य का ऊपरी किनारा दिखे", "Upper edge of the Sun visible"], ["disc_center", "सूर्य का केंद्र दिखे", "Middle of the Sun visible"], ["hindu", "केंद्र क्षितिज पर, वायु का असर छोड़कर", "Middle on the horizon, without the air's effect"]] },
     { k: "dasha_year", hi: "दशा का साल", en: "Dasha year", whyHi: "विंशोत्तरी, योगिनी, चर और सुदर्शन दशा की तारीख़ें इसी साल से बनती हैं।", whyEn: "The dates of Vimshottari, Yogini, Chara and Sudarshana dashas come from this year.", of: [["true_sidereal", "नाक्षत्र सौर वर्ष (सूर्य का पूरा चक्कर)", "Sidereal solar year (the Sun's full round)"], ["true_tropical", "सायन सौर वर्ष", "Tropical solar year"], ["mean_sidereal", "365.2564 दिन", "365.2564 days"], ["julian", "365.25 दिन", "365.25 days"], ["gregorian", "365.2425 दिन", "365.2425 days"], ["savana", "360 दिन (सावन वर्ष)", "360 days (savana year)"], ["lunar", "354.37 दिन (चांद्र वर्ष)", "354.37 days (lunar year)"]] },
     { k: "ashtakavarga", hi: "अष्टकवर्ग", en: "Ashtakavarga", whyHi: "चंद्र और शुक्र की टेबल में छह जगह फ़र्क़ है।", whyEn: "The Moon's and Venus's tables differ in six places.", of: [PARASHARA, ["varahamihira", "वराहमिहिर", "Varahamihira"]] },
@@ -52,21 +52,27 @@ export const GROUPS: Array<{ hi: string; en: string; rows: Row[] }> = [
 ];
 
 /** One setting as a list to choose from; the stored type (number, true/false) is kept. */
-export function Choose({ row, hi, on }: { row: Row; hi: boolean; on?: (p: Promise<void>) => void }) {
+export function Choose({ row, hi, on, off }: { row: Row; hi: boolean; on?: (p: Promise<void>) => void; off?: boolean }) {
   const { options, choose } = useChosen(), now = options[row.k];
   const put = (t: string) => {
     const v = typeof now === "number" ? +t : typeof now === "boolean" ? t === "true" : t;
     const p = choose({ [row.k]: v, ...(row.k === "ayanamsa" ? { ayanamsa_value: t === "custom" ? 23.86 : null } : {}) });
     if (on) on(p); else p.catch(() => {});
   };
-  return <select value={String(now)} onChange={(e) => put(e.target.value)} aria-label={hi ? row.hi : row.en}>{row.of.map(([v, h, e]) => <option key={v} value={v}>{hi ? h : e}</option>)}</select>;
+  return <select value={String(now)} disabled={off} onChange={(e) => put(e.target.value)} aria-label={hi ? row.hi : row.en}>{row.of.map(([v, h, e]) => <option key={v} value={v}>{hi ? h : e}</option>)}</select>;
 }
 
 const PRESETS: Array<Two & { id: string; whatHi: string; whatEn: string; set: Partial<DeskOptions> }> = [
   { id: "shivanii", hi: "शिवानी जी का तरीक़ा", en: "Shivanii's method", whatHi: "लाहिड़ी, सत्य राहु, पाराशर वर्ग", whatEn: "Lahiri, true node, Parashara vargas", set: {} },
   { id: "almanac", hi: "पंचांग वाला तरीक़ा", en: "The almanacs' method", whatHi: "लाहिड़ी, मध्यम राहु, जैसे ज़्यादातर पंचांग", whatEn: "Lahiri and the mean node, as most almanacs", set: { node: "mean" } },
   { id: "chitra", hi: "सत्य चित्रा वाला तरीक़ा", en: "True Chitra method", whatHi: "सत्य चित्रा, मध्यम राहु, केंद्र से सूर्योदय, उमा-शंभु होरा", whatEn: "True Chitra, mean node, sunrise by the Sun's middle, Uma-Shambhu hora", set: { ayanamsa: "true_citra", node: "mean", positions: "true", sunrise: "hindu", d2: "uma_shambhu" } },
+  { id: "surya", hi: "सूर्य सिद्धांत वाला तरीक़ा", en: "Surya Siddhanta method", whatHi: "ग्रह, लग्न और अयनांश सूर्य सिद्धांत से", whatEn: "Grahas, lagna and ayanamsa by the Surya Siddhanta", set: { positions: "surya" } },
 ];
+/** What the Surya Siddhanta settles by itself: the choice waits, greyed out, until the account goes back to the real sky. */
+const SETTLED: Partial<Record<keyof DeskOptions, Two>> = {
+  ayanamsa: { hi: "अभी सूर्य सिद्धांत का अपना अयनांश चल रहा है।", en: "The Surya Siddhanta's own ayanamsa is in use now." },
+  node: { hi: "सूर्य सिद्धांत में राहु एक ही तरह का है, मध्यम।", en: "The Surya Siddhanta has one kind of Rahu, the mean one." },
+};
 
 export default function Settings({ client, chart, hi, style, setStyle, tour }: ToolProps & { chart: ChartData; tour: () => void }) {
   const { options, choose } = useChosen();
@@ -75,6 +81,7 @@ export default function Settings({ client, chart, hi, style, setStyle, tour }: T
   const watch = (p: Promise<void>) => { setState("busy"); setError(""); p.then(() => setState("ok"), (e: Error) => { setState("bad"); setError(pickMessageLang(e.message, hi)); }); };
   const own = useAutosave<number>((v) => choose({ ayanamsa: "custom", ayanamsa_value: v }));
   const same = (set: Partial<DeskOptions>) => (Object.keys(DEFAULTS) as Array<keyof DeskOptions>).every((k) => k === "chart" || options[k] === (k in set ? set[k] : DEFAULTS[k]));
+  const surya = options.positions === "surya", settled = (k: keyof DeskOptions) => (surya ? SETTLED[k] : undefined);
   const p = chart.planets, now = nowAt(chart.tz), maha = chart.dasha.maha[running(chart.dasha.maha, now)], antar = maha?.antardashas?.[running(maha.antardashas, now)];
   const facts: Array<[string, string]> = [
     [hi ? "अयनांश" : "Ayanamsa", `${ayanamsaName(options, hi)} ${chart.ayanamsa.toFixed(4)}°`], [hi ? "लग्न" : "Lagna", `${sname(chart.lagna.sign_index, hi)} ${chart.lagna.dms}`],
@@ -99,8 +106,9 @@ export default function Settings({ client, chart, hi, style, setStyle, tour }: T
               {g.rows.map((r) => (
                 <div key={r.k} className={`wb-option${options[r.k] === DEFAULTS[r.k] ? "" : " mine"}`}>
                   <div><b>{hi ? r.hi : r.en}</b><small>{hi ? r.whyHi : r.whyEn}</small></div>
-                  <div><Choose row={r} hi={hi} on={watch} />
-                    {r.k === "ayanamsa" && options.ayanamsa === "custom" && <label className="own">{hi ? "1 जनवरी 2000 को, अंश में (0 से 40)" : "On 1 January 2000, in degrees (0 to 40)"}<input key={options.ayanamsa} type="number" min={0} max={40} step={0.0001} defaultValue={options.ayanamsa_value ?? 23.86} onChange={(e) => { const v = e.target.valueAsNumber; if (v >= 0 && v <= 40) own.push(v); }} onBlur={own.flush} /></label>}</div>
+                  <div><Choose row={r} hi={hi} on={watch} off={!!settled(r.k)} />
+                    {settled(r.k) && <small className="settled">{say(settled(r.k)!, hi)}</small>}
+                    {r.k === "ayanamsa" && !surya && options.ayanamsa === "custom" && <label className="own">{hi ? "1 जनवरी 2000 को, अंश में (0 से 40)" : "On 1 January 2000, in degrees (0 to 40)"}<input key={options.ayanamsa} type="number" min={0} max={40} step={0.0001} defaultValue={options.ayanamsa_value ?? 23.86} onChange={(e) => { const v = e.target.valueAsNumber; if (v >= 0 && v <= 40) own.push(v); }} onBlur={own.flush} /></label>}</div>
                 </div>
               ))}
             </section>
@@ -111,6 +119,7 @@ export default function Settings({ client, chart, hi, style, setStyle, tour }: T
           <ChartCard title={hi ? "इस कुंडली पर असर" : "What it does to this chart"} client={client} hi={hi} extra={<StyleSwitch {...{ hi, style, setStyle }} />} lagna={chart.lagna.sign_index} signs={signsOf(chart)} degrees={degreesOf(chart)} retro={retroOf(chart)} style={style} label={hi ? "लग्न कुंडली" : "Birth chart"}>
             <dl className="wb-dl in">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </ChartCard>
+          {surya && <p className="wb-hint">{hi ? "सूर्य सिद्धांत के ग्रह असली आकाश से अलग पड़ते हैं: चंद्र क़रीब साढ़े तीन अंश तक, बुध और शुक्र कभी-कभी बारह-तेरह अंश तक। इसलिए तिथि, नक्षत्र और दशा की तारीख़ें भी बदलती हैं। सूर्योदय, ग्रहण और केपी असली आकाश से ही रहते हैं।" : "The Surya Siddhanta puts the grahas away from the real sky: the Moon by up to about three and a half degrees, Mercury and Venus at times by twelve or thirteen. So the tithi, the nakshatra and the dasha dates change too. Sunrise, eclipses and KP stay with the real sky."}</p>}
           <p className="wb-hint">{hi ? "विंशोपक बल, कारकांश और योग हमेशा पाराशर के वर्गों से निकलते हैं, क्योंकि उनके नियम पाराशर के हैं।" : "Vimshopaka strength, karakamsha and yogas always use Parashara's vargas, because their rules are his."}</p>
         </aside>
       </div>

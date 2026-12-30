@@ -12,7 +12,7 @@ import Bal from "./Bal";
 import type { Pick } from "./Chart";
 import { DashaFull, DashaGlance, DashaPanel, DashaTake, useDasha } from "./Dasha";
 import { birthOf, fmtDate, isLmt, lmtOf, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
-import { AGAIN, ask, call, ChosenContext, forget, MarkContext, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
+import { AGAIN, ask, call, ChosenContext, forget, forgetToday, MarkContext, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Events from "./Events";
 import Eclipse from "./Eclipse";
@@ -26,6 +26,7 @@ import Main from "./Main";
 import Medini from "./Medini";
 import Milan from "./Milan";
 import Muhurta from "./Muhurta";
+import Numbers from "./Numbers";
 import OtherDasha from "./OtherDasha";
 import Panchang from "./Panchang";
 import Pay, { daysLeft, untilText } from "./Pay";
@@ -37,9 +38,10 @@ import Settings from "./Settings";
 import SkyFind from "./SkyFind";
 import SkyMonth from "./SkyMonth";
 import Special from "./Special";
-import Start, { Siblings } from "./Start";
+import Start, { Count, Siblings } from "./Start";
 import Sudarshana from "./Sudarshana";
 import { HelpContext, useEasy } from "./Term";
+import Today, { useToday } from "./Today";
 import Topic from "./Topic";
 import Tour from "./Tour";
 import type { Turn } from "./turn";
@@ -80,15 +82,18 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const change = async (id: string, p: Partial<Client>) => {
     const d = await ask<{ client: Client }>("PATCH", `clients/${id}`, p);
     setMine((l) => l.map((c) => (c.id === id ? d.client : c)));
+    if (p.dob ?? p.tob ?? p.timezone ?? p.tz) forgetToday();
   };
   const add = async (list: Array<Omit<Client, "id">>) => {
     const d = await ask<{ clients: Client[] }>("POST", "clients", { clients: list }), ids = new Set(d.clients.map((c) => c.id));
     setMine((l) => [...d.clients.filter((c, i) => d.clients.findIndex((x) => x.id === c.id) === i), ...l.filter((c) => !ids.has(c.id))]);
     setCid(d.clients[0].id); go("main"); setDrawer("");
+    forgetToday();
   };
   const remove = async (id: string | null) => {
     await ask("DELETE", id ? `clients/${id}` : "clients");
     setMine((l) => (id ? l.filter((c) => c.id !== id) : []));
+    forgetToday();
   };
 
   // changes go out one after the other, each with everything chosen so far
@@ -119,7 +124,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   }, [id, dob, tob, lat, lon, tz, again, pass.active]);
   const paying = !pass.active || tool === "pay";
   const chart = !paying && loaded?.id === client.id ? loaded.data : null;
-  const dasha = useDasha(chart);
+  const dasha = useDasha(chart), work = useToday(clients, examples, pass.active);
   const main = useRef<HTMLDivElement>(null);
   const busy = !!drawer || !!asked || finding, walk = touring && !busy && !!chart && tool === "main", toured = () => { setTouring(false); setEasy({ toured: true }); };
   const back = useBack({ tool: paying ? "pay" : tool, aim: paying ? "" : aim, over: busy || walk, cid: client.id }, main, (t, a) => { setTool(t); setAim(a); },
@@ -136,11 +141,12 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const account = <Account user={start.user} hi={hi} leave={() => { back.forgetAll(); leave(); }} pass={pass} add={() => { setDrawer(""); go("pay"); }} />;
 
   return (
-    <ChosenContext value={{ options, choose }}><MarkContext value={mark}><HelpContext value={{ ...easy, hi, ask: (id, at) => setAsked({ id, at }), set: setEasy }}><div className="wb" lang={lang}>
+    <ChosenContext value={{ options, choose }}><MarkContext value={mark}><HelpContext value={{ ...easy, hi, ask: (id, at) => setAsked({ id, at }), set: setEasy }}><div className={`wb${easy.big ? " big" : ""}`} lang={lang}>
       <nav className="wb-rail" aria-label={hi ? "टूल" : "Tools"}>
         <button type="button" className="wb-brand" onClick={() => go("all")}><b>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</b><small>{hi ? "ज्योतिषाचार्य शिवानी" : "Astrologer Shivanii"}</small></button>
         <button type="button" className="wb-find" onClick={seek}>{hi ? "खोजें" : "Search"}<kbd aria-hidden="true">/</kbd></button>
-        <button type="button" className={`wb-set wb-allof${tool === "all" ? " on" : ""}`} aria-current={tool === "all" ? "page" : undefined} onClick={() => go("all")}><DeskIcon name="all" size={18} />{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</button>
+        <button type="button" className={`wb-set wb-allof${tool === "today" ? " on" : ""}`} aria-current={tool === "today" ? "page" : undefined} onClick={() => go("today")}><DeskIcon name="today" size={18} />{hi ? "आज का काम" : "Today's work"}{work.near > 0 && <Count n={work.near} hi={hi} />}</button>
+        <button type="button" className={`wb-set wb-allof wb-every${tool === "all" ? " on" : ""}`} aria-current={tool === "all" ? "page" : undefined} onClick={() => go("all")}><DeskIcon name="all" size={18} />{hi ? `सभी टूल (${TOOLS.length})` : `All tools (${TOOLS.length})`}</button>
         <Rail {...{ tool, go, hi }} />
         <button type="button" className={`wb-set${tool === "settings" ? " on" : ""}`} aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}><DeskIcon name="settings" size={18} />{hi ? "सेटिंग" : "Settings"}</button>
         {account}
@@ -155,6 +161,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           <button type="button" className="wb-new" aria-label={hi ? "नई कुंडली" : "New chart"} onClick={() => setDrawer("new")}><DeskIcon name="plus" size={22} stroke={2.4} /><span className="full">{hi ? "नई कुंडली" : "New chart"}</span></button>
           <button type="button" className="wb-pdf" aria-current={tool === "report" ? "page" : undefined} onClick={() => go("report")}>{hi ? "PDF रिपोर्ट" : "PDF report"}</button>
           <button type="button" className="wb-exit set" aria-current={tool === "settings" ? "page" : undefined} onClick={() => go("settings")}>{hi ? "सेटिंग" : "Settings"}</button>
+          <button type="button" className="wb-exit wb-letters" aria-pressed={easy.big} title={hi ? "बड़े अक्षर" : "Larger letters"} aria-label={hi ? "बड़े अक्षर" : "Larger letters"} onClick={() => setEasy({ big: !easy.big })}>{hi ? "अ" : "A"}<sup>{easy.big ? "−" : "+"}</sup></button>
           <button type="button" className="wb-lang" aria-label={hi ? "English" : "हिंदी"} onClick={() => setLang(hi ? "en" : "hi")}><span className="full">{hi ? "English" : "हिंदी"}</span><span className="brief">{hi ? "EN" : "हिं"}</span></button>
           <Link href="/" className="wb-exit">{hi ? "वेबसाइट" : "Website"}</Link>
         </header>
@@ -164,9 +171,10 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && pass.autopay.retrying && <p className="wb-ending">{hi ? "इस महीने का पेमेंट बैंक से नहीं हो पाया।" : "Your bank did not let this month's payment through."} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? "क्या करें, देखें" : "See what to do"}</button></p>}
           {!paying && !pass.autopay.on && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
-          {!paying && !chart && !error && tool !== "all" && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
-          {!paying && tool === "all" && <Start {...{ client, clients, chart, examples, hi, account, go, tour }} choose={setCid} list={() => setDrawer("list")} make={() => setDrawer("new")} find={seek} />}
+          {!paying && !chart && !error && tool !== "all" && tool !== "today" && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
+          {!paying && tool === "all" && <Start {...{ client, clients, chart, examples, hi, account, go, tour }} near={work.near} choose={setCid} list={() => setDrawer("list")} make={() => setDrawer("new")} find={seek} />}
           {!paying && tool !== "main" && <Siblings {...{ tool, go, hi }} />}
+          {!paying && tool === "today" && <div className="wb-tool"><Today {...{ work, clients, client, examples, hi, go, change }} open={(id, t) => { setCid(id); go(t); }} /></div>}
           {chart && tool === "main" && (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
@@ -174,6 +182,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}><DashaTake {...{ chart, client, hi }} d={dasha} /></PageHead><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} deep={aim} into={(v) => go("varga", v)} open={(v) => { setSecond(v); go("main"); }} />}
+            {tool === "numbers" && <Numbers {...same} {...{ chart, go }} />}
             {tool === "two" && <Two {...same} {...{ chart, clients }} />}
             {tool === "topic" && <Topic key={aim} {...same} {...{ chart, go, aim }} />}
             {tool === "yoga" && <Yoga key={aim} {...same} {...{ chart, aim }} />}
@@ -226,12 +235,14 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   );
 }
 
+/** The tools that stand by themselves over and under the groups. */
+const ALONE = ["settings", "today"];
 /** The tools at the left. One group stands open, the one of the tool on the screen unless another was pressed; the others say in small what they hold, so nothing hides under the edge of the screen. */
 function Rail({ tool, go, hi }: { tool: string; go: (t: string) => void; hi: boolean }) {
   const [pressed, setPressed] = useState({ tool: "", group: "" });
-  const own = TOOL_GROUPS.find((g) => tool !== "settings" && g.tools.some((t) => t.id === tool))?.en ?? "", open = pressed.tool === tool ? pressed.group : own;
+  const own = TOOL_GROUPS.find((g) => !ALONE.includes(tool) && g.tools.some((t) => t.id === tool))?.en ?? "", open = pressed.tool === tool ? pressed.group : own;
   return TOOL_GROUPS.map((g) => {
-    const tools = g.tools.filter((t) => t.id !== "settings"), on = open === g.en;
+    const tools = g.tools.filter((t) => !ALONE.includes(t.id)), on = open === g.en;
     return (
       <div key={g.en} className={`wb-group${own === g.en ? " own" : ""}`}>
         <button type="button" className="wb-groupname" aria-expanded={on} onClick={() => setPressed({ tool, group: on ? "" : g.en })}><Icon name={g.icon} size={18} strokeWidth={2} /><b>{hi ? g.hi : g.en}</b><DeskIcon name="down" size={16} stroke={2.2} />{!on && <small>{tools.map((t) => (hi ? t.hi : t.en)).join(", ")}</small>}</button>

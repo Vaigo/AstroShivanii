@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { birthOf, fmtDate, fmtTime, GRAHA, nowAt, running, SIGN_LORD, type ChartData, type DashaBit, type Graha, type OneDasha, type OtherDashaData, type VimFrom } from "./data";
+import DeskIcon from "./DeskIcon";
 import { Strips, type Piece } from "./Strips";
 import { Word } from "./Term";
 import { otherLines } from "./glance";
@@ -9,7 +10,7 @@ import { DASHAS, YOGINI } from "./words";
 
 const SIGN_COLOR = ["#c0392b", "#8d6b48", "#3f8f55", "#5f87b0"];    // fire, earth, air, water
 const color = (p: DashaBit) => (p.lord ? GRAHA[p.lord].color : SIGN_COLOR[p.sign! % 4]);
-const GROUPS: Array<[number, string, string]> = [[0, "नक्षत्र दशाएँ", "Nakshatra dashas"], [1, "राशि दशाएँ", "Rasi dashas"], [3, "ग्रह दशा", "Graha dasha"], [2, "शर्त वाली दशाएँ", "Conditional dashas"]];
+const GROUPS: Array<[number, string, string]> = [[0, "नक्षत्र दशाएँ", "Nakshatra dashas"], [1, "राशि दशाएँ", "Rasi dashas"], [3, "ग्रह दशा", "Graha dasha"], [2, "शर्त वाली दशाएँ", "Conditional dashas"], [4, "आयु दशाएँ", "Ayur dashas"]];
 /** Vimshottari begun from another star than the Moon's. */
 const VIM = { id: "vim", group: 0, hi: "विंशोत्तरी, दूसरे नक्षत्र से", en: "Vimshottari from another star", forHi: "वही 120 साल और वही क्रम, पर गिनती चंद्र के नक्षत्र की जगह नीचे चुने हुए नक्षत्र से। चंद्र वाली विंशोत्तरी के साथ रखकर देखें।", forEn: "The same 120 years in the same order, counted from the star chosen below instead of the Moon's. Keep it beside the Vimshottari of the Moon." };
 const STARTS: Array<[string, string, string]> = [["lagna", "लग्न का नक्षत्र", "The lagna's star"], ["kshema", "क्षेम (चंद्र से चौथा नक्षत्र)", "Kshema (4th star from the Moon)"], ["utpanna", "उत्पन्न (चंद्र से पाँचवाँ)", "Utpanna (5th from the Moon)"], ["adhana", "आधान (चंद्र से आठवाँ)", "Adhana (8th from the Moon)"],
@@ -31,13 +32,13 @@ export const pieces = (list: DashaBit[], id: string, from: string, to: string, h
 
 /** Where a rasi dasha begins and which way it runs. */
 export function dashaMarks(id: string, d: OneDasha, hi: boolean): string[] {
-  const from = () => (hi ? `आरंभ: ${sname(d.first!, hi)}` : `Begins from ${sname(d.first!, hi)}`);
+  const from = () => (hi ? `आरंभ: ${sname(d.first!, hi)}` : `Begins from ${sname(d.first!, hi)}`), way = () => (d.direct ? (hi ? "सीधा क्रम" : "Direct") : hi ? "उल्टा क्रम" : "Reverse");
   if (id === "kalachakra") return hi ? [`देह राशि: ${sname(d.deha!, hi)}`, `जीव राशि: ${sname(d.jiva!, hi)}`, d.direct ? "सव्य क्रम" : "अपसव्य क्रम"] : [`Deha: ${sname(d.deha!, hi)}`, `Jiva: ${sname(d.jiva!, hi)}`, d.direct ? "Savya (direct)" : "Apasavya (reverse)"];
   if (id === "padanathamsha") return [hi ? `आरूढ़ लग्न: ${sname(d.arudha!, hi)}` : `Arudha lagna: ${sname(d.arudha!, hi)}`, from()];
-  if (id === "drig" || id === "moola") return [from()];
-  if (id === "narayana" || id === "lagnamshaka" || id === "kendradi") return [from(), d.direct ? (hi ? "सीधा क्रम" : "Direct") : hi ? "उल्टा क्रम" : "Reverse"];
+  if (d.brahma) return [`${hi ? "ब्रह्मा ग्रह" : "Brahma"}: ${gname(d.brahma.planet, hi)}, ${sname(d.brahma.sign, hi)}`, from(), ...(id === "sthira" ? [way()] : [])];
+  if (["narayana", "lagnamshaka", "kendradi", "niryana", "varnada", "mandooka", "mandooka_rao"].includes(id)) return [from(), way()];
   if (id === "sudasa") return [hi ? `श्री लग्न: ${sname(d.shri_sign!, hi)}` : `Shri Lagna in ${sname(d.shri_sign!, hi)}`, from()];
-  return [];
+  return d.first === undefined ? [] : [from()];
 }
 
 /** The whole life of one dasha as a ribbon. */
@@ -74,7 +75,7 @@ function Column({ title, list, id, at, hi, chosen, open, time }: { title: string
 
 export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: ChartData }) {
   const { data: all, error } = useTool<OtherDashaData>("otherdasha", birthOf(client));
-  const [id, setId] = useState("yogini"), [start, setStart] = useState("lagna");
+  const [id, setId] = useState("yogini"), [start, setStart] = useState("lagna"), [shown, setShown] = useState(0);
   const vim = useTool<VimFrom>("dasha/from", { birth: birthOf(client), start });
   const data: OtherDashaData | null = all && { ...all, dashas: { ...all.dashas, ...(vim.data ? { vim: { by: "graha", applies: null, periods: vim.data.periods } } : {}) } };
   const [day, setDay] = useState("");
@@ -102,15 +103,17 @@ export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: C
       </PageHead>
       <Glance hi={hi} lines={otherLines(data, chart, nowAt(client.tz), hi)} />
       <div className="wb-split wb-dashas">
-        <nav className="wb-dashalist" aria-label={hi ? "दशाएँ" : "Dashas"}>{GROUPS.map(([g, h, e]) => (
-          <div key={e}><h2>{hi ? h : e}</h2>{LIST.filter((x) => x.group === g).map((x) => { const fits = data.dashas[x.id].applies; return (
+        <nav className="wb-dashalist" aria-label={hi ? "दशाएँ" : "Dashas"}>{GROUPS.map(([g, h, e]) => { const inside = LIST.filter((x) => x.group === g), isOpen = shown === g, fit = inside.filter((x) => data.dashas[x.id].applies).length; return (
+          <div key={e} className={isOpen ? "open" : ""}><button type="button" className="head" aria-expanded={isOpen} onClick={() => setShown(isOpen ? -1 : g)}><b>{hi ? h : e}</b><i>{inside.length}</i><DeskIcon name="down" size={16} />{!isOpen && <span>{g === 2 && fit ? (hi ? `${fit} लागू: ` : `${fit} apply: `) + inside.filter((x) => data.dashas[x.id].applies).map((x) => say(x, hi)).join(", ") : inside.map((x) => say(x, hi)).join(", ")}</span>}</button>
+          {isOpen && inside.map((x) => { const fits = data.dashas[x.id].applies; return (
             <button key={x.id} type="button" aria-pressed={x.id === id} className={g === 2 && !fits ? "dim" : ""} onClick={() => pickDasha(x.id)}><b>{say(x, hi)}</b>{fits !== null && (fits ? <Tag k="good">{hi ? "लागू" : "Applies"}</Tag> : <Tag>{hi ? "शर्त नहीं मिलती" : "Not met"}</Tag>)}<span>{on(x.id)}</span></button>); })}</div>
-        ))}</nav>
+        ); })}</nav>
         <div className="wb-stack">
           <section className="wb-card wb-pad">
             <h2>{id === "vim" ? say(info, hi) : `${say(info, hi)} ${hi ? "दशा" : "dasha"}`}</h2><p>{hi ? info.forHi : info.forEn}</p>
             {id === "vim" && <p className="wb-start"><label>{hi ? "कहाँ से गिनें" : "Count from"} <select value={start} onChange={(e) => { setStart(e.target.value); setPath([null, null]); }}>{STARTS.map(([k, h, e]) => <option key={k} value={k}>{hi ? h : e}</option>)}</select></label></p>}
             {marks.length > 0 && <p className="wb-key">{marks.map((m) => <Tag key={m}>{m}</Tag>)}</p>}
+            {info.group === 4 && <p className="wb-hint">{hi ? "आयु दशा यह दिखाती है कि कब शरीर पर ज़ोर पड़ सकता है और कब सँभलकर चलना अच्छा है। यह मृत्यु की तारीख़ या आयु नहीं बताती। इसे अकेले न पढ़ें: विंशोत्तरी, गोचर और आठवें भाव के साथ मिलाएँ। इलाज की बात हमेशा डॉक्टर की है।" : "An ayur dasha shows when the body may be under strain and when it is good to go with care. It gives no date of death and no length of life. Never read it alone: compare Vimshottari, the transits and the 8th house. Treatment is always for the doctor."}</p>}
             {d.applies === false && <p className="wb-hint">{hi ? "इस कुंडली में शास्त्र की शर्त पूरी नहीं होती। फिर भी देखना चाहें तो दशा नीचे है।" : "This birth does not meet the text's condition. The dasha is below if you still want to see it."}</p>}
             <Ribbon {...{ d, id, at, hi }} dob={client.dob} isNow={!day} chosen={maha} open={(p) => setPath([p, null])} />
           </section>
@@ -118,7 +121,7 @@ export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: C
             <Column title={hi ? "महादशा" : "Mahadasha"} list={d.periods} {...{ id, at, hi }} chosen={maha} open={(p) => setPath([p, null])} />
             <Column title={hi ? "अंतर्दशा" : "Antardasha"} list={subs} {...{ id, at, hi }} chosen={antar} open={deeper || id === "moola" ? (p) => setPath([maha, p]) : undefined} />
             {deeper ? (third.data ? <Column title={hi ? "प्रत्यंतर" : "Pratyantar"} list={third.data.periods} {...{ id, at, hi }} time /> : <div className="wb-col"><h2><Word>{hi ? "प्रत्यंतर" : "Pratyantar"}</Word></h2><Wait error={third.error} hi={hi} /></div>)
-              : id === "moola" ? <GrahaFacts antar={antar.lord!} maha={maha.lord!} chart={chart} hi={hi} /> : <SignFacts sign={antar.sign!} maha={maha.sign!} chart={chart} hi={hi} />}
+              : id === "moola" ? <GrahaFacts antar={antar.lord!} maha={maha.lord!} chart={chart} hi={hi} /> : <SignFacts sign={antar.sign!} maha={maha.sign!} chart={chart} hi={hi} care={info.group === 4} />}
           </div>
         </div>
       </div>
@@ -138,8 +141,12 @@ function GrahaFacts({ antar, maha, chart, hi }: { antar: Graha; maha: Graha; cha
 }
 
 /** For a sign dasha: where the two signs fall and who sits there. */
-function SignFacts({ sign, maha, chart, hi }: { sign: number; maha: number; chart: ChartData; hi: boolean }) {
+const HARSH: Graha[] = ["Sun", "Mars", "Saturn", "Rahu", "Ketu"];
+function SignFacts({ sign, maha, chart, hi, care }: { sign: number; maha: number; chart: ChartData; hi: boolean; /** also which malefics stand in the trines, the first thing looked for in an ayur dasha */ care: boolean }) {
   const L = chart.lagna.sign_index, house = (s: number) => ((s - L + 12) % 12) + 1, inside = (s: number) => (Object.keys(chart.planets) as Graha[]).filter((g) => chart.planets[g].sign_index === s);
   const row = (name: string, s: number) => ({ key: name, cells: [name, `${sname(s, hi)}, ${house(s)}`, inside(s).map((g) => gname(g, hi)).join(", ") || "–"] });
-  return <div className="wb-col"><h2>{hi ? "इन राशियों में क्या है" : "What these signs hold"}</h2><Table className="wrap" head={hi ? ["दशा", "राशि, भाव", "ग्रह"] : ["Dasha", "Sign, house", "Grahas"]} rows={[row(hi ? "महा" : "Maha", maha), row(hi ? "अंतर" : "Antar", sign)]} /></div>;
+  return <div className="wb-col"><h2>{hi ? "इन राशियों में क्या है" : "What these signs hold"}</h2><Table className="wrap" head={hi ? ["दशा", "राशि, भाव", "ग्रह"] : ["Dasha", "Sign, house", "Grahas"]} rows={[row(hi ? "महा" : "Maha", maha), row(hi ? "अंतर" : "Antar", sign)]} />
+    {care && <><h3 className="wb-trines">{hi ? "त्रिकोण (1, 5, 9) में पाप ग्रह" : "Malefics in the trines (1, 5, 9)"}</h3>
+      <Table className="wrap" head={hi ? ["किससे", "पाप ग्रह"] : ["From", "Malefics"]} rows={[[hi ? "महा" : "Maha", maha], [hi ? "अंतर" : "Antar", sign]].map(([n, s]) => ({ key: String(n), cells: [`${n}, ${sname(s as number, hi)}`, HARSH.filter((g) => (chart.planets[g].sign_index - (s as number) + 12) % 4 === 0).map((g) => gname(g, hi)).join(", ") || (hi ? "कोई नहीं" : "none")] }))} /></>}
+  </div>;
 }

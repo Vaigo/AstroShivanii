@@ -5,8 +5,8 @@ import { useI18n } from "@/lib/i18n";
 import { DESK_OPEN, DESK_PRICE as PRICE } from "@/lib/config";
 
 const LINE = {
-  hi: ["लग्न कुंडली और नवांश", "23 वर्ग कुंडलियाँ", "128 शास्त्रीय योग", "विंशोत्तरी से योगिनी तक 20 दशाएँ", "गोचर और साढ़े साती", "सर्वतोभद्र और सुदर्शन चक्र", "घटनाओं से जन्म समय की जाँच", "षड्बल और अष्टकवर्ग", "जैमिनी", "केपी और प्रश्न अंक", "वर्षफल", "लाल किताब", "मुहूर्त, लग्न शुद्धि के साथ", "प्रश्न कुंडली", "कुंडली मिलान", "पूरे महीने का पंचांग", "आपके नाम से PDF रिपोर्ट"],
-  en: ["Birth chart and navamsha", "23 divisional charts", "128 classical yogas", "20 dashas, Vimshottari to Yogini", "Transits and Sade Sati", "Sarvatobhadra and Sudarshana chakras", "The birth time checked against life events", "Shadbala and Ashtakavarga", "Jaimini", "KP and horary numbers", "Varshphal", "Lal Kitab", "Muhurta with the lagna checked", "Prashna", "Matching", "Panchang for the whole month", "PDF reports under your own name"],
+  hi: ["लग्न कुंडली और नवांश", "23 वर्ग कुंडलियाँ", "130 शास्त्रीय योग", "विंशोत्तरी से योगिनी तक 28 दशाएँ", "गोचर और साढ़े साती", "सर्वतोभद्र और सुदर्शन चक्र", "घटनाओं से जन्म समय की जाँच", "षड्बल और अष्टकवर्ग", "जैमिनी", "केपी और प्रश्न अंक", "वर्षफल", "लाल किताब", "मुहूर्त, लग्न शुद्धि के साथ", "प्रश्न कुंडली", "कुंडली मिलान", "पूरे महीने का पंचांग", "आपके नाम से PDF रिपोर्ट"],
+  en: ["Birth chart and navamsha", "23 divisional charts", "130 classical yogas", "28 dashas, Vimshottari to Yogini", "Transits and Sade Sati", "Sarvatobhadra and Sudarshana chakras", "The birth time checked against life events", "Shadbala and Ashtakavarga", "Jaimini", "KP and horary numbers", "Varshphal", "Lal Kitab", "Muhurta with the lagna checked", "Prashna", "Matching", "Panchang for the whole month", "PDF reports under your own name"],
 };
 
 /** The usual price crossed out, then the one an account pays now. A screen reader is told which is which. */

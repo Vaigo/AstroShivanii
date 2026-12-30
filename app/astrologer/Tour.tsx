@@ -9,7 +9,7 @@ const STEPS: Step[] = [
   { at: [".wb-home .wb-glance", ".wb-three"], hi: ["एक नज़र में", "हर टूल के ऊपर उस कुंडली का नतीजा लिखा है, वजह के साथ। नीचे बिंदी वाला कोई शब्द दबाएँ तो उसका मतलब खुलता है।"], en: ["At a glance", "Each tool opens with what it shows for this chart, and why. Press a dotted word for its meaning."] },
   { at: [".wb-charts.first"], hi: ["ग्रह या भाव दबाएँ", "कुंडली में किसी ग्रह या भाव को दबाएँ। उसका बल, योग, दशा का समय और आज का गोचर एक साथ खुलेगा।"], en: ["Press a graha or a house", "Press one in the chart: its strength, yogas, dasha times and today's transit open together."] },
   { at: [".wb-find", ".wb-top .seek"], hi: ["कुछ भी खोजें", "“मंगल दोष”, “शनि” या किसी योग का नाम लिखें, सीधे वही खुलेगा।"], en: ["Search anything", "Type “Mangal dosha”, “Saturn” or the name of a yoga and it opens straight away."] },
-  { at: [".wb-allof", ".wb-tabs button:last-child"], hi: ["हर कैलकुलेशन यहाँ", "“सभी टूल” दबाएँ: दशा, गोचर, मिलान, मुहूर्त, लाल किताब, सब एक ही पेज पर, काम के हिसाब से।"], en: ["Every calculation is here", "Press “All tools”: dasha, transits, matching, muhurta, Lal Kitab, all on one page, grouped by the work."] },
+  { at: [".wb-every", ".wb-tabs button:last-child"], hi: ["हर कैलकुलेशन यहाँ", "“सभी टूल” दबाएँ: दशा, गोचर, मिलान, मुहूर्त, लाल किताब, सब एक ही पेज पर, काम के हिसाब से।"], en: ["Every calculation is here", "Press “All tools”: dasha, transits, matching, muhurta, Lal Kitab, all on one page, grouped by the work."] },
 ];
 interface Hole { x: number; y: number; w: number; h: number }
 const seen = (q: string) => { const el = document.querySelector(q), r = el?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? el : null; };

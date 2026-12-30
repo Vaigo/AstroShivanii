@@ -62,7 +62,7 @@ export default function Topic({ client, chart, hi, style, setStyle, go, aim }: T
           <section className="wb-card"><header><h2>{hi ? "गोचर, अगले बारह महीने" : "Transits, the next twelve months"}</h2><button type="button" className="wb-link" onClick={() => go("gochar")}>{hi ? "पूरा गोचर" : "All transits"}</button></header><Reasons lines={skyLines(m, chart, d, hi)} /></section>
           <section className="wb-card"><header><h2>{hi ? "जुड़े हुए योग" : "Yogas that speak of it"}</h2></header>
             {yogas.length ? <ul className="wb-why press">{yogas.slice(0, 8).map((y) => { const l = yogaNote(y, d.yoga, chart, at, hi); return <li key={y.id} className={l.k}><button type="button" onClick={() => go("yoga", y.id)}><b>{l.b}</b><span>{l.t}</span></button></li>; })}</ul>
-              : <p className="wb-hint in">{hi ? "128 योगों में से इस विषय का कोई योग नहीं बना। इससे विषय कमज़ोर नहीं होता।" : "No yoga of this matter is formed (128 are checked). That does not weaken it."}</p>}</section>
+              : <p className="wb-hint in">{hi ? "130 योगों में से इस विषय का कोई योग नहीं बना। इससे विषय कमज़ोर नहीं होता।" : "No yoga of this matter is formed (130 are checked). That does not weaken it."}</p>}</section>
         </div>
       </div>
       <div className="wb-split even wb-actors">

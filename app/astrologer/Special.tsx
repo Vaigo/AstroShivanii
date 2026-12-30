@@ -14,7 +14,7 @@ const BODIES: Body[] = ["Lagna", ...GRAHAS, "Mandi", "Gulika"];
 const bodyName = (b: Body, hi: boolean) => (b === "Lagna" ? (hi ? "लग्न" : "Lagna") : b === "Mandi" ? (hi ? "मांदी" : "Mandi") : b === "Gulika" ? (hi ? "गुलिक" : "Gulika") : gname(b, hi));
 const Name = ({ b, hi }: { b: Body; hi: boolean }) => (b === "Lagna" ? <span className="wb-g"><i className="wb-dot lag" />{bodyName(b, hi)}</span> : b === "Mandi" || b === "Gulika" ? <span className="wb-g"><i className="wb-dot sq" style={{ background: "#8a7f74" }} />{bodyName(b, hi)}</span> : <G g={b} hi={hi} />);
 /** 12.57 ghatis as "12 घटी 34 पल". */
-const ghati = (x: number, hi: boolean) => { const pala = Math.round(x * 60); return `${Math.floor(pala / 60)} ${hi ? "घटी" : "ghati"} ${pala % 60} ${hi ? "पल" : "pala"}`; };
+export const ghati = (x: number, hi: boolean) => { const pala = Math.round(x * 60); return `${Math.floor(pala / 60)} ${hi ? "घटी" : "ghati"} ${pala % 60} ${hi ? "पल" : "pala"}`; };
 export const inside = (list: Graha[], hi: boolean) => (list.length ? list.map((g) => <span key={g} className="wb-g in"><Dot g={g} />{gname(g, hi)}</span>) : "–");
 
 function marks(b: Body, r: SpecialRow, hi: boolean): Array<[string, "good" | "bad" | "mid" | ""]> {

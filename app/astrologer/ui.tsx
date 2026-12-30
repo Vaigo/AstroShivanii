@@ -9,6 +9,7 @@ import { birthOf, GRAHA, HERE_TZ, nowAt, SIGNS, type Client, type DeskOptions, t
 import { AGAIN, call, useAgain, useMark, type SaveState } from "./desk";
 import type { Answers, Path } from "./inchart";
 import type { Line } from "./read";
+import OnPage from "./OnPage";
 import { Term, useHelp, Word } from "./Term";
 
 export type Style = DeskOptions["chart"];
@@ -68,7 +69,8 @@ export function Wait({ error, hi }: { error: string; hi: boolean }) {
 
 /** `term`: the word this page is about; "यह क्या है?" stands beside the title. */
 export function PageHead({ title, sub, term, children }: { title: string; sub?: React.ReactNode; term?: string; children?: React.ReactNode }) {
-  return <header className="wb-pagehead"><div><h1>{title}{term && <Term id={term} chip />}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="wb-actions">{children}</div>}</header>;
+  const { hi } = useHelp();
+  return <><header className="wb-pagehead"><div><h1>{title}{term && <Term id={term} chip />}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="wb-actions">{children}</div>}</header><OnPage hi={hi} /></>;
 }
 
 export function Switch<T extends string>({ value, set, options, label, className }: { value: T; set: (v: T) => void; options: Array<[T, string]>; label: string; className?: string }) {
