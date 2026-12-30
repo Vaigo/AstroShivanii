@@ -12,7 +12,8 @@ import { spellName, spellOn } from "./SadeSati";
 import { useAutosave, useChosen } from "./desk";
 import { mainLines } from "./glance";
 import { dashaAt, houseFrom, ORD } from "./read";
-import { ayanamsaName } from "./words";
+import DeskIcon from "./DeskIcon";
+import { ayanamsaName, tithi } from "./words";
 import { MATTERS } from "./topics";
 import { Term, useHelp, Word } from "./Term";
 import OnPage from "./OnPage";
@@ -40,7 +41,7 @@ export function panchangFacts(chart: ChartData, hi: boolean, ayanamsa: string): 
   return hi ? [
     ["मास", `${p.masa.adhika ? "अधिक " : ""}${p.masa.name_hi} ${p.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"}`], ["तिथि", of(p.tithi.name_hi, by.tithi)], ["वार", VARA_HI[p.vara.name] ?? p.vara.name], ["योग", of(YOGA_HI[p.yoga.name] ?? p.yoga.name, by.yoga)], ["करण", of(KARANA_HI[p.karana.name] ?? p.karana.name, by.karana)], ["होरा", gname(by.hora, hi)],
     ["सूर्योदय", p.sun_rise], ["सूर्यास्त", p.sun_set], ["अयनांश", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`],
-  ] : [["Masa", `${p.masa.adhika ? "Adhika " : ""}${p.masa.name} ${p.tithi.paksha}`], ["Tithi", of(p.tithi.name, by.tithi)], ["Day", p.vara.name], ["Yoga", of(p.yoga.name, by.yoga)], ["Karana", of(p.karana.name, by.karana)], ["Hora", gname(by.hora, hi)], ["Sunrise", p.sun_rise], ["Sunset", p.sun_set], ["Ayanamsa", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`]];
+  ] : [["Masa", `${p.masa.adhika ? "Adhika " : ""}${p.masa.name} ${p.tithi.paksha}`], ["Tithi", of(tithi(p.tithi.number - 1).en, by.tithi)], ["Day", p.vara.name], ["Yoga", of(p.yoga.name, by.yoga)], ["Karana", of(p.karana.name, by.karana)], ["Hora", gname(by.hora, hi)], ["Sunrise", p.sun_rise], ["Sunset", p.sun_set], ["Ayanamsa", `${ayanamsa} ${chart.ayanamsa.toFixed(2)}°`]];
 }
 
 /** The cards of the facts above, in their order. */
@@ -56,9 +57,9 @@ function secondChart(chart: ChartData, id: string): { lagna: number; asc?: numbe
 
 interface Props {
   chart: ChartData; client: Client; hi: boolean; style: Style; setStyle: (s: Style) => void; second: string; setSecond: (v: string) => void;
-  pick: Pick; setPick: (p: Pick) => void; turn: Turn; setTurn: (t: Turn) => void; note: ((t: string) => Promise<unknown>) | null; dasha: React.ReactNode; go: (tool: string, aim?: string) => void; find: () => void; openMaha: (p: Period) => void; maha?: Period;
+  pick: Pick; setPick: (p: Pick) => void; turn: Turn; setTurn: (t: Turn) => void; note: ((t: string) => Promise<unknown>) | null; dasha: React.ReactNode; go: (tool: string, aim?: string) => void; find: () => void; openMaha: (p: Period) => void; maha?: Period; edit: (() => void) | null;
 }
-export default function Main({ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, note, dasha, go, find, openMaha, maha }: Props) {
+export default function Main({ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, note, dasha, go, find, openMaha, maha, edit }: Props) {
   const { glance } = useHelp(), bal = useAnswer("bal", client, glance), yoga = useAnswer("yoga", client, glance);
   const lag = chart.lagna, moon = chart.planets.Moon, { options } = useChosen();
   const signs = useMemo(() => signsOf(chart), [chart]), degrees = useMemo(() => degreesOf(chart), [chart]), retro = useMemo(() => retroOf(chart), [chart]);
@@ -77,10 +78,11 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
   };
   const run = dashaAt(chart, nowAt(chart.tz)), life = <LifeLine chart={chart} dob={client.dob} hi={hi} at={nowAt(chart.tz)} isNow chosen={maha} open={openMaha} />;
   const born = <p>{fmtDate(client.dob, hi)}, {client.tob}{isLmt(client) && <> <Term id="lmt">{hi ? "स्थानीय समय" : "local mean time"}</Term></>}<br />{client.place}</p>;
+  const mend = edit && <button type="button" className="wb-mend" aria-haspopup="dialog" onClick={edit}><DeskIcon name="edit" size={17} />{hi ? "जानकारी बदलें" : "Edit details"}</button>;
   return (
     <div className="wb-home">
       <section className="wb-mast">
-        <div className="wb-who"><h1>{client.name}</h1>{born}</div>
+        <div className="wb-who"><h1>{client.name}</h1>{born}{mend}</div>
         <dl className="wb-three">{three.map(([k, v, s]) => <div key={k}><dt><Word>{k}</Word></dt><dd>{v}</dd><small>{s}</small></div>)}
           {run.maha && run.antar && <div className="wb-wideonly"><dt>{hi ? "अभी की दशा" : "Running dasha"}</dt><dd>{gname(run.maha.lord, hi)} – {gname(run.antar.lord, hi)}</dd><small>{hi ? `${fmtDate(run.antar.end_time, hi)} तक` : `until ${fmtDate(run.antar.end_time, hi)}`}</small></div>}</dl>
         {facts}
@@ -104,7 +106,7 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
       <div className="wb-chips wb-ask wb-asks" role="group" aria-label={hi ? "सवाल से देखें" : "Ask by question"}><button type="button" className="find" onClick={find}>{hi ? "खोजें" : "Search"}</button><span>{hi ? "सवाल से देखें:" : "Ask by question:"}</span>{MATTERS.map((m) => <button key={m.id} type="button" onClick={() => go("topic", m.id)}>{say(m, hi)}</button>)}</div>
       <section className="wb-card wb-lifecard wb-wideonly"><header><h2>{hi ? "पूरे जीवन की महादशाएँ" : "The mahadashas of the whole life"} <small>{hi ? "किसी को दबाकर उसकी अंतर्दशाएँ खोलें" : "Press one for its antardashas"}</small></h2></header>{life}</section>
       {/* on a phone the top of the page holds only what is read first; the rest of the birth stands here */}
-      <section className="wb-card wb-birth wb-phoneonly"><header><h2>{hi ? "जन्म का पंचांग" : "The birth panchang"}</h2></header><div><b>{client.name}</b>{born}</div>{facts}</section>
+      <section className="wb-card wb-birth wb-phoneonly"><header><h2>{hi ? "जन्म का पंचांग" : "The birth panchang"}</h2></header><div><b>{client.name}</b>{born}{mend}</div>{facts}</section>
       <Grahas {...{ chart, client, hi, pick, setPick, go }} base={now.lagna.sign_index} said={said} />
     </div>
   );

@@ -10,7 +10,7 @@ import {
 } from "./read";
 import { badhakLine } from "./badhak";
 import { FORT_RING, tripatakiLine } from "./chakras";
-import { DASHAS, NAKSHATRA, STAR28, TOPIC, YOGINI } from "./words";
+import { DASHAS, NAKSHATRA, STAR28, tithi, TOPIC, YOGINI } from "./words";
 
 /** `at`: now, on the birth's clock. */
 export interface Open { c: ChartData; hi: boolean; at: string; dob: string }
@@ -71,7 +71,7 @@ tell("main", {
   speciallagna: points(["HL", "SL", "GL"]), upagraha: points(["Gulika", "Mandi", "Yamaghantaka"]),
   friendship: ({ c, hi }) => { const l = lordOf(c, 1), f = c.friendship[l] ?? {}, of = (...w: string[]) => (Object.keys(f) as Graha[]).filter((g) => w.includes(f[g]!.compound)); return hi ? `लग्नेश ${gn(l, hi)} के लिए मित्र: ${who(of("great_friend", "friend"), hi)}। शत्रु: ${who(of("great_enemy", "enemy"), hi)}।` : `For the lagna lord ${l}, friends: ${who(of("great_friend", "friend"), hi)}. Enemies: ${who(of("great_enemy", "enemy"), hi)}.`; },
   av_age: avastha("age"), av_alert: avastha("alertness"), av_mood: avastha("mood"), av_act: avastha("activity"),
-  tithi: ({ c, hi }) => (hi ? `जन्म ${c.panchang.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"} पक्ष की ${c.panchang.tithi.name_hi} को। ${limb(c, c.limb_lords.tithi, hi)}` : `Born on ${c.panchang.tithi.name} of the ${c.panchang.tithi.paksha} paksha. ${limb(c, c.limb_lords.tithi, hi)}`),
+  tithi: ({ c, hi }) => (hi ? `जन्म ${c.panchang.tithi.paksha === "Krishna" ? "कृष्ण" : "शुक्ल"} पक्ष की ${c.panchang.tithi.name_hi} को। ${limb(c, c.limb_lords.tithi, hi)}` : `Born on ${tithi(c.panchang.tithi.number - 1).en} of the ${c.panchang.tithi.paksha} paksha. ${limb(c, c.limb_lords.tithi, hi)}`),
   vara: ({ c, hi }) => (hi ? `जन्म ${VARA_HI[c.panchang.vara.name] ?? c.panchang.vara.name} को।` : `Born on a ${c.panchang.vara.name}.`),
   yoga27: ({ c, hi }) => (hi ? `जन्म ${YOGA_HI[c.panchang.yoga.name] ?? c.panchang.yoga.name} योग में। ${limb(c, c.limb_lords.yoga, hi)}` : `Born in ${c.panchang.yoga.name} yoga. ${limb(c, c.limb_lords.yoga, hi)}`),
   karana: ({ c, hi }) => (hi ? `जन्म ${KARANA_HI[c.panchang.karana.name] ?? c.panchang.karana.name} करण में। ${limb(c, c.limb_lords.karana, hi)}` : `Born in ${c.panchang.karana.name} karana. ${limb(c, c.limb_lords.karana, hi)}`),

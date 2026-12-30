@@ -71,7 +71,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   const [pick, setPick] = useState<Pick>(null);
   /** What the open chart's houses are counted from; another chart starts from its own lagna. */
   const [turnOf, setTurnOf] = useState<{ id: string; turn: Turn }>({ id: "", turn: null });
-  const [drawer, setDrawer] = useState<"" | "list" | "new">("");
+  const [drawer, setDrawer] = useState<"" | "list" | "new" | "edit">("");
   const [pass, setPass] = useState(start.pass);
   const [mark, setMark] = useState(start.mark);
   const [ending] = useState(() => (pass.free || !pass.active || !pass.until ? 99 : daysLeft(pass.until)));
@@ -113,17 +113,18 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
   };
   const style: Style = options.chart, setStyle = (chart: Style) => { choose({ chart }).catch(() => { /* the style still holds until the page closes */ }); };
 
-  const { id, dob, tob, lat, lon, tz } = client;
+  // a birth that was changed is another question: its old chart never stands under the new details
+  const { id, dob, tob, lat, lon, tz } = client, birth = [id, dob, tob, lat, lon, tz].join();
   useEffect(() => {
     if (!pass.active) return;
     let live = true;
     call<ChartData>("chart", birthOf({ dob, tob, lat, lon, tz } as Client))
-      .then((data) => { if (live) { setLoaded({ id, data }); setError(""); setPick(null); } })
+      .then((data) => { if (live) { setLoaded({ id: birth, data }); setError(""); setPick(null); } })
       .catch((e: Error) => live && setError(e.message));
     return () => { live = false; };
-  }, [id, dob, tob, lat, lon, tz, again, pass.active]);
+  }, [birth, id, dob, tob, lat, lon, tz, again, pass.active]);
   const paying = !pass.active || tool === "pay";
-  const chart = !paying && loaded?.id === client.id ? loaded.data : null;
+  const chart = !paying && loaded?.id === birth ? loaded.data : null;
   const dasha = useDasha(chart), work = useToday(clients, examples, pass.active);
   const main = useRef<HTMLDivElement>(null);
   const busy = !!drawer || !!asked || finding, walk = touring && !busy && !!chart && tool === "main", toured = () => { setTouring(false); setEasy({ toured: true }); };
@@ -176,7 +177,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && tool !== "main" && <Siblings {...{ tool, go, hi }} />}
           {!paying && tool === "today" && <div className="wb-tool"><Today {...{ work, clients, client, examples, hi, go, change }} open={(id, t) => { setCid(id); go(t); }} /></div>}
           {chart && tool === "main" && (
-            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
+            <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} edit={examples ? null : () => setDrawer("edit")} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
           {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}><DashaTake {...{ chart, client, hi }} d={dasha} /></PageHead><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
@@ -260,13 +261,13 @@ function Account({ user, hi, leave, pass, add }: { user: DeskStart["user"]; hi: 
 }
 
 interface DrawerProps {
-  mode: "list" | "new"; setMode: (m: "" | "list" | "new") => void; clients: Client[]; examples: boolean; limit: number; cid: string; hi: boolean; account: React.ReactNode;
+  mode: "list" | "new" | "edit"; setMode: (m: "" | "list" | "new") => void; clients: Client[]; examples: boolean; limit: number; cid: string; hi: boolean; account: React.ReactNode;
   pick: (id: string) => void; add: (c: Array<Omit<Client, "id">>) => Promise<void>; change: (id: string, p: Partial<Client>) => Promise<void>; remove: (id: string | null) => Promise<void>;
 }
 function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pick, add, change, remove }: DrawerProps) {
   const [q, setQ] = useState("");
   const [asking, setAsking] = useState("");
-  const [editing, setEditing] = useState<Client | null>(null);
+  const [editing, setEditing] = useState<Client | null>(mode === "edit" ? clients.find((c) => c.id === cid) ?? null : null);
   const [bad, setBad] = useState("");
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
@@ -294,7 +295,7 @@ function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pic
         </header>
         {bad && <p className="wb-err big" role="alert">{bad}</p>}
         {mode === "new" || editing ? (
-          <ClientForm key={editing?.id ?? "new"} old={editing} hi={hi} busy={busy} save={(f) => run(async () => { if (editing) { await change(editing.id, f); setEditing(null); } else await add([f as Omit<Client, "id">]); })} back={editing ? () => turn("list") : undefined} />
+          <ClientForm key={editing?.id ?? "new"} old={editing} hi={hi} busy={busy} save={(f) => run(async () => { if (editing) { await change(editing.id, f); if (mode === "edit") setMode(""); else setEditing(null); } else await add([f as Omit<Client, "id">]); })} back={editing ? () => (mode === "edit" ? setMode("") : turn("list")) : undefined} />
         ) : (
           <>
             <input className="wb-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={hi ? "नाम, शहर या साल खोजें" : "Search name, city or year"} aria-label={hi ? "खोजें" : "Search"} />

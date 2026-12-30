@@ -81,7 +81,7 @@
   .wb-trio > .wb-card { border: 0; border-radius: 0; box-shadow: none; padding: 10px 16px 11px; grid-template-columns: 96px minmax(0, 1fr); gap: 0 10px; align-items: baseline; } .wb-trio > .wb-card + .wb-card { border-top: 1px solid var(--line-soft); }
   .wb-trio > .wb-card > small { grid-column: 1; } .wb-trio > .wb-card > b { grid-column: 2; font-size: 20px; } .wb-trio > .wb-card > span { grid-column: 2; }
   .wb-birth > div { padding: 0 16px 10px; } .wb-birth > div p { font-size: 14.5px; color: var(--ink-light); }
-  .wb-birth .wb-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line-soft); } .wb-birth .wb-facts div { display: block; padding: 7px 8px 8px 16px; border-bottom: 1px solid var(--line-soft); } .wb-birth .wb-facts div:nth-last-child(1) { border-bottom: 0; }
+  .wb-birth .wb-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line-soft); } .wb-birth .wb-facts div { display: block; padding: 7px 8px 8px 16px; border-bottom: 1px solid var(--line-soft); } .wb-birth .wb-facts div:nth-last-child(1) { border-bottom: 0; } .wb .wb-birth .wb-mend { min-height: 44px; margin-top: 9px; border-color: var(--line); color: var(--maroon); }
 
   /* other boxes and lists in the same round shape; the yogas are one list */
   .wb-form, .wb .wb-dates button { border-color: var(--line-soft); border-radius: 14px; } .wb-form :is(input, select), .wb-clock input, .wb .wb-city { border-radius: 10px; }

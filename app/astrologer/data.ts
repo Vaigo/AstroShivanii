@@ -158,7 +158,7 @@ export interface ChartData {
   vargas: Record<string, { lagna: number; planets: Record<Graha, number> }>;
   dasha: { balance: { lord: Graha; years: number; months: number; days: number }; maha: Period[] };
   panchang: {
-    tithi: { name: string; name_hi: string; paksha: string }; nakshatra: { name: string; name_hi: string; pada: number };
+    tithi: { /** 1 to 30 */ number: number; name: string; name_hi: string; paksha: string }; nakshatra: { name: string; name_hi: string; pada: number };
     yoga: { name: string }; karana: { name: string }; vara: { name: string }; masa: { name: string; name_hi: string; adhika?: boolean };
     sun_rise: string; sun_set: string;
   };
