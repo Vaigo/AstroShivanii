@@ -42,7 +42,7 @@ export default function Promo({ hi, soon, top, children }: { hi: boolean; soon: 
             <h1 className={dev}>{hi ? "ज्योतिष डेस्क" : "Jyotish Desk"}</h1>
             <p className="dk-lead">{hi ? "क्लाइंट सामने बैठा हो, तब जो कुछ देखना पड़ता है, सब एक जगह। जन्म की जानकारी डालें, सीधे सवाल पर जाएँ, और अपने नाम की रिपोर्ट भेज दें।" : "Everything you look up while a client sits before you, in one place. Enter the birth, go straight to the question, and send a report under your own name."}</p>
             <ul className="dk-facts">{FACTS.map((f) => <li key={f.en}>{say(f)}</li>)}</ul>
-            <p className="dk-cost"><Was full={PRICE.full} now={PRICE.intro} hi={hi} /> <span>{hi ? `महीना, पहले ${PRICE.months} महीने` : `a month for the first ${PRICE.months} months`}</span></p>
+            <p className="dk-cost"><Was full={PRICE.full} now={PRICE.intro} hi={hi} /> <span>{hi ? `महीना, पहले ${PRICE.months} महीने` : `a month for the first ${PRICE.months} months`}</span> <span>{hi ? `उसके बाद ₹${PRICE.full} महीना` : `Then ₹${PRICE.full} a month`}</span></p>
             <div className="dk-acts"><Start {...{ hi, soon }} /><a className="dk-text" href="#login" onClick={glide}>{hi ? "अकाउंट है? लॉगिन करें" : "Have an account? Log in"}</a></div>
           </div>
           <div className="dk-show">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { waLink, PHONE_NUMBER, CONTACT_EMAIL, SOCIAL } from "@/lib/config";
+import { waLink, PHONE_NUMBER, CONTACT_EMAIL, SOCIAL, DESK_OPEN } from "@/lib/config";
 import Icon from "./Icon";
 
 /* Badge only on genuinely recent launches — remove when they stop being new. */
@@ -133,6 +133,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <nav className="footer-info-row" aria-label="Information">
           <Link href="/about">{isHi ? "शिवानी जी के बारे में" : "About Shivanii"}</Link>
+          {DESK_OPEN && <Link href="/astrologer">{isHi ? "ज्योतिषियों के लिए डेस्क" : "Desk for astrologers"}</Link>}
           <Link href="/faq">{isHi ? "आम सवाल" : "FAQ"}</Link>
           <Link href="/contact">{isHi ? "कॉन्टैक्ट" : "Contact"}</Link>
           <Link href="/privacy">{t("footer.privacy")}</Link>

@@ -578,7 +578,7 @@ a:hover { color: var(--saffron); }
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1.5rem;
-  max-width: 1140px;
+  max-width: 1320px;
   margin: 0 auto;
   gap: 1rem;
 }
@@ -2085,6 +2085,8 @@ a:hover { color: var(--saffron); }
   z-index: 90;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
+/* The phone's menu reaches down to them, over its own button */
+body:has(.nav-mobile-menu) :is(.floating-call, .floating-whatsapp) { display: none; }
 .floating-call:hover {
   transform: translateY(-3px) scale(1.05);
   box-shadow: 0 10px 26px rgba(138, 100, 20, 0.55);
@@ -2689,9 +2691,10 @@ a:hover { color: var(--saffron); }
 @media (max-width: 760px) { .form-2col-wide { grid-template-columns: 1fr; } }
 
 /* ─── Responsive ────────────────────────────────────────────────────────────── */
-/* Full nav (logo + 7 links + lang toggle + CTA) needs ~1080px+ of real room —
-   measured overflow (CTA button clipped) at 1024px before this threshold. */
-@media (max-width: 1100px) {
+/* The full bar (logo, 8 links, language, button) needs 1,310px in English. Below that the first link (the logo opens
+   the same page) and Contact (it is in the footer) leave the bar, and at 1160px the menu button takes over. */
+@media (max-width: 1320px) { .nav-links .nav-roomy { display: none; } }
+@media (max-width: 1160px) {
   .nav-links { display: none; }
   .nav-hamburger { display: flex; }
   /* The Book button crowds the bar on small screens — the mobile menu carries it */

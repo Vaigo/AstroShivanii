@@ -18,7 +18,7 @@
 .dk-lead { font-size: 1.08rem; max-width: 34em; text-wrap: pretty; }
 .dk-facts { display: flex; flex-wrap: wrap; gap: .3rem 0; margin: 1.3rem 0 1.5rem; overflow: hidden; color: var(--gold-pale); font-weight: 600; }
 /* the line before the first one of each row lies outside and is cut off */ .dk-facts li { padding: 0 .8rem; margin-left: calc(-.8rem - 1px); margin-right: .8rem; border-left: 1px solid rgba(231, 195, 106, .45); line-height: 1.4; }
-.dk-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; margin-bottom: 1rem; }
+.dk-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; margin-bottom: 1rem; } .dk-cost > span:last-child { flex-basis: 100%; margin-top: .3rem; }
 .dk-cost s { font: 500 1.4rem/1 var(--font-display); color: #e0bfae; text-decoration-thickness: 2px; } .dk-cost b { font: 700 2.5rem/1 var(--font-display); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
 .dk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .dk-text { color: var(--gold-pale); text-decoration: underline; text-underline-offset: 4px; padding: .6rem 0; } .dk-text:hover { color: #fff3d6; }

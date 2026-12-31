@@ -22,4 +22,4 @@ export const DESK_OPEN = true;
 /** The desk's prices: the same numbers as INTRO_PRICE_INR, INTRO_MONTHS, PRICE_INR and MARK_PRICE_INR in GrahaAPI
  *  backend/app/site_desk.py, which decides what is charged. `full` is what every month after the first ones really
  *  costs, so it may stand crossed out beside `intro`; never cross out a price nobody pays. */
-export const DESK_PRICE = { intro: 15, months: 3, full: 36, mark: 99 };
+export const DESK_PRICE = { intro: 15, months: 3, full: 199, mark: 99 };

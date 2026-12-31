@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { DESK_OPEN } from "@/lib/config";
 
 export default function Navbar() {
   const { t, lang, setLang } = useI18n();
@@ -44,8 +45,8 @@ export default function Navbar() {
     if (toThisPage(e)) toggleMenu(); else setMenuOpen(false);
   }
 
-  const PAGES = [["/", t("nav.home")], ["/tools", t("nav.tools")], ["/readings", t("nav.readings")], ["/guides", t("nav.guides")], ["/about", t("nav.about")], ["/contact", t("nav.contact")], ["/account", lang === "hi" ? "मेरा अकाउंट" : "My Account"]];
-  const links = (inMenu: boolean) => PAGES.map(([href, name]) => <li key={href}><Link href={href} replace={inMenu}>{name}</Link></li>);
+  const PAGES = [["/", t("nav.home")], ["/tools", t("nav.tools")], ["/readings", t("nav.readings")], ...(DESK_OPEN ? [["/astrologer", lang === "hi" ? "ज्योतिषियों के लिए" : "For astrologers"]] : []), ["/guides", t("nav.guides")], ["/about", t("nav.about")], ["/contact", t("nav.contact")], ["/account", lang === "hi" ? "मेरा अकाउंट" : "My Account"]];
+  const links = (inMenu: boolean) => PAGES.map(([href, name]) => <li key={href} className={href === "/" || href === "/contact" ? "nav-roomy" : undefined}><Link href={href} replace={inMenu}>{name}</Link></li>);
 
   return (
     <>
