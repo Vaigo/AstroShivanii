@@ -150,7 +150,7 @@ export function DashaPanel({ d, dob, hi, onFull }: { d: DashaState; dob: string;
 }
 
 /** Nine periods in one line, each with its own "from" and "to" under the name; the running one stands out as a whole, and the flag over it says today's date (the reader's own, not the birth place's). */
-function Nine({ list, at, dob, hi, months, note, said, open }: { list: Period[]; at: string; dob: string; hi: boolean; months?: boolean; note?: string; said: (p: Period) => string; open: (p: Period) => void }) {
+function Nine({ list, at, dob, hi, months, note, said, open, chosen }: { list: Period[]; chosen?: Period; at: string; dob: string; hi: boolean; months?: boolean; note?: string; said: (p: Period) => string; open: (p: Period) => void }) {
   const now = running(list, at), t = Date.parse(at), birth = `${dob}T00:00`, x = ((now + 0.5) / list.length) * 100, today = nowAt(-new Date().getTimezoneOffset() / 60);
   const gone = (p: Period) => Math.max(0, Math.min(100, ((t - Date.parse(p.start_time)) / (Date.parse(p.end_time) - Date.parse(p.start_time))) * 100));
   const when = (iso: string) => { const [, m, y] = fmtDate(iso < birth ? birth : iso, hi).split(" "); return <span>{months && <u>{m}</u>}{y}</span>; };
@@ -159,7 +159,7 @@ function Nine({ list, at, dob, hi, months, note, said, open }: { list: Period[];
       {now >= 0 ? <p style={{ "--x": `${x}%` } as React.CSSProperties}><b>{hi ? "आज" : "Today"} {fmtDate(today, hi)}, {hi ? "उम्र" : "age"} {age(today, dob)}</b></p> : <p className="off">{note}</p>}
       <div aria-hidden="true"><span>{hi ? "से" : "From"}</span><span>{hi ? "तक" : "To"}</span></div>
       {list.map((p, i) => (
-        <button key={p.start_time} type="button" className={i === now ? "on" : p.end_time <= at ? "gone" : ""} aria-current={i === now || undefined} aria-label={said(p)} title={said(p)} onClick={() => open(p)}>
+        <button key={p.start_time} type="button" className={`${i === now ? "on" : p.end_time <= at ? "gone" : ""}${p === chosen ? " chosen" : ""}`} aria-current={i === now || undefined} aria-label={said(p)} title={said(p)} onClick={() => open(p)}>
           <b>{hi || p.lord.length < 5 ? gname(p.lord, hi) : p.lord.slice(0, 3)}</b>
           <i style={{ color: GRAHA[p.lord].color }}><s style={{ width: `${gone(p)}%` }} /></i>
           {when(p.start_time)}{when(p.end_time)}
@@ -196,8 +196,8 @@ export function LifeLine({ chart, dob, hi, at, isNow, chosen, open }: { chart: C
   const maha = chart.dasha.maha, t0 = Date.parse(dob), t1 = Date.parse(maha[8].end_time), x = Date.parse(at);
   return <Life hi={hi} label={hi ? "पूरे जीवन की महादशाएँ" : "Mahadashas of the whole life"} x={((x - t0) / (t1 - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} list={maha.map((p) => {
     const from = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - from) / (t1 - t0)) * 100, since = (from === t0 ? dob : p.start).slice(0, 4), till = p.end.slice(0, 4);
-    return { key: p.start_time, name: gname(p.lord, hi), short: hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn, color: GRAHA[p.lord].color, w, cls: w < (hi ? 6 : 7) ? "short" : w < 12 ? "mid" : "", when: `${since}–${till}`,
-      small: w >= 4 && <>{since}<span>–{till}</span></>, on: chosen === p, now: p.start_time <= at && at < p.end_time, open: () => open(p) };
+    return { key: p.start_time, name: gname(p.lord, hi), short: hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn, color: GRAHA[p.lord].color, w, when: `${since}–${till}`, span: [since, till],
+      on: chosen === p, now: p.start_time <= at && at < p.end_time, open: () => open(p) };
   })} />;
 }
 
@@ -222,23 +222,44 @@ export function DashaTake({ d, chart, client, hi }: { d: DashaState; chart: Char
   );
 }
 
+export const balanceText = ({ dasha: { balance: b } }: ChartData, hi: boolean) => (hi ? `जन्म पर ${GRAHA[b.lord].hi} दशा शेष: ${b.years} वर्ष ${b.months} माह ${b.days} दिन` : `Balance at birth: ${GRAHA[b.lord].en}, ${b.years}y ${b.months}m ${b.days}d`);
+
+/** Where the lords of the opened mahadasha, antardasha and pratyantar stand and what they rule. */
+function Lords({ d, chart, hi }: { d: DashaState; chart: ChartData; hi: boolean }) {
+  if (!d.path.length) return null;
+  return <p className="wb-told wb-lords">{d.path.slice(0, 3).map((p, i) => { const g = chart.planets[p.lord], rules = SIGN_LORD.flatMap((l, s) => (l === p.lord ? [((s - chart.lagna.sign_index + 12) % 12) + 1] : [])).sort((x, y) => x - y); return (
+    <span key={i}><small>{hi ? LEVELS[i].hi : LEVELS[i].en}</small><b><Dot g={p.lord} />{gname(p.lord, hi)}</b> {hi ? `भाव ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, स्वामी ${rules.join(", ")}` : ""}` : `house ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, rules ${rules.join(", ")}` : ""}`}</span>); })}</p>;
+}
+
+/** The same on a phone, one part under the other: the whole life in one line, the lords, then one list of nine at a time. */
+export function DashaPhone({ d, chart, client, hi }: { d: DashaState; chart: ChartData; client: Client; hi: boolean }) {
+  const name = (p: Period) => `${gname(p.lord, hi)} ${hi ? "महादशा" : "mahadasha"}, ${fmtDate(p.start_time, hi)} – ${fmtDate(p.end_time, hi)}`;
+  return (
+    <>
+      <DashaGlance {...{ d, client, chart, hi }} />
+      <section className="wb-card wb-lifenine"><header><h2>{hi ? "पूरे जीवन की महादशाएँ" : "Mahadashas of the whole life"}</h2></header>
+        <Nine at={nowAt(chart.tz)} dob={client.dob} hi={hi} list={chart.dasha.maha} said={name} chosen={d.path[0]} open={(p) => d.open(0, p)} /></section>
+      <Lords {...{ d, chart, hi }} />
+      <DashaPanel d={d} dob={client.dob} hi={hi} />
+    </>
+  );
+}
+
 export function DashaFull({ d, chart, client, hi }: { d: DashaState; chart: ChartData; client: Client; hi: boolean }) {
   const { dob } = client;
-  const b = chart.dasha.balance;
   const { clock } = d;
   return (
     <section className="wb-full">
       <header className="wb-pagehead">
         <div>
           <h1>{hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}<Term id="vimshottari" chip /></h1>
-          <p>{hi ? `जन्म पर ${GRAHA[b.lord].hi} दशा शेष: ${b.years} वर्ष ${b.months} माह ${b.days} दिन` : `Balance at birth: ${GRAHA[b.lord].en}, ${b.years}y ${b.months}m ${b.days}d`}</p>
+          <p>{balanceText(chart, hi)}</p>
         </div>
         <div className="wb-actions"><DashaDate d={d} hi={hi} /><DashaTake {...{ d, chart, client, hi }} /></div>
       </header>
       <DashaGlance {...{ d, client, chart, hi }} />
       <LifeLine {...{ chart, dob, hi }} at={d.at} isNow={d.isNow} chosen={d.path[0]} open={(p) => d.open(0, p)} />
-      {d.path.length > 1 && <p className="wb-told">{d.path.slice(0, 3).map((p, i) => { const g = chart.planets[p.lord], rules = SIGN_LORD.flatMap((l, s) => (l === p.lord ? [((s - chart.lagna.sign_index + 12) % 12) + 1] : [])).sort((x, y) => x - y); return (
-        <span key={i}><small>{hi ? LEVELS[i].hi : LEVELS[i].en}</small><b><Dot g={p.lord} />{gname(p.lord, hi)}</b> {hi ? `भाव ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, स्वामी ${rules.join(", ")}` : ""}` : `house ${g.house}, ${sname(g.sign_index, hi)}${rules.length ? `, rules ${rules.join(", ")}` : ""}`}</span>); })}</p>}
+      <Lords {...{ d, chart, hi }} />
       <DashaClock d={d} hi={hi} />
       <div className={`wb-cols${d.busy ? " busy" : ""}`}>
         {LEVELS.map((l, i) => {

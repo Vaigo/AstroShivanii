@@ -3,16 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 import { HERE_TZ, nowAt } from "./data";
+import { useHelp } from "./Term";
 
 export interface Piece { from: string; to: string; text: React.ReactNode; tone?: "good" | "bad" | "mid" | ""; title: string; out?: boolean; press?: () => void }
 const ms = (iso: string) => Date.parse(`${iso.slice(0, 16)}Z`);
+
+/** Under a strip: the whole text of the pressed piece. A mouse reads it by lying over the piece, a finger cannot. */
+export const Said = ({ text, hi }: { text?: string; hi: boolean }) => <p className={`wb-said${text ? " on" : ""}`} role="status">{text || (hi ? "किसी भी हिस्से को दबाएँ, पूरी जानकारी यहाँ दिखेगी।" : "Press any piece to read the whole of it here.")}</p>;
 
 export function Strips({ from, to, ticks, rows, at, atText, className }: {
   from: string; to: string; ticks: Array<{ at: string; text: string }>; rows: Array<{ name: React.ReactNode; key: string; pieces: Piece[] }>; at?: string; atText?: string; className?: string;
 }) {
   const t0 = ms(from), span = ms(to) - t0, x = (iso: string) => Math.max(0, Math.min(100, ((ms(iso) - t0) / span) * 100));
   const needle = at && ms(at) >= t0 && ms(at) <= t0 + span ? x(at) : null;
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null), { hi } = useHelp(), [told, setTold] = useState(""), said = rows.flatMap((r) => r.pieces).find((p) => p.from + p.title === told);
   // on a phone the strips are wider than the screen: bring the needle into sight
   useEffect(() => {
     const el = box.current, line = el?.querySelector("s");
@@ -25,11 +29,12 @@ export function Strips({ from, to, ticks, rows, at, atText, className }: {
       <div className="wb-strip months"><b /><div>{ticks.map((m) => x(m.at) < 97 && <span key={m.at} style={{ left: `${x(m.at)}%` }}>{m.text}</span>)}</div></div>
       {rows.map((r) => (
         <div key={r.key} className="wb-strip"><b>{r.name}</b>
-          <div>{r.pieces.map((p) => { const a = x(p.from), w = x(p.to) - a; return w > 0.05 && <span key={p.from + p.title} className={`${p.tone ?? ""}${p.out ? " out" : ""}${p.press ? " tap" : ""}`} onClick={p.press} style={{ left: `${a}%`, width: `${w}%` }} title={p.title}><q>{p.text}</q></span>; })}
+          <div>{r.pieces.map((p) => { const a = x(p.from), w = x(p.to) - a; return w > 0.05 && <span key={p.from + p.title} className={`${p.tone ?? ""}${p.out ? " out" : ""}${p.press ? " tap" : ""}${p === said ? " said" : ""}`} onClick={() => { setTold(p.from + p.title); p.press?.(); }} style={{ left: `${a}%`, width: `${w}%` }} title={p.title}><q>{p.text}</q></span>; })}
             {needle !== null && <s style={{ left: `${needle}%` }} />}</div>
         </div>
       ))}
       {needle !== null && atText && <div className="wb-strip months"><b /><div><span className="now" style={{ left: `${needle}%` }}>{atText}</span></div></div>}
+      <Said text={said?.title} hi={hi} />
     </div>
   );
 }

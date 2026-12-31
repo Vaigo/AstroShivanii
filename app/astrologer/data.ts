@@ -104,7 +104,7 @@ export const TOOL_GROUPS: Array<{ hi: string; en: string; icon: IconName; whyHi:
   ] },
   { hi: "मिलान और मुहूर्त", en: "Daily work", icon: "calendar", whyHi: "रोज़ का काम", whyEn: "matching, muhurta", tools: [
     { id: "today", hi: "आज का काम", en: "Today's work", doHi: "किसकी दशा बदली, किसका जन्मदिन", doEn: "Whose dasha changes, birthdays", whatHi: "आपकी सारी कुंडलियों में से किसकी महादशा या अंतर्दशा बदल रही है, किसका जन्मदिन है, किससे फिर बात करनी है, और शनि-गुरु के राशि बदलने से किस पर क्या असर", whatEn: "Among all your charts: whose mahadasha or antardasha changes, who has a birthday, whom to speak to again, and whom the next move of Saturn and Jupiter touches" },
-    { id: "milan", hi: "कुंडली मिलान", en: "Matching", doHi: "36 गुण, मंगल दोष, रज्जु, वेध", doEn: "36 gunas, Mangal dosha, Rajju", whatHi: "दो सेव कुंडलियों से, या सिर्फ़ नक्षत्र, तारीख़ या नाम के अक्षर से: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "From two saved charts, or from the star, the date or the name's letter alone: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
+    { id: "milan", hi: "कुंडली मिलान", en: "Matching", doHi: "36 गुण और दोष, कई रिश्ते साथ", doEn: "36 gunas, many at once", whatHi: "दो सेव कुंडलियों से, एक के 20 तक रिश्तों से एक साथ, या सिर्फ़ नक्षत्र, तारीख़ या नाम के अक्षर से: 36 गुण, मंगल दोष, रज्जु, वेध और दोनों की दशा", whatEn: "From two saved charts, one person with up to 20 proposals at once, or from the star, the date or the name's letter alone: 36 gunas, Mangal dosha, Rajju, Vedha and both dashas" },
     { id: "muhurta", hi: "मुहूर्त", en: "Muhurta", doHi: "विवाह, गृह प्रवेश, वाहन की तारीख़ें", doEn: "Marriage, new home, vehicle", whatHi: "विवाह, गृह प्रवेश, वाहन और बाक़ी कामों की तारीख़ें, उस दिन का सही लग्न, और किसी भी समय की पूरी जाँच", whatEn: "Dates for marriage, a new home, a vehicle and other work, the right lagna of the day, and a full check of any moment" },
     { id: "panchang", hi: "पंचांग", en: "Panchang", doHi: "तिथि, नक्षत्र, चौघड़िया, होरा", doEn: "Tithi, nakshatra, choghadiya, hora", whatHi: "किसी भी शहर का पूरा दिन एक पट्टी में, चौघड़िया, होरा और गौरी पंचांग, और पूरे महीने का पंचांग ग्रहों के साथ", whatEn: "The whole day of any city in one strip, with choghadiya, hora and Gowri panchang, and the whole month with the grahas" },
     { id: "post", hi: "आज की पोस्ट", en: "Post of the day", doHi: "आपके नाम से पंचांग की इमेज", doEn: "A panchang under your name", whatHi: "आज के पंचांग, राहु काल और गोचर की इमेज, आपकी फ़ोटो, नाम और नंबर के साथ: WhatsApp स्टेटस और ग्रुप के लिए", whatEn: "A picture of the day's panchang, Rahu kaal and transits with your photo, name and number, for your WhatsApp status and groups" },
@@ -237,6 +237,10 @@ export interface MilanData {
   rajju: { person1_rajju_group: number; person2_rajju_group: number; rajju_dosha: boolean; vedha_dosha: boolean };
   papa: { person1: { papa_score: number; malefic_placements: Array<{ planet: Graha; house: number }> }; person2: { papa_score: number; malefic_placements: Array<{ planet: Graha; house: number }> } };
 }
+/** One of those proposed, as the table shows them; `rajju`: 1 to 5, from the feet to the head. */
+interface Side { star: number; sign_index: number; rajju: number; papa: number; mangal: Pick<Manglik, "has_mangal_dosha" | "manglik_from_lagna" | "manglik_from_moon"> }
+export type Proposed = Side & { ashtakoot: MilanData["full"]["ashtakoot"]; rajju_dosha: boolean; vedha_dosha: boolean };
+export interface MilanManyData { one: Side; others: Proposed[] }
 export interface VarshData {
   year: number; age: number; at: string; tz: number; day_chart: boolean; lagna: Spot; natal_lagna: number; natal: Record<Graha, number>;
   planets: Record<Graha, Spot & { retrograde: boolean; house: number }>;

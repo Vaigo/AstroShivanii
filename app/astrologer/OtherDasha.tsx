@@ -5,7 +5,7 @@ import DeskIcon from "./DeskIcon";
 import { Strips, type Piece } from "./Strips";
 import { Word } from "./Term";
 import { otherLines } from "./glance";
-import { Csv, Dot, Glance, gname, Life, PageHead, say, sname, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
+import { Csv, Dot, Fit, Glance, gname, Life, PageHead, say, sname, Table, Tag, todayYear, useTool, Wait, type ToolProps } from "./ui";
 import { DASHAS, YOGINI } from "./words";
 
 const SIGN_COLOR = ["#c0392b", "#8d6b48", "#3f8f55", "#5f87b0"];    // fire, earth, air, water
@@ -24,11 +24,15 @@ export function bitName(p: DashaBit, id: string, hi: boolean, short = false): st
 }
 const years = (y: number, hi: boolean) => { const all = Math.round(y * 12), n = Math.floor(all / 12), m = all % 12; if (y * 12 < 1.95) return `${Math.round(y * 365.256)} ${hi ? "दिन" : "d"}`; return `${n ? `${n} ${hi ? "साल" : "y"}` : ""}${n && m ? " " : ""}${m || !n ? `${m} ${hi ? "माह" : "m"}` : ""}`; };
 
-const brief = (p: DashaBit, id: string, hi: boolean) => (p.sign !== undefined && !hi ? sname(p.sign, false).slice(0, 3) : bitName(p, id, hi, true));
-/** The antardashas between two dates as pieces of a strip: the mahadasha's name, then the antardasha's. */
+/** For a narrow piece: the graha's own short name, the first letters of a sign or a yogini (and the sign's number where not even those fit). */
+const shorter = (p: DashaBit, id: string, hi: boolean): string[] => {
+  const first = hi ? bitName(p, id, true, true).match(/^(?:\p{L}\u094D)*\p{L}\p{M}*/u)![0] : bitName(p, id, false, true).slice(0, 3);
+  return p.sign !== undefined ? (hi ? [String(p.sign + 1)] : [first, String(p.sign + 1)]) : [id === "yogini" ? first : hi ? GRAHA[p.lord!].shortHi : GRAHA[p.lord!].shortEn];
+};
+/** The antardashas between two dates as pieces of a strip: the mahadasha's name, then the antardasha's; a narrow one names the antardasha alone. */
 export const pieces = (list: DashaBit[], id: string, from: string, to: string, hi: boolean): Piece[] => list.flatMap((m) => (m.antardashas ?? []).filter((a) => a.end_time > from && a.start_time < to).map((a) => ({
   from: a.start_time, to: a.end_time, title: `${bitName(m, id, hi)}, ${bitName(a, id, hi)}: ${fmtDate(a.start_time, hi)} – ${fmtDate(a.end_time, hi)}`,
-  text: <><i style={{ background: color(m) }} /><i style={{ background: color(a) }} />{brief(m, id, hi)}, {brief(a, id, hi)}</> })));
+  text: <><i style={{ background: color(m) }} /><i style={{ background: color(a) }} /><Fit words={[`${bitName(m, id, hi, true)}, ${bitName(a, id, hi, true)}`, bitName(a, id, hi, true), ...shorter(a, id, hi)]} size={14} pad={24} /></> })));
 
 /** Where a rasi dasha begins and which way it runs. */
 export function dashaMarks(id: string, d: OneDasha, hi: boolean): string[] {
@@ -45,9 +49,9 @@ export function dashaMarks(id: string, d: OneDasha, hi: boolean): string[] {
 function Ribbon({ d, id, dob, at, isNow, hi, chosen, open }: { d: OneDasha; id: string; dob: string; at: string; isNow: boolean; hi: boolean; chosen: DashaBit; open: (p: DashaBit) => void }) {
   const t0 = Date.parse(dob), end = Math.min(Date.parse(d.periods[d.periods.length - 1].end_time), t0 + 100 * 31556952000), list = d.periods.filter((p) => Date.parse(p.end_time) > t0 && Date.parse(p.start_time) < end), x = Date.parse(at);
   return <Life hi={hi} label={hi ? "पूरे जीवन की दशाएँ" : "The dashas of the whole life"} x={((x - t0) / (end - t0)) * 100} text={isNow ? todayYear(at, hi) : fmtDate(at, hi)} list={list.map((p) => {
-    const a = Math.max(t0, Date.parse(p.start_time)), b = Math.min(end, Date.parse(p.end_time)), w = ((b - a) / (end - t0)) * 100, name = bitName(p, id, hi, true), tight = w < 7 || (!hi && w * 8 < name.length * 8.3 + 10), since = (a === t0 ? dob : p.start_time).slice(0, 4), till = p.end_time.slice(0, 4);
-    return { key: p.start_time, name, short: p.lord ? (hi ? GRAHA[p.lord].shortHi : GRAHA[p.lord].shortEn) : p.sign! + 1, color: color(p), w, cls: `${tight ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`, when: `${since}–${till}`,
-      small: w >= 6 && <>{since}<span>–{till}</span></>, said: `${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${till}`, on: chosen === p, now: p.start_time <= at && at < p.end_time, open: () => open(p) };
+    const a = Math.max(t0, Date.parse(p.start_time)), b = Math.min(end, Date.parse(p.end_time)), w = ((b - a) / (end - t0)) * 100, since = (a === t0 ? dob : p.start_time).slice(0, 4), till = p.end_time.slice(0, 4);
+    return { key: p.start_time, name: bitName(p, id, hi, true), short: shorter(p, id, hi), color: color(p), w, when: `${since}–${till}`, span: [since, till],
+      said: `${bitName(p, id, hi)} ${p.start_time.slice(0, 4)}–${till}`, on: chosen === p, now: p.start_time <= at && at < p.end_time, open: () => open(p) };
   })} />;
 }
 
@@ -56,7 +60,7 @@ function Column({ title, list, id, at, hi, chosen, open, time }: { title: string
   useEffect(() => { const b = box.current, r = b?.querySelector<HTMLElement>(".now"); if (b) b.scrollTop = r ? Math.max(0, r.offsetTop - 110) : 0; }, [first, n]);
   const t = (iso: string) => (time ? fmtTime(iso, hi) : fmtDate(iso, hi));
   return (
-    <div className="wb-col"><h2>{title}</h2><div className="long" ref={box}>
+    <div className={`wb-col${time ? " timed" : ""}`}><h2>{title}</h2><div className="long" ref={box}>
       {list.map((p, i) => (
         <button key={p.start_time + i} type="button" className={`wb-row${chosen === p ? " on" : ""}${i === n ? " now" : ""}`} disabled={!open} aria-pressed={chosen === p} onClick={open && (() => open(p))}>
           {p.lord ? <Dot g={p.lord} /> : <i className="wb-dot sq" style={{ background: color(p) }} aria-hidden="true" />}<b>{bitName(p, id, hi, true)}</b><em>{years(p.years, hi)}</em>
@@ -124,7 +128,7 @@ export default function OtherDasha({ client, chart, hi }: ToolProps & { chart: C
       <Strips from={from} to={to} at={at} atText={day ? fmtDate(at, hi) : hi ? "आज" : "today"} className="long"
         ticks={Array.from({ length: 6 }, (_, i) => ({ at: `${y - 1 + i}-01-01T00:00`, text: String(y - 1 + i) })).filter((t) => t.at > from)}
         rows={[{ key: "v", name: hi ? "विंशोत्तरी" : "Vimshottari", pieces: pieces(chart.dasha.maha, "v", from, to, hi) }, ...beside.map((x) => ({ key: x, name: x === "vim" ? (hi ? "दूसरे नक्षत्र से" : "Other star") : say(DASHAS.find((q) => q.id === x)!, hi), pieces: pieces(data.dashas[x].periods, x, from, to, hi) }))]} />
-      <p className="wb-hint">{hi ? "हर टुकड़ा एक अंतर्दशा है: पहला नाम महादशा, दूसरा अंतर्दशा। दो दशाएँ एक ही बात कहें तो घटना का भरोसा बढ़ता है।" : "Each piece is one antardasha: first the mahadasha, then the antardasha. When two dashas say the same thing, trust in the event grows."}</p>
+      <p className="wb-hint">{hi ? "हर टुकड़ा एक अंतर्दशा है: पहला नाम महादशा, दूसरा अंतर्दशा। छोटे टुकड़े में सिर्फ़ अंतर्दशा का नाम है। दो दशाएँ एक ही बात कहें तो घटना का भरोसा बढ़ता है।" : "Each piece is one antardasha: first the mahadasha, then the antardasha. A small piece names the antardasha alone. When two dashas say the same thing, trust in the event grows."}</p>
     </section>
   );
 }

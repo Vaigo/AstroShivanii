@@ -5,12 +5,13 @@ import {
   birthOf, DRISHTI, fmtDate, fmtTime, GRAHAS, HERE_TZ, mod12, MURTI_WORD, nowAt, TARA_WORD,
   type ChartData, type Giver, type GocharData, type GocharEvent, type Graha,
 } from "./data";
+import { Said } from "./Strips";
 import { Term } from "./Term";
 import { houseFrom } from "./read";
 import { turned, turnedSky, turnName, type Turn } from "./turn";
 import TurnBar from "./TurnBar";
 import { gocharLines } from "./glance";
-import { ChartCard, Csv, Dot, G, Glance, gname, PageHead, say, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
+import { ChartCard, Csv, Dot, Fit, G, Glance, gname, PageHead, say, sname, StyleSwitch, Table, Tag, useTool, Wait, type ToolProps } from "./ui";
 
 const STEPS: Array<[number, string, string, string]> = [[1, "d", "दिन", "day"], [7, "d", "सप्ताह", "week"], [1, "m", "माह", "month"], [1, "y", "साल", "year"]];
 function shift(at: string, n: number, unit: string): string {
@@ -107,6 +108,7 @@ const GOOD: Partial<Record<Graha, number[]>> = { Sun: [3, 6, 10, 11], Mars: [3, 
 
 /** The next twelve months as strips: one per graha, cut where it changes sign, hatched while retrograde. */
 function YearAhead({ data, hi, base, count, name, said, client }: { data: GocharData; hi: boolean; base: number; count: (r: { sign_index: number }) => number; name: string; said: string; client: string }) {
+  const [told, setTold] = useState("");
   const house = (r: { sign_index: number }) => houseFrom(base, r.sign_index);
   const t0 = Date.parse(data.at + "Z"), end = new Date(t0);
   end.setUTCFullYear(end.getUTCFullYear() + 1);
@@ -114,6 +116,19 @@ function YearAhead({ data, hi, base, count, name, said, client }: { data: Gochar
   const events = data.events.filter((e) => Date.parse(e.at + "Z") < end.getTime());
   const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(t0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + i + 1); return d.toISOString().slice(0, 10); });
   const word = (e: GocharEvent) => (e.kind === "sign" ? (hi ? `${sname(e.sign_index, hi)} में` : `into ${sname(e.sign_index, hi)}`) : e.kind === "retro" ? (hi ? `${sname(e.sign_index, hi)} में वक्री` : `turns retrograde in ${sname(e.sign_index, hi)}`) : hi ? `${sname(e.sign_index, hi)} में मार्गी` : `turns direct in ${sname(e.sign_index, hi)}`);
+  const strips = SLOW.map((g) => {
+    const cuts = events.filter((e) => e.planet === g && e.kind === "sign"), turns = events.filter((e) => (e.planet === (g === "Ketu" ? "Rahu" : g)) && e.kind !== "sign");
+    const first = { at: data.at, sign_index: data.planets[g].sign_index, from_lagna: data.planets[g].from_lagna, from_moon: data.planets[g].from_moon };
+    const parts = [first, ...cuts].map((p, i, all) => {
+      const next = all[i + 1]?.at, from = i > 0 && fmtTime(p.at, hi), till = next && fmtTime(next, hi);
+      const when = hi ? [from && `${from} से`, till ? `${till} तक` : "आगे तक", `चंद्र से भाव ${p.from_moon}`] : [from && `from ${from}`, till ? `until ${till}` : "and on", `house ${p.from_moon} from the Moon`];
+      return { ...p, a: x(p.at), b: next ? x(next) : 100, key: g + p.at, text: `${gname(g, hi)}, ${sname(p.sign_index, hi)}: ${when.filter(Boolean).join(", ")}` };
+    });
+    const back: Array<[number, number]> = [];
+    if (g !== "Rahu" && g !== "Ketu") { let open = data.planets[g].retrograde ? 0 : -1; for (const t of turns) { if (t.kind === "retro") open = x(t.at); else if (open >= 0) { back.push([open, x(t.at)]); open = -1; } } if (open >= 0) back.push([open, 100]); }
+    return { g, parts, back };
+  });
+  const said1 = strips.flatMap((s) => s.parts).find((p) => p.key === told);
   return (
     <>
       <PageHead title={hi ? "आगे के 12 महीने" : "The next 12 months"} sub={hi ? "हर पट्टी एक ग्रह है। हरा: चंद्र से शुभ भाव। धारियाँ: वक्री। अंक: " + `${said} भाव।` : "Each strip is one graha. Green: a good house from the Moon. Stripes: retrograde. Number: house, " + `${said.charAt(0).toLowerCase()}${said.slice(1)}.`}>
@@ -121,21 +136,15 @@ function YearAhead({ data, hi, base, count, name, said, client }: { data: Gochar
       </PageHead>
       <div className="wb-card wb-strips">
         <div className="wb-strip months"><b /><div>{months.map((m) => x(m) < 98 && <span key={m} style={{ left: `${x(m)}%` }}>{fmtDate(m, hi).split(" ")[1]}</span>)}</div></div>
-        {SLOW.map((g) => {
-          const cuts = events.filter((e) => e.planet === g && e.kind === "sign"), turns = events.filter((e) => (e.planet === (g === "Ketu" ? "Rahu" : g)) && e.kind !== "sign");
-          const first = { at: data.at, sign_index: data.planets[g].sign_index, from_lagna: data.planets[g].from_lagna, from_moon: data.planets[g].from_moon };
-          const parts = [first, ...cuts].map((p, i, all) => ({ ...p, a: x(p.at), b: i + 1 < all.length ? x(all[i + 1].at) : 100 }));
-          const back: Array<[number, number]> = [];
-          if (g !== "Rahu" && g !== "Ketu") { let open = data.planets[g].retrograde ? 0 : -1; for (const t of turns) { if (t.kind === "retro") open = x(t.at); else if (open >= 0) { back.push([open, x(t.at)]); open = -1; } } if (open >= 0) back.push([open, 100]); }
-          return (
-            <div key={g} className="wb-strip"><b><Dot g={g} />{gname(g, hi)}</b>
-              <div>
-                {parts.map((p) => <span key={p.at} className={GOOD[g]?.includes(p.from_moon) ? "good" : ""} style={{ left: `${p.a}%`, width: `${p.b - p.a}%` }} title={`${sname(p.sign_index, hi)}, ${fmtDate(p.at, hi)}`}><q>{p.b - p.a > 3 && <em>{house(p)}</em>}{p.b - p.a > 8 && sname(p.sign_index, hi)}</q></span>)}
-                {back.map(([a, b]) => <u key={a} style={{ left: `${a}%`, width: `${b - a}%` }} />)}
-              </div>
+        {strips.map(({ g, parts, back }) => (
+          <div key={g} className="wb-strip"><b><Dot g={g} />{gname(g, hi)}</b>
+            <div>
+              {parts.map((p) => <span key={p.at} className={`${GOOD[g]?.includes(p.from_moon) ? "good" : ""}${p === said1 ? " said" : ""}`} style={{ left: `${p.a}%`, width: `${p.b - p.a}%` }} title={p.text} onClick={() => setTold(p.key)}><q><em><Fit words={[String(house(p))]} size={14} /></em><Fit words={[sname(p.sign_index, hi)]} size={14} pad={22} /></q></span>)}
+              {back.map(([a, b]) => <u key={a} style={{ left: `${a}%`, width: `${b - a}%` }} />)}
             </div>
-          );
-        })}
+          </div>
+        ))}
+        <Said text={said1?.text} hi={hi} />
       </div>
       <details className="wb-card wb-more"><summary>{hi ? `सब बदलाव तारीख़ से (${events.length})` : `Every change by date (${events.length})`}</summary>
         <Table head={hi ? ["कब", "ग्रह", "बदलाव", said] : ["When", "Graha", "Change", said]} rows={events.map((e) => ({ key: e.at + e.planet + e.kind, cells: [fmtTime(e.at, hi), <G key="g" g={e.planet} hi={hi} />, word(e), house(e)] }))} />

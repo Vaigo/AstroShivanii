@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { birthOf, type ChartData, type Client, fmtDate, GRAHAS, nowAt, running, SIGN_LORD, type Graha, type MilanData } from "./data";
 import { KOOT_NAMES, kootRows, Koots, RAJJU } from "./Koots";
+import { MilanMany, useMatches } from "./MilanMany";
 import StarMatch from "./StarMatch";
 import { Term } from "./Term";
 import { milanLines } from "./glance";
@@ -32,11 +33,13 @@ export const whyCut = (data: MilanData, hi: boolean) => [data.full.mangal_dosha.
 });
 export const milanSigns = (one: ChartData, two: ChartData) => ({ boy: one.planets.Moon.sign_index, girl: two.planets.Moon.sign_index });
 
-export default function Milan({ client, clients, chart, hi, style, setStyle }: ToolProps & { chart: ChartData; clients: Client[] }) {
+type From = "charts" | "many" | "stars";
+/** `aim`: "" two charts, "with:<id>" two charts with this one, "many" all the proposals, "stars" without a birth time. */
+export default function Milan({ client, clients, chart, hi, style, setStyle, aim, go, save }: ToolProps & { chart: ChartData; clients: Client[]; aim: string; go: (tool: string, aim?: string) => void; save: React.ComponentProps<typeof MilanMany>["save"] }) {
   const others = clients.filter((c) => c.id !== client.id);
-  const [otherId, setOther] = useState("");
-  const [girl, setGirl] = useState(false); // is the open chart the bride's?
-  const [from, setFrom] = useState<"charts" | "stars">("charts");
+  const [picked, setPicked] = useState({ aim: "", id: "" }), otherId = picked.id && picked.aim === aim ? picked.id : aim.startsWith("with:") ? aim.slice(5) : "", setOther = (id: string) => setPicked({ aim, id });
+  const [kept, keep] = useMatches(client.id), { girl } = kept, setGirl = (g: boolean) => keep({ girl: g }); // is the open chart the bride's?
+  const from: From = aim === "many" || aim === "stars" ? aim : "charts", setFrom = (f: From) => go("milan", f === "charts" ? "" : f);
   const other = others.find((c) => c.id === otherId) ?? null;
   const boy = girl ? other : client, bride = girl ? client : other;
   const { data, error, busy } = useTool<MilanData>("milan", other ? { boy: birthOf(boy!), girl: birthOf(bride!) } : null);
@@ -51,8 +54,9 @@ export default function Milan({ client, clients, chart, hi, style, setStyle }: T
     </div>
   );
   const title = hi ? "कुंडली मिलान" : "Matching";
-  const ways = <Switch value={from} set={setFrom} label={hi ? "किससे मिलाएँ" : "Match from"} options={[["charts", hi ? "दो कुंडलियाँ" : "Two charts"], ["stars", hi ? "नक्षत्र, तारीख़ या नाम" : "Star, date or name"]]} />;
+  const ways = <Switch value={from} set={setFrom} label={hi ? "किससे मिलाएँ" : "Match from"} options={[["charts", hi ? "दो कुंडलियाँ" : "Two charts"], ["many", hi ? "कई रिश्ते" : "Many proposals"], ["stars", hi ? "नक्षत्र, तारीख़ या नाम" : "Star, date or name"]]} />;
   if (from === "stars") return <section><PageHead term="koota" title={title} sub={hi ? "जब किसी एक का जन्म समय न पता हो।" : "For when one of the birth times is not known."}>{ways}</PageHead><StarMatch {...{ client, chart, girl, hi }} swap={() => setGirl(!girl)} /></section>;
+  if (from === "many") return <section><PageHead term="koota" title={title} sub={hi ? "एक के लिए आए सारे रिश्ते एक साथ: किसे पहले देखना है।" : "All the proposals for one person at once: whom to look at first."}>{ways}</PageHead><MilanMany {...{ client, others, kept, keep, hi, save }} open={(id) => go("milan", `with:${id}`)} /></section>;
   if (!other) return <section><PageHead title={title} sub={hi ? "दूसरी कुंडली चुनें।" : "Choose the second chart."}>{ways}</PageHead>{pickers}<section className="wb-card wb-ahead"><header><h2>{hi ? "चुनते ही यहाँ दिखेगा" : "What you will see here"}</h2></header><ul>{(hi ? ["36 गुण, आठों कूट के अंक और उनकी वजह", "दोनों का मंगल दोष, और कहाँ कट जाता है", "नाड़ी, भकूट, रज्जु और वेध", "दोनों कुंडलियाँ आमने-सामने, सातवें भाव के साथ"] : ["36 gunas, the points of the eight kootas and why", "Mangal dosha of both, and where it is cancelled", "Nadi, Bhakoot, Rajju and Vedha", "Both charts side by side, with the seventh house"]).map((x) => <li key={x}>{x}</li>)}</ul></section><p className="wb-hint">{hi ? "दूसरे का जन्म समय नहीं पता? ऊपर ‘नक्षत्र, तारीख़ या नाम’ चुनें।" : "The other birth time is not known? Choose ‘Star, date or name’ above."}</p></section>;
   if (!data || !second.data || busy) return <section><PageHead title={title}>{ways}</PageHead>{pickers}<Wait error={error || second.error} hi={hi} /></section>;
   const A = data.full.ashtakoot, one = girl ? second.data : chart, two = girl ? chart : second.data;
@@ -68,6 +72,7 @@ export default function Milan({ client, clients, chart, hi, style, setStyle }: T
         <Csv hi={hi} name={`${boy!.name} ${bride!.name} ${hi ? "मिलान" : "matching"}`} rows={() => kootRows(A, signs, hi)} />
         <SendText hi={hi} text={message} />
       </PageHead>
+      {aim.startsWith("with:") && <p className="wb-backto"><button type="button" className="wb-link" onClick={() => go("milan", "many")}>{hi ? "सारे रिश्तों की लिस्ट पर लौटें" : "Back to all the proposals"}</button></p>}
       {pickers}
       <Glance hi={hi} lines={milanLines(data, KOOT_NAMES, hi)} />
       <Koots A={A} signs={signs} hi={hi} />

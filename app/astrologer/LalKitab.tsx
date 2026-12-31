@@ -142,7 +142,7 @@ function Cycle({ rows, hi }: { rows: LkPeriod[]; hi: boolean }) {
         <Switch value={String(round)} set={(v) => setRound(+v)} label={hi ? "कौन सा चक्र" : "Which round"} options={["1", "2", "3"].map((n) => [n, hi ? `चक्र ${n}` : `Round ${n}`])} /></div>
       <Life hi={hi} className=" wb-cycle" x={x} text={todayYear(today, hi)} list={list.map((r) => {
         const w = ((Date.parse(r.end) - Date.parse(r.start)) / span) * 100;
-        return { key: r.start, name: gname(r.planet, hi), short: hi ? GRAHA[r.planet].shortHi : GRAHA[r.planet].shortEn, color: GRAHA[r.planet].color, w, cls: w < 7 ? "short" : "mid", small: w >= 4 && `${r.from_age}–${r.to_age}`,
+        return { key: r.start, name: gname(r.planet, hi), short: hi ? GRAHA[r.planet].shortHi : GRAHA[r.planet].shortEn, color: GRAHA[r.planet].color, w, span: [r.from_age, r.to_age],
           when: hi ? `उम्र ${r.from_age}–${r.to_age}` : `age ${r.from_age}–${r.to_age}`, said: `${gname(r.planet, hi)} ${fmtDate(r.start, hi)} – ${fmtDate(r.end, hi)}`, on: r === now, now: r === now && r.start <= today && today < r.end };
       })} />
       <section className="wb-card"><Table head={hi ? ["ग्रह", "उम्र", "कब से", "कब तक", "तीन हिस्से"] : ["Graha", "Age", "From", "To", "Three parts"]} on={now.round === round ? now.start : null} rows={list.map((r) => ({ key: r.start, cells: [<G key="g" g={r.planet} hi={hi} />, `${r.from_age} – ${r.to_age}`, fmtDate(r.start, hi), fmtDate(r.end, hi), r.parts.map((p) => gname(p, hi)).join(", ")] }))} />

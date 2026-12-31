@@ -1,6 +1,6 @@
 "use client";
 /** Pieces every tool shares: one look for headings, switches, downloads and waiting. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Chart from "./Chart";
 import DeskIcon from "./DeskIcon";
 import { drawPng, saveCsv, savePng, sendPng, stampOf, waText, type Cell, type Sent, type Stamp } from "./download";
@@ -22,23 +22,49 @@ export const sname = (s: number, hi: boolean) => (hi ? SIGNS[s].hi : SIGNS[s].en
 const Needle = ({ x, text }: { x: number; text: string }) => x <= 0 || x >= 100 ? null : (
   <i className="wb-needle" style={{ left: `${x}%` }}><span style={{ transform: `translateX(-${x < 15 ? (x / 15) * 50 : x > 85 ? 100 - ((100 - x) / 15) * 50 : 50}%)` }}>{text}</span></i>);
 export const todayYear = (at: string, hi: boolean) => `${hi ? "आज" : "today"} ${at.slice(0, 4)}`;
-/** One period of a ribbon: `cls` and `small` are for the computer, where its width is its length; `when` is what a phone says under the full name. */
-export type Piece = { key: string; name: string; short: ReactNode; color: string; w: number; when: string; cls?: string; small?: ReactNode; said?: string; on?: boolean; now?: boolean; open?: () => void };
+/** One period of a ribbon, `w` percent long: `span` is its start and end for the computer, `when` what a phone says under the full name. */
+export type Piece = { key: string; name: string; /** what stands for the name in a narrow piece, the longer one first */ short: string | string[]; color: string; w: number; when: string; span: [string | number, string | number]; said?: string; on?: boolean; now?: boolean; open?: () => void };
+/** The widths as they are drawn: a short period gets the room its name and two dates need, the long ones give it. */
+function drawn(list: Piece[], least: number): number[] {
+  let small = new Set<number>();
+  for (;;) {
+    const rest = list.reduce((s, p, i) => (small.has(i) ? s : s + p.w), 0), k = (100 - least * small.size) / rest, next = new Set(list.flatMap((p, i) => (small.has(i) || p.w * k < least ? [i] : [])));
+    if (next.size === small.size) return list.map((p, i) => (small.has(i) ? least : p.w * k));
+    small = next;
+  }
+}
+/** How many pixels a wording takes at a letter size, a little generously (the desk's own font, measured). Half letters are joined to the next one. */
+const LATIN: Array<[RegExp, number]> = [[/[mwMW]/, 0.86], [/[IJijl]/, 0.28], [/[ftr()-]/, 0.39], [/[,. ']/, 0.24], [/[aekvxycszEFLST]/, 0.53], [/[A-Z]/, 0.68]];
+export function need(text: string, size: number): number {
+  let em = 0;
+  const count = (w: number) => () => { em += w; return ""; };
+  const rest = text.replace(/\u094Dर/g, "").replace(/र\u094D/g, count(0.1)).replace(/\p{L}\u094D/gu, count(0.4)).replace(/र[ुू]/g, count(0.66)).replace(/र/g, count(0.42)).replace(/[ािीोौ]/g, count(0.28)).replace(/\p{M}/gu, "").replace(/[कलषशफभ]/g, count(0.77)).replace(/\p{Script=Devanagari}/gu, count(0.62));
+  for (const c of rest) em += LATIN.find(([kind]) => kind.test(c))?.[1] ?? 0.58;
+  return Math.ceil(em * size);
+}
+/** One thing in several wordings, the fullest first: a narrow piece shows the first that fits, never half a word (workbench.css). `pad`: what stands before it. */
+export const Fit = ({ words, size, pad = 0 }: { words: string[]; size: number; pad?: number }) => words.map((w, i) => <span key={w + i} className="wb-fit" aria-hidden={i > 0 || undefined} style={{ "--from": `${need(w, size) + pad}px`, "--to": i ? `${need(words[i - 1], size) + pad}px` : "9999px" } as React.CSSProperties}>{w}</span>);
 /** Periods side by side with a needle at `x`. On a phone each is a tile with its full name and dates, they slide, and the running one comes into view (phone.css). */
-export function Life({ list, x, text, hi, label, className = "" }: { list: Piece[]; x: number; text: string; hi: boolean; label?: string; className?: string }) {
+export function Life({ list, x, text, hi, label, least = 6.4, className = "" }: { list: Piece[]; x: number; text: string; hi: boolean; label?: string; /** the narrowest piece, in percent */ least?: number; className?: string }) {
   const box = useRef<HTMLDivElement>(null), n = list.findIndex((p) => p.now), first = list[0]?.key;
   useEffect(() => {
     const b = box.current, tile = b?.children[n] as HTMLElement | undefined;
     if (b && tile && b.scrollWidth > b.clientWidth + 1) b.scrollLeft = tile.offsetLeft - (b.clientWidth - tile.offsetWidth) / 2;
   }, [n, first]);
+  // more than ten periods go on lines of their own; there the running one carries the day instead of the needle
+  const lines = list.length > 10 ? Math.ceil(list.length / 9) : 1, per = Math.ceil(list.length / lines), day = /^(आज|today)/.test(text) ? (hi ? "अभी" : "now") : text;
+  const wide = Array.from({ length: lines }, (_, i) => drawn(list.slice(i * per, (i + 1) * per), lines > 1 ? 9 : least)).flat();
+  // the needle keeps its place inside its own period
+  let at = x, from = 0, left = 0;
+  for (let i = 0; i < list.length; i++) { const { w } = list[i]; if (x >= from && x <= from + w) { at = left + ((x - from) / w) * wide[i]; break; } from += w; left += wide[i]; }
   return (
-    <div className={`wb-life${className}`} aria-label={label} ref={box}>
-      {list.map((p) => {
-        const said = p.said ?? `${p.name} ${p.when}`, all = { className: `${p.open ? "" : "seg"}${p.on ? " on" : ""}${p.now ? " now" : ""}`.trim(), style: { width: `${p.w}%`, borderTopColor: p.color }, title: said };
-        const inner = <><b className={p.cls ?? ""}><span>{p.name}</span><i>{p.short}</i></b>{p.small && <small>{p.small}</small>}<em>{p.when}{p.now && <q>{hi ? "अभी" : "now"}</q>}</em></>;
+    <div className={`wb-life${lines > 1 ? " lines" : ""}${className}`} aria-label={label} ref={box}>
+      {list.map((p, i) => {
+        const said = p.said ?? `${p.name} ${p.when}`, all = { className: `${p.open ? "" : "seg"}${p.on ? " on" : ""}${p.now ? " now" : ""}`.trim(), style: { width: `${wide[i]}%`, borderTopColor: p.color }, title: said };
+        const inner = <><b><Fit words={[p.name, ...[p.short].flat()]} size={17} /></b><small><span>{p.span[0]}<u>–</u></span><span>{p.span[1]}</span>{lines > 1 && p.now && <q>{day}</q>}</small><em>{p.when}{p.now && <q>{day}</q>}</em></>;
         return p.open ? <button key={p.key} type="button" {...all} aria-label={said} onClick={p.open}>{inner}</button> : <div key={p.key} {...all}>{inner}</div>;
       })}
-      <Needle x={x} text={text} />
+      {lines === 1 && <Needle x={at} text={text} />}
     </div>
   );
 }

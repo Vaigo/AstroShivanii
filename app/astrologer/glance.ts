@@ -12,6 +12,7 @@ import {
 
 import { badhakKp, badhakLine } from "./badhak";
 import { tripatakiLine } from "./chakras";
+import type { Match } from "./MilanMany";
 import { chartLines, NATION, officerTone } from "./nation";
 import { mangalLine } from "./topics";
 import type { Side } from "./Two";
@@ -282,6 +283,20 @@ export function milanLines(d: MilanData, koots: Array<[string, string, string]>,
     zero.length ? { k: "bad", b: hi ? `शून्य अंक: ${zero.join(", ")}` : `Zero marks: ${zero.join(", ")}`, t: hi ? "इन्हीं पर बात करें: दोष लगता है या कटता है, दोनों कुंडलियों से देखें।" : "Talk about these: see from both charts whether the dosha holds or is cancelled." } : { k: "good", b: hi ? "किसी कूट में शून्य नहीं" : "No koota with zero", t: hi ? "आठों कूटों में कुछ न कुछ मिला है।" : "Each of the eight gives something." },
     M.mutual_cancellation ? { k: "good", b: hi ? "मंगल दोष आपस में कटता है" : "Mangal dosha cancels", t: hi ? "दोनों की कुंडली में है।" : "Both charts have it." } : m1 !== m2 ? { k: "bad", b: hi ? "मंगल दोष सिर्फ़ एक में" : "Mangal dosha in one only", t: hi ? `${m1 ? "वर" : "वधू"} की कुंडली में है, दूसरी में नहीं।` : `In the ${m1 ? "groom's" : "bride's"} chart, not in the other.` } : { k: "good", b: hi ? "मंगल दोष की चिंता नहीं" : "No worry of Mangal dosha", t: hi ? "दोनों में नहीं है, या अपनी जगह कट गया है।" : "Neither has it, or it is lifted where it stands." },
     { k: R.rajju_dosha || R.vedha_dosha ? "bad" : gap > 2 ? "mid" : "good", b: hi ? "रज्जु, वेध, पाप साम्य" : "Rajju, vedha, papa samya", t: `${R.rajju_dosha ? (hi ? "रज्जु एक ही है" : "The rajju is the same") : hi ? "रज्जु अलग" : "The rajju differs"}, ${R.vedha_dosha ? (hi ? "नक्षत्रों में वेध है" : "the stars have vedha") : hi ? "वेध नहीं" : "no vedha"}, ${hi ? `पाप अंक का अंतर ${gap}।` : `papa points differ by ${gap}.`}` },
+  ];
+}
+
+/** `mine`: the open chart has a Mangal dosha; `girl`: it is the bride's. */
+export function manyLines(list: Match[], mine: boolean, girl: boolean, hi: boolean): Line[] {
+  const byGunas = [...list].sort((a, b) => b.r.ashtakoot.total - a.r.ashtakoot.total), of = (l: Match[]) => l.map((m) => `${m.c.name} (${m.r.ashtakoot.total})`).join(", "), names = (l: Match[]) => l.map((m) => m.c.name).join(", ");
+  const clean = byGunas.filter((m) => !m.faults.length), low = byGunas.filter((m) => m.r.ashtakoot.total < 18), least = Math.min(...list.map((m) => m.faults.length)), mars = byGunas.filter((m) => m.r.mangal.has_mangal_dosha), without = byGunas.filter((m) => !m.r.mangal.has_mangal_dosha), who = girl ? (hi ? "वधू" : "The bride") : hi ? "वर" : "The groom";
+  return [
+    { k: byGunas[0].r.ashtakoot.total >= 25 ? "good" : byGunas[0].r.ashtakoot.total >= 18 ? "mid" : "bad", b: hi ? "सबसे ज़्यादा गुण" : "Most gunas", t: `${of(byGunas.slice(0, 3))}${end(hi)}` },
+    clean.length ? { k: "good", b: hi ? `दोष नहीं मिला: ${clean.length}` : `No dosha found: ${clean.length}`, t: hi ? `${names(clean)}। नाड़ी, भकूट, गण, मंगल, रज्जु और वेध देखे गए।` : `${names(clean)}. Nadi, Bhakoot, Gana, Mangal, Rajju and Vedha were checked.` }
+      : { k: "mid", b: hi ? "हर रिश्ते में कोई दोष है" : "Each has some dosha", t: hi ? `सबसे कम: ${byGunas.filter((m) => m.faults.length === least).slice(0, 3).map((m) => `${m.c.name} (${m.faults.join(", ")})`).join("; ")}।` : `Fewest: ${byGunas.filter((m) => m.faults.length === least).slice(0, 3).map((m) => `${m.c.name} (${m.faults.join(", ")})`).join("; ")}.` },
+    ...(mine ? [{ k: (without.length ? (mars.length ? "mid" : "bad") : "good") as Tone, b: hi ? `${who} को मंगल दोष है` : `${who} has a Mangal dosha`, t: !mars.length ? (hi ? "इनमें से किसी में नहीं है।" : "None of these has it.") : !without.length ? (hi ? "इन सब में भी है, इसलिए आपस में कटता है।" : "All of these have it too, and it cancels.") : mars.length <= without.length ? (hi ? `इनमें भी है, वहाँ आपस में कटता है: ${names(mars)}।` : `So have these, and there it cancels: ${names(mars)}.`) : hi ? `${mars.length} में भी है, वहाँ आपस में कटता है। इनमें नहीं है: ${names(without)}।` : `${mars.length} have it too, and there it cancels. These do not: ${names(without)}.` }]
+      : mars.length ? [{ k: "bad" as Tone, b: hi ? `मंगल दोष सिर्फ़ सामने वाले में: ${mars.length}` : `Mangal dosha on the other side only: ${mars.length}`, t: `${names(mars)}${end(hi)}` }] : []),
+    ...(low.length ? [{ k: "bad" as Tone, b: hi ? `18 से कम गुण: ${low.length}` : `Under 18 gunas: ${low.length}`, t: `${of(low)}${end(hi)}` }] : []),
   ];
 }
 

@@ -3,15 +3,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import DeskIcon from "./DeskIcon";
-import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 import { useI18n } from "@/lib/i18n";
 import { pickMessageLang } from "@/lib/hindi-labels";
 import Ashtak from "./Ashtak";
 import { placeNow, useBack } from "./back";
 import Bal from "./Bal";
 import type { Pick } from "./Chart";
-import { DashaFull, DashaGlance, DashaPanel, DashaTake, useDasha } from "./Dasha";
-import { birthOf, fmtDate, isLmt, lmtOf, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
+import ClientForm from "./ClientForm";
+import { balanceText, DashaFull, DashaPanel, DashaPhone, DashaTake, useDasha } from "./Dasha";
+import { birthOf, fmtDate, SAMPLE_CLIENTS, TOOL_GROUPS, TOOLS, type ChartData, type Client, type DeskOptions } from "./data";
 import { AGAIN, ask, call, ChosenContext, forget, forgetToday, MarkContext, UNPAID, useAgain, type DeskStart, type Profile } from "./desk";
 import { readJhd, saveJhd } from "./download";
 import Events from "./Events";
@@ -47,7 +47,7 @@ import Topic from "./Topic";
 import Tour from "./Tour";
 import type { Turn } from "./turn";
 import Two from "./Two";
-import { Csv, Failed, PageHead, type Style } from "./ui";
+import { Csv, Failed, need, PageHead, type Style } from "./ui";
 import Vargas from "./Vargas";
 import Varsh from "./Varsh";
 import Yoga from "./Yoga";
@@ -85,12 +85,15 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
     setMine((l) => l.map((c) => (c.id === id ? d.client : c)));
     if (p.dob ?? p.tob ?? p.timezone ?? p.tz) forgetToday();
   };
-  const add = async (list: Array<Omit<Client, "id">>) => {
+  /** Saves new charts and leaves the open one open. */
+  const save = async (list: Array<Omit<Client, "id">>) => {
     const d = await ask<{ clients: Client[] }>("POST", "clients", { clients: list }), ids = new Set(d.clients.map((c) => c.id));
     setMine((l) => [...d.clients.filter((c, i) => d.clients.findIndex((x) => x.id === c.id) === i), ...l.filter((c) => !ids.has(c.id))]);
-    setCid(d.clients[0].id); go("main"); setDrawer("");
+    setCid(client.id); // the new ones stand first: without this the open chart would change
     forgetToday();
+    return d.clients;
   };
+  const add = async (list: Array<Omit<Client, "id">>) => { const [first] = await save(list); setCid(first.id); go("main"); setDrawer(""); };
   const remove = async (id: string | null) => {
     await ask("DELETE", id ? `clients/${id}` : "clients");
     setMine((l) => (id ? l.filter((c) => c.id !== id) : []));
@@ -182,7 +185,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} edit={examples ? null : () => setDrawer("edit")} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }} openAntar={(m, a) => { dasha.into(m, a); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
           )}
-          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"}><DashaTake {...{ chart, client, hi }} d={dasha} /></PageHead><DashaGlance {...{ chart, client, hi }} d={dasha} /><DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} /></div></>}
+          {chart && tool === "dasha" && <><div className="wb-wideonly"><DashaFull {...{ chart, client, hi }} d={dasha} /></div><div className="wb-phoneonly"><PageHead term="vimshottari" title={hi ? "विंशोत्तरी दशा" : "Vimshottari dasha"} sub={balanceText(chart, hi)}><DashaTake {...{ chart, client, hi }} d={dasha} /></PageHead><DashaPhone key={client.id} {...{ chart, client, hi }} d={dasha} /></div></>}
           {chart && <div key={client.id} className="wb-tool">
             {tool === "varga" && <Vargas {...same} chart={chart} deep={aim} into={(v) => go("varga", v)} open={(v) => { setSecond(v); go("main"); }} />}
             {tool === "numbers" && <Numbers {...same} {...{ chart, go }} />}
@@ -204,7 +207,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "shadbala" && <Bal {...same} chart={chart} />}
             {tool === "ashtak" && <Ashtak {...same} chart={chart} />}
             {tool === "jaimini" && <Jaimini {...same} />}
-            {tool === "milan" && <Milan {...same} chart={chart} clients={clients} />}
+            {tool === "milan" && <Milan {...same} {...{ chart, clients, aim, go }} save={examples ? null : save} />}
             {tool === "varsh" && <Varsh {...same} chart={chart} />}
             {tool === "special" && <Special {...same} chart={chart} />}
             {tool === "events" && <Events {...same} chart={chart} save={examples ? null : (events) => change(client.id, { events })} />}
@@ -241,6 +244,8 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
 /** The tools that stand by themselves over and under the groups. */
 const ALONE = ["settings", "today"];
 /** The tools at the left. One group stands open, the one of the tool on the screen unless another was pressed; the others say in small what they hold, so nothing hides under the edge of the screen. */
+/** What a closed group holds, as many whole names as its line takes: "Main chart, Vargas +5". */
+const inside = (names: string[]) => { let n = names.length; const line = () => names.slice(0, n).join(", ") + (n < names.length ? ` +${names.length - n}` : ""); while (n > 1 && need(line(), 13) > 160) n--; return line(); };
 function Rail({ tool, go, hi }: { tool: string; go: (t: string) => void; hi: boolean }) {
   const [pressed, setPressed] = useState({ tool: "", group: "" });
   const own = TOOL_GROUPS.find((g) => !ALONE.includes(tool) && g.tools.some((t) => t.id === tool))?.en ?? "", open = pressed.tool === tool ? pressed.group : own;
@@ -248,7 +253,7 @@ function Rail({ tool, go, hi }: { tool: string; go: (t: string) => void; hi: boo
     const tools = g.tools.filter((t) => !ALONE.includes(t.id)), on = open === g.en;
     return (
       <div key={g.en} className={`wb-group${own === g.en ? " own" : ""}`}>
-        <button type="button" className="wb-groupname" aria-expanded={on} onClick={() => setPressed({ tool, group: on ? "" : g.en })}><Icon name={g.icon} size={18} strokeWidth={2} /><b>{hi ? g.hi : g.en}</b><DeskIcon name="down" size={16} stroke={2.2} />{!on && <small>{tools.map((t) => (hi ? t.hi : t.en)).join(", ")}</small>}</button>
+        <button type="button" className="wb-groupname" aria-expanded={on} onClick={() => setPressed({ tool, group: on ? "" : g.en })}><Icon name={g.icon} size={18} strokeWidth={2} /><b>{hi ? g.hi : g.en}</b><DeskIcon name="down" size={16} stroke={2.2} />{!on && <small>{inside(tools.map((t) => (hi ? t.hi : t.en)))}</small>}</button>
         {on && tools.map((t) => <button key={t.id} type="button" className={`tool${tool === t.id ? " on" : ""}`} aria-current={tool === t.id ? "page" : undefined} onClick={() => go(t.id)}><DeskIcon name={t.id} size={18} />{hi ? t.hi : t.en}</button>)}
       </div>
     );
@@ -329,37 +334,5 @@ function Drawer({ mode, setMode, clients, examples, limit, cid, hi, account, pic
         )}
       </div>
     </dialog>
-  );
-}
-
-/** A new chart, or the corrections of a saved one: then only what changed is sent. */
-function ClientForm({ old, hi, busy, save, back }: { old: Client | null; hi: boolean; busy: boolean; save: (f: Partial<Client>) => void; back?: () => void }) {
-  const [name, setName] = useState(old?.name ?? ""); const [dob, setDob] = useState(old?.dob ?? ""); const [tob, setTob] = useState(old?.tob ?? "");
-  const [was] = useState<Place | null>(old && { label: old.place, lat: old.lat, lon: old.lon, tzName: old.timezone ?? "" });
-  const [place, setPlace] = useState<Place | null>(was);
-  // an old birth may be written in the place's own sun time: then the clock is the longitude's, not a zone's
-  const wasLmt = !!old && isLmt(old), [lmt, setLmt] = useState(wasLmt), early = lmt || (dob !== "" && dob < "1956-01-01");
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!place) return;
-    // the server works out the birth's own offset from the zone's name, summer time and old local times included
-    const moved = place !== was;
-    const where = { ...(moved ? { place: place.label, lat: place.lat, lon: place.lon } : {}), ...(moved || lmt !== wasLmt ? (lmt ? { tz: lmtOf(place.lon), timezone: null } : { timezone: place.tzName }) : {}) };
-    save({ name: name.trim(), dob, tob, ...where });
-  }
-  return (
-    <form onSubmit={submit}>
-      <label className="form-group"><span className="form-label">{hi ? "नाम" : "Name"}</span><input className="form-input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} pattern=".*\S.*" /></label>
-      <div className="wb-two">
-        <label className="form-group"><span className="form-label">{hi ? "जन्म तारीख़" : "Date of birth"}</span><input className="form-input" type="date" value={dob} onChange={(e) => setDob(e.target.value)} min="1800-01-01" max="2399-12-31" required /></label>
-        <label className="form-group"><span className="form-label">{hi ? "जन्म समय" : "Time of birth"}</span><input className="form-input" type="time" value={tob} onChange={(e) => setTob(e.target.value)} required /></label>
-      </div>
-      <PlaceSearch value={place} onSelect={setPlace} />
-      {early && <div className="wb-lmt"><label className="wb-tick"><input type="checkbox" checked={lmt} onChange={(e) => { setLmt(e.target.checked); if (!e.target.checked && !place?.tzName) setPlace(null); /* its zone is not known: the city is chosen again */ }} />{hi ? "जन्म समय उसी जगह की स्थानीय (सूर्य) घड़ी का है" : "The time is the place's own local (sun) time"}</label>
-        <p className="wb-hint">{hi ? "पुराने जन्मों के लिए: भारत में 1906 से पहले, मुंबई में 1955 और कोलकाता में 1948 तक भी कई जगह स्थानीय समय लिखा जाता था। चिह्न नहीं लगाएँ तो उस तारीख़ का सरकारी समय अपने आप लगता है।" : "For old births: in India before 1906, and in Bombay until 1955 and Calcutta until 1948, local time was often what was written. Without the tick the official time of that date is used."}</p></div>}
-      <button type="submit" className="wb-new" disabled={!place || busy}>{old ? (hi ? "सुधार सेव करें" : "Save the changes") : hi ? "कुंडली बनाएँ और सेव करें" : "Make and save the chart"}</button>
-      {back && <button type="button" className="wb-link" onClick={back}>{hi ? "रहने दें" : "Cancel"}</button>}
-      {!old && <p className="wb-hint">{hi ? "किसी की जन्म जानकारी उनकी सहमति से ही सेव करें।" : "Save a person's birth details only with their consent."}</p>}
-    </form>
   );
 }

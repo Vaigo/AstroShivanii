@@ -19,7 +19,7 @@ import { Term, useHelp, Word } from "./Term";
 import OnPage from "./OnPage";
 import { baseOf, turned, turnLines, turnName, type Turn } from "./turn";
 import TurnBar from "./TurnBar";
-import { ChartCard, Csv, Dot, G, Glance, gname, Saved, say, sname, StyleSwitch, Switch, Table, Tag, useAnswer, useTool, type Style } from "./ui";
+import { ChartCard, Csv, Dot, Fit, G, Glance, gname, Saved, say, sname, StyleSwitch, Switch, Table, Tag, useAnswer, useTool, type Style } from "./ui";
 
 export function statusOf(p: PlanetRow, hi: boolean): Array<{ t: string; k: "good" | "bad" | "" }> {
   const out: Array<{ t: string; k: "good" | "bad" | "" }> = [];
@@ -59,6 +59,7 @@ interface Props {
   chart: ChartData; client: Client; hi: boolean; style: Style; setStyle: (s: Style) => void; second: string; setSecond: (v: string) => void;
   pick: Pick; setPick: (p: Pick) => void; turn: Turn; setTurn: (t: Turn) => void; note: ((t: string) => Promise<unknown>) | null; dasha: React.ReactNode; go: (tool: string, aim?: string) => void; find: () => void; openMaha: (p: Period) => void; openAntar: (maha: Period, antar: Period) => void; maha?: Period; edit: (() => void) | null;
 }
+const vargaText = (v: (typeof VARGAS)[number], hi: boolean) => `${v.id.replace("D", "D-")} ${say(v, hi)}, ${hi ? v.forHi : v.forEn}`;
 export default function Main({ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, note, dasha, go, find, openMaha, openAntar, maha, edit }: Props) {
   const { glance } = useHelp(), bal = useAnswer("bal", client, glance), yoga = useAnswer("yoga", client, glance);
   const lag = chart.lagna, moon = chart.planets.Moon, { options } = useChosen();
@@ -90,10 +91,10 @@ export default function Main({ chart, client, hi, style, setStyle, second, setSe
       </section>
       <ChartCard className="first" title={turn ? `${hi ? "कुंडली, " : ""}${said}` : hi ? "लग्न कुंडली" : "Birth chart"} extra={<StyleSwitch {...{ hi, style, setStyle }} />} client={client} lagna={now.lagna.sign_index} asc={turn ? lag.sign_index : undefined} signs={signs} degrees={degrees} retro={retro} style={style} hi={hi} pick={pick} onPick={setPick} showDrishti frame label={hi ? "लग्न कुंडली" : "Birth chart"} tells={tells()} />
       <ChartCard className="second" title={view ? say(view, hi) : say(varga!, hi)} client={client} style={style} hi={hi} pick={pick && "graha" in pick ? pick : null} onPick={setPick} frame note={said} lagna={baseOf(other.lagna, other.signs, turn)} asc={turn ? other.asc ?? other.lagna : other.asc} signs={other.signs} label={view ? say(view, hi) : say(varga!, hi)} extra={
-        <select value={second} onChange={(e) => setSecond(e.target.value)} aria-label={hi ? "दूसरी कुंडली चुनें" : "Choose the second chart"}>
+        <span className="wb-one"><span aria-hidden="true"><Fit words={view ? [say(view, hi)] : [vargaText(varga!, hi), `${varga!.id.replace("D", "D-")} ${say(varga!, hi)}`, varga!.id.replace("D", "D-")]} size={14} /></span><select value={second} onChange={(e) => setSecond(e.target.value)} aria-label={hi ? "दूसरी कुंडली चुनें" : "Choose the second chart"}>
           <optgroup label={hi ? "जन्म कुंडली, दूसरी तरह से" : "The birth chart another way"}>{VIEWS.map((v) => <option key={v.id} value={v.id}>{say(v, hi)}</option>)}</optgroup>
-          <optgroup label={hi ? "वर्ग" : "Vargas"}>{VARGAS.filter((v) => v.id !== "D1").map((v) => <option key={v.id} value={v.id}>{v.id.replace("D", "D-")} {say(v, hi)}, {hi ? v.forHi : v.forEn}</option>)}</optgroup>
-        </select>} />
+          <optgroup label={hi ? "वर्ग" : "Vargas"}>{VARGAS.filter((v) => v.id !== "D1").map((v) => <option key={v.id} value={v.id}>{vargaText(v, hi)}</option>)}</optgroup>
+        </select></span>} />
       <div className="wb-side">
         <GrahaCard {...{ pick, client, hi, go, turn }} chart={now} take={(t) => { setTurn(t); document.querySelector(".wb-charts.first")?.scrollIntoView({ block: "start" }); }} clear={() => setPick(null)} idle={hi ? "कुंडली या टेबल में किसी ग्रह या भाव को दबाएँ: उसका पूरा हाल यहाँ खुलेगा।" : "Press a graha or a house in the chart or the table: all about it opens here."} />
         <Today client={client} chart={now} hi={hi} go={go} />
@@ -140,7 +141,7 @@ function Grahas({ chart, client, hi, pick, setPick, go, base, said }: { base: nu
   const [tab, setTab] = useState<"graha" | "state" | "points" | "bhava" | "friends">("graha");
   const lag = chart.lagna, own = houseFrom(base, lag.sign_index), on = !pick ? null : "graha" in pick ? pick.graha : pick.house === own ? "Lagna" : null, bhava = said ?? (hi ? "भाव" : "House"), Bhava = said ? <Term key="h" id="turn">{said}</Term> : bhava;
   const press = (k: string) => setPick(on === k ? null : k === "Lagna" ? { house: own } : { graha: k as Graha });
-  const nak = (n: { name: string; name_hi: string; pada: number }) => <>{hi ? n.name_hi : n.name} <span>{n.pada}</span></>;
+  const nak = (n: { name: string; name_hi: string; pada: number; lord: Graha }) => <>{hi ? n.name_hi : n.name} <span>{n.pada}</span> <span className="wb-lordof">{hi ? "स्वामी" : "lord"} {gname(n.lord, hi)}</span></>;
   const word = (k: string) => (AVASTHA[k] ? say(AVASTHA[k], hi) : k);
   const navNote = chart.vargas.D9;
   const csv = () => [hi ? ["ग्रह", "राशि", "अंश", "नक्षत्र", "पद", "नक्षत्र स्वामी", bhava, "चलित भाव", "नवांश", "स्थिति", "आयु अवस्था", "जाग्रत आदि", "दीप्त आदि", "शयन आदि"] : ["Graha", "Sign", "Degree", "Nakshatra", "Pada", "Star lord", bhava, "Chalit", "Navamsha", "State", "Age", "Alertness", "Mood", "Activity"],

@@ -59,7 +59,7 @@ export default function Medini({ hi, style, setStyle, add }: Omit<ToolProps, "cl
       </div> : error || !d ? <Wait error={error} hi={hi} /> : <>
         <div ref={list} className="wb-dates wb-moments">{rows.map((x) => (
           <button key={key(x)} type="button" className={x.until && x.until < now ? "past" : ""} aria-pressed={x === m} onClick={() => open(key(x))}><b>{momentName(x, hi)}</b>
-            <span className="full">{x.planet && <Dot g={x.planet} />}{fmtTime(x.at, hi)}, {hi ? "लग्न" : "lagna"} {sname(x.lagna, hi)}</span>
+            <span className="whole">{x.planet && <Dot g={x.planet} />}{fmtTime(x.at, hi)}, {hi ? "लग्न" : "lagna"} {sname(x.lagna, hi)}</span>
             {x.eclipse && <i>{eclipsed(x, hi)}</i>}</button>))}</div>
       </>}
       {one ? <div ref={down} className="wb-gap wb-eclipse"><One key={`${one.at}${place.label}`} {...{ one, place, now, hi, style, add }} officers={view === "year" ? d : null} read={mine ? "" : m ? say(READ_FOR[m.kind], hi) : ""} /></div>
@@ -122,10 +122,10 @@ function Drawn({ list, from, to, c, now, hi, by }: { list: DashaBit[]; from: str
   const inner = (m.antardashas ?? []).filter((a) => a.end_time > from), t = (iso: string) => (whole < 200 * 864e5 ? fmtTime(iso, hi) : fmtDate(iso, hi));
   return (
     <>
-      <Life hi={hi} x={((Date.parse(now) - t0) / whole) * 100} text={todayYear(now, hi)} list={list.map((p, i) => {
+      <Life hi={hi} least={8} x={((Date.parse(now) - t0) / whole) * 100} text={todayYear(now, hi)} list={list.map((p, i) => {
         const a = Math.max(t0, Date.parse(p.start_time)), w = ((Date.parse(p.end_time) - a) / whole) * 100, G0 = p.lord as Graha, begin = a === t0 ? from : p.start_time, short = (iso: string) => (long ? fmtMonth(iso, hi) : fmtDate(iso, hi).replace(/ \d{4}$/, ""));
-        return { key: p.start_time, name: gname(G0, hi), short: hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn, color: GRAHA[G0].color, w, cls: `${w < 7 ? "short" : w < 13 ? "mid" : ""}${w < 2.2 ? " none" : w < 6 ? " few" : ""}`,
-          small: w >= 9 && <span>{short(begin)}</span>, when: `${short(begin)} – ${short(p.end_time)}`, said: `${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`, on: i === n, now: i === live, open: () => setOpen(i) };
+        return { key: p.start_time, name: gname(G0, hi), short: hi ? GRAHA[G0].shortHi : GRAHA[G0].shortEn, color: GRAHA[G0].color, w, span: [short(begin), short(p.end_time)],
+          when: `${short(begin)} – ${short(p.end_time)}`, said: `${gname(G0, hi)} ${t(begin)} – ${t(p.end_time)}`, on: i === n, now: i === live, open: () => setOpen(i) };
       })} />
       <section className="wb-card"><header><h2>{hi ? `${gname(g, hi)} की दशा` : `${gname(g, hi)}'s dasha`}</h2></header>
         <p className="wb-pad top">{t(n === 0 ? from : m.start_time)} – {t(m.end_time)}. {hi ? `${gname(g, hi)} ${seat(c, g, hi)}: ${say(NATION[c.planets[g].house - 1], hi)}।` : `${gname(g, hi)} ${seat(c, g, hi)}: ${say(NATION[c.planets[g].house - 1], hi).toLowerCase()}.`}</p>
