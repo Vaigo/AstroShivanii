@@ -112,7 +112,13 @@ jobs:
           NEXT_PUBLIC_RAZORPAY_KEY_ID: ${{ secrets.NEXT_PUBLIC_RAZORPAY_KEY_ID }}
           NEXT_PUBLIC_SITE_URL: https://astroshivanii.com
           BAKE_STRICT: ${{ (github.event_name != 'workflow_dispatch' || inputs.strict) && '1' || '' }}
-        run: npm run build
+        # A second try after a minute: Google Fonts, whose files the build downloads, now and then does not
+        # answer the runner (five nights from 30 Oct to 31 Dec 2026), and the day's pages were then not baked.
+        run: |
+          npm run build && exit 0
+          echo "::warning::the build failed, trying once more in a minute"
+          sleep 60
+          npm run build
 
       # Every page whose data the build fetches must have it, all for the same day (fails a strict run;
       # warns on the others). See scripts/verify-baked.mjs.
