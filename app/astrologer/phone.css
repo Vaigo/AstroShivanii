@@ -134,4 +134,9 @@
   .wb-cal button u { font-size: 11px; letter-spacing: -.2px; }
   .wb-home > .wb-charts.second > header > .pic .brief { display: none; } .wb .wb-nowtabs button { padding-inline: 7px; } .wb-nowtabs b { font-size: 15.5px; } .wb-nowtabs em { font-size: 12px; } .wb-nine button b { font-size: 13.5px; } .wb-nine.en button b { font-size: 10.5px; letter-spacing: -.1px; } .wb-nine span { font-size: 11px; } .wb-nine.en > div span { padding-right: 3px; font-size: 10px; }
   .wb-three dd { font-size: 16.5px; } .wb-three small { font-size: 12px; } .wb-three div, .wb-three div:last-child { padding-left: 9px; } .wb-pagehead > .wb-actions > .wb-switch button { padding-inline: 7px; font-size: 13.5px; } .wb-turn > .wb-switch { justify-self: start; } .wb-turn > .wb-switch, .wb-turn > select { grid-column: 1 / -1; } }
-
+@media screen and (max-width: 900px) {
+  /* the post of the day: the picture first, as wide as the screen lets it be seen whole */
+  .wb-post { grid-template-columns: minmax(0, 1fr); gap: 16px; } .wb .wb-post canvas { width: min(100%, 330px); margin-inline: auto; } .wb .wb-post canvas.post { width: 100%; }
+  .wb .wb-pagehead > .wb-actions > .wb-postsend { grid-template-columns: minmax(0, 1fr) auto; } .wb .wb-postsend .wb-new { grid-column: auto; }
+  .wb-postrow { grid-template-columns: minmax(0, 1fr); gap: 5px; } .wb .wb-postrow .wb-switch { display: flex; justify-self: stretch; } .wb .wb-postrow .wb-switch button { flex: 1; padding-inline: 6px; }
+}

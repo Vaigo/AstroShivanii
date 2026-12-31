@@ -15,6 +15,8 @@ export const GroupName = ({ g, hi }: { g: Group; hi: boolean }) => <h2 className
 /** The groups as they stand on a wide page: four columns of nearly one height, so all of them are on the first screen. */
 const [BIRTH, DASHA, SKY, DAILY, OTHER] = TOOL_GROUPS;
 const COLUMNS: Group[][] = [[BIRTH], [DASHA, OTHER], [SKY], [DAILY]];
+/** The column with room left: the settings stand under it. */
+const SPARE = 2;
 const SETTINGS = TOOLS.find((t) => t.id === "settings")!;
 /** On a phone they follow each other: what has no place of its own in the bottom bar comes first. */
 const PHONE: Group[] = [BIRTH, DAILY, DASHA, SKY, OTHER];
@@ -54,7 +56,7 @@ export default function Start({ client, clients, chart, examples, hi, account, n
         {COLUMNS.map((groups, i) => (
           <div key={i}>
             {groups.map((g) => <section key={g.en} className="wb-toolgroup" style={{ "--at": PHONE.indexOf(g) } as React.CSSProperties}><GroupName g={g} hi={hi} /><div>{g.tools.filter((t) => t !== SETTINGS).map(tile)}</div></section>)}
-            {i === COLUMNS.length - 1 && <div className="wb-toolgroup wb-wideonly"><div>{tile(SETTINGS)}</div></div>}
+            {i === SPARE && <div className="wb-toolgroup wb-wideonly"><div>{tile(SETTINGS)}</div></div>}
           </div>
         ))}
       </div>

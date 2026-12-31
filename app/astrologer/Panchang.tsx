@@ -29,7 +29,7 @@ export const range = (s: Stretch, day: string, hi: boolean) => (s.start.slice(0,
 export const longDate = (iso: string, hi: boolean, how: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00Z`).toLocaleDateString(hi ? "hi-IN-u-nu-latn" : "en-IN", { timeZone: "UTC", year: "numeric", month: "long", ...how });
 export const monthName = (r: { masa: number; adhika: boolean }, hi: boolean) => { const m = say(MASA[r.masa], hi); return r.adhika ? (hi ? `अधिक ${m} (पुरुषोत्तम मास)` : `Adhika ${m} (Purushottama)`) : m; };
 
-export default function Panchang({ client, chart, hi }: ToolProps & { chart: ChartData }) {
+export default function Panchang({ client, chart, hi, go }: ToolProps & { chart: ChartData; go: (tool: string, aim?: string) => void }) {
   const [place, setPlace] = useHere();
   const [day, setDay] = useState(() => nowIn(place.tzName).slice(0, 10));
   const [view, setView] = useState<"day" | "month">("day");
@@ -40,6 +40,7 @@ export default function Panchang({ client, chart, hi }: ToolProps & { chart: Cha
     <section className={busy && data ? "wb-busy" : ""}>
       <PageHead title={hi ? "पंचांग" : "Panchang"} sub={hi ? "सूर्योदय से अगले सूर्योदय तक, आपके शहर के समय से।" : "From sunrise to the next sunrise, on your city's clock."}>
         <Switch value={view} set={setView} label={hi ? "दिन या महीना" : "Day or month"} options={[["day", hi ? "दिन" : "Day"], ["month", hi ? "महीना" : "Month"]]} />
+        {view === "day" && one.data && <button type="button" className="wb-get" onClick={() => go("post", one.data!.date)}>{hi ? "इस दिन की पोस्ट" : "Post of this day"}</button>}
         {view === "day" ? one.data && <Csv hi={hi} name={`${hi ? "पंचांग" : "Panchang"} ${city} ${one.data.date}`} rows={() => daySheet(one.data!, hi)} /> : all.data && <Csv hi={hi} name={`${hi ? "पंचांग" : "Panchang"} ${city} ${all.data.month}`} rows={() => monthSheet(all.data!, hi)} />}
         {view === "day" ? one.data && <SendText hi={hi} text={dayText(one.data, city, hi)} /> : all.data && all.data.festivals.length > 0 && <SendText hi={hi} text={monthText(all.data, city, hi)} />}
       </PageHead>

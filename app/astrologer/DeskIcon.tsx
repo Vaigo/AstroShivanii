@@ -32,6 +32,7 @@ const DRAWN: Record<string, ReactNode> = {
   milan: <><circle cx="8.7" cy="13.5" r="6" /><circle cx="15.3" cy="10.5" r="6" /></>,
   muhurta: <path d="M4 5h16v16H4zM4 10h16M8.5 2.8v4M15.5 2.8v4M8.7 15.3l2.3 2.3 4.3-4.3" />,
   panchang: <path d="M2.5 19.5h19M6 19.5a6 6 0 0 1 12 0M12 6.5v3M4.7 11.2l1.7 1.7M19.3 11.2l-1.7 1.7M9.5 6L12 3.5 14.5 6" />,
+  post: <><path d="M4 3h16v18H4zM4 16.2h16" /><path d="M7.5 12.6a4.5 4.5 0 0 1 9 0" />{dot(12, 12.2, 1.7)}<path d="M9 18.7h6" /></>,
   eclipse: <><circle cx="12" cy="12" r="9" /><path fill="currentColor" stroke="none" d="M14.5 3.4a9 9 0 1 1-8.7 15.1A10.8 10.8 0 0 0 14.5 3.4z" /></>,
   prashna: <><path d="M4 4h16v12.5h-8L7.5 21v-4.5H4z" /><path d="M10 8.5a2 2 0 0 1 4 .4c0 1.3-2 1.5-2 2.6" />{dot(12, 13.6, .9)}</>,
   settings: <><path d="M3 7h9M18 7h3M3 17h3M12 17h9" /><circle cx="15" cy="7" r="2.6" /><circle cx="9" cy="17" r="2.6" /></>,

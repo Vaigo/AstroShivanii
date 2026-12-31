@@ -86,7 +86,7 @@ export default function Promo({ hi, soon, top, children }: { hi: boolean; soon: 
             <PriceLine hi={hi} />
             <ul>{[
               [`सारे ${TOOLS.length} टूल, हिंदी और English में`, `All ${TOOLS.length} tools, in Hindi and English`], ["1,000 तक कुंडलियाँ सेव, नोट के साथ", "Up to 1,000 saved charts, with notes"],
-              ["अपने नाम की PDF रिपोर्ट", "PDF reports under your own name"], ["एक ही अकाउंट, फ़ोन और कंप्यूटर दोनों पर", "One account, on phone and computer"], ["एक-एक महीना लें, जब चाहें रुक जाएँ", "Take it month by month, stop when you like"],
+              ["अपने नाम की PDF रिपोर्ट", "PDF reports under your own name"], ["WhatsApp स्टेटस के लिए रोज़ के पंचांग की इमेज, आपके नाम के साथ", "The day's panchang as a picture for your WhatsApp status, under your name"], ["एक ही अकाउंट, फ़ोन और कंप्यूटर दोनों पर", "One account, on phone and computer"], ["एक-एक महीना लें, जब चाहें रुक जाएँ", "Take it month by month, stop when you like"],
             ].map(([h, e]) => <li key={e}>{hi ? h : e}</li>)}</ul>
             <p className="form-hint"><MarkLine hi={hi} /></p>
           </div>

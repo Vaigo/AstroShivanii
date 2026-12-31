@@ -28,11 +28,11 @@ export function saveCsv(name: string, rows: Cell[][], stamp: Stamp) {
 }
 
 /** The stamp across the middle of a picture, light enough to read every number through it. */
-async function across(c: CanvasRenderingContext2D, text: string, x: number, y: number, side: number) {
+export async function across(c: CanvasRenderingContext2D, text: string, x: number, y: number, side: number, strength = 0.16) {
   if (!text) return;
   const { family, size } = await fitText(text, side * 0.86, side * 0.17);
   c.save(); c.translate(x, y); c.rotate(-Math.PI / 6);
-  c.font = `600 ${size}px ${family}`; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = 0.16; c.fillStyle = "#a8741a"; c.fillText(text, 0, 0);
+  c.font = `600 ${size}px ${family}`; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = strength; c.fillStyle = "#a8741a"; c.fillText(text, 0, 0);
   c.restore();
 }
 

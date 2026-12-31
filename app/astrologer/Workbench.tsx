@@ -29,6 +29,7 @@ import Muhurta from "./Muhurta";
 import Numbers from "./Numbers";
 import OtherDasha from "./OtherDasha";
 import Panchang from "./Panchang";
+import Post from "./Post";
 import Pay, { daysLeft, untilText } from "./Pay";
 import Prashna from "./Prashna";
 import Report from "./Report";
@@ -172,10 +173,11 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
           {!paying && pass.autopay.retrying && <p className="wb-ending">{hi ? "इस महीने का पेमेंट बैंक से नहीं हो पाया।" : "Your bank did not let this month's payment through."} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? "क्या करें, देखें" : "See what to do"}</button></p>}
           {!paying && !pass.autopay.on && ending <= 5 && pass.until === start.pass.until && <p className="wb-ending">{hi ? `डेस्क का महीना ${untilText(pass.until!, hi)} को पूरा होगा।` : `Your desk month ends on ${untilText(pass.until!, hi)}.`} <button type="button" className="wb-link" onClick={() => go("pay")}>{hi ? `अगला महीना जोड़ें, ₹${pass.price}` : `Add the next month, ₹${pass.price}`}</button></p>}
           {!paying && error && <Failed error={error} hi={hi} />}
-          {!paying && !chart && !error && tool !== "all" && tool !== "today" && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
+          {!paying && !chart && !error && tool !== "all" && tool !== "today" && tool !== "post" && <p className="wb-wait">{hi ? "कुंडली बन रही है" : "Making the chart"}</p>}
           {!paying && tool === "all" && <Start {...{ client, clients, chart, examples, hi, account, go, tour }} near={work.near} choose={setCid} list={() => setDrawer("list")} make={() => setDrawer("new")} find={seek} />}
           {!paying && tool !== "main" && <Siblings {...{ tool, go, hi }} />}
           {!paying && tool === "today" && <div className="wb-tool"><Today {...{ work, clients, client, examples, hi, go, change }} open={(id, t) => { setCid(id); go(t); }} /></div>}
+          {!paying && tool === "post" && <div className="wb-tool"><Post key={aim} {...{ client, hi, me, setMe, aim, go }} /></div>}
           {chart && tool === "main" && (
             <Main {...{ chart, client, hi, style, setStyle, second, setSecond, pick, setPick, turn, setTurn, go }} find={seek} edit={examples ? null : () => setDrawer("edit")} note={examples ? null : (note) => change(client.id, { note })} maha={dasha.path[0]} openMaha={(p) => { dasha.open(0, p); go("dasha"); }} openAntar={(m, a) => { dasha.into(m, a); go("dasha"); }}
               dasha={<DashaPanel key={client.id} d={dasha} dob={client.dob} hi={hi} onFull={() => go("dasha")} />} />
@@ -193,7 +195,7 @@ export default function Workbench({ start, leave }: { start: DeskStart; leave: (
             {tool === "medini" && <Medini {...{ hi, style, setStyle, add }} />}
             {tool === "muhurta" && <Muhurta {...same} clients={clients} />}
             {tool === "prashna" && <Prashna {...same} />}
-            {tool === "panchang" && <Panchang {...same} chart={chart} />}
+            {tool === "panchang" && <Panchang {...same} {...{ chart, go }} />}
             {tool === "gochar" && <Gochar key={aim} {...same} {...{ chart, turn, aim }} />}
             {tool === "skyfind" && <SkyFind {...same} {...{ chart, go }} />}
             {tool === "skymonth" && <SkyMonth {...same} go={go} />}

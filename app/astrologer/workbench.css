@@ -167,7 +167,7 @@ body:has(.wb) :is(.invocation-strip, .nav, .footer, .cosmic-bg, .floating-call, 
 .wb-mini .wb-chart { display: block; width: 100%; }
 
 /* the first page: whose chart, then every tool in four columns */
-.wb-start { max-width: 1500px; }
+.wb-start { max-width: 1500px; } .wb-main:has(> .wb-start) { padding-bottom: 20px; }
 .wb-whose { padding: 10px 14px; margin-bottom: 12px; min-height: 107px; } .wb-whose h2 { font-size: 17px; margin-right: 4px; } .wb-whose .wb-hint { margin: 8px 0 0; }
 .wb-whose .wb-chips button b { font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-whose .wb-chips .make { display: none; } .wb-whose .wb-chips .more { border-color: transparent; background: none; color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .wb-first { display: flex; align-items: center; gap: 8px 26px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
@@ -726,3 +726,11 @@ label.wb-get:has(:focus-visible) { outline: 2.5px solid var(--saffron); }
   .wb .wb-onpage button { padding: 11px 10px 8px; } .wb .wb-letters { display: none; } .wb.big .wb-main:not(:has(.wb-pages)) { zoom: 1.08; }
 }
 @media screen and (max-width: 349px) { .wb.big .wb-main:not(:has(.wb-pages)) { zoom: 1; } }
+
+/* the post of the day: the picture at the left, what can be chosen at the right */
+.wb-post { display: grid; grid-template-columns: max-content minmax(0, 560px); gap: 22px; align-items: start; } .wb .wb-postday .wb-switch { margin-left: 0; }
+.wb-post canvas { display: block; width: 372px; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 8px 26px rgba(81, 19, 32, .2); } .wb-post canvas.post { width: 430px; }
+.wb-post .wb-card { display: grid; gap: 13px; } .wb-post .wb-hint { margin: 0; } .wb-post .form-group { margin: 0; }
+.wb-postrow { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 6px 10px; } .wb-postrow b { font-weight: 600; } .wb-postrow > * { justify-self: start; }
+.wb-face { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-block: 1px solid var(--line-soft); } .wb-face > i { flex: none; width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: #fbf4e1 center 25% / cover; color: var(--muted); }
+.wb .wb-face .wb-err { padding: 6px 0 0; } .wb-face small { display: block; color: var(--muted); font-size: 14px; line-height: 1.45; } .wb-face span { display: flex; align-items: center; gap: 12px; margin-top: 7px; }
