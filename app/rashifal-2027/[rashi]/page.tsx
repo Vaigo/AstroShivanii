@@ -68,6 +68,17 @@ export default async function Page({ params }: Props) {
         "@type": "MerchantReturnPolicy", applicableCountry: "IN",
         returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
       },
+      // a PDF: it opens as soon as the payment is through, and nothing is added for that
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "INR" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+        },
+      },
     },
   };
 
