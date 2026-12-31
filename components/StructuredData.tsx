@@ -35,6 +35,7 @@ export default function StructuredData() {
     // same-entity pages elsewhere on the web
     sameAs: ["https://grahaapi.com/about", ...SOCIAL.map((s) => s.url)],
     url: `${SITE_URL}/about/`,
+    image: `${SITE_URL}/shivanii-profile.png`,
     knowsLanguage: ["Hindi", "English"],
     knowsAbout: [
       "Vedic Astrology",
@@ -55,6 +56,7 @@ export default function StructuredData() {
     "@id": `${SITE_URL}/#service`,
     name: "AstroShivanii — Vedic Astrology Readings by Astrologer Shivanii",
     url: SITE_URL,
+    image: `${SITE_URL}/shivanii-profile.png`,
     description:
       "Personal Vedic astrology consultations by Astrologer Shivanii, in Hindi and English.",
     priceRange: "₹499–₹2,499",
